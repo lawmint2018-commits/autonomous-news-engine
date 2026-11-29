@@ -1,4 +1,5 @@
-"""Static-site generator implementation (Phase 8).
+"""Static-site generator implementation (Phase 8; React frontend in
+Phase 15).
 
 CLI::
 
@@ -6,19 +7,38 @@ CLI::
         [--site-url https://usnews7.com] [--brand USNews7]
         [--images-dir <path>]
 
-Exit 0 on a clean build. Exit 2 when the deploy-time gate fails
-(see :func:`verify_published_articles`): a published article that
-lacks a full on-site body or a stored HD featured image fails the
-build loudly instead of reaching the live site as an excerpt-only
-page or a page with no image. The database is migrated first
-(idempotent, same pattern as the workers) so a database created
+Exit 0 on a clean build. Exit 2 when a gate fails (see
+:func:`verify_published_articles` and
+:func:`backend.app.sitegen.newsroom.verify_newsroom`): a published
+article that lacks a full on-site body or a stored HD featured image
+fails the build loudly instead of reaching the live site as an
+excerpt-only page or a page with no image. The database is migrated
+first (idempotent, same pattern as the workers) so a database created
 before Phase 8 still builds. Only ``published`` articles are read;
 nothing is ever written to the database.
 
-Every build also writes ``404.html`` (a real "article not found"
-page in the site's style) so that, once the Cloudflare-side
-homepage fallback for unknown paths is removed, unknown article
-URLs return a proper 404 page instead of the Cloudflare default.
+What a build writes (Phase 15 — the site's frontend is the React
+app in ``frontend/``; this module generates only the data and the
+small static files the app cannot):
+
+* ``data/newsroom.json`` — every published article as a story for the
+  React app (see :mod:`backend.app.sitegen.newsroom`). The app's
+  ``index.html`` + assets are built by Vite and merged into the
+  deploy by the deploy workflow; this module does NOT write a
+  homepage, article pages or a stylesheet.
+* ``article/<slug>/index.html`` — a tiny redirect page sending the
+  reader of an old ``/article/<slug>/`` URL to ``/#story-<slug>``.
+* ``category/<slug>/index.html`` — the same for old
+  ``/category/<slug>/`` URLs, to the matching SPA section.
+* ``images/<hash>.jpg`` (+ ``<hash>-thumb.jpg`` when one exists) —
+  the stored hero photos actually used.
+* ``sitemap.xml`` (homepage + article URLs), ``feed.xml`` (RSS 2.0,
+  50 newest), ``robots.txt``, ``api/status.json``.
+* ``404.html`` — a real "page not found" page in the site's style,
+  self-contained (no stylesheet dependency). Cloudflare Pages serves
+  it for unknown paths once the dashboard-side homepage fallback is
+  removed; until then this file is the correct page waiting for that
+  fix (see the soft-404 note in the deploy workflow header).
 """
 
 from __future__ import annotations
@@ -35,6 +55,8 @@ from pathlib import Path
 
 from sqlalchemy.orm import Session
 
+from PIL import Image as PILImage
+
 from backend.app.config import PROJECT_ROOT, Settings, load_settings
 from backend.app.database import get_engine, get_session
 from backend.app.migrate import migrate as run_migrations
@@ -50,6 +72,11 @@ from backend.app.services.publishing_engine import featured_image
 from backend.app.services.slugify import slugify
 from backend.app.security.paths import UnsafePathError, safe_join
 from backend.app.security.sanitize import sanitize_html
+from backend.app.sitegen.newsroom import (
+    build_newsroom,
+    map_section,
+    verify_newsroom,
+)
 
 #: RSS feed size cap (spec section 20).
 FEED_MAX_ITEMS = 50
@@ -171,92 +198,6 @@ def _rfc2822(dt: datetime | None) -> str:
         dt = datetime.now(timezone.utc).replace(tzinfo=None)
     aware = dt if dt.tzinfo is not None else dt.replace(tzinfo=timezone.utc)
     return format_datetime(aware)
-
-
-# ---------------------------------------------------------------------------
-# CSS (single file, light theme, no external resources)
-# ---------------------------------------------------------------------------
-
-CSS = """/* USNews7 — light theme, single stylesheet, no external resources. */
-:root { --ink: #1a1a1a; --muted: #5a5a5a; --accent: #e04d1a; --line: #e3e3e3;
-  --bg: #ffffff; --soft: #f7f5f2; --card: #ffffff; }
-* { box-sizing: border-box; }
-body { margin: 0; background: var(--bg); color: var(--ink);
-  font-family: Georgia, 'Times New Roman', serif; line-height: 1.6; }
-a { color: var(--accent); text-decoration: none; }
-a:hover { text-decoration: underline; }
-header.site { border-bottom: 3px solid var(--accent); padding: 18px 20px 12px; }
-header.site .brand { font-size: 34px; font-weight: bold; letter-spacing: 0.5px; }
-header.site .brand a { color: var(--ink); }
-header.site nav { font-family: Arial, Helvetica, sans-serif; font-size: 14px; }
-header.site nav a { color: var(--muted); margin-right: 14px; }
-main { max-width: 760px; margin: 0 auto; padding: 20px; }
-footer.site { border-top: 1px solid var(--line); color: var(--muted);
-  font-family: Arial, Helvetica, sans-serif; font-size: 13px;
-  padding: 16px 20px; text-align: center; }
-h1 { font-size: 32px; line-height: 1.25; margin: 0 0 8px; }
-h2 { font-size: 22px; margin: 28px 0 10px; }
-.dek { font-size: 18px; color: var(--muted); margin: 0 0 14px; }
-.byline { font-family: Arial, Helvetica, sans-serif; font-size: 13px;
-  color: var(--muted); margin: 0 0 16px; }
-.byline strong { color: var(--ink); }
-figure { margin: 0 0 18px; }
-figure img { width: 100%; height: auto; display: block; }
-figcaption { font-family: Arial, Helvetica, sans-serif; font-size: 13px;
-  color: var(--muted); padding-top: 6px; }
-.attribution { background: var(--soft); border-left: 3px solid var(--accent);
-  padding: 10px 14px; font-family: Arial, Helvetica, sans-serif;
-  font-size: 14px; margin: 18px 0; }
-.notice { background: var(--soft); border: 1px solid var(--line);
-  padding: 12px 14px; font-family: Arial, Helvetica, sans-serif;
-  font-size: 14px; margin: 18px 0; }
-.notice strong { display: block; margin-bottom: 4px; }
-ul.news { list-style: none; padding: 0; margin: 0; }
-ul.news li { border-bottom: 1px solid var(--line); padding: 14px 0; }
-ul.news h3 { font-size: 20px; margin: 0 0 4px; line-height: 1.35; }
-ul.news h3 a { color: var(--ink); }
-ul.news h3 a:hover { color: var(--accent); }
-ul.news p { margin: 4px 0; color: var(--muted);
-  font-family: Arial, Helvetica, sans-serif; font-size: 14px; }
-.meta { font-family: Arial, Helvetica, sans-serif; font-size: 13px;
-  color: var(--muted); }
-.featured { border-bottom: 1px solid var(--line); padding-bottom: 18px;
-  margin-bottom: 8px; }
-.featured h2 { font-size: 28px; margin: 10px 0 6px; line-height: 1.3; }
-.featured h2 a { color: var(--ink); }
-.empty { background: var(--soft); border: 1px solid var(--line);
-  padding: 24px; text-align: center; color: var(--muted); }
-.tags { font-family: Arial, Helvetica, sans-serif; font-size: 13px;
-  margin: 18px 0; }
-.tags a { margin-right: 8px; }
-.related { border-top: 1px solid var(--line); margin-top: 24px; }
-"""
-
-# ---------------------------------------------------------------------------
-# Page shell
-# ---------------------------------------------------------------------------
-
-def _page(title: str, body: str, *, brand: str, site_url: str,
-          description: str | None = None, canonical: str | None = None,
-          extra_head: str = "") -> str:
-    """Full HTML page. All interpolated values must already be escaped
-    (or be trusted constants built by this module)."""
-    desc_tag = (f'\n<meta name="description" content="{esc(description)}">'
-                if description else "")
-    canon_tag = (f'\n<link rel="canonical" href="{esc(canonical)}">'
-                 if canonical else "")
-    return ("<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n"
-            "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n"
-            f"<title>{esc(title)}</title>{desc_tag}{canon_tag}\n"
-            "<link rel=\"stylesheet\" href=\"/styles.css\">\n"
-            f"{extra_head}</head>\n<body>\n"
-            f"<header class=\"site\"><div class=\"brand\">"
-            f"<a href=\"/\">{esc(brand)}</a></div>\n"
-            f"<nav><a href=\"/\">Latest</a></nav></header>\n"
-            f"<main>\n{body}\n</main>\n"
-            f"<footer class=\"site\">{esc(brand)} — independent news "
-            f"aggregation. Articles are attributed to their original "
-            f"publishers.</footer>\n</body>\n</html>\n")
 
 
 # ---------------------------------------------------------------------------
@@ -440,209 +381,59 @@ def _gate_or_raise(articles: list[dict], settings: Settings,
     raise SiteGateError("\n".join(lines))
 
 
-# ---------------------------------------------------------------------------
-# Rendering
-# ---------------------------------------------------------------------------
-
-def _json_ld(article: dict, site_url: str, brand: str,
-             image_url: str | None) -> str:
-    """NewsArticle JSON-LD. Author/dates come only from stored data —
-    never invented. ``<`` / ``>`` / ``&`` are unicode-escaped so the
-    JSON can never break out of its <script> block."""
-    date_published = _iso_dt(article["original_published_at"]
-                             or article["published_at"])
-    data: dict = {
-        "@context": "https://schema.org",
-        "@type": "NewsArticle",
-        "headline": clean_text(article["title"]),
-        "mainEntityOfPage": _article_page_url(site_url, article["slug"]),
-        "publisher": {"@type": "Organization", "name": brand,
-                      "url": site_url},
-    }
-    description = (article["seo_description"]
-                   or excerpt_of(article["summary"] or article["body_text"]))
-    if description:
-        data["description"] = description
-    if image_url:
-        data["image"] = image_url
-    if date_published:
-        data["datePublished"] = date_published
-    if article["modified_at"]:
-        data["dateModified"] = _iso_dt(article["modified_at"])
-    if article["author"]:
-        data["author"] = {"@type": "Person", "name": article["author"]}
-    dumped = json.dumps(data, ensure_ascii=False)
-    safe = (dumped.replace("<", "\\u003c").replace(">", "\\u003e")
-            .replace("&", "\\u0026"))
-    return (f"<script type=\"application/ld+json\">\n{safe}\n</script>")
+def _render_redirect(*, target: str, title: str, note: str) -> str:
+    """Tiny static redirect page for a retired URL (an old
+    ``/article/<slug>/`` or ``/category/<slug>/``) sending the
+    reader to the matching SPA route. Meta refresh + canonical +
+    a visible link — no JavaScript, no stylesheet — so it works
+    even when nothing else loads. All values are escaped; the
+    target is a site-relative route built by this module."""
+    return ("<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n"
+            "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n"
+            f"<title>{esc(title)}</title>\n"
+            f"<link rel=\"canonical\" href=\"{esc(target)}\">\n"
+            f"<meta http-equiv=\"refresh\" content=\"0; url={esc(target)}\">\n"
+            "</head>\n<body>\n"
+            f"<p>{esc(note)} <a href=\"{esc(target)}\">Continue</a>.</p>\n"
+            "</body>\n</html>\n")
 
 
-def _image_html(article: dict, out_dir: Path, copied: dict) -> tuple[str, str | None]:
-    """Featured-image <figure> + absolute image URL for JSON-LD.
-    ``copied`` maps local_path -> dist-relative path of the copied
-    file (populated by the caller). Returns ("", None) when the
-    article has no usable featured image."""
-    image = article["image"]
-    if image is None:
-        return "", None
-    dist_rel = copied.get(image["local_path"])
-    if dist_rel is None:
-        return "", None
-    caption = image["credits"] or article["source_name"]
-    # Empty alt: the figcaption below carries the caption, so the
-    # headline is not repeated for screen readers / text extraction.
-    figure = (f"<figure><img src=\"/{esc(dist_rel)}\" alt=\"\">"
-              f"<figcaption>{esc(caption)}</figcaption></figure>")
-    return figure, f"/{dist_rel}"
-
-
-def _render_article(article: dict, *, site_url: str, brand: str,
-                    out_dir: Path, copied: dict) -> str:
-    """One article page (spec section 19)."""
-    figure, image_url = _image_html(article, out_dir, copied)
-    canonical = _article_page_url(site_url, article["slug"])
-    title = article["title"]
-    body_parts: list[str] = [f"<h1>{esc(title)}</h1>"]
-    if article["mode"] == "A" and article["summary"]:
-        body_parts.append(f"<p class=\"dek\">{esc(article['summary'])}</p>")
-    byline: list[str] = []
-    if article["author"]:
-        byline.append(f"By <strong>{esc(article['author'])}</strong>")
-    original_date = _fmt_date(article["original_published_at"])
-    if original_date:
-        byline.append(f"Originally published {esc(original_date)}")
-    elif article["published_at"]:
-        byline.append(f"Published {esc(_fmt_date(article['published_at']))}")
-    if article["modified_at"]:
-        byline.append(f"Updated {esc(_fmt_date(article['modified_at']))}")
-    byline.append(f"Category: {esc(article['category'])}")
-    if byline:
-        body_parts.append(f"<p class=\"byline\">{' · '.join(byline)}</p>")
-    if figure:
-        body_parts.append(figure)
-    body_parts.append(
-        "<div class=\"attribution\">Originally published by "
-        f"<strong>{esc(article['source_name'])}</strong>. "
-        f"<a href=\"{esc(article['original_url'])}\">Read the original</a>"
-        "</div>")
-    if article["mode"] == "A":
-        body_parts.append(paragraphs_html(article["body_text"]))
-    elif article["mode"] == "B":
-        body_parts.append("<div class=\"notice\"><strong>Excerpt</strong>")
-        # Phase 11: the excerpt is feed-origin HTML — render it
-        # through the sanitizer, not as escaped plain text.
-        body_parts.append(rich_paragraphs_html(article["summary"]))
-        body_parts.append(
-            "<p>This is a short excerpt only. "
-            f"Read the full story at <a href=\"{esc(article['original_url'])}\">"
-            f"{esc(article['source_name'])}</a>.</p></div>")
-    else:  # Mode C — independent summary, clearly labelled.
-        body_parts.append(
-            "<div class=\"notice\"><strong>Independent summary</strong>"
-            "<p>This summary was written independently by "
-            f"{esc(brand)} from the facts of the story. It is not the "
-            "publisher's text.</p></div>")
-        # Phase 11: the summary is rendered through the sanitizer
-        # (same rule as the Mode B excerpt above).
-        body_parts.append(rich_paragraphs_html(article["independent_summary"]))
-        body_parts.append(
-            "<p>See the original reporting at "
-            f"<a href=\"{esc(article['original_url'])}\">"
-            f"{esc(article['source_name'])}</a>.</p>")
-    if article["tags"]:
-        tag_links = " ".join(f"#{esc(t['slug'])}" for t in article["tags"])
-        body_parts.append(f"<p class=\"tags\">Tags: {tag_links}</p>")
-    if article["related"]:
-        items = "".join(
-            f"<li><a href=\"{esc(r['url'])}\">{esc(r['title'])}</a></li>"
-            for r in article["related"])
-        body_parts.append(
-            f"<div class=\"related\"><h2>Related coverage</h2><ul>{items}</ul></div>")
-    description = (article["seo_description"]
-                   or excerpt_of(article["summary"] or article["body_text"]))
-    return _page(article["seo_title"] or title, "\n".join(body_parts),
-                 brand=brand, site_url=site_url,
-                 description=description, canonical=canonical,
-                 extra_head=_json_ld(article, site_url, brand,
-                                     (f"{site_url.rstrip('/')}{image_url}"
-                                      if image_url else None)))
-
-
-def _render_list_items(articles: list[dict], site_url: str) -> str:
-    items = []
-    for article in articles:
-        date = _fmt_date(article["original_published_at"]
-                         or article["published_at"])
-        desc = excerpt_of(article["summary"] or article["body_text"])
-        items.append(
-            f"<li><h3><a href=\"/article/{esc(article['slug'])}/\">{esc(article['title'])}</a></h3>"
-            f"<p class=\"meta\">{esc(article['source_name'])}"
-            + (f" · {esc(date)}" if date else "")
-            + f" · {esc(article['mode'])}"
-            + (f"</p><p>{esc(desc)}</p>" if desc else "</p>")
-            + "</li>")
-    return "<ul class=\"news\">\n" + "\n".join(items) + "\n</ul>"
-
-
-def _render_homepage(articles: list[dict], *, site_url: str,
-                     brand: str, out_dir: Path, copied: dict) -> str:
-    if not articles:
-        body = ("<h1>Latest news</h1>\n"
-                "<div class=\"empty\"><p>No articles published yet.</p>"
-                "<p>New stories will appear here as soon as they are "
-                "collected, checked and published.</p></div>")
-        return _page(f"Latest news — {brand}", body,
-                     brand=brand, site_url=site_url, canonical=site_url + "/")
-    featured = None
-    rest = list(articles)
-    for article in articles:
-        if article["mode"] == "A" and article["image"] is not None:
-            featured = article
-            rest = [a for a in articles if a["id"] != article["id"]]
-            break
-    parts = ["<h1>Latest news</h1>"]
-    if featured is not None:
-        figure, _ = _image_html(featured, out_dir, copied)
-        desc = excerpt_of(featured["summary"] or featured["body_text"])
-        parts.append("<section class=\"featured\">")
-        if figure:
-            parts.append(figure)
-        parts.append(
-            f"<h2><a href=\"/article/{esc(featured['slug'])}/\">{esc(featured['title'])}</a></h2>")
-        if desc:
-            parts.append(f"<p>{esc(desc)}</p>")
-        parts.append(
-            f"<p class=\"meta\">{esc(featured['source_name'])}"
-            f" · {esc(_fmt_date(featured['original_published_at'] or featured['published_at']) or '')}</p>")
-        parts.append("</section>")
-    parts.append(_render_list_items(rest, site_url))
-    return _page(f"Latest news — {brand}", "\n".join(parts),
-                 brand=brand, site_url=site_url, canonical=site_url + "/")
-
-
-def _render_category(name: str, articles: list[dict], *, site_url: str,
-                     brand: str) -> str:
-    slug = slugify(name)
-    body = (f"<h1>{esc(name.title())}</h1>\n"
-            f"<p class=\"meta\">{len(articles)} article(s)</p>\n"
-            + _render_list_items(articles, site_url))
-    return _page(f"{name.title()} — {brand}", body,
-                 brand=brand, site_url=site_url,
-                 canonical=f"{site_url.rstrip('/')}/category/{slug}/")
+#: The red 7 tile (same mark as the SPA favicon), inlined into the
+#: 404 page so the page needs no external asset.
+_SEVEN_SVG = ("<svg width=\"64\" height=\"64\" viewBox=\"0 0 40 40\" "
+              "role=\"img\" aria-label=\"USNews7\">"
+              "<rect width=\"40\" height=\"40\" rx=\"11\" fill=\"#E0182D\"/>"
+              "<path d=\"M9.5 9.2H30.8V14.1L20.6 31.2H14.3L24.3 14.6H9.5Z\" "
+              "fill=\"#fff\"/>"
+              "<rect x=\"17\" y=\"19.6\" width=\"15\" height=\"1.7\" fill=\"#E0182D\"/>"
+              "<rect x=\"17\" y=\"24.2\" width=\"15\" height=\"1.7\" fill=\"#E0182D\"/>"
+              "<polygon points=\"12.40,21.50 13.31,23.95 15.92,24.06 "
+              "13.87,25.68 14.57,28.19 12.40,26.75 10.23,28.19 10.93,25.68 "
+              "8.88,24.06 11.49,23.95\" fill=\"#fff\"/></svg>")
 
 
 def _render_not_found(*, site_url: str, brand: str) -> str:
     """The 404 page (``dist/404.html``): an article (or any page)
-    that does not exist, in the site's existing style. Cloudflare
-    Pages serves this file for unknown paths; it is never linked
-    from the site itself."""
-    body = ("<h1>Page not found</h1>\n"
-            "<div class=\"empty\"><p>The article you were looking for "
-            "does not exist or has been removed.</p>"
-            "<p><a href=\"/\">Read the latest news</a> instead, or "
-            "check the address and try again.</p></div>")
-    return _page(f"Page not found — {brand}", body,
-                 brand=brand, site_url=site_url)
+    that does not exist. Self-contained — inline styles and the
+    inlined 7 mark only, no stylesheet dependency — so it renders
+    correctly even though the old ``styles.css`` is gone.
+    Cloudflare Pages serves this file for unknown paths; it is
+    never linked from the site itself."""
+    return ("<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n"
+            "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n"
+            f"<title>Page not found — {esc(brand)}</title>\n"
+            "</head>\n<body style=\"margin:0;background:#ffffff;color:#1a1a1a;"
+            "font-family:Georgia,'Times New Roman',serif;line-height:1.6;\">\n"
+            "<main style=\"max-width:640px;margin:0 auto;padding:64px 20px;"
+            "text-align:center;\">\n"
+            f"{_SEVEN_SVG}\n"
+            "<h1 style=\"font-size:32px;line-height:1.25;margin:24px 0 8px;\">"
+            "Page not found</h1>\n"
+            "<p style=\"color:#5a5a5a;\">The article you were looking for "
+            "does not exist or has been removed.</p>\n"
+            "<p><a href=\"/\" style=\"color:#e04d1a;\">Read the latest "
+            "news</a> instead, or check the address and try again.</p>\n"
+            "</main>\n</body>\n</html>\n")
 
 
 # ---------------------------------------------------------------------------
@@ -709,8 +500,12 @@ def build_site(db_path: str | Path, out_dir: str | Path,
     finally:
         engine.dispose()
 
-    # Copy the stored hero images actually used (deterministic order).
+    # Copy the stored hero images actually used (deterministic order),
+    # plus each hero's thumbnail sibling when one exists on disk.
+    # ``thumb_widths`` records each copied thumbnail's MEASURED width
+    # (never guessed) for the newsroom JSON's srcset descriptors.
     copied: dict[str, str] = {}
+    thumb_widths: dict[str, int] = {}
     images_out = out_dir / "images"
     for article in articles:
         image = article["image"]
@@ -733,6 +528,23 @@ def build_site(db_path: str | Path, out_dir: str | Path,
         dest.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(src_path, dest)
         copied[image["local_path"]] = f"images/{src_path.name}"
+        thumb_src = src_path.with_name(
+            src_path.stem + "-thumb" + src_path.suffix)
+        if thumb_src.is_file():
+            thumb_dest = images_out / thumb_src.name
+            shutil.copyfile(thumb_src, thumb_dest)
+            thumb_local = str(Path(image["local_path"]).with_name(
+                Path(image["local_path"]).stem + "-thumb"
+                + Path(image["local_path"]).suffix))
+            copied[thumb_local] = f"images/{thumb_src.name}"
+            try:
+                with PILImage.open(thumb_src) as thumb_im:
+                    thumb_widths[thumb_local] = thumb_im.width
+            except Exception:
+                # A thumbnail that cannot be measured is not served
+                # as a srcset variant (the full image still is).
+                copied.pop(thumb_local, None)
+                thumb_dest.unlink(missing_ok=True)
 
     # Deploy-time gate (owner order 2026-11-29): a published article
     # without a full body or a stored HD image fails the build
@@ -742,34 +554,57 @@ def build_site(db_path: str | Path, out_dir: str | Path,
     # collect cycle's sitegen step (recorded as a failed step).
     _gate_or_raise(articles, settings, copied)
 
-    # Re-resolve the homepage featured pick after any image drop.
-    _write(out_dir / "styles.css", CSS)
-    _write(out_dir / "index.html",
-           _render_homepage(articles, site_url=site_url, brand=brand,
-                            out_dir=out_dir, copied=copied))
-    pages = 1  # homepage
+    # Newsroom JSON — the React frontend's data file (Phase 15).
+    # Same bar as the gate above, checked against the GENERATED
+    # file itself: every published article must appear as a story
+    # with a full body and a stored HD image, and nothing fictional
+    # or invented may be in it. A failure here also fails the build
+    # before anything is written.
+    newsroom = build_newsroom(articles, copied, thumb_widths=thumb_widths)
+    newsroom_offenders = verify_newsroom(newsroom, articles, settings, copied)
+    if newsroom_offenders:
+        lines = ["NEWSROOM GATE FAILED: the generated newsroom.json "
+                 "does not cover every published article with a full "
+                 "body and a stored HD image:"]
+        for offender in newsroom_offenders:
+            lines.append(f" - {offender['slug']}: "
+                         + "; ".join(offender["missing"]))
+        lines.append("Refusing to build: the frontend data file must "
+                     "never ship an excerpt-only, imageless or "
+                     "invented story.")
+        raise SiteGateError("\n".join(lines))
+    _write(out_dir / "data" / "newsroom.json",
+           json.dumps(newsroom, ensure_ascii=False, indent=2) + "\n")
+
+    # Redirect pages for the old static URLs (Phase 15). The SPA
+    # serves every story at /#story-<slug>; the old
+    # /article/<slug>/ URLs keep working by redirecting there, and
+    # the old /category/<slug>/ URLs redirect to the matching SPA
+    # section (politics -> U.S., the majority of its sources).
+    pages = 0
     for article in articles:
         _write(out_dir / "article" / article["slug"] / "index.html",
-               _render_article(article, site_url=site_url, brand=brand,
-                               out_dir=out_dir, copied=copied))
+               _render_redirect(
+                   target=f"/#story-{article['slug']}",
+                   title=f"{article['title']} — {brand}",
+                   note="This story has moved."))
+        pages += 1
+    categories = sorted({article["category"] for article in articles})
+    for name in categories:
+        _write(out_dir / "category" / slugify(name) / "index.html",
+               _render_redirect(
+                   target=f"/#{map_section(name, '')}",
+                   title=f"{name.title()} — {brand}",
+                   note="This section has moved."))
         pages += 1
 
-    categories: dict[str, list[dict]] = {}
-    for article in articles:
-        categories.setdefault(article["category"], []).append(article)
-    for name in sorted(categories, key=slugify):
-        slug = slugify(name)
-        _write(out_dir / "category" / slug / "index.html",
-               _render_category(name, categories[name],
-                                site_url=site_url, brand=brand))
-        pages += 1
-
-    # sitemap.xml — homepage + categories + articles.
+    # sitemap.xml — homepage + articles. Article URLs are the
+    # redirect pages above (real URLs that resolve); SPA fragment
+    # routes (/#story-<slug>) are not sitemap entries — fragments
+    # are not separate URLs for crawlers. Category URLs are gone:
+    # the sections live inside the SPA.
     sitemap_urls: list[tuple[str, str | None]] = [
         (site_url + "/", None)]
-    for name in sorted(categories, key=slugify):
-        sitemap_urls.append(
-            (f"{site_url}/category/{slugify(name)}/", None))
     for article in articles:
         lastmod = _iso_date(article["published_at"]
                             or article["original_published_at"]
@@ -812,9 +647,9 @@ def build_site(db_path: str | Path, out_dir: str | Path,
            "User-agent: *\nAllow: /\n"
            f"Sitemap: {site_url}/sitemap.xml\n")
 
-    # 404.html — a real "article not found" page in the site's
-    # style, written on every build. Cloudflare Pages serves
-    # dist/404.html for unknown paths once the dashboard-side
+    # 404.html — a real "page not found" page, self-contained
+    # (inline styles only), written on every build. Cloudflare Pages
+    # serves dist/404.html for unknown paths once the dashboard-side
     # homepage fallback is removed; until then this file is the
     # correct page waiting for that fix (see the soft-404 note in
     # the deploy workflow header).
@@ -846,6 +681,7 @@ def build_site(db_path: str | Path, out_dir: str | Path,
     return {"articles": len(articles),
             "pages": pages,
             "categories": sorted(categories, key=slugify),
+            "newsroom_stories": len(newsroom["stories"]),
             "sitemap_entries": len(sitemap_urls),
             "feed_items": len(feed_items),
             "images_copied": len(copied),
@@ -861,7 +697,8 @@ def main(argv: list[str] | None = None) -> int:
     article lacks a full body or a stored HD image — the error names
     every offender); prints the build stats as JSON."""
     parser = argparse.ArgumentParser(
-        description="Generate the USNews7 static site (Phase 8).")
+        description="Generate the USNews7 static site data + redirects "
+                    "(Phase 8; React frontend in Phase 15).")
     parser.add_argument("--db", type=Path, default=None,
                         help="SQLite DB path (default: ANE_DB_PATH / data/ane.db)")
     parser.add_argument("--out", type=Path, default=None,

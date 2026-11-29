@@ -43,7 +43,6 @@ from __future__ import annotations
 
 import json
 import os
-import re
 from dataclasses import replace
 from datetime import datetime, timezone
 from pathlib import Path
@@ -448,29 +447,52 @@ def _run_e2e(tmp_path, slug, target_url, mode):
               f"{eligible}; status in {pub.PUBLISHABLE_STATUSES}, "
               f"headline + attribution present, no published duplicate")
 
-    # -- Step 10: publish to the website (generate the page) -------------
+    # -- Step 10: publish to the website ---------------------------------
+    # Phase 15: the site's frontend is the React app; sitegen writes
+    # data/newsroom.json + a redirect page per published article (no
+    # full HTML article page anymore). Mode B is refused outright by
+    # the publish gate (excerpt-only can never publish), so for Mode B
+    # the honest outcome is: refused, nothing on the site.
     summary_pub = pr_mod.publish_ready(db_path, out_dir, limit=20,
                                        site_url=SITE_URL, settings=settings)
-    assert summary_pub["published"] == 1, summary_pub
-    assert summary_pub["failed"] == 0, summary_pub
-    pub_result = summary_pub["results"][0]
-    assert pub_result["status"] == "published", pub_result
-    published_url = pub_result["url"]
-    published_slug = pub_result["slug"]
     stats = build_site(db_path, out_dir, site_url=SITE_URL,
                        brand="USNews7", settings=settings)
-    assert stats["articles"] == 1, stats
-    page_path = out_dir / "article" / published_slug / "index.html"
-    assert page_path.is_file(), f"no page at {page_path}"
-    steps.log(10, "publish to the website (generate the page)",
-              f"publish_ready published 1 ({published_url}); sitegen: "
-              f"{stats['articles']} article, {stats['pages']} pages, "
-              f"{stats['images_copied']} image(s) copied -> {page_path}")
-
-    # -- Step 11: verify the generated article page ----------------------
-    html = page_path.read_text(encoding="utf-8")
-    assert article_title in html, "headline missing from page"
     if mode == "A":
+        assert summary_pub["published"] == 1, summary_pub
+        assert summary_pub["failed"] == 0, summary_pub
+        pub_result = summary_pub["results"][0]
+        assert pub_result["status"] == "published", pub_result
+        published_url = pub_result["url"]
+        published_slug = pub_result["slug"]
+        assert stats["articles"] == 1, stats
+        page_path = out_dir / "article" / published_slug / "index.html"
+        assert page_path.is_file(), f"no redirect page at {page_path}"
+        steps.log(10, "publish to the website (generate the page)",
+                  f"publish_ready published 1 ({published_url}); sitegen: "
+                  f"{stats['articles']} article, {stats['pages']} pages, "
+                  f"{stats['images_copied']} image(s) copied -> {page_path}")
+    else:
+        assert summary_pub["published"] == 0, summary_pub
+        assert summary_pub["refused"] == 1, summary_pub
+        published_url = None
+        published_slug = article_slug
+        assert stats["articles"] == 0, stats
+        page_path = out_dir / "article" / published_slug / "index.html"
+        assert not page_path.exists(), (
+            "Mode B must not get a redirect page")
+        steps.log(10, "publish to the website (refused, as it must be)",
+                  "publish_ready refused the excerpt-only article "
+                  "(mode_b_excerpt_only_not_publishable); sitegen built "
+                  "0 articles, no page, no newsroom story")
+
+    # -- Step 11: verify the generated newsroom story --------------------
+    newsroom = json.loads(
+        (out_dir / "data" / "newsroom.json").read_text(encoding="utf-8"))
+    if mode == "A":
+        assert len(newsroom["stories"]) == 1
+        story = newsroom["stories"][0]
+        assert story["title"] == article_title, "headline missing"
+        assert story["id"] == published_slug
         engine = get_engine(settings, db_path=db_path)
         try:
             with get_session(engine) as session:
@@ -478,15 +500,19 @@ def _run_e2e(tmp_path, slug, target_url, mode):
         finally:
             engine.dispose()
         first_sentence = " ".join(body.split())[:120]
-        assert first_sentence[:60] in html, "body text missing from page"
-        page_evidence = (f"headline + body present "
-                         f"(first 60 chars of body found)")
+        story_text = " ".join(b for b in story["body"]
+                              if isinstance(b, str))
+        assert first_sentence[:60] in story_text, "body missing from story"
+        redirect = page_path.read_text(encoding="utf-8")
+        assert f"url=/#story-{published_slug}" in redirect
+        page_evidence = (f"headline + body present in newsroom.json "
+                         f"(first 60 chars of body found); redirect page "
+                         f"points at /#story-{published_slug}")
     else:
-        assert "Excerpt" in html, "Mode B excerpt notice missing"
-        assert "Read the full story at" in html
-        # A distinctive body-only phrase must NOT appear on the page:
-        # re-extract live (no Jina) and take a mid-body slice that is
-        # not part of the stored excerpt.
+        assert newsroom["stories"] == [], "Mode B must have no story"
+        # A distinctive body-only phrase must NOT appear anywhere on
+        # the site: re-extract live (no Jina) and take a mid-body
+        # slice that is not part of the stored excerpt.
         live = extract_url(target_url, allow_jina=False)
         live_text = " ".join((live.get("text") or "").split())
         engine = get_engine(settings, db_path=db_path)
@@ -496,26 +522,24 @@ def _run_e2e(tmp_path, slug, target_url, mode):
         finally:
             engine.dispose()
         assert live_text, "live re-extraction returned no text"
+        dumped = json.dumps(newsroom)
         body_only = None
         for start in range(300, len(live_text) - 80, 200):
             cand = live_text[start:start + 80]
-            if cand not in excerpt and cand not in html:
+            if cand not in excerpt and cand not in dumped:
                 body_only = cand
                 break
         assert body_only is not None, (
             "could not find a body-only phrase to check")
-        assert body_only not in html
-        page_evidence = (f"excerpt + publisher-link notice present; "
-                         f"body-only phrase {body_only[:50]!r} absent")
-    assert f"/article/{published_slug}/" in html, "canonical link missing"
-    assert "sitemap.xml" not in html  # page is the article, not the index
-    steps.log(11, "verify the generated article page", page_evidence)
+        assert body_only not in dumped
+        page_evidence = (f"no story in newsroom.json; body-only phrase "
+                         f"{body_only[:50]!r} absent from the whole site")
+    steps.log(11, "verify the generated newsroom story", page_evidence)
 
     # -- Step 12: verify its image ----------------------------------------
     if mode == "A":
-        match = re.search(r'<img src="(/[^"]+)"', html)
-        assert match, "no <img> on the Mode A page"
-        img_src = match.group(1)
+        img_src = newsroom["stories"][0]["image"]
+        assert img_src and img_src.startswith("/images/"), img_src
         img_file = out_dir / img_src.lstrip("/")
         assert img_file.is_file(), f"image file missing: {img_file}"
         with PILImage.open(img_file) as im:
@@ -523,22 +547,31 @@ def _run_e2e(tmp_path, slug, target_url, mode):
             width, height = im.size
         assert width >= 200, (width, height)
         steps.log(12, "verify its image",
-                  f"page <img src={img_src}> exists in dist, "
+                  f"newsroom image {img_src} exists in dist, "
                   f"Pillow-verified {width}x{height}")
     else:
-        assert "<img" not in html, "Mode B page must not republish an image"
+        images_dir = out_dir / "images"
+        assert not images_dir.exists() or not any(images_dir.iterdir()), (
+            "Mode B must not republish an image")
         steps.log(12, "verify its image",
-                  "no <img> on the page (correct: Mode B image is "
-                  "measured only, never republished)")
+                  "no image in dist (correct: Mode B image is measured "
+                  "only, never republished)")
 
     # -- Step 13: verify source attribution --------------------------------
-    assert source_info["name"] in html, "source name missing from page"
-    assert target_url in html or target_canonical in html, (
-        "original URL missing from page")
-    assert "Read the original" in html
-    steps.log(13, "verify source attribution",
-              f"page names {source_info['name']!r} and links the "
-              f"original at {target_url}")
+    if mode == "A":
+        story = newsroom["stories"][0]
+        assert story["origin"]["source"] == source_info["name"], (
+            "source name missing from story origin")
+        assert story["origin"]["url"] in (target_url, target_canonical), (
+            "original URL missing from story origin")
+        assert newsroom["authors"], "no author (original publisher) entry"
+        steps.log(13, "verify source attribution",
+                  f"story origin names {source_info['name']!r} and links "
+                  f"the original at {target_url}")
+    else:
+        steps.log(13, "verify source attribution",
+                  "nothing on the site to attribute (correct: the "
+                  "excerpt-only article never published)")
 
     # -- Step 14: verify the database record ------------------------------
     # Re-open with a FRESH engine (also proves the record survived a
@@ -547,16 +580,26 @@ def _run_e2e(tmp_path, slug, target_url, mode):
     try:
         with get_session(fresh_engine) as session:
             article = session.get(Article, article_id)
-            assert article.processing_status == "published"
-            assert article.published_url == published_url
-            assert article.original_published_at is not None, (
-                "original publication date must be preserved")
             assert article.slug == published_slug
+            if mode == "A":
+                assert article.processing_status == "published"
+                assert article.published_url == published_url
+                assert article.original_published_at is not None, (
+                    "original publication date must be preserved")
+            else:
+                # Mode B is refused: the record stays extracted and
+                # unpublished, and the excerpt never reaches the site.
+                assert article.processing_status == "extracted"
+                assert article.published_url is None
     finally:
         fresh_engine.dispose()
-    steps.log(14, "verify the database record",
-              f"article {article_id} published, "
-              f"published_url={published_url}, original_published_at kept")
+    if mode == "A":
+        steps.log(14, "verify the database record",
+                  f"article {article_id} published, "
+                  f"published_url={published_url}, original_published_at kept")
+    else:
+        steps.log(14, "verify the database record",
+                  f"article {article_id} stays extracted, unpublished")
 
     # -- Step 15: verify the publication log ------------------------------
     engine = get_engine(settings, db_path=db_path)
@@ -565,14 +608,24 @@ def _run_e2e(tmp_path, slug, target_url, mode):
             logs = session.query(PublicationLog).filter(
                 PublicationLog.article_id == article_id,
                 PublicationLog.action == "published").all()
-            assert len(logs) == 1, f"expected 1 publish log, got {len(logs)}"
-            assert logs[0].destination == published_url
-            log_id = logs[0].id
+            if mode == "A":
+                assert len(logs) == 1, (
+                    f"expected 1 publish log, got {len(logs)}")
+                assert logs[0].destination == published_url
+                log_id = logs[0].id
+            else:
+                assert logs == [], (
+                    "Mode B must have no 'published' log entry")
+                log_id = None
     finally:
         engine.dispose()
-    steps.log(15, "verify the publication log",
-              f"publication_logs id={log_id} action=published "
-              f"destination={published_url}")
+    if mode == "A":
+        steps.log(15, "verify the publication log",
+                  f"publication_logs id={log_id} action=published "
+                  f"destination={published_url}")
+    else:
+        steps.log(15, "verify the publication log",
+                  "no 'published' log entry (correct: never published)")
     assert all(e["ok"] for e in steps.entries)
     result.update({
         "headline": article_title,

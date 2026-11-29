@@ -9,7 +9,6 @@ counts read back from that copy.
 """
 
 import json
-import re
 import shutil
 import subprocess
 import sys
@@ -44,11 +43,10 @@ from backend.app.services.slugify import MAX_SLUG_LENGTH, slugify, unique_slug
 from backend.app.services.source_manager import add_source
 from backend.app.sitegen.build import (
     SiteGateError,
-    _load_published,
-    _render_article,
     build_site,
     verify_published_articles,
 )
+from backend.app.sitegen.newsroom import verify_newsroom
 from backend.app.workers import publish_ready as pr_mod
 
 SETTINGS = load_settings(env={})
@@ -585,54 +583,74 @@ def _read(out_dir, rel):
     return (out_dir / rel).read_text(encoding="utf-8")
 
 
-def test_t8_14_homepage_newest_first_and_featured(tmp_path):
+def test_t8_14_newsroom_newest_first_and_redirect_pages(tmp_path):
     db_path = _migrated_db(tmp_path)
     stats, out_dir, mode_a, second = _publish_two(db_path, tmp_path)
     assert stats["articles"] == 2
-    home = _read(out_dir, "index.html")
-    # Newest first: the markets story (29 Nov) is the feature (Mode A
-    # with image); the climate story (28 Nov) is listed once.
-    assert "Government announces new climate plan" in home
-    assert "Markets rally after rate decision" in home
-    assert 'class="featured"' in home
-    assert "hero5678.jpg" in home
-    # Featured article appears once as the feature; the list holds
-    # the other article (no duplicate listing of the featured one).
-    assert home.count("Markets rally after rate decision") == 1
-    assert home.count("Government announces new climate plan") == 1
+    assert stats["newsroom_stories"] == 2
+    newsroom = json.loads(_read(out_dir, "data/newsroom.json"))
+    # Newest first: the markets story (29 Nov) leads; the climate
+    # story (28 Nov) follows once.
+    assert [s["id"] for s in newsroom["stories"]] == [
+        "markets-rally-after-rate-decision",
+        "government-announces-new-climate-plan"]
+    lead = newsroom["stories"][0]
+    assert lead["image"] == "/images/hero5678.jpg"
+    assert lead["imageWidth"] == 1200
+    assert lead["imageThumb"] is None  # fixture has no thumbnail file
+    # Every published article has a redirect page to its SPA route.
+    for slug in ("government-announces-new-climate-plan",
+                 "markets-rally-after-rate-decision"):
+        page = _read(out_dir, f"article/{slug}/index.html")
+        assert f"url=/#story-{slug}" in page
+    # No homepage or stylesheet from sitegen: the SPA build provides
+    # them (deploy workflow merges frontend/dist/ into dist/).
+    assert not (out_dir / "index.html").is_file()
+    assert not (out_dir / "styles.css").is_file()
 
 
-def test_t8_15_article_page_attribution_link_and_json_ld(tmp_path):
+def test_t8_15_newsroom_attribution_origin_and_redirect(tmp_path):
     db_path = _migrated_db(tmp_path)
     _, out_dir, mode_a, second = _publish_two(db_path, tmp_path)
+    newsroom = json.loads(_read(out_dir, "data/newsroom.json"))
+    story = next(s for s in newsroom["stories"]
+                 if s["id"] == "government-announces-new-climate-plan")
+    assert story["title"] == "Government announces new climate plan"
+    # Attribution is the real original publisher, not the feed byline.
+    assert story["origin"]["source"] == "Source gov"
+    assert story["origin"]["url"] == "https://example.com/gov/climate"
+    assert story["origin"]["mode"] == "A"
+    assert newsroom["authors"]["source-gov"]["name"] == "Source gov"
+    assert newsroom["authors"]["source-gov"]["role"] == "Original publisher"
+    assert "Jane Reporter" not in json.dumps(newsroom)
+    assert story["published"] == "2026-11-28T09:00:00Z"
+    assert story["image"] == "/images/hero1234.jpg"
+    assert story["imageCredit"] == "Government Photo Service"
+    assert story["dek"] == "A short dek for the story."
+    assert "First paragraph of the climate story." in story["body"]
+    assert story["summary"]  # key points drawn from the real text
+    # The old article URL redirects to the SPA story route.
     page = _read(out_dir, "article/government-announces-new-climate-plan/index.html")
-    assert "Government announces new climate plan" in page
-    assert "Source gov" in page  # publisher attribution
-    assert "https://example.com/gov/climate" in page  # original link
-    assert "Jane Reporter" in page  # author, stored not invented
-    assert "28 November 2026" in page  # original publication date
-    assert "Government Photo Service" in page  # image credit
-    assert "First paragraph of the climate story." in page
-    match = re.search(
-        r'<script type="application/ld\+json">\s*(.*?)\s*</script>',
-        page, re.DOTALL)
-    assert match is not None
-    ld = json.loads(match.group(1))
-    assert ld["@type"] == "NewsArticle"
-    assert ld["headline"] == "Government announces new climate plan"
-    assert ld["author"]["name"] == "Jane Reporter"
-    assert ld["datePublished"].startswith("2026-11-28")
-    assert ld["publisher"]["name"] == "USNews7"
+    assert "url=/#story-government-announces-new-climate-plan" in page
+    assert 'href="/#story-government-announces-new-climate-plan"' in page
 
 
-def test_t8_16_mode_b_page_excerpt_and_link_no_full_body(tmp_path):
-    # The Mode B excerpt branch still renders correctly — but
-    # publish_article now REFUSES Mode B articles and build_site
-    # now REFUSES a site containing a published Mode B article
-    # (deploy-time gate, T8.30), so the legacy published row is
-    # inserted directly (the live DB still holds 24 such rows) and
-    # the render is exercised directly via _render_article, not via
-    # a full build.
+def test_t8_16_mode_b_has_no_newsroom_story(tmp_path):
+    # Mode B is excerpt-only: it has no full body, so it must never
+    # appear in newsroom.json. The newsroom gate flags it when the
+    # story is missing...
+    offenders = verify_newsroom(
+        {"authors": {}, "stories": [], "live": [], "liveQueued": [],
+         "ticker": []},
+        [{"slug": "excerpt-only-story", "mode": "B"}],
+        SETTINGS, {})
+    assert len(offenders) == 1
+    assert offenders[0]["slug"] == "excerpt-only-story"
+    assert any("not in newsroom.json" in m
+               for m in offenders[0]["missing"])
+    # ...and a real build containing a legacy published Mode B row
+    # (the live DB still holds 24 such rows) fails before writing
+    # any newsroom data. The build failure itself is pinned by T8.30.
     db_path = _migrated_db(tmp_path)
     with _session(db_path) as session:
         source = _make_source(session, "bbc", category="world")
@@ -644,35 +662,27 @@ def test_t8_16_mode_b_page_excerpt_and_link_no_full_body(tmp_path):
         mode_b.published_url = (f"{SITE_URL}/article/"
                                 "markets-rally-after-rate-decision/")
         session.flush()
-    engine = get_engine(SETTINGS, db_path=db_path)
-    try:
-        with get_session(engine) as session:
-            # The stored body is None for Mode B, so no body text can leak.
-            assert session.get(Article, mode_b.id).body_text is None
-            articles = _load_published(session, SETTINGS)
-            assert len(articles) == 1
-            page = _render_article(articles[0], site_url=SITE_URL,
-                                   brand="USNews7",
-                                   out_dir=tmp_path / "dist", copied={})
-    finally:
-        engine.dispose()
-    assert "Stocks rose sharply after the central bank held rates." in page
-    assert "Read the full story at" in page
-    assert "Source bbc" in page
-    assert "https://example.com/bbc/markets" in page
+    out_dir = tmp_path / "dist"
+    with pytest.raises(SiteGateError):
+        build_site(db_path, out_dir, site_url=SITE_URL, brand="USNews7",
+                   settings=SETTINGS)
+    assert not (out_dir / "data" / "newsroom.json").is_file()
+    assert not (out_dir / "article").exists()
 
 
 def test_t8_17_sitemap_feed_robots_status(tmp_path):
     db_path = _migrated_db(tmp_path)
     stats, out_dir, _, _ = _publish_two(db_path, tmp_path)
-    # sitemap.xml: valid XML, all published URLs present.
+    # sitemap.xml: valid XML, homepage + all published article URLs.
+    # (No /category/ entries: sections live inside the SPA now.)
     sitemap = ET.parse(str(out_dir / "sitemap.xml"))
     locs = [el.text for el in sitemap.getroot().iter(
         "{http://www.sitemaps.org/schemas/sitemap/0.9}loc")]
     assert f"{SITE_URL}/" in locs
     assert f"{SITE_URL}/article/government-announces-new-climate-plan/" in locs
     assert f"{SITE_URL}/article/markets-rally-after-rate-decision/" in locs
-    assert f"{SITE_URL}/category/world/" in locs
+    assert f"{SITE_URL}/category/world/" not in locs
+    assert len(locs) == 3
     assert stats["sitemap_entries"] == len(locs)
     # feed.xml: valid RSS, newest first, <= 50 items.
     feed = ET.parse(str(out_dir / "feed.xml"))
@@ -722,19 +732,26 @@ def test_t8_18_feed_capped_at_50_and_sitemap_complete(tmp_path):
     sitemap = ET.parse(str(out_dir / "sitemap.xml"))
     locs = [el.text for el in sitemap.getroot().iter(
         "{http://www.sitemaps.org/schemas/sitemap/0.9}loc")]
-    assert len(locs) == 1 + 1 + 55  # homepage + 1 category + 55 articles
-    assert stats["sitemap_entries"] == 57
+    assert len(locs) == 1 + 55  # homepage + 55 articles (no categories)
+    assert stats["sitemap_entries"] == 56
 
 
-def test_t8_19_empty_db_honest_empty_homepage(tmp_path):
+def test_t8_19_empty_db_honest_empty_newsroom(tmp_path):
     db_path = _migrated_db(tmp_path)
     out_dir = tmp_path / "dist"
     stats = build_site(db_path, out_dir, site_url=SITE_URL, brand="USNews7",
                        settings=SETTINGS)
     assert stats["articles"] == 0
-    home = _read(out_dir, "index.html")
-    assert "No articles published yet." in home
-    assert "<article" not in home and "Government announces" not in home
+    # An empty newsroom (the SPA renders its honest empty state from
+    # this); no homepage from sitegen, no article redirects.
+    newsroom = json.loads(_read(out_dir, "data/newsroom.json"))
+    assert newsroom["stories"] == []
+    assert newsroom["live"] == []
+    assert newsroom["ticker"] == []
+    assert newsroom["authors"] == {}
+    assert not (out_dir / "index.html").is_file()
+    assert not (out_dir / "article").exists()
+    assert "<article" not in json.dumps(newsroom)
     sitemap = ET.parse(str(out_dir / "sitemap.xml"))
     locs = [el.text for el in sitemap.getroot().iter(
         "{http://www.sitemaps.org/schemas/sitemap/0.9}loc")]
@@ -747,7 +764,7 @@ def test_t8_19_empty_db_honest_empty_homepage(tmp_path):
     assert status["last_collection_time"] is None
 
 
-def test_t8_20_xss_body_renders_escaped(tmp_path):
+def test_t8_20_xss_body_never_reaches_json_as_markup(tmp_path):
     db_path = _migrated_db(tmp_path)
     images_dir = tmp_path / "images"
     images_dir.mkdir()
@@ -765,14 +782,26 @@ def test_t8_20_xss_body_renders_escaped(tmp_path):
     out_dir = tmp_path / "dist"
     build_site(db_path, out_dir, site_url=SITE_URL, brand="USNews7",
                settings=SETTINGS)
-    page = _read(out_dir, "article/story-with-hostile-body/index.html")
-    assert "<script>alert" not in page
-    assert 'onerror="alert(2)"' not in page
-    assert "&lt;script&gt;" in page
-    assert "Normal text." in page
+    # The newsroom JSON is plain text: tags are stripped, so no
+    # markup can ever reach the frontend from a hostile body.
+    newsroom = json.loads(_read(out_dir, "data/newsroom.json"))
+    assert len(newsroom["stories"]) == 1
+    body_text = " ".join(b for b in newsroom["stories"][0]["body"]
+                         if isinstance(b, str))
+    assert "<script>alert" not in body_text
+    assert "<script>" not in body_text
+    assert "<img" not in body_text
+    assert 'onerror="alert(2)"' not in body_text
+    assert "Normal text." in body_text
+    assert "More text." in body_text
+    # The redirect page carries only the (escaped) title — the
+    # hostile body never reaches it.
+    redirect = _read(out_dir, "article/story-with-hostile-body/index.html")
+    assert "<script>" not in redirect
+    assert "Story with hostile body" in redirect
 
 
-def test_t8_21_mode_c_page_labelled_independent_summary(tmp_path):
+def test_t8_21_mode_c_newsroom_carries_independent_summary(tmp_path):
     db_path = _migrated_db(tmp_path)
     images_dir = tmp_path / "images"
     images_dir.mkdir()
@@ -794,13 +823,18 @@ def test_t8_21_mode_c_page_labelled_independent_summary(tmp_path):
     out_dir = tmp_path / "dist"
     build_site(db_path, out_dir, site_url=SITE_URL, brand="USNews7",
                settings=SETTINGS)
-    page = _read(out_dir, "article/wire-story-with-summary-ready/index.html")
-    assert "Independent summary" in page
-    assert "Independent summary of the wire story." in page
-    assert "not the publisher" in page
+    newsroom = json.loads(_read(out_dir, "data/newsroom.json"))
+    assert len(newsroom["stories"]) == 1
+    story = newsroom["stories"][0]
+    assert story["origin"]["mode"] == "C"
+    assert story["origin"]["source"] == "Source wire"
+    assert story["dek"] == "Feed description."
+    body_text = " ".join(b for b in story["body"] if isinstance(b, str))
+    assert "Independent summary of the wire story." in body_text
+    assert story["image"] == "/images/wire-hero.jpg"
 
 
-def test_t8_22_category_pages_and_related_coverage(tmp_path):
+def test_t8_22_category_redirects_and_section_mapping(tmp_path):
     db_path = _migrated_db(tmp_path)
     images_dir = tmp_path / "images"
     images_dir.mkdir()
@@ -831,12 +865,19 @@ def test_t8_22_category_pages_and_related_coverage(tmp_path):
     out_dir = tmp_path / "dist"
     build_site(db_path, out_dir, site_url=SITE_URL, brand="USNews7",
                settings=SETTINGS)
+    # The old category page is a redirect to the SPA section
+    # (politics -> U.S., the majority of its sources); both stories
+    # are section "us" in the newsroom. (The old "Related coverage"
+    # block is gone: the SPA's article page shows "More in this
+    # section" from the same section instead.)
     cat = _read(out_dir, "category/politics/index.html")
-    assert "First politics story" in cat
-    assert "Second politics story" in cat
-    page1 = _read(out_dir, "article/first-politics-story/index.html")
-    assert "Related coverage" in page1
-    assert "Second politics story" in page1
+    assert "url=/#us" in cat
+    assert 'href="/#us"' in cat
+    newsroom = json.loads(_read(out_dir, "data/newsroom.json"))
+    assert len(newsroom["stories"]) == 2
+    assert {s["section"] for s in newsroom["stories"]} == {"us"}
+    assert {s["id"] for s in newsroom["stories"]} == {
+        "first-politics-story", "second-politics-story"}
 
 
 def test_t8_23_sitegen_is_deterministic(tmp_path):
@@ -863,9 +904,9 @@ def test_t8_24_sitegen_cli_subprocess(tmp_path):
     assert result.returncode == 0, result.stderr
     stats = json.loads(result.stdout)
     assert stats["articles"] == 0
-    assert (out_dir / "index.html").is_file()
+    assert (out_dir / "data" / "newsroom.json").is_file()
     assert (out_dir / "sitemap.xml").is_file()
-    assert (out_dir / "styles.css").is_file()
+    assert not (out_dir / "styles.css").is_file()  # no stylesheet anymore
 
 
 # ---------------------------------------------------------------------------
@@ -898,21 +939,30 @@ def test_t8_25_integration_build_from_real_db_copy(tmp_path):
         assert "mode B" in str(exc)  # the live DB's known offender class
         assert real_db.stat().st_mtime_ns == before
         return
-    assert (out_dir / "index.html").is_file()
+    assert (out_dir / "data" / "newsroom.json").is_file()
     assert (out_dir / "sitemap.xml").is_file()
     assert (out_dir / "feed.xml").is_file()
     assert (out_dir / "robots.txt").is_file()
     assert (out_dir / "api" / "status.json").is_file()
-    assert (out_dir / "styles.css").is_file()
+    # No homepage or stylesheet from sitegen: the SPA build provides
+    # them (deploy workflow merges frontend/dist/ into dist/).
+    assert not (out_dir / "index.html").is_file()
+    assert not (out_dir / "styles.css").is_file()
     ET.parse(str(out_dir / "sitemap.xml"))
     ET.parse(str(out_dir / "feed.xml"))
     status = json.loads(_read(out_dir, "api/status.json"))
     assert status["published_articles"] == stats["articles"]
     # The live file was never opened for writing.
     assert real_db.stat().st_mtime_ns == before
-    # Every published article in the copy has a page on disk.
-    for page in (out_dir / "article").glob("*/index.html"):
-        assert page.is_file()
+    # Every published article in the copy has a redirect page on
+    # disk, and the newsroom covers exactly the same articles.
+    redirect_slugs = {p.parent.name
+                      for p in (out_dir / "article").glob("*/index.html")}
+    if stats["articles"]:
+        assert redirect_slugs
+    newsroom = json.loads(_read(out_dir, "data/newsroom.json"))
+    assert {s["id"] for s in newsroom["stories"]} == redirect_slugs
+    assert len(newsroom["stories"]) == stats["articles"]
 
 
 # ---------------------------------------------------------------------------
@@ -938,10 +988,9 @@ def test_t8_26_publish_ready_worker_publishes_and_regenerates(tmp_path):
     code = pr_mod.main(["--db", str(db_path), "--out", str(out_dir),
                         "--limit", "20", "--site-url", SITE_URL])
     assert code == 0
-    assert (out_dir / "index.html").is_file()
-    home = _read(out_dir, "index.html")
-    assert "Worker good story" in home
-    assert "Worker short story" not in home  # refused, not published
+    newsroom = json.loads(_read(out_dir, "data/newsroom.json"))
+    assert [s["title"] for s in newsroom["stories"]] == ["Worker good story"]
+    assert "Worker short story" not in json.dumps(newsroom)  # refused, not published
     engine = get_engine(SETTINGS, db_path=db_path)
     try:
         with get_session(engine) as session:
@@ -1067,8 +1116,9 @@ def test_t8_29_gate_fails_on_body_less_article(tmp_path):
                    settings=SETTINGS)
     assert "short-story-slipped-in" in str(excinfo.value)
     assert "body" in str(excinfo.value)
-    # A failing build writes no pages at all.
-    assert not (out_dir / "index.html").is_file()
+    # A failing build writes no newsroom data or redirect pages.
+    assert not (out_dir / "data" / "newsroom.json").is_file()
+    assert not (out_dir / "article").exists()
 
 
 def test_t8_30_gate_fails_on_mode_b_published_article(tmp_path):
@@ -1123,7 +1173,14 @@ def test_t8_32_clean_db_builds_and_writes_404(tmp_path):
     assert stats["articles"] == 2
     for slug in ("clean-government-story", "clean-wire-story"):
         page = _read(out_dir, f"article/{slug}/index.html")
-        assert "<img" in page
+        assert f"url=/#story-{slug}" in page
+        assert f'href="/#story-{slug}"' in page
+    # The images live in the newsroom, not in the redirect pages.
+    newsroom = json.loads(_read(out_dir, "data/newsroom.json"))
+    assert len(newsroom["stories"]) == 2
+    assert all(s["image"] == "/images/clean-hero.jpg"
+               for s in newsroom["stories"])
+    assert all(s["imageWidth"] == 1200 for s in newsroom["stories"])
     # A real 404 page in the site's style, written on every build.
     not_found = out_dir / "404.html"
     assert not_found.is_file()

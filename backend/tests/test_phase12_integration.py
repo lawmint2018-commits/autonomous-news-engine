@@ -368,12 +368,22 @@ def test_publishing_integration(tmp_path):
     assert stats["feed_items"] == 1
     url = summary["results"][0]["url"]
     slug = summary["results"][0]["slug"]
+    # The old article URL is a redirect to the SPA story route; the
+    # full text + image + attribution live in newsroom.json.
     page = out_dir / "article" / slug / "index.html"
     assert page.is_file()
     html = page.read_text(encoding="utf-8")
-    assert "President Trump Unleashes" in html
-    assert "White House" in html
-    assert PD_URLS[0][1] in html
+    assert f"url=/#story-{slug}" in html
+    newsroom = json.loads((out_dir / "data" / "newsroom.json").read_text(
+        encoding="utf-8"))
+    assert len(newsroom["stories"]) == 1
+    story = newsroom["stories"][0]
+    assert "President Trump Unleashes" in story["title"]
+    assert story["origin"]["source"] == "White House"
+    assert story["origin"]["url"] == PD_URLS[0][1]
+    assert story["image"] is not None
+    assert story["image"].startswith("/images/")
+    assert (out_dir / story["image"].lstrip("/")).is_file()
     sitemap = (out_dir / "sitemap.xml").read_text(encoding="utf-8")
     assert url in sitemap
     feed = (out_dir / "feed.xml").read_text(encoding="utf-8")

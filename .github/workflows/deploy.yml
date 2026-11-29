@@ -57,6 +57,17 @@
 #   when any published article lacks a full on-site body or a stored
 #   HD image — a bad article can never reach live. The failure is
 #   loud, not a skipped deploy.
+# - React frontend (Phase 15): the site's frontend is the React 19 +
+#   Vite app in frontend/. The deploy builds it (Node 22, `npm ci`,
+#   `vite build --mode artifact` — fonts inlined, fully
+#   self-contained) and merges frontend/dist/ into dist/ (index.html
+#   + assets/ at the site root) BEFORE the change-detection hash, so
+#   the hash covers the whole shipped site. The app fetches
+#   /data/newsroom.json (written by the sitegen step) for every
+#   story — no sample content ships. The merge cannot collide with
+#   sitegen outputs: sitegen writes data/, images/, article/,
+#   category/, sitemap.xml, feed.xml, robots.txt, 404.html and
+#   api/status.json; the Vite build writes index.html + assets/.
 # - Soft-404 note (2026-11-29, verified by curl): unknown article
 #   URLs return HTTP 200 with the homepage content — Cloudflare
 #   serves the homepage for ANY unknown path. NOTHING in this repo
@@ -142,6 +153,28 @@ jobs:
       - name: Regenerate the site from data/ane.db
         if: steps.throttle.outputs.throttled != 'true'
         run: python -m backend.app.sitegen.build --db data/ane.db --out dist
+
+      - name: Set up Node 22 (React frontend build)
+        if: steps.throttle.outputs.throttled != 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Build the React frontend and merge it into dist/
+        if: steps.throttle.outputs.throttled != 'true'
+        run: |
+          cd frontend
+          npm ci
+          npm run build -- --mode artifact
+          cd ..
+          # Vite writes index.html + assets/; sitegen wrote data/,
+          # images/, article/, category/, sitemap.xml, feed.xml,
+          # robots.txt, 404.html and api/status.json — no collisions.
+          cp -r frontend/dist/. dist/
+          test -f dist/index.html
+          test -f dist/data/newsroom.json
 
       - name: Check whether dist/ changed since the last deploy
         id: changed

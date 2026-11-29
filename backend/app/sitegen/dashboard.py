@@ -70,7 +70,6 @@ from backend.app.models import (
 )
 from backend.app.services.permission_manager import mode_for
 from backend.app.services.monitoring import health_check
-from backend.app.sitegen.build import CSS as SITE_CSS
 from backend.app.sitegen.build import (
     _fmt_date,
     _iso_dt,
@@ -97,6 +96,25 @@ MONITORING_CHECK_ROWS = 500
 MONITORING_LOG_ROWS = 100
 
 ADMIN_CSS = """
+/* Base light theme (was /styles.css; the public site no longer
+   ships a stylesheet, so the admin pages carry their own copy —
+   self-contained, no external dependency). */
+:root { --ink: #1a1a1a; --muted: #5a5a5a; --accent: #e04d1a; --line: #e3e3e3;
+  --bg: #ffffff; --soft: #f7f5f2; --card: #ffffff; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink);
+  font-family: Georgia, 'Times New Roman', serif; line-height: 1.6; }
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+header.site { border-bottom: 3px solid var(--accent); padding: 18px 20px 12px; }
+header.site .brand { font-size: 34px; font-weight: bold; letter-spacing: 0.5px; }
+header.site .brand a { color: var(--ink); }
+main { max-width: 760px; margin: 0 auto; padding: 20px; }
+footer.site { border-top: 1px solid var(--line); color: var(--muted);
+  font-family: Arial, Helvetica, sans-serif; font-size: 13px;
+  padding: 16px 20px; text-align: center; }
+h1 { font-size: 32px; line-height: 1.25; margin: 0 0 8px; }
+h2 { font-size: 22px; margin: 28px 0 10px; }
 .admin-nav { font-family: Arial, Helvetica, sans-serif; font-size: 14px;
   margin-top: 6px; }
 .admin-nav a { margin-right: 14px; }
@@ -130,11 +148,12 @@ main.admin-main { max-width: 980px; }
 
 
 def _page(title: str, body: str, *, brand: str, site_url: str) -> str:
-    """Admin page shell (same light theme as the public site)."""
+    """Admin page shell (same light theme as the public site).
+    Self-contained: the theme is inlined in ADMIN_CSS, no external
+    stylesheet."""
     return ("<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n"
             "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n"
             f"<title>{esc(title)}</title>\n"
-            "<link rel=\"stylesheet\" href=\"/styles.css\">\n"
             f"<style>{ADMIN_CSS}</style>\n</head>\n<body>\n"
             f"<header class=\"site\"><div class=\"brand\">"
             f"<a href=\"/\">{esc(brand)}</a></div>\n"

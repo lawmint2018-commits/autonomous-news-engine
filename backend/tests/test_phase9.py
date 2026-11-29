@@ -366,7 +366,7 @@ def test_T96_run_cycle_end_to_end(tmp_path, monkeypatch):
     assert summary["errors"] == {}
     assert all(step["status"] == "ok"
                for step in summary["steps"].values()), summary["steps"]
-    assert (tmp_path / "dist" / "index.html").is_file()
+    assert (tmp_path / "dist" / "data" / "newsroom.json").is_file()
     assert (tmp_path / "dist" / "article").is_dir()
 
 
@@ -408,7 +408,7 @@ def test_T97_skip_flags(tmp_path, monkeypatch):
     assert summary["sources_checked"] == 0
     assert summary["steps"]["monitor"]["status"] == "skipped"
     assert summary["steps"]["sitegen"]["status"] == "ok"
-    assert (tmp_path / "dist" / "index.html").is_file()
+    assert (tmp_path / "dist" / "data" / "newsroom.json").is_file()
 
 
 # ---------------------------------------------------------------------------

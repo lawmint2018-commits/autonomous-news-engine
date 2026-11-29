@@ -1,0 +1,239 @@
+import { useEffect, useRef, useState } from 'react';
+import LivePanel from '../components/LivePanel.jsx';
+import { Monogram } from '../components/Photo.jsx';
+import { StoryPhoto, StoryCard, SectionTag, SaveButton } from '../components/Stories.jsx';
+import { ShareIcon, PlayIcon, PauseIcon, TextSizeIcon, CheckIcon } from '../components/Icons.jsx';
+import { sectionById } from '../data/sections.js';
+import { to } from '../lib/router.js';
+import { ago, longDate } from '../lib/format.js';
+import { useApp } from '../lib/store.jsx';
+import { useSpeech, speechSupported } from '../lib/speech.js';
+import { useNow } from '../lib/useNow.js';
+
+const SIZES = [
+  { id: 'sm', label: 'Small', px: 17 },
+  { id: 'md', label: 'Default', px: 19 },
+  { id: 'lg', label: 'Large', px: 22 },
+];
+
+function readSize() {
+  try {
+    return localStorage.getItem('usnews7:size') || 'md';
+  } catch {
+    return 'md';
+  }
+}
+
+function Progress() {
+  const bar = useRef(null);
+  useEffect(() => {
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      const el = document.querySelector('.story-body');
+      if (!el || !bar.current) return;
+      const r = el.getBoundingClientRect();
+      const total = r.height - window.innerHeight * 0.6;
+      const p = Math.min(1, Math.max(0, -r.top / Math.max(1, total)));
+      bar.current.style.transform = `scaleX(${p})`;
+    };
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(update);
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    update();
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+      cancelAnimationFrame(raf);
+    };
+  }, []);
+  return <div className="progress" aria-hidden="true"><i ref={bar} /></div>;
+}
+
+/** Floating reader toolbar: listen, save, share and text size. */
+function Dock({ story, size, setSize }) {
+  const { toast } = useApp();
+  const parts = [story.title, story.dek, ...story.body.map((b) => (typeof b === 'string' ? b : b.text))];
+  const { playing, play, stop } = useSpeech(parts);
+  const [sizeOpen, setSizeOpen] = useState(false);
+
+  async function share() {
+    try {
+      await navigator.clipboard.writeText(`https://usnews7.com/${window.location.hash}`);
+      toast('Link copied');
+    } catch {
+      toast('Couldn’t copy. The link is in your address bar.');
+    }
+  }
+
+  return (
+    <div className="dock" role="toolbar" aria-label="Story tools">
+      <button type="button" className={`dock-btn ${playing ? 'is-on' : ''}`} onClick={() => (playing ? stop() : play())} disabled={!speechSupported}>
+        {playing ? <PauseIcon /> : <PlayIcon />}
+        <span>{playing ? 'Stop' : 'Listen'}</span>
+      </button>
+      <SaveButton story={story} />
+      <button type="button" className="dock-btn" onClick={share}>
+        <ShareIcon />
+        <span>Share</span>
+      </button>
+      <div className="dock-size">
+        <button type="button" className="dock-btn" aria-expanded={sizeOpen} aria-controls="size-menu" onClick={() => setSizeOpen((o) => !o)}>
+          <TextSizeIcon />
+          <span className="sr-only">Text size</span>
+        </button>
+        {sizeOpen && (
+          <div id="size-menu" className="size-menu" role="group" aria-label="Text size">
+            {SIZES.map((s) => (
+              <button
+                key={s.id}
+                type="button"
+                aria-pressed={size === s.id}
+                onClick={() => {
+                  setSize(s.id);
+                  setSizeOpen(false);
+                }}
+                style={{ fontSize: `${s.px - 3}px` }}
+              >
+                {s.label}
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function Block({ block }) {
+  if (typeof block === 'string') return <p>{block}</p>;
+  if (block.type === 'h') return <h2>{block.text}</h2>;
+  if (block.type === 'quote')
+    return (
+      <figure className="pull">
+        <blockquote>{block.text}</blockquote>
+        <figcaption>{block.by}</figcaption>
+      </figure>
+    );
+  return null;
+}
+
+export default function Article({ story, data }) {
+  const [size, setSizeState] = useState(readSize);
+  const now = useNow();
+  const section = sectionById[story.section];
+  const related = data.latest.filter((s) => s.section === story.section && s.id !== story.id).slice(0, 3);
+  const fill = related.length < 3 ? data.latest.filter((s) => s.id !== story.id && !related.includes(s)).slice(0, 3 - related.length) : [];
+  const more = [...related, ...fill];
+  const idx = data.latest.findIndex((s) => s.id === story.id);
+  const next = data.latest[(idx + 1) % data.latest.length];
+
+  function setSize(id) {
+    setSizeState(id);
+    try {
+      localStorage.setItem('usnews7:size', id);
+    } catch {
+      /* ignore */
+    }
+  }
+
+  const px = SIZES.find((s) => s.id === size)?.px ?? 19;
+
+  return (
+    <article className={`story s-${story.section}`}>
+      <title>{`${story.title} | USNews7`}</title>
+      <meta name="description" content={story.dek} />
+      <Progress />
+
+      <header className="story-head wrap">
+        <nav className="crumbs" aria-label="Breadcrumb">
+          <a href={to.home}>Home</a>
+          <span aria-hidden="true">/</span>
+          <a href={to.section(section.id)}>{section.name}</a>
+        </nav>
+        <div className="story-tags">
+          <SectionTag story={story} />
+          {story.live && <span className="chip-live is-light"><i className="pulse" aria-hidden="true" />Live updates</span>}
+        </div>
+        <h1 className="story-title">{story.title}</h1>
+        <p className="story-dek">{story.dek}</p>
+        <div className="byline">
+          <Monogram name={story.author.name} />
+          <div>
+            <p className="byline-name">By {story.author.name}</p>
+            <p className="byline-role">
+              <span>{story.author.role}</span>
+              <time dateTime={story.published.toISOString()} title={longDate(story.published)}>Updated {ago(story.published, now).toLowerCase()}</time>
+              <span>{story.readMins} min read</span>
+            </p>
+          </div>
+        </div>
+      </header>
+
+      <figure className="wrap story-figure">
+        <StoryPhoto story={story} className="story-photo" priority sizes="(max-width: 760px) 100vw, 1320px" />
+        {story.imageCredit && <figcaption>{story.imageCredit}</figcaption>}
+      </figure>
+
+      <div className="story-layout wrap">
+        <div className="story-body" style={{ '--read-size': `${px}px` }}>
+          {story.summary?.length > 0 && (
+            <aside className="keypoints" aria-label="Key points">
+              <h2>Key points</h2>
+              <ul>
+                {story.summary.map((s) => (
+                  <li key={s}><CheckIcon />{s}</li>
+                ))}
+              </ul>
+            </aside>
+          )}
+          {story.body.map((b, i) => (
+            <Block key={i} block={b} />
+          ))}
+          {story.live && <LivePanel data={data} storyId={story.id} title={story.title} variant="inline" />}
+          <footer className="author-card">
+            <Monogram name={story.author.name} />
+            <div>
+              <p className="byline-name">{story.author.name}</p>
+              <p>{story.author.bio}</p>
+            </div>
+          </footer>
+          {story.origin && (
+            <p className="origin-note">
+              {story.origin.mode === 'C'
+                ? `Independent summary — written by USNews7 from the facts of the story. It is not the publisher's text. Originally published by ${story.origin.source}.`
+                : `Originally published by ${story.origin.source}. Full text on USNews7.`}
+              {' '}
+              <a href={story.origin.url}>Read the original</a>
+            </p>
+          )}
+        </div>
+      </div>
+
+      <section className="more wrap" aria-labelledby="more-h">
+        <div className="band-head">
+          <h2 id="more-h">More in {section.name}</h2>
+          <a href={to.section(section.id)}>See all</a>
+        </div>
+        <div className="more-grid">
+          {more.map((s) => (
+            <StoryCard key={s.id} story={s} size="sm" />
+          ))}
+        </div>
+      </section>
+
+      <a className="next wrap" href={to.story(next.id)}>
+        <div className="next-text">
+          <p className="next-label">Up next</p>
+          <p className="next-title">{next.title}</p>
+          <p className="next-dek">{next.dek}</p>
+        </div>
+        <StoryPhoto story={next} className="next-photo" sizes="(max-width: 760px) 100vw, 40vw" />
+      </a>
+
+      <Dock story={story} size={size} setSize={setSize} />
+    </article>
+  );
+}

@@ -29,13 +29,16 @@ from pathlib import Path
 import httpx
 import pytest
 import yaml
+from PIL import Image as PILImage
 
 from backend.app import migrate as migrate_mod
 from backend.app.config import PROJECT_ROOT, load_settings
 from backend.app.database import get_engine, get_session
 from backend.app.models import (
     Article,
+    ArticleImage,
     ArticleMetadata,
+    Image,
     ProcessingJob,
     Source,
     SourceCheck,
@@ -65,8 +68,6 @@ from backend.app.services.publishing_engine import publish_article
 from backend.app.services.queue_manager import claim, renew_lease
 from backend.app.services.source_manager import add_source
 from backend.app.sitegen.build import (
-    _load_published,
-    _render_article,
     build_site,
     rich_paragraphs_html,
 )
@@ -145,6 +146,26 @@ def _publish(session, article, source, settings):
 
 def _words(n):
     return " ".join(["word"] * n)
+
+
+def _make_jpeg(path, width, height):
+    img = PILImage.new("RGB", (width, height), color=(200, 30, 30))
+    img.save(path, format="JPEG")
+    return path
+
+
+def _make_image(session, article, url, width, height,
+                local_path=None, credits=None):
+    image = Image(url=url, width=width, height=height,
+                  permission_status="public_domain",
+                  local_path=local_path, credits=credits,
+                  source_id=article.source_id)
+    session.add(image)
+    session.flush()
+    session.add(ArticleImage(article_id=article.id, image_id=image.id,
+                             role="hero", position=0))
+    session.flush()
+    return image
 
 
 def _write_cycle_json(tmp_path, minutes_ago=5):
@@ -275,42 +296,61 @@ def test_T11_1f_sanitizer_edge_cases():
 # T11.2 — sitegen wiring: sanitizer on excerpts, bodies still escaped
 # ---------------------------------------------------------------------------
 
-def test_T11_2_sitegen_sanitizes_excerpt_keeps_allowed_markup(tmp_path):
-    """T11.2: a Mode B excerpt carrying a <script> and a <strong>
-    renders with no script and the allowed markup intact; '&' is
-    escaped exactly once. build_site now REFUSES a site containing
-    a published Mode B article (deploy-time gate) and publish
-    refuses Mode B outright, so the legacy published row is
-    inserted directly (the live DB still holds 24 such rows) and
-    the excerpt branch is exercised directly via _render_article,
-    not via a full build."""
+def test_T11_2_sitegen_strips_hostile_markup_from_newsroom(tmp_path):
+    """T11.2: a Mode A body carrying a <script> and an <img onerror>
+    reaches newsroom.json as plain text only — tags stripped, no
+    markup, no handler — and the redirect page carries only the
+    (escaped) title. The old Mode B excerpt branch is gone: the
+    excerpt is never rendered as a page (build_site REFUSES a site
+    containing a published Mode B article — deploy-time gate, T8.30),
+    so the hostile-markup check now runs against the JSON the
+    frontend actually consumes. (The sanitizer itself is still
+    pinned by T11.1/T11.2b on rich_paragraphs_html.)"""
     db_path = _migrated_db(tmp_path)
     settings = _settings(tmp_path)
+    images_dir = tmp_path / "images"
+    images_dir.mkdir()
+    image_file = _make_jpeg(images_dir / "hostile-hero.jpg", 1200, 675)
     with get_session(get_engine(settings, db_path=db_path)) as session:
-        source = _make_source(session, "gov")
+        source = _make_source(session, "gov", full_text=True)
         article = _make_article(
-            session, source, "Hostile excerpt story",
-            url="https://8.8.8.8/hostile-excerpt", content_mode="B",
+            session, source, "Hostile markup story",
+            url="https://8.8.8.8/hostile-body", content_mode="A",
             status="published",
+            body='Fish & Chips <script>alert(1)</script> '
+                 '<img src=x onerror="alert(2)"> Real body text. '
+                 + _words(250),
             summary='Fish & Chips <script>alert(1)</script> '
                     '<strong>real excerpt</strong>')
-        article.published_url = ("https://usnews7.com/article/"
-                                 "hostile-excerpt-story/")
-        session.flush()
-        articles = _load_published(session, settings)
-        assert len(articles) == 1
-        page = _render_article(articles[0], site_url="https://usnews7.com",
-                               brand="USNews7",
-                               out_dir=tmp_path / "dist", copied={})
-    # The only <script> on the page is the legitimate JSON-LD block;
-    # the hostile script tag and its payload never render as markup.
-    assert page.count("<script") == 1
-    assert "application/ld+json" in page
-    assert "<script>alert" not in page
-    assert "<script>" not in page
-    assert "<strong>real excerpt</strong>" in page
-    assert "Fish &amp; Chips" in page
-    assert "&amp;amp;" not in page
+        _make_image(session, article, "https://8.8.8.8/hostile.jpg",
+                    1200, 675, local_path=str(image_file))
+    out_dir = tmp_path / "dist"
+    build_site(db_path, out_dir, site_url="https://usnews7.com",
+               brand="USNews7", settings=settings)
+    newsroom = json.loads((out_dir / "data" / "newsroom.json").read_text(
+        encoding="utf-8"))
+    assert len(newsroom["stories"]) == 1
+    story = newsroom["stories"][0]
+    dumped = json.dumps(newsroom)
+    # No markup anywhere in the generated JSON.
+    assert "<script" not in dumped
+    assert "<img" not in dumped
+    assert "onerror" not in dumped
+    assert "<strong>" not in dumped
+    # The real text survives, tag-stripped; '&' is a plain '&' in
+    # the parsed JSON (json escaping handles it — never double-escaped).
+    # (Tag-stripping keeps the script's text content, "alert(1)",
+    # as harmless plain text — the same as the old clean_text dek.)
+    body_text = " ".join(b for b in story["body"] if isinstance(b, str))
+    assert "Fish & Chips" in body_text
+    assert "Real body text." in body_text
+    assert story["dek"] == "Fish & Chips alert(1) real excerpt"
+    assert "&amp;amp;" not in dumped
+    # The redirect page carries only the escaped title.
+    redirect = (out_dir / "article" / "hostile-markup-story"
+                / "index.html").read_text(encoding="utf-8")
+    assert "<script" not in redirect
+    assert "Hostile markup story" in redirect
 
 
 def test_T11_2b_rich_paragraphs_plain_text_and_blocks(tmp_path):
