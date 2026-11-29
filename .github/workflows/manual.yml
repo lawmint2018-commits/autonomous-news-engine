@@ -1,0 +1,169 @@
+# Manual operations — admin actions dispatched by hand (Phase 9).
+#
+# The Phase 10 admin dashboard links here: each operation is a real
+# `workflow_dispatch` run, authenticated by GitHub (owner-only), not
+# a public admin endpoint — there is no live server to secure.
+#
+# Operations (input `operation`) and what each one runs:
+# - fetch_now: one monitor-only cycle now, outside the 15-minute
+#   schedule. Runs `run_cycle --skip-jobs --skip-publish
+#   --skip-sitegen --max-feeds <limit>` — `limit` is the max feeds
+#   to check this run.
+# - retry_failed_jobs: requeue every failed job, then process them.
+#   Runs `run_jobs --retry-failed --max-jobs <limit>` — `limit` is
+#   the max jobs to process this run.
+# - requeue_review: publish what the review queue has ready. Runs
+#   `publish_ready --limit <limit>` — publishes `extracted`
+#   articles (the reviewed/publishable rows) and regenerates the
+#   site. `limit` is the max articles to publish this run.
+# - rebuild_site: regenerate the site from the current database
+#   without collecting or publishing anything. Runs
+#   `sitegen.build --out dist`. `limit` is ignored.
+# - toggle_source (Phase 10): flip one source's active flag. Runs
+#   `source_manager --toggle-source <source_id>`. `limit` ignored.
+# - test_feed (Phase 10): fetch + parse one source's feed once, no
+#   inserts. Runs `source_manager --test-feed <source_id>` and
+#   writes the result to `data/last_feed_test.json`. `limit` ignored.
+# - unpublish_article (Phase 10): take a published article out of
+#   the live site. Runs `publishing_engine --unpublish <article_id>`
+#   (status back to `extracted`, `published_url` removed, a
+#   `publication_logs` row recorded) and regenerates the site, so
+#   the article page disappears on the next deploy. `limit` ignored.
+#
+# Why each setting exists:
+# - concurrency group `ane-collect`, cancel-in-progress: false: a
+#   manual run writes the same versioned DB as the collection cycle,
+#   so it serializes behind/in front of collection runs instead of
+#   racing them. It shares the collect group deliberately (see
+#   collect.yml): one writer at a time, always.
+# - timeout-minutes: 15: same hard stop as the other workflows.
+# - checkout fetch-depth: 0: the commit-back rebases onto upstream,
+#   like collect.yml.
+# - permissions contents: write (and nothing else): the commit-back
+#   needs it. No secrets are used in this workflow.
+# - commit-back: like collect.yml — only when the DB/JSON/images
+#   changed, `[skip ci]` so it does not trigger a CI run, one retry
+#   on push conflict. (rebuild_site changes only dist/, which is
+#   not committed — the next scheduled deploy picks it up.)
+name: Manual operations
+
+on:
+  workflow_dispatch:
+    inputs:
+      operation:
+        description: "Operation to run"
+        type: choice
+        required: true
+        options:
+          - fetch_now
+          - retry_failed_jobs
+          - requeue_review
+          - rebuild_site
+          - toggle_source
+          - test_feed
+          - unpublish_article
+      limit:
+        description: "Limit for the operation (max feeds / jobs / articles, per operation)"
+        type: number
+        default: 20
+      source_id:
+        description: "Source id for toggle_source / test_feed (sources.id)"
+        type: number
+        required: false
+      article_id:
+        description: "Article id for unpublish_article (articles.id)"
+        type: number
+        required: false
+
+# Serialize with collection runs: one writer on the versioned DB.
+concurrency:
+  group: ane-collect
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  operate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out (full history — the commit-back rebases onto upstream)
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Cache pip packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/pip
+          key: ${{ runner.os }}-pip-${{ hashFiles('backend/requirements.txt') }}
+          restore-keys: |
+            ${{ runner.os }}-pip-
+
+      - name: Install dependencies
+        run: pip install -r backend/requirements.txt
+
+      - name: fetch_now — one monitor-only cycle
+        if: inputs.operation == 'fetch_now'
+        run: |
+          python -m backend.app.run_cycle --db data/ane.db \
+            --skip-jobs --skip-publish --skip-sitegen \
+            --max-feeds ${{ inputs.limit }}
+
+      - name: retry_failed_jobs — requeue failed jobs, then process them
+        if: inputs.operation == 'retry_failed_jobs'
+        run: |
+          python -m backend.app.workers.run_jobs --db data/ane.db \
+            --retry-failed --max-jobs ${{ inputs.limit }}
+
+      - name: requeue_review — publish extracted articles, regenerate site
+        if: inputs.operation == 'requeue_review'
+        run: |
+          python -m backend.app.workers.publish_ready --db data/ane.db \
+            --out dist --limit ${{ inputs.limit }}
+
+      - name: rebuild_site — regenerate the site from the current DB
+        if: inputs.operation == 'rebuild_site'
+        run: |
+          python -m backend.app.sitegen.build --db data/ane.db --out dist
+
+      - name: toggle_source — flip one source's active flag
+        if: inputs.operation == 'toggle_source'
+        run: |
+          python -m backend.app.services.source_manager --db data/ane.db \
+            --toggle-source ${{ inputs.source_id }}
+
+      - name: test_feed — fetch + parse one source's feed once
+        if: inputs.operation == 'test_feed'
+        run: |
+          python -m backend.app.services.source_manager --db data/ane.db \
+            --test-feed ${{ inputs.source_id }} \
+            --result data/last_feed_test.json
+
+      - name: unpublish_article — take one article out of the live site
+        if: inputs.operation == 'unpublish_article'
+        run: |
+          python -m backend.app.services.publishing_engine --db data/ane.db \
+            --unpublish ${{ inputs.article_id }} --out dist
+
+      - name: Commit database changes back
+        # Only when something changed (rebuild_site alone changes
+        # only dist/, which is not committed). Same rebase + one
+        # push retry as collect.yml.
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data storage/images
+          if git diff --cached --quiet; then
+            echo "no changes to commit"
+            exit 0
+          fi
+          git commit -m "manual: ${{ inputs.operation }} $(date -u +%Y-%m-%dT%H:%M:%SZ) [skip ci]"
+          git pull --rebase
+          git push || (git pull --rebase && git push)

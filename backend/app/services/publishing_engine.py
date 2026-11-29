@@ -1,0 +1,554 @@
+"""Automatic publishing (Phase 8, spec sections 18 + 19 + 20).
+
+:func:`publish_article` runs the 16-step publish workflow for one
+article. It is the only sanctioned path from ``extracted`` to
+``published``:
+
+1.  validate the article exists, is ``extracted`` (or ``ready`` —
+    the reviewed/approved state in this schema; see the note below),
+    has a content mode A/B/C, a non-empty headline, and attribution
+    (source name + original URL);
+2.  dedup re-check against already-published articles;
+3.  mode gates (A: body >= 200 words, HD image or none; B: excerpt
+    only, body must be absent; C: independent summary must be
+    ``ready`` — never publish a Mode C article without it, and never
+    invent the summary here);
+4.  generate a unique slug (frozen once published), SEO metadata,
+    and the publish record (status ``published``,
+    ``published_at=now``, ``published_url``) plus a
+    ``publication_logs`` row;
+5.  verify the write before reporting success.
+
+Idempotency: publishing an already-published article returns the
+same URL and writes no second page record and no second log row
+(``published_url`` is checked first). Failures: any exception
+mid-publish leaves the article unpublished, preserves body/images,
+records the failure in ``system_logs``, and returns
+``{"status": "failed", ...}`` — an article is never marked
+published without a verified write.
+
+"Reviewed" status note: the Phase 8 brief names ``reviewed`` as an
+acceptable pre-publish status, but the ``articles`` CHECK constraint
+(Phase 2 enum) has no ``reviewed`` value, and adding one would need
+a full table rebuild (six child tables reference ``articles``).
+The reviewed/approved state in this schema is ``ready``, which is
+accepted alongside ``extracted``. See PHASE8-REPORT.md §2 and
+migration 0004's header comment.
+
+The HTML page itself is written by the static-site generator
+(``backend.app.sitegen``), which ``publish_ready`` runs immediately
+after publishing; the "verified page write" in this module is the
+verified publish record + log row (status, URL and log row are
+re-read after the flush — step 5). No duplicate job is enqueued:
+publishing writes no ``processing_jobs`` row.
+
+The caller owns the transaction: this module flushes, never commits
+(except that the failure path rolls the session back so a partial
+publish cannot survive, then flushes only the failure log row).
+"""
+
+from __future__ import annotations
+
+from datetime import datetime, timezone
+from typing import Any
+
+from sqlalchemy.orm import Session, object_session
+
+from backend.app.config import Settings, load_settings
+from backend.app.models import (
+    Article,
+    ArticleImage,
+    ArticleMetadata,
+    Image,
+    PublicationLog,
+    Source,
+    SystemLog,
+)
+from backend.app.services.slugify import slugify, unique_slug
+from backend.worker.extractor import word_count
+
+#: Pre-publish statuses accepted by the publisher.
+PUBLISHABLE_STATUSES = ("extracted", "ready")
+
+#: SEO limits (spec section 19).
+MAX_SEO_TITLE_CHARS = 60
+MAX_SEO_DESCRIPTION_CHARS = 160
+
+#: Brand suffix appended to short SEO titles.
+BRAND_SUFFIX = " | USNews7"
+
+
+def _utcnow_naive() -> datetime:
+    return datetime.now(timezone.utc).replace(tzinfo=None)
+
+
+def _naive(dt: datetime | None) -> datetime | None:
+    if dt is None:
+        return None
+    if dt.tzinfo is not None:
+        return dt.astimezone(timezone.utc).replace(tzinfo=None)
+    return dt
+
+
+def _truncate(text: str, max_chars: int) -> str:
+    """Collapse whitespace and cut to ``max_chars`` at a word
+    boundary, appending an ellipsis when truncated. The result is
+    never longer than ``max_chars``."""
+    text = " ".join((text or "").split())
+    if len(text) <= max_chars:
+        return text
+    cut = text[:max_chars - 1].rstrip()
+    boundary = cut.rfind(" ")
+    if boundary > 0:
+        cut = cut[:boundary]
+    return cut.rstrip() + "…"
+
+
+def _article_url(site_root: str, slug: str) -> str:
+    return f"{site_root.rstrip('/')}/article/{slug}/"
+
+
+# ---------------------------------------------------------------------------
+# Mode C summary status
+# ---------------------------------------------------------------------------
+
+def summary_status(article: Article) -> str | None:
+    """The Mode C independent-summary status (``pending`` / ``ready``),
+    read from ``extraction_evidence`` first, then from
+    ``article_metadata.extra``. None when neither records one."""
+    evidence = article.extraction_evidence or {}
+    status = evidence.get("summary_status")
+    if isinstance(status, str) and status:
+        return status
+    metadata = article.metadata_
+    if metadata is not None and metadata.extra:
+        status = metadata.extra.get("summary_status")
+        if isinstance(status, str) and status:
+            return status
+    return None
+
+
+def independent_summary(article: Article) -> str | None:
+    """The Mode C independent summary text, when one has been written
+    (``article_metadata.extra["independent_summary"]`` or
+    ``extraction_evidence["independent_summary"]``). None otherwise.
+    The publisher never invents this text."""
+    metadata = article.metadata_
+    if metadata is not None and metadata.extra:
+        text = metadata.extra.get("independent_summary")
+        if isinstance(text, str) and text.strip():
+            return text.strip()
+    evidence = article.extraction_evidence or {}
+    text = evidence.get("independent_summary")
+    if isinstance(text, str) and text.strip():
+        return text.strip()
+    return None
+
+
+# ---------------------------------------------------------------------------
+# Featured image (Phase 6 decision: HD or nothing)
+# ---------------------------------------------------------------------------
+
+def featured_image(article: Article, session: Session,
+                   settings: Settings) -> dict | None:
+    """The article's featured image, or None.
+
+    Only a *stored* image (``local_path`` set — an actual file in
+    ``storage/images/``) that meets the HD bar (measured width >=
+    ``settings.hd_min_width``, default 1130 px) may be the feature.
+    A sub-HD photo is never published as the feature, and a
+    measure-only row (Mode B/C, ``local_path`` NULL) is not a stored
+    image. Returns ``{image_id, local_path, url, width, height,
+    credits}`` or None.
+    """
+    session.flush()  # autoflush=False: see permission_manager.
+    links = (session.query(ArticleImage)
+             .filter(ArticleImage.article_id == article.id,
+                     ArticleImage.role == "hero")
+             .order_by(ArticleImage.position.asc(),
+                       ArticleImage.id.asc()).all())
+    for link in links:
+        image = session.get(Image, link.image_id)
+        if image is None:
+            continue
+        if not image.local_path:
+            continue
+        if (image.width or 0) < settings.hd_min_width:
+            continue
+        return {"image_id": image.id, "local_path": image.local_path,
+                "url": image.url, "width": image.width,
+                "height": image.height, "credits": image.credits}
+    return None
+
+
+# ---------------------------------------------------------------------------
+# Dedup re-check
+# ---------------------------------------------------------------------------
+
+def _find_published_duplicate(article: Article,
+                              session: Session) -> Article | None:
+    """An already-published article that IS this article, or None.
+
+    Same normalised URL, or (when stored) the same content hash.
+    The fingerprint column is UNIQUE, so a second row can never share
+    it — the normalised-URL / content-hash checks are the live ones.
+    Near-duplicates are NOT refused here: they are different articles
+    about the same event and stay published under their own publisher
+    (Phase 4 rule).
+    """
+    session.flush()
+    query = session.query(Article).filter(
+        Article.processing_status == "published",
+        Article.id != article.id)
+    if article.normalized_url:
+        hit = query.filter(
+            Article.normalized_url == article.normalized_url).first()
+        if hit is not None:
+            return hit
+    if article.content_hash:
+        hit = query.filter(
+            Article.content_hash == article.content_hash).first()
+        if hit is not None:
+            return hit
+    return None
+
+
+# ---------------------------------------------------------------------------
+# SEO metadata
+# ---------------------------------------------------------------------------
+
+def build_seo(article: Article, slug: str, site_root: str,
+              mode: str, summary_text: str | None = None) -> dict:
+    """SEO metadata for an article. Title <= 60 chars (brand suffix
+    appended when it fits), description <= 160 chars from the excerpt
+    (Mode B/C) or the body lead (Mode A), canonical URL from the
+    slug. Author/dates are never invented — they come from the stored
+    metadata / source dates, or are omitted."""
+    title = " ".join((article.title or "").split())
+    if len(title) + len(BRAND_SUFFIX) <= MAX_SEO_TITLE_CHARS:
+        seo_title = title + BRAND_SUFFIX
+    else:
+        seo_title = _truncate(title, MAX_SEO_TITLE_CHARS)
+    if mode == "A":
+        lead = (article.body_text or "").strip()
+    elif mode == "C":
+        lead = summary_text or article.summary or ""
+    else:  # Mode B
+        lead = article.summary or ""
+    seo_description = _truncate(lead, MAX_SEO_DESCRIPTION_CHARS)
+    return {"seo_title": seo_title,
+            "seo_description": seo_description or None,
+            "canonical": _article_url(site_root, slug)}
+
+
+def _ensure_metadata(article: Article, session: Session) -> ArticleMetadata:
+    """The article's 1:1 metadata row, created when missing."""
+    session.flush()
+    metadata = session.query(ArticleMetadata).filter(
+        ArticleMetadata.article_id == article.id).first()
+    if metadata is None:
+        metadata = ArticleMetadata(article_id=article.id)
+        session.add(metadata)
+        session.flush()
+    return metadata
+
+
+def _refused(reason: str, **extra: Any) -> dict:
+    result: dict[str, Any] = {"status": "refused", "reason": reason}
+    result.update(extra)
+    return result
+
+
+# ---------------------------------------------------------------------------
+# The publish workflow
+# ---------------------------------------------------------------------------
+
+def publish_article(article: Article | None, source: Source | None,
+                    session: Session | None = None,
+                    site_root: str = "https://usnews7.com",
+                    settings: Settings | None = None,
+                    now: datetime | None = None) -> dict:
+    """Publish one article. See the module docstring for the workflow.
+
+    ``article`` / ``source`` must be attached to ``session`` (or
+    ``session`` is taken from the article). ``site_root`` is the
+    canonical site URL (no trailing slash). Flushes; the caller
+    commits. Returns ``{"status": "published", "url", "slug",
+    "mode", "featured_image", "has_image"}`` or
+    ``{"status": "refused", "reason", ...}`` or
+    ``{"status": "failed", "error", ...}``.
+    """
+    settings = settings or load_settings()
+    site_root = (site_root or settings.site_url or "https://usnews7.com").rstrip("/")
+    now = _naive(now) or _utcnow_naive()
+
+    if article is None:
+        return {"status": "failed", "error": "article_not_found"}
+    session = session or object_session(article)
+    if session is None:
+        return {"status": "failed", "error": "no session for article",
+                "article_id": getattr(article, "id", None)}
+    if source is None and article.source_id is not None:
+        source = session.get(Source, article.source_id)
+
+    # --- Idempotency: check published_url first. No second page
+    # record, no second log row, slug untouched.
+    if article.processing_status == "published" and article.published_url:
+        _img = None
+        try:
+            _img = featured_image(article, session, settings)
+        except Exception:  # noqa: BLE001 - image lookup is best-effort here
+            _img = None
+        return {"status": "published", "url": article.published_url,
+                "slug": article.slug, "mode": article.content_mode,
+                "featured_image": _img["local_path"] if _img else None,
+                "has_image": _img is not None,
+                "already_published": True}
+    if article.processing_status == "published":
+        # Published but the URL was never recorded (legacy row):
+        # reconstruct it from the frozen slug, do not re-publish.
+        url = _article_url(site_root, article.slug)
+        return {"status": "published", "url": url, "slug": article.slug,
+                "mode": article.content_mode, "featured_image": None,
+                "has_image": False, "already_published": True}
+
+    try:
+        return _publish(article, source, session, site_root, settings, now)
+    except Exception as exc:  # noqa: BLE001 - failure path: never crash
+        # Any exception mid-publish: roll back so the article stays
+        # unpublished with body/images intact, record the failure,
+        # and report it. The rollback also undoes any partial slug /
+        # status change made above (none is made before _publish).
+        try:
+            session.rollback()
+        except Exception:  # noqa: BLE001 - rollback itself must not mask
+            pass
+        try:
+            session.add(SystemLog(
+                level="ERROR", component="publisher",
+                message=f"publish failed for article "
+                        f"{getattr(article, 'id', None)}: {exc}",
+                context={"article_id": getattr(article, "id", None),
+                         "error": str(exc)[:500]}))
+            session.flush()
+        except Exception:  # noqa: BLE001 - logging must not raise
+            try:
+                session.rollback()
+            except Exception:  # noqa: BLE001
+                pass
+        return {"status": "failed", "error": str(exc)[:500],
+                "article_id": getattr(article, "id", None)}
+
+
+def _publish(article: Article, source: Source | None, session: Session,
+             site_root: str, settings: Settings, now: datetime) -> dict:
+    """The publish steps, run inside publish_article's try/except.
+    Refusals return dicts; only programmer/DB errors raise."""
+    # --- 1. Validate status / mode / headline / attribution.
+    if article.processing_status not in PUBLISHABLE_STATUSES:
+        return _refused("wrong_status",
+                        status=article.processing_status,
+                        article_id=article.id)
+    mode = article.content_mode
+    if mode not in ("A", "B", "C"):
+        return _refused("invalid_mode", mode=mode, article_id=article.id)
+    if not (article.title or "").strip():
+        return _refused("missing_headline", article_id=article.id)
+    if source is None:
+        return _refused("missing_source", article_id=article.id)
+    original_url = article.original_url or article.canonical_url
+    if not (source.name or "").strip() or not original_url:
+        return _refused("missing_attribution", article_id=article.id)
+
+    # --- 2. Dedup re-check against already-published articles.
+    duplicate = _find_published_duplicate(article, session)
+    if duplicate is not None:
+        existing_url = (duplicate.published_url
+                        or _article_url(site_root, duplicate.slug))
+        return _refused("duplicate_of_published",
+                        article_id=article.id,
+                        existing_article_id=duplicate.id,
+                        existing_url=existing_url)
+
+    # --- 3. Mode gates.
+    image: dict | None = None
+    summary_text: str | None = None
+    if mode == "A":
+        words = word_count(article.body_text or "")
+        if words < settings.min_word_count:
+            return _refused("too_short", words=words,
+                            min_words=settings.min_word_count,
+                            article_id=article.id)
+        # HD image or none — never a sub-HD photo as the feature.
+        image = featured_image(article, session, settings)
+    elif mode == "B":
+        if article.body_text:
+            # A body must never be stored for Mode B; refusing is
+            # safer than publishing a page that violates the mode.
+            return _refused("mode_b_body_present", article_id=article.id)
+        if not (article.summary or "").strip():
+            return _refused("missing_excerpt", article_id=article.id)
+    else:  # mode == "C"
+        if summary_status(article) != "ready":
+            # Leave the article in review: status untouched, no
+            # summary invented here.
+            return _refused("summary_pending", article_id=article.id,
+                            summary_status=summary_status(article))
+        summary_text = independent_summary(article)
+        if not summary_text:
+            return _refused("summary_missing", article_id=article.id)
+
+    # --- 4. Slug (unique, frozen once published), SEO, publish record.
+    base_slug = slugify(article.title, article.public_id)
+    slug = unique_slug(session, base_slug, exclude_id=article.id)
+    seo = build_seo(article, slug, site_root, mode, summary_text)
+    url = seo["canonical"]
+
+    # Preserve the source-stated publication date before overwriting
+    # published_at with the go-live time.
+    if article.original_published_at is None and article.published_at is not None:
+        article.original_published_at = article.published_at
+    article.slug = slug
+    article.processing_status = "published"
+    article.published_at = now
+    article.published_url = url
+    metadata = _ensure_metadata(article, session)
+    metadata.seo_title = seo["seo_title"]
+    metadata.seo_description = seo["seo_description"]
+    session.flush()
+
+    detail = f"mode {mode}; slug {slug}"
+    if mode == "A" and image is None:
+        detail += "; no featured image (no stored HD image)"
+    session.add(PublicationLog(
+        article_id=article.id, action="published",
+        destination=url, detail=detail))
+    session.flush()
+
+    # --- 5. Verify the write before reporting success: re-read the
+    # row and the log row; a mismatch is a failure, not a publish.
+    session.expire(article)
+    fresh = session.get(Article, article.id)
+    log_rows = session.query(PublicationLog).filter(
+        PublicationLog.article_id == article.id,
+        PublicationLog.action == "published",
+        PublicationLog.destination == url).count()
+    if (fresh is None or fresh.processing_status != "published"
+            or fresh.published_url != url or log_rows < 1):
+        raise RuntimeError("publish verification failed: publish record "
+                           "or log row missing after flush")
+    return {"status": "published", "url": url, "slug": slug,
+            "mode": mode,
+            "featured_image": image["local_path"] if image else None,
+            "has_image": image is not None}
+
+
+# ---------------------------------------------------------------------------
+# Unpublish (Phase 10, manual operation)
+# ---------------------------------------------------------------------------
+
+def unpublish_article(article: Article | None,
+                      session: Session | None = None) -> dict:
+    """Take a published article back out of the live site.
+
+    Sets the article back to ``extracted`` (it re-enters the review
+    queue and can be re-published by ``publish_ready``), removes its
+    ``published_url``, and records a ``publication_logs`` row
+    (``action="unpublished"``). The slug is kept (frozen, as ever),
+    so a re-publish reuses the same URL. The article page itself
+    disappears from ``dist/`` when the site is regenerated (the CLI
+    below does that immediately) and from the live site on the next
+    deploy. Nothing is deleted: body, images, versions and the
+    original publication date are preserved. Flushes; the caller
+    commits. Returns ``{"status": "unpublished", ...}`` or
+    ``{"status": "refused", "reason": "wrong_status", ...}`` when
+    the article is not published.
+    """
+    if article is None:
+        return {"status": "failed", "error": "no such article"}
+    session = session or object_session(article)
+    if session is None:
+        raise ValueError("unpublish_article needs a session: pass one "
+                         "or use an article attached to a session")
+    if article.processing_status != "published":
+        return {"status": "refused", "reason": "wrong_status",
+                "article_id": article.id,
+                "processing_status": article.processing_status}
+    old_url = article.published_url
+    article.processing_status = "extracted"
+    article.published_url = None
+    session.add(PublicationLog(
+        article_id=article.id, action="unpublished",
+        destination=old_url,
+        detail="unpublished by manual operation; slug kept, "
+               "article back in review as extracted"))
+    session.flush()
+    return {"status": "unpublished", "article_id": article.id,
+            "slug": article.slug, "previous_url": old_url}
+
+
+def main(argv: list[str] | None = None) -> int:
+    """``python -m backend.app.services.publishing_engine
+    --unpublish <id> --db <path> [--out <dist/>]`` — unpublish one
+    article and regenerate the site (its page disappears from
+    ``dist/`` at once; the live site loses it on the next deploy).
+    Exit 0 on ``unpublished``, 1 on refusal, 2 when the article is
+    not found."""
+    import argparse
+    import json
+    from pathlib import Path
+
+    from backend.app.database import get_engine, get_session
+    from backend.app.migrate import migrate as run_migrations
+
+    parser = argparse.ArgumentParser(
+        description="Unpublish one article (Phase 10 manual operation).")
+    parser.add_argument("--unpublish", type=int, required=True,
+                        help="articles.id to unpublish")
+    parser.add_argument("--db", type=Path, default=None,
+                        help="SQLite DB path (default: ANE_DB_PATH / data/ane.db)")
+    parser.add_argument("--out", type=Path, default=None,
+                        help="Site output directory (default: ANE_DIST_DIR / dist)")
+    parser.add_argument("--site-url", default="https://usnews7.com",
+                        help="Canonical site URL (default: https://usnews7.com)")
+    args = parser.parse_args(argv)
+    # Phase 11: the id comes from the command line — validate it
+    # before it reaches a query (exit 2 on an invalid id).
+    from backend.app.security.validation import validate_id
+    try:
+        validate_id(args.unpublish)
+    except ValueError as exc:
+        print(json.dumps({"status": "invalid_id", "error": str(exc)},
+                         indent=2))
+        return 2
+    settings = load_settings()
+    db_path = args.db or settings.db_path
+    out_dir = args.out or settings.dist_dir
+    run_migrations(db_path)
+    engine = get_engine(settings, db_path=db_path)
+    try:
+        with get_session(engine) as session:
+            article = session.get(Article, args.unpublish)
+            if article is None:
+                print(json.dumps(
+                    {"status": "not_found", "article_id": args.unpublish,
+                     "error": "no article with that id"}, indent=2))
+                return 2
+            result = unpublish_article(article, session)
+            print(json.dumps(result, indent=2, default=str))
+            if result["status"] != "unpublished":
+                return 1
+        # Regenerate the site so the article page leaves dist/ now.
+        # Lazy import: sitegen.build imports this module.
+        from backend.app.sitegen.build import build_site
+        site_stats = build_site(db_path, out_dir, site_url=args.site_url,
+                                settings=settings)
+        print(json.dumps({"site_regenerated": site_stats}, indent=2,
+                         default=str))
+        return 0
+    finally:
+        engine.dispose()
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

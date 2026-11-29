@@ -1,0 +1,15 @@
+# Local-only artifacts. NOTE (Phase 13): data/ane.db is deliberately NOT
+# ignored — the collect workflow commits the versioned SQLite database
+# back to the repo (the repo IS the datastore) and `git add data` on the
+# runner must pick it up. The initial push is code-only by owner order;
+# see PHASE13 notes. Never commit a local test database by hand.
+__pycache__/
+*.py[cod]
+.pytest_cache/
+dist/
+data/*.db-shm
+data/*.db-wal
+data/backups/
+.phase12-fix-full-run.log
+.phase12-fix-run-full.sh
+*.log

@@ -1,0 +1,143 @@
+"""Publish-ready worker (Phase 8): publish extracted articles, then
+regenerate the static site.
+
+Usage::
+
+    python -m backend.app.workers.publish_ready --db <path>
+        [--out <dist/>] [--limit N] [--site-url https://usnews7.com]
+
+Run order:
+
+1. Find ``extracted`` articles (oldest discovered first), bounded
+   by ``--limit`` (default: ``settings.max_publish_per_run``, 20).
+2. Publish each one in its own session via
+   :func:`publishing_engine.publish_article` — one article's failure
+   (or refusal) never stops the run and never loses another
+   article's result. Refusals and failures are recorded as
+   structured JSON lines on stdout and as ``system_logs`` rows
+   (component ``publish_ready``), not crashes.
+3. Regenerate the site into ``dist/`` with the site generator.
+
+Exit codes: **0** = the run completed — even when individual
+articles were refused or failed (those are recorded, not crashes).
+**1** = the worker itself crashed (database unusable, site
+regeneration failed, …). No duplicate job is enqueued: publishing
+writes no ``processing_jobs`` row.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+from datetime import datetime, timezone
+from pathlib import Path
+
+from backend.app.config import Settings, load_settings
+from backend.app.database import get_engine, get_session
+from backend.app.migrate import migrate as run_migrations
+from backend.app.models import Article, Source, SystemLog
+from backend.app.services.publishing_engine import publish_article
+from backend.app.sitegen.build import build_site
+
+
+def _log(event: str, **fields) -> None:
+    """One structured JSON line on stdout."""
+    record = {"ts": datetime.now(timezone.utc).isoformat(),
+              "level": "INFO", "component": "publish_ready",
+              "event": event}
+    record.update(fields)
+    print(json.dumps(record, default=str))
+
+
+def publish_ready(db_path: Path, out_dir: Path, *,
+                  limit: int, site_url: str,
+                  settings: Settings) -> dict:
+    """One publish run. Returns the summary dict (also printed by
+    :func:`main`)."""
+    engine = get_engine(settings, db_path=db_path)
+    summary: dict = {"published": 0, "refused": 0, "failed": 0,
+                     "results": []}
+    try:
+        with get_session(engine) as session:
+            rows = (session.query(Article.id)
+                    .filter(Article.processing_status == "extracted")
+                    .order_by(Article.discovered_at.asc(),
+                              Article.id.asc())
+                    .limit(limit).all())
+            article_ids = [row[0] for row in rows]
+        # One session per article (same pattern as run_jobs): a
+        # failure's rollback must never undo another article's
+        # publish, and each publish commits on its own.
+        for article_id in article_ids:
+            with get_session(engine) as session:
+                article = session.get(Article, article_id)
+                if article is None:
+                    continue
+                source = session.get(Source, article.source_id)
+                result = publish_article(article, source, session,
+                                         site_root=site_url,
+                                         settings=settings)
+                summary["results"].append(
+                    {"article_id": article_id, **result})
+                if result["status"] == "published":
+                    summary["published"] += 1
+                    _log("published", article_id=article_id,
+                         url=result["url"], slug=result["slug"])
+                elif result["status"] == "refused":
+                    summary["refused"] += 1
+                    _log("refused", article_id=article_id,
+                         reason=result.get("reason"))
+                    session.add(SystemLog(
+                        level="INFO", component="publish_ready",
+                        message=f"article {article_id} refused: "
+                                f"{result.get('reason')}",
+                        context={"article_id": article_id,
+                                 "reason": result.get("reason")}))
+                else:
+                    summary["failed"] += 1
+                    _log("failed", article_id=article_id,
+                         error=result.get("error"))
+        return summary
+    finally:
+        engine.dispose()
+
+
+def main(argv: list[str] | None = None) -> int:
+    """CLI entry point (see the module docstring). Exit 0 on a clean
+    run; 1 when the worker itself crashes."""
+    parser = argparse.ArgumentParser(
+        description="Publish extracted articles, then regenerate the site (Phase 8).")
+    parser.add_argument("--db", type=Path, default=None,
+                        help="SQLite DB path (default: ANE_DB_PATH / data/ane.db)")
+    parser.add_argument("--out", type=Path, default=None,
+                        help="Site output directory (default: ANE_DIST_DIR / dist)")
+    parser.add_argument("--limit", type=int, default=None,
+                        help="Max articles to publish this run "
+                             "(default: ANE_MAX_PUBLISH_PER_RUN / 20)")
+    parser.add_argument("--site-url", default=None,
+                        help="Canonical site URL (default: ANE_SITE_URL / https://usnews7.com)")
+    args = parser.parse_args(argv)
+    settings = load_settings()
+    db_path = args.db or settings.db_path
+    out_dir = args.out or settings.dist_dir
+    limit = args.limit if args.limit is not None else settings.max_publish_per_run
+    site_url = args.site_url or settings.site_url
+    try:
+        run_migrations(db_path)
+        summary = publish_ready(db_path, out_dir, limit=limit,
+                                site_url=site_url, settings=settings)
+        stats = build_site(db_path, out_dir, site_url=site_url,
+                           brand=settings.project_name, settings=settings)
+    except Exception as exc:  # noqa: BLE001 - worker-level crash: exit 1
+        _log("worker_error", error=str(exc))
+        return 1
+    summary["site"] = stats
+    _log("run_complete", published=summary["published"],
+         refused=summary["refused"], failed=summary["failed"],
+         site_articles=stats["articles"], site_pages=stats["pages"])
+    print(json.dumps(summary, indent=2, sort_keys=True, default=str))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -1,0 +1,33 @@
+name: USNews7 extraction worker
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"  # every 15 minutes
+  workflow_dispatch:
+  push:
+    paths:
+      - "worker/**"
+      - ".github/workflows/extract.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+      - name: Run extraction worker
+        env:
+          INGEST_BASE_URL: ${{ vars.INGEST_BASE_URL }}
+          EXTRACTION_WORKER_SECRET: ${{ secrets.EXTRACTION_WORKER_SECRET }}
+        run: |
+          python worker/worker.py run --max-rows 10

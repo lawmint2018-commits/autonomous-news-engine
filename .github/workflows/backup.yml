@@ -1,0 +1,59 @@
+# Backup — weekly snapshot backup (Phase 11, spec section 26).
+#
+# Creates + verifies one snapshot of data/ane.db with the sqlite3
+# backup API (never a raw file copy of a live DB) and uploads it as
+# a workflow artifact with 90-day retention. The snapshot is NOT
+# committed to the repo: the primary backup is already the
+# versioned database in git history (every collection run commits
+# it), and committing snapshots as well would double the repo size.
+# Snapshots are a second layer only.
+#
+# The backup module is stdlib-only, so this workflow installs no
+# dependencies: checkout + Python is enough. It reads the database
+# and writes data/backups/ on the runner only; nothing is pushed
+# back, so checkout is shallow and no write permission is needed
+# beyond the artifact upload (actions: write).
+name: Backup
+
+on:
+  schedule:
+    # Weekly, Sundays 03:00 UTC.
+    - cron: "0 3 * * 0"
+  workflow_dispatch:
+
+concurrency:
+  group: ane-backup
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  actions: write
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Create + verify snapshot
+        run: python -m backend.app.services.backup_manager backup --db data/ane.db --dir data/backups
+
+      - name: Verify latest snapshot
+        run: python -m backend.app.services.backup_manager verify --dir data/backups --latest
+
+      - name: Upload snapshot artifact (90-day retention)
+        uses: actions/upload-artifact@v4
+        with:
+          name: ane-backup-${{ github.run_number }}
+          path: |
+            data/backups/*.db
+            data/backups/backups.json
+          retention-days: 90
+          if-no-files-found: error

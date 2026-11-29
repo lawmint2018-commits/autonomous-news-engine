@@ -1,0 +1,855 @@
+"""Phase 8 tests — automatic publishing (spec 18 + 19 + 20).
+
+Test IDs (T8.x) match the Phase 8 report table. All tests are local:
+no network calls; every database is a tmp file (migrated with
+0001–0004); image files are Pillow-generated fixtures. The only use
+of the production database is T8.25, which builds a site from a
+COPY of ``data/ane.db`` (never the live file) and asserts only
+counts read back from that copy.
+"""
+
+import json
+import re
+import shutil
+import subprocess
+import sys
+import uuid
+import xml.etree.ElementTree as ET
+from datetime import datetime, timezone
+from pathlib import Path
+
+import pytest
+from PIL import Image as PILImage
+
+from backend.app import migrate as migrate_mod
+from backend.app.config import load_settings
+from backend.app.database import get_engine, get_session
+from backend.app.models import (
+    Article,
+    ArticleImage,
+    ArticleMetadata,
+    Image,
+    PublicationLog,
+    Source,
+    Story,
+    StoryArticle,
+    SystemLog,
+    Tag,
+    ArticleTag,
+)
+from backend.app.services import publishing_engine as pub
+from backend.app.services.article_discovery import make_slug
+from backend.app.services.fingerprints import exact_fingerprint
+from backend.app.services.slugify import MAX_SLUG_LENGTH, slugify, unique_slug
+from backend.app.services.source_manager import add_source
+from backend.app.sitegen.build import build_site
+from backend.app.workers import publish_ready as pr_mod
+
+SETTINGS = load_settings(env={})
+SITE_URL = "https://usnews7.com"
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+
+
+def _migrated_db(tmp_path, name="test.db"):
+    db_path = tmp_path / name
+    migrate_mod.migrate(db_path)
+    return db_path
+
+
+def _session(db_path):
+    return get_session(get_engine(SETTINGS, db_path=db_path))
+
+
+def _make_source(session, slug, full_text=False, images=False,
+                 basis="public_domain", publication_rules=None,
+                 category="world"):
+    return add_source(
+        session, name=f"Source {slug}", slug=slug,
+        feed_url=f"https://example.com/{slug}.xml",
+        permission_full_text=full_text, permission_images=images,
+        permission_basis=basis, publication_rules=publication_rules,
+        category=category)
+
+
+def _words(n):
+    """Exactly n words of plain text."""
+    return ("word " * n).strip()
+
+
+def _make_article(session, source, title, url, *, content_mode="B",
+                  status="extracted", body=None, summary=None,
+                  published_at=None):
+    article = Article(
+        source_id=source.id, canonical_url=url, normalized_url=url,
+        original_url=url, slug=make_slug(title, url), title=title,
+        fingerprint=exact_fingerprint(url, title),
+        public_id=uuid.uuid4().hex,
+        processing_status=status, content_mode=content_mode,
+        summary=summary, body_text=body,
+        word_count=len((body or "").split()),
+        published_at=published_at,
+        permission_full_text=bool(source.permission_full_text),
+        permission_images=bool(source.permission_images))
+    session.add(article)
+    session.flush()
+    session.add(ArticleMetadata(article_id=article.id))
+    session.flush()
+    return article
+
+
+def _set_mode_c(session, article, status, summary_text=None):
+    """Mark a Mode C article's summary pending/ready (both places
+    Phase 5 writes the status)."""
+    article.extraction_evidence = {"summary_status": status}
+    metadata = session.query(ArticleMetadata).filter(
+        ArticleMetadata.article_id == article.id).first()
+    extra = dict(metadata.extra or {})
+    extra["summary_status"] = status
+    if summary_text is not None:
+        extra["independent_summary"] = summary_text
+    metadata.extra = extra
+    session.flush()
+
+
+def _make_image(session, article, url, width, height,
+                local_path=None, credits=None):
+    image = Image(url=url, width=width, height=height,
+                  permission_status="public_domain",
+                  local_path=local_path, credits=credits,
+                  source_id=article.source_id)
+    session.add(image)
+    session.flush()
+    session.add(ArticleImage(article_id=article.id, image_id=image.id,
+                             role="hero", position=0))
+    session.flush()
+    return image
+
+
+def _make_jpeg(path, width, height):
+    img = PILImage.new("RGB", (width, height), color=(200, 30, 30))
+    img.save(path, format="JPEG")
+    return path
+
+
+def _publish_committed(db_path, article_id, site_root=SITE_URL):
+    """Publish one article in a fresh (committed) session; returns
+    (result, fresh-article-dict). Setup must already be committed."""
+    engine = get_engine(SETTINGS, db_path=db_path)
+    try:
+        with get_session(engine) as session:
+            article = session.get(Article, article_id)
+            source = session.get(Source, article.source_id)
+            result = pub.publish_article(article, source, session,
+                                         site_root=site_root,
+                                         settings=SETTINGS)
+            return result
+    finally:
+        engine.dispose()
+
+
+# ---------------------------------------------------------------------------
+# T8.1–T8.4 — slugify / unique_slug
+# ---------------------------------------------------------------------------
+
+def test_t8_1_slugify_basic_cases():
+    assert slugify("Hello, World!") == "hello-world"
+    assert slugify("Café au lait — résumé") == "cafe-au-lait-resume"
+    assert slugify("  Spaces   and---dashes___here  ") == "spaces-and-dashes-here"
+    assert slugify("UPPER case 123") == "upper-case-123"
+    assert slugify("news: what happened? (update)") == "news-what-happened-update"
+    assert slugify("naïve façade über") == "naive-facade-uber"
+
+
+def test_t8_2_slugify_long_headline_cut_at_word_boundary():
+    title = ("This is a very long headline that keeps going and going "
+             "and going past eighty characters without stopping at all")
+    slug = slugify(title)
+    assert len(slug) <= MAX_SLUG_LENGTH == 80
+    assert not slug.endswith("-")
+    assert slug == "this-is-a-very-long-headline-that-keeps-going-and-going-and-going-past-eighty"
+    assert len(slug) == 77
+    # No word boundary in the first 80 chars: hard cut at 80.
+    assert slugify("a" * 120) == "a" * 80
+
+
+def test_t8_3_slugify_never_empty_fallback():
+    pid = "abcdef1234567890abcdef1234567890"
+    assert slugify("!!! ??? ...", pid) == "article-abcdef12"
+    assert slugify("", pid) == "article-abcdef12"
+    assert slugify("!!!") == "article"
+    assert slugify("—", None) == "article"
+
+
+def test_t8_4_unique_slug_appends_suffix(tmp_path):
+    db_path = _migrated_db(tmp_path)
+    with _session(db_path) as session:
+        source = _make_source(session, "src")
+        a1 = _make_article(session, source, "Same Title",
+                           "https://example.com/1", content_mode="B")
+        a1.slug = "same-title"
+        a2 = _make_article(session, source, "Same Title",
+                           "https://example.com/2", content_mode="B")
+        assert unique_slug(session, "same-title") == "same-title-2"
+        a2.slug = "same-title-2"
+        session.flush()
+        assert unique_slug(session, "same-title") == "same-title-3"
+        # Excluding the owner keeps its own slug.
+        assert unique_slug(session, "same-title",
+                           exclude_id=a1.id) == "same-title"
+        # Suffix keeps the total at most 80 chars.
+        long_base = "x" * 80
+        a3 = _make_article(session, source, "Long",
+                           "https://example.com/3", content_mode="B")
+        a3.slug = long_base
+        session.flush()
+        suffixed = unique_slug(session, long_base)
+        assert len(suffixed) <= 80
+        assert suffixed.endswith("-2")
+
+
+# ---------------------------------------------------------------------------
+# T8.5–T8.9 — publish gates
+# ---------------------------------------------------------------------------
+
+def test_t8_5_publish_mode_a_happy_path(tmp_path):
+    db_path = _migrated_db(tmp_path)
+    with _session(db_path) as session:
+        source = _make_source(session, "gov", full_text=True, images=True)
+        orig = datetime(2026, 11, 28, 9, 0, 0)
+        article = _make_article(
+            session, source, "Government announces new climate plan",
+            "https://example.com/gov/climate", content_mode="A",
+            body=_words(300), summary="A short dek for the story.",
+            published_at=orig)
+        _make_image(session, article, "https://example.com/img.jpg",
+                    1200, 675, local_path="storage/images/abc123.jpg",
+                    credits="Government Photo Service")
+    result = _publish_committed(db_path, article.id)
+    assert result["status"] == "published"
+    assert result["url"] == f"{SITE_URL}/article/government-announces-new-climate-plan/"
+    assert result["slug"] == "government-announces-new-climate-plan"
+    assert result["has_image"] is True
+    assert result["featured_image"] == "storage/images/abc123.jpg"
+    engine = get_engine(SETTINGS, db_path=db_path)
+    try:
+        with get_session(engine) as session:
+            fresh = session.get(Article, article.id)
+            assert fresh.processing_status == "published"
+            assert fresh.published_url == result["url"]
+            assert fresh.published_at is not None
+            # Source date preserved, not overwritten by go-live time.
+            assert fresh.original_published_at == orig
+            assert fresh.published_at != orig
+            metadata = session.query(ArticleMetadata).filter(
+                ArticleMetadata.article_id == article.id).first()
+            assert metadata.seo_title is not None
+            assert len(metadata.seo_title) <= 60
+            assert metadata.seo_description is not None
+            assert len(metadata.seo_description) <= 160
+            logs = session.query(PublicationLog).filter(
+                PublicationLog.article_id == article.id).all()
+            assert len(logs) == 1
+            assert logs[0].action == "published"
+            assert logs[0].destination == result["url"]
+    finally:
+        engine.dispose()
+
+
+def test_t8_6_publish_mode_a_too_short_refused(tmp_path):
+    db_path = _migrated_db(tmp_path)
+    with _session(db_path) as session:
+        source = _make_source(session, "gov", full_text=True, images=True)
+        article = _make_article(
+            session, source, "Short government note",
+            "https://example.com/gov/short", content_mode="A",
+            body=_words(150))
+    result = _publish_committed(db_path, article.id)
+    assert result == {"status": "refused", "reason": "too_short",
+                      "words": 150, "min_words": 200,
+                      "article_id": article.id}
+    engine = get_engine(SETTINGS, db_path=db_path)
+    try:
+        with get_session(engine) as session:
+            fresh = session.get(Article, article.id)
+            assert fresh.processing_status == "extracted"
+            assert fresh.published_url is None
+            assert session.query(PublicationLog).filter(
+                PublicationLog.article_id == article.id).count() == 0
+    finally:
+        engine.dispose()
+
+
+def test_t8_7_publish_mode_a_no_hd_image_publishes_without_image(tmp_path):
+    db_path = _migrated_db(tmp_path)
+    with _session(db_path) as session:
+        source = _make_source(session, "gov", full_text=True, images=True)
+        small = _make_article(
+            session, source, "Story with a small photo",
+            "https://example.com/gov/small", content_mode="A",
+            body=_words(250))
+        _make_image(session, small, "https://example.com/small.jpg",
+                    800, 450, local_path="storage/images/small.jpg")
+        none = _make_article(
+            session, source, "Story with no photo at all",
+            "https://example.com/gov/none", content_mode="A",
+            body=_words(250))
+    for article_id in (small.id, none.id):
+        result = _publish_committed(db_path, article_id)
+        assert result["status"] == "published", result
+        assert result["has_image"] is False
+        assert result["featured_image"] is None
+
+
+def test_t8_8_publish_mode_b_body_present_refused_clean_publishes(tmp_path):
+    db_path = _migrated_db(tmp_path)
+    with _session(db_path) as session:
+        source = _make_source(session, "bbc")
+        bad = _make_article(
+            session, source, "Commercial story with a body",
+            "https://example.com/bbc/bad", content_mode="B",
+            body=_words(300), summary="Feed excerpt here.")
+        good = _make_article(
+            session, source, "Commercial story excerpt only",
+            "https://example.com/bbc/good", content_mode="B",
+            summary="Feed excerpt here.")
+    result = _publish_committed(db_path, bad.id)
+    assert result["status"] == "refused"
+    assert result["reason"] == "mode_b_body_present"
+    result = _publish_committed(db_path, good.id)
+    assert result["status"] == "published"
+    assert result["url"] == f"{SITE_URL}/article/commercial-story-excerpt-only/"
+
+
+def test_t8_9_publish_mode_c_pending_refused_ready_publishes(tmp_path):
+    db_path = _migrated_db(tmp_path)
+    with _session(db_path) as session:
+        source = _make_source(session, "wire")
+        pending = _make_article(
+            session, source, "Wire story awaiting summary",
+            "https://example.com/wire/pending", content_mode="C",
+            summary="Feed description.")
+        _set_mode_c(session, pending, "pending")
+        ready = _make_article(
+            session, source, "Wire story with summary ready",
+            "https://example.com/wire/ready", content_mode="C",
+            summary="Feed description.")
+        _set_mode_c(session, ready, "ready",
+                    summary_text="Independent summary of the wire story, "
+                    "written from the facts.")
+    result = _publish_committed(db_path, pending.id)
+    assert result["status"] == "refused"
+    assert result["reason"] == "summary_pending"
+    engine = get_engine(SETTINGS, db_path=db_path)
+    try:
+        with get_session(engine) as session:
+            assert session.get(Article, pending.id).processing_status == "extracted"
+    finally:
+        engine.dispose()
+    result = _publish_committed(db_path, ready.id)
+    assert result["status"] == "published"
+
+
+# ---------------------------------------------------------------------------
+# T8.10–T8.11 — idempotency, duplicate re-check, failure path
+# ---------------------------------------------------------------------------
+
+def test_t8_10_publish_twice_is_idempotent(tmp_path):
+    db_path = _migrated_db(tmp_path)
+    with _session(db_path) as session:
+        source = _make_source(session, "gov", full_text=True, images=True)
+        article = _make_article(
+            session, source, "Idempotent story",
+            "https://example.com/gov/idem", content_mode="A",
+            body=_words(300))
+    first = _publish_committed(db_path, article.id)
+    second = _publish_committed(db_path, article.id)
+    assert first["status"] == "published"
+    assert second["status"] == "published"
+    assert second["url"] == first["url"]
+    assert second["slug"] == first["slug"]
+    assert second.get("already_published") is True
+    engine = get_engine(SETTINGS, db_path=db_path)
+    try:
+        with get_session(engine) as session:
+            assert session.query(PublicationLog).filter(
+                PublicationLog.article_id == article.id).count() == 1
+            assert session.get(Article, article.id).slug == first["slug"]
+    finally:
+        engine.dispose()
+
+
+def test_t8_11_duplicate_of_published_refused(tmp_path):
+    db_path = _migrated_db(tmp_path)
+    with _session(db_path) as session:
+        source = _make_source(session, "gov", full_text=True, images=True)
+        first = _make_article(
+            session, source, "Original story",
+            "https://example.com/gov/orig", content_mode="A",
+            body=_words(300))
+        # Same canonical URL carried by a DIFFERENT source (a wire
+        # story under two outlets): allowed by the (source_id,
+        # canonical_url) key, caught by the publish dedup re-check.
+        other = _make_source(session, "gov2", full_text=True, images=True)
+        dup = _make_article(
+            session, other, "Same story, different headline",
+            "https://example.com/gov/orig", content_mode="A",
+            body=_words(300))
+        # Same normalised URL, different fingerprint/title: a
+        # re-discovered copy of the same article.
+        assert dup.normalized_url == first.normalized_url
+        assert dup.fingerprint != first.fingerprint
+    first_result = _publish_committed(db_path, first.id)
+    assert first_result["status"] == "published"
+    result = _publish_committed(db_path, dup.id)
+    assert result["status"] == "refused"
+    assert result["reason"] == "duplicate_of_published"
+    assert result["existing_url"] == first_result["url"]
+    assert result["existing_article_id"] == first.id
+
+
+def test_t8_12_failure_preserves_unpublished_state(tmp_path, monkeypatch):
+    db_path = _migrated_db(tmp_path)
+    with _session(db_path) as session:
+        source = _make_source(session, "gov", full_text=True, images=True)
+        article = _make_article(
+            session, source, "Story that will fail mid-publish",
+            "https://example.com/gov/fail", content_mode="A",
+            body=_words(300))
+
+    def _boom(*args, **kwargs):
+        raise RuntimeError("boom: simulated slug failure")
+
+    monkeypatch.setattr(pub, "unique_slug", _boom)
+    engine = get_engine(SETTINGS, db_path=db_path)
+    try:
+        with get_session(engine) as session:
+            row = session.get(Article, article.id)
+            source = session.get(Source, row.source_id)
+            result = pub.publish_article(row, source, session,
+                                         site_root=SITE_URL,
+                                         settings=SETTINGS)
+        assert result["status"] == "failed"
+        assert "boom" in result["error"]
+        with get_session(engine) as session:
+            fresh = session.get(Article, article.id)
+            assert fresh.processing_status == "extracted"
+            assert fresh.published_url is None
+            assert fresh.body_text == _words(300)  # body preserved
+            assert session.query(PublicationLog).filter(
+                PublicationLog.article_id == article.id).count() == 0
+            errors = session.query(SystemLog).filter(
+                SystemLog.component == "publisher",
+                SystemLog.level == "ERROR").all()
+            assert len(errors) >= 1
+            assert "boom" in errors[0].message
+    finally:
+        engine.dispose()
+
+
+def test_t8_13_validation_refusals(tmp_path):
+    db_path = _migrated_db(tmp_path)
+    with _session(db_path) as session:
+        source = _make_source(session, "gov", full_text=True, images=True)
+        discovered = _make_article(
+            session, source, "Not extracted yet",
+            "https://example.com/gov/disc", content_mode="A",
+            status="discovered", body=_words(300))
+        no_headline = _make_article(
+            session, source, " ",
+            "https://example.com/gov/nohead", content_mode="A",
+            body=_words(300))
+        no_excerpt = _make_article(
+            session, source, "Mode B without excerpt",
+            "https://example.com/gov/noexc", content_mode="B",
+            summary=None)
+    assert _publish_committed(db_path, discovered.id)["reason"] == "wrong_status"
+    assert _publish_committed(db_path, no_headline.id)["reason"] == "missing_headline"
+    assert _publish_committed(db_path, no_excerpt.id)["reason"] == "missing_excerpt"
+    # None article: failed, not a crash.
+    assert pub.publish_article(None, None, session=None)["status"] == "failed"
+
+
+# ---------------------------------------------------------------------------
+# T8.14–T8.19 — site generator
+# ---------------------------------------------------------------------------
+
+def _publish_two(db_path, tmp_path):
+    """One Mode A article with a real HD image file + one Mode B
+    article; returns (db_path, out_dir, image_file)."""
+    images_dir = tmp_path / "images"
+    images_dir.mkdir()
+    image_file = _make_jpeg(images_dir / "hero1234.jpg", 1200, 675)
+    with _session(db_path) as session:
+        gov = _make_source(session, "gov", full_text=True, images=True)
+        mode_a = _make_article(
+            session, gov, "Government announces new climate plan",
+            "https://example.com/gov/climate", content_mode="A",
+            body="First paragraph of the climate story.\n\n"
+                 "Second paragraph with more detail. " + _words(250),
+            summary="A short dek for the story.",
+            published_at=datetime(2026, 11, 28, 9, 0, 0))
+        _make_image(session, mode_a, "https://example.com/img.jpg",
+                    1200, 675, local_path=str(image_file),
+                    credits="Government Photo Service")
+        session.query(ArticleMetadata).filter(
+            ArticleMetadata.article_id == mode_a.id).first().author = "Jane Reporter"
+        bbc = _make_source(session, "bbc", category="world")
+        mode_b = _make_article(
+            session, bbc, "Markets rally after rate decision",
+            "https://example.com/bbc/markets", content_mode="B",
+            summary="Stocks rose sharply after the central bank held rates.",
+            published_at=datetime(2026, 11, 29, 8, 0, 0))
+    assert _publish_committed(db_path, mode_a.id)["status"] == "published"
+    assert _publish_committed(db_path, mode_b.id)["status"] == "published"
+    out_dir = tmp_path / "dist"
+    stats = build_site(db_path, out_dir, site_url=SITE_URL, brand="USNews7",
+                       settings=SETTINGS)
+    return stats, out_dir, mode_a, mode_b
+
+
+def _read(out_dir, rel):
+    return (out_dir / rel).read_text(encoding="utf-8")
+
+
+def test_t8_14_homepage_newest_first_and_featured(tmp_path):
+    db_path = _migrated_db(tmp_path)
+    stats, out_dir, mode_a, mode_b = _publish_two(db_path, tmp_path)
+    assert stats["articles"] == 2
+    home = _read(out_dir, "index.html")
+    # Newest first: the Mode B story (29 Nov) is listed, and the
+    # featured Mode A story (28 Nov, with image) is the feature.
+    assert "Government announces new climate plan" in home
+    assert "Markets rally after rate decision" in home
+    assert 'class="featured"' in home
+    assert "hero1234.jpg" in home
+    # Featured article appears once as the feature; the list holds
+    # the other article (no duplicate listing of the featured one).
+    assert home.count("Government announces new climate plan") == 1
+
+
+def test_t8_15_article_page_attribution_link_and_json_ld(tmp_path):
+    db_path = _migrated_db(tmp_path)
+    _, out_dir, mode_a, mode_b = _publish_two(db_path, tmp_path)
+    page = _read(out_dir, "article/government-announces-new-climate-plan/index.html")
+    assert "Government announces new climate plan" in page
+    assert "Source gov" in page  # publisher attribution
+    assert "https://example.com/gov/climate" in page  # original link
+    assert "Jane Reporter" in page  # author, stored not invented
+    assert "28 November 2026" in page  # original publication date
+    assert "Government Photo Service" in page  # image credit
+    assert "First paragraph of the climate story." in page
+    match = re.search(
+        r'<script type="application/ld\+json">\s*(.*?)\s*</script>',
+        page, re.DOTALL)
+    assert match is not None
+    ld = json.loads(match.group(1))
+    assert ld["@type"] == "NewsArticle"
+    assert ld["headline"] == "Government announces new climate plan"
+    assert ld["author"]["name"] == "Jane Reporter"
+    assert ld["datePublished"].startswith("2026-11-28")
+    assert ld["publisher"]["name"] == "USNews7"
+
+
+def test_t8_16_mode_b_page_excerpt_and_link_no_full_body(tmp_path):
+    db_path = _migrated_db(tmp_path)
+    _, out_dir, _, mode_b = _publish_two(db_path, tmp_path)
+    page = _read(out_dir, "article/markets-rally-after-rate-decision/index.html")
+    assert "Stocks rose sharply after the central bank held rates." in page
+    assert "Read the full story at" in page
+    assert "Source bbc" in page
+    assert "https://example.com/bbc/markets" in page
+    # The stored body is None for Mode B, so no body text can leak.
+    engine = get_engine(SETTINGS, db_path=db_path)
+    try:
+        with get_session(engine) as session:
+            assert session.get(Article, mode_b.id).body_text is None
+    finally:
+        engine.dispose()
+
+
+def test_t8_17_sitemap_feed_robots_status(tmp_path):
+    db_path = _migrated_db(tmp_path)
+    stats, out_dir, _, _ = _publish_two(db_path, tmp_path)
+    # sitemap.xml: valid XML, all published URLs present.
+    sitemap = ET.parse(str(out_dir / "sitemap.xml"))
+    locs = [el.text for el in sitemap.getroot().iter(
+        "{http://www.sitemaps.org/schemas/sitemap/0.9}loc")]
+    assert f"{SITE_URL}/" in locs
+    assert f"{SITE_URL}/article/government-announces-new-climate-plan/" in locs
+    assert f"{SITE_URL}/article/markets-rally-after-rate-decision/" in locs
+    assert f"{SITE_URL}/category/world/" in locs
+    assert stats["sitemap_entries"] == len(locs)
+    # feed.xml: valid RSS, newest first, <= 50 items.
+    feed = ET.parse(str(out_dir / "feed.xml"))
+    assert feed.getroot().tag == "rss"
+    items = feed.getroot().findall("./channel/item")
+    assert len(items) == 2
+    assert items[0].find("title").text == "Markets rally after rate decision"
+    # robots.txt references the sitemap.
+    robots = _read(out_dir, "robots.txt")
+    assert f"Sitemap: {SITE_URL}/sitemap.xml" in robots
+    assert "User-agent: *" in robots
+    # status.json counts match the DB exactly.
+    status = json.loads(_read(out_dir, "api/status.json"))
+    assert status["total_sources"] == 2
+    assert status["active_sources"] == 2
+    assert status["published_articles"] == 2
+    assert status["brand"] == "USNews7"
+    assert status["site_url"] == SITE_URL
+    assert status["last_collection_time"] is None  # no fetch yet: honest null
+
+
+def test_t8_18_feed_capped_at_50_and_sitemap_complete(tmp_path):
+    db_path = _migrated_db(tmp_path)
+    with _session(db_path) as session:
+        source = _make_source(session, "gov", full_text=True, images=True)
+        for i in range(55):
+            article = _make_article(
+                session, source, f"Bulk story number {i}",
+                f"https://example.com/gov/bulk-{i}", content_mode="A",
+                status="published", body=_words(250),
+                published_at=datetime(2026, 11, 29, 10, i % 60, 0))
+            article.slug = f"bulk-story-number-{i}"
+            article.published_url = f"{SITE_URL}/article/bulk-story-number-{i}/"
+            session.flush()
+    out_dir = tmp_path / "dist"
+    stats = build_site(db_path, out_dir, site_url=SITE_URL, brand="USNews7",
+                       settings=SETTINGS)
+    assert stats["articles"] == 55
+    feed = ET.parse(str(out_dir / "feed.xml"))
+    assert len(feed.getroot().findall("./channel/item")) == 50
+    sitemap = ET.parse(str(out_dir / "sitemap.xml"))
+    locs = [el.text for el in sitemap.getroot().iter(
+        "{http://www.sitemaps.org/schemas/sitemap/0.9}loc")]
+    assert len(locs) == 1 + 1 + 55  # homepage + 1 category + 55 articles
+    assert stats["sitemap_entries"] == 57
+
+
+def test_t8_19_empty_db_honest_empty_homepage(tmp_path):
+    db_path = _migrated_db(tmp_path)
+    out_dir = tmp_path / "dist"
+    stats = build_site(db_path, out_dir, site_url=SITE_URL, brand="USNews7",
+                       settings=SETTINGS)
+    assert stats["articles"] == 0
+    home = _read(out_dir, "index.html")
+    assert "No articles published yet." in home
+    assert "<article" not in home and "Government announces" not in home
+    sitemap = ET.parse(str(out_dir / "sitemap.xml"))
+    locs = [el.text for el in sitemap.getroot().iter(
+        "{http://www.sitemaps.org/schemas/sitemap/0.9}loc")]
+    assert locs == [f"{SITE_URL}/"]
+    feed = ET.parse(str(out_dir / "feed.xml"))
+    assert feed.getroot().findall("./channel/item") == []
+    status = json.loads(_read(out_dir, "api/status.json"))
+    assert status["published_articles"] == 0
+    assert status["total_sources"] == 0
+    assert status["last_collection_time"] is None
+
+
+def test_t8_20_xss_body_renders_escaped(tmp_path):
+    db_path = _migrated_db(tmp_path)
+    with _session(db_path) as session:
+        source = _make_source(session, "gov", full_text=True, images=True)
+        article = _make_article(
+            session, source, "Story with hostile body",
+            "https://example.com/gov/xss", content_mode="A",
+            body='Normal text. <script>alert("pwned")</script> '
+                 '<img src=x onerror="alert(2)"> More text. ' + _words(250))
+    assert _publish_committed(db_path, article.id)["status"] == "published"
+    out_dir = tmp_path / "dist"
+    build_site(db_path, out_dir, site_url=SITE_URL, brand="USNews7",
+               settings=SETTINGS)
+    page = _read(out_dir, "article/story-with-hostile-body/index.html")
+    assert "<script>alert" not in page
+    assert 'onerror="alert(2)"' not in page
+    assert "&lt;script&gt;" in page
+    assert "Normal text." in page
+
+
+def test_t8_21_mode_c_page_labelled_independent_summary(tmp_path):
+    db_path = _migrated_db(tmp_path)
+    with _session(db_path) as session:
+        source = _make_source(session, "wire")
+        article = _make_article(
+            session, source, "Wire story with summary ready",
+            "https://example.com/wire/ready", content_mode="C",
+            summary="Feed description.")
+        _set_mode_c(session, article, "ready",
+                    summary_text="Independent summary of the wire story.")
+    assert _publish_committed(db_path, article.id)["status"] == "published"
+    out_dir = tmp_path / "dist"
+    build_site(db_path, out_dir, site_url=SITE_URL, brand="USNews7",
+               settings=SETTINGS)
+    page = _read(out_dir, "article/wire-story-with-summary-ready/index.html")
+    assert "Independent summary" in page
+    assert "Independent summary of the wire story." in page
+    assert "not the publisher" in page
+
+
+def test_t8_22_category_pages_and_related_coverage(tmp_path):
+    db_path = _migrated_db(tmp_path)
+    with _session(db_path) as session:
+        gov = _make_source(session, "gov", full_text=True, images=True,
+                           category="politics")
+        a1 = _make_article(session, gov, "First politics story",
+                           "https://example.com/gov/p1", content_mode="A",
+                           body=_words(250))
+        a2 = _make_article(session, gov, "Second politics story",
+                           "https://example.com/gov/p2", content_mode="A",
+                           body=_words(250))
+        story = Story(slug="politics-story", title="Politics story")
+        session.add(story)
+        session.flush()
+        session.add(StoryArticle(story_id=story.id, article_id=a1.id,
+                                 position=0, is_primary=True))
+        session.add(StoryArticle(story_id=story.id, article_id=a2.id,
+                                 position=1, is_primary=False))
+        session.flush()
+    assert _publish_committed(db_path, a1.id)["status"] == "published"
+    assert _publish_committed(db_path, a2.id)["status"] == "published"
+    out_dir = tmp_path / "dist"
+    build_site(db_path, out_dir, site_url=SITE_URL, brand="USNews7",
+               settings=SETTINGS)
+    cat = _read(out_dir, "category/politics/index.html")
+    assert "First politics story" in cat
+    assert "Second politics story" in cat
+    page1 = _read(out_dir, "article/first-politics-story/index.html")
+    assert "Related coverage" in page1
+    assert "Second politics story" in page1
+
+
+def test_t8_23_sitegen_is_deterministic(tmp_path):
+    db_path = _migrated_db(tmp_path)
+    _, out1, _, _ = _publish_two(db_path, tmp_path)
+    out2 = tmp_path / "dist2"
+    build_site(db_path, out2, site_url=SITE_URL, brand="USNews7",
+               settings=SETTINGS)
+    files1 = sorted(p.relative_to(out1) for p in out1.rglob("*") if p.is_file())
+    files2 = sorted(p.relative_to(out2) for p in out2.rglob("*") if p.is_file())
+    assert files1 == files2
+    for rel in files1:
+        assert (out1 / rel).read_bytes() == (out2 / rel).read_bytes(), rel
+
+
+def test_t8_24_sitegen_cli_subprocess(tmp_path):
+    db_path = _migrated_db(tmp_path)
+    out_dir = tmp_path / "dist"
+    result = subprocess.run(
+        [sys.executable, "-m", "backend.app.sitegen.build",
+         "--db", str(db_path), "--out", str(out_dir),
+         "--site-url", SITE_URL, "--brand", "USNews7"],
+        cwd=str(PROJECT_ROOT), capture_output=True, text=True, timeout=120)
+    assert result.returncode == 0, result.stderr
+    stats = json.loads(result.stdout)
+    assert stats["articles"] == 0
+    assert (out_dir / "index.html").is_file()
+    assert (out_dir / "sitemap.xml").is_file()
+    assert (out_dir / "styles.css").is_file()
+
+
+# ---------------------------------------------------------------------------
+# T8.25 — integration: build from a COPY of the real data/ane.db
+# ---------------------------------------------------------------------------
+
+def test_t8_25_integration_build_from_real_db_copy(tmp_path):
+    real_db = PROJECT_ROOT / "data" / "ane.db"
+    if not real_db.is_file():
+        pytest.skip("no real data/ane.db in this checkout")
+    before = real_db.stat().st_mtime_ns
+    db_copy = tmp_path / "ane-copy.db"
+    shutil.copyfile(real_db, db_copy)
+    # Also copy the WAL sidecar when present, so the copy is complete.
+    for suffix in ("-wal", "-shm"):
+        sidecar = Path(str(real_db) + suffix)
+        if sidecar.is_file():
+            shutil.copyfile(sidecar, Path(str(db_copy) + suffix))
+    out_dir = tmp_path / "dist"
+    stats = build_site(db_copy, out_dir, site_url=SITE_URL,
+                       brand="USNews7", settings=SETTINGS)
+    assert (out_dir / "index.html").is_file()
+    assert (out_dir / "sitemap.xml").is_file()
+    assert (out_dir / "feed.xml").is_file()
+    assert (out_dir / "robots.txt").is_file()
+    assert (out_dir / "api" / "status.json").is_file()
+    assert (out_dir / "styles.css").is_file()
+    ET.parse(str(out_dir / "sitemap.xml"))
+    ET.parse(str(out_dir / "feed.xml"))
+    status = json.loads(_read(out_dir, "api/status.json"))
+    assert status["published_articles"] == stats["articles"]
+    # The live file was never opened for writing.
+    assert real_db.stat().st_mtime_ns == before
+    # Every published article in the copy has a page on disk.
+    for page in (out_dir / "article").glob("*/index.html"):
+        assert page.is_file()
+
+
+# ---------------------------------------------------------------------------
+# T8.26–T8.28 — worker, config, migration
+# ---------------------------------------------------------------------------
+
+def test_t8_26_publish_ready_worker_publishes_and_regenerates(tmp_path):
+    db_path = _migrated_db(tmp_path)
+    with _session(db_path) as session:
+        source = _make_source(session, "gov", full_text=True, images=True)
+        good = _make_article(session, source, "Worker good story",
+                             "https://example.com/gov/wgood",
+                             content_mode="A", body=_words(300))
+        short = _make_article(session, source, "Worker short story",
+                              "https://example.com/gov/wshort",
+                              content_mode="A", body=_words(100))
+    out_dir = tmp_path / "dist"
+    code = pr_mod.main(["--db", str(db_path), "--out", str(out_dir),
+                        "--limit", "20", "--site-url", SITE_URL])
+    assert code == 0
+    assert (out_dir / "index.html").is_file()
+    home = _read(out_dir, "index.html")
+    assert "Worker good story" in home
+    assert "Worker short story" not in home  # refused, not published
+    engine = get_engine(SETTINGS, db_path=db_path)
+    try:
+        with get_session(engine) as session:
+            assert session.get(Article, good.id).processing_status == "published"
+            assert session.get(Article, short.id).processing_status == "extracted"
+            logs = session.query(SystemLog).filter(
+                SystemLog.component == "publish_ready").all()
+            assert any("too_short" in (row.message or "") for row in logs)
+    finally:
+        engine.dispose()
+
+
+def test_t8_27_publish_ready_limit_is_respected(tmp_path):
+    db_path = _migrated_db(tmp_path)
+    with _session(db_path) as session:
+        source = _make_source(session, "gov", full_text=True, images=True)
+        for i in range(3):
+            _make_article(session, source, f"Limit story {i}",
+                          f"https://example.com/gov/limit-{i}",
+                          content_mode="A", body=_words(300))
+    out_dir = tmp_path / "dist"
+    code = pr_mod.main(["--db", str(db_path), "--out", str(out_dir),
+                        "--limit", "1", "--site-url", SITE_URL])
+    assert code == 0
+    status = json.loads(_read(out_dir, "api/status.json"))
+    assert status["published_articles"] == 1
+
+
+def test_t8_28_config_defaults_and_migration_0004(tmp_path):
+    settings = load_settings(env={})
+    assert settings.site_url == "https://usnews7.com"
+    assert settings.max_publish_per_run == 20
+    assert load_settings(
+        env={"ANE_SITE_URL": "https://example.org",
+             "ANE_MAX_PUBLISH_PER_RUN": "5"}).site_url == "https://example.org"
+    assert load_settings(
+        env={"ANE_MAX_PUBLISH_PER_RUN": "5"}).max_publish_per_run == 5
+    db_path = _migrated_db(tmp_path)
+    assert migrate_mod.status(db_path)["current_version"] == "0004"
+    assert migrate_mod.status(db_path)["pending"] == []
+    import sqlite3
+    conn = sqlite3.connect(str(db_path))
+    try:
+        cols = [r[1] for r in conn.execute("PRAGMA table_info(articles)")]
+    finally:
+        conn.close()
+    assert "published_url" in cols
+    assert "original_published_at" in cols

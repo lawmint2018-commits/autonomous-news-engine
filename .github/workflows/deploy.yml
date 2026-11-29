@@ -1,0 +1,137 @@
+# Deploy — batched Cloudflare Pages deploys (Phase 9, spec §9).
+#
+# Collection runs every 15 minutes, but the site is NOT deployed
+# every 15 minutes. Cloudflare Pages free tier allows 500
+# builds/deploys per month; deploying on every cycle would need
+# ~2,880/month and blow the cap in days. So deploys are batched:
+# this workflow runs every 2 hours (12 runs/day by schedule =
+# 360/month, well under the 500/month cap even with a few manual
+# dispatches), and only deploys when the generated site actually
+# changed since the last deploy.
+#
+# Why each setting exists:
+# - schedule `0 */2 * * *`: every 2 hours. Freshness cost of
+#   batching: a published article goes live within ~2 hours of
+#   readiness (Phase 1 decision, stated honestly).
+# - concurrency group `ane-deploy`, cancel-in-progress: false: two
+#   deploys must never race — the second would read a half-updated
+#   `data/last_deploy_hash.txt` and could deploy twice or skip a
+#   change. Serialized like collection.
+# - timeout-minutes: 15: a build + deploy fits in minutes; the cap
+#   stops a hung upload from burning runner time.
+# - checkout fetch-depth: 0: same reason as collect.yml — the
+#   commit-back (hash file + deploy record) rebases onto upstream.
+# - pip cache keyed by backend/requirements.txt: same as collect.yml.
+# - permissions contents: write (and nothing else): only the
+#   commit-back needs it.
+# - CLOUDFLARE_API_TOKEN comes from the repo SECRET of that name
+#   (never hardcoded, never printed); CF_ACCOUNT_ID comes from the
+#   repo VARIABLE of that name. The deploy script
+#   (scripts/cf_pages_deploy.py) fails with a clear message and makes
+#   no network call when either is missing.
+# - Change detection: the site generator is deterministic (Phase 8:
+#   same DB -> byte-identical output), so a hash of dist/ is a
+#   reliable "did anything change" signal. The hash is compared
+#   against data/last_deploy_hash.txt from the last successful
+#   deploy; unchanged -> exit 0 with "no changes, skipping deploy"
+#   and no Pages deploy is consumed.
+# - The Pages project is `usnews7` (fresh project; the custom domain
+#   re-attach happens in Phase 13). The script CREATES the project
+#   when it does not exist yet, exactly like the connector's
+#   pages_deploy.py did.
+# - After a deploy, the deployment URL + id are written to
+#   data/last_deploy.json and committed with the new hash, so the
+#   next run can tell what is live.
+name: Deploy
+
+on:
+  schedule:
+    - cron: "0 */2 * * *"
+  workflow_dispatch:
+
+# Serialize deploys; never overlap, never cancel a running one.
+concurrency:
+  group: ane-deploy
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out (full history — the commit-back rebases onto upstream)
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Cache pip packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/pip
+          key: ${{ runner.os }}-pip-${{ hashFiles('backend/requirements.txt') }}
+          restore-keys: |
+            ${{ runner.os }}-pip-
+
+      - name: Install dependencies
+        run: pip install -r backend/requirements.txt
+
+      - name: Migrate the database
+        run: python -m backend.app.migrate migrate --db data/ane.db
+
+      - name: Regenerate the site from data/ane.db
+        run: python -m backend.app.sitegen.build --db data/ane.db --out dist
+
+      - name: Check whether dist/ changed since the last deploy
+        id: changed
+        run: |
+          python3 - <<'EOF'
+          import hashlib
+          import os
+          import pathlib
+          h = hashlib.sha256()
+          for p in sorted(pathlib.Path("dist").rglob("*")):
+              if p.is_file():
+                  h.update(str(p.relative_to("dist")).encode())
+                  h.update(p.read_bytes())
+          digest = h.hexdigest()
+          pathlib.Path("/tmp/dist_hash.txt").write_text(digest)
+          old = pathlib.Path("data/last_deploy_hash.txt")
+          previous = old.read_text().strip() if old.is_file() else ""
+          changed = "true" if digest != previous else "false"
+          with open(os.environ["GITHUB_OUTPUT"], "a") as f:
+              f.write(f"changed={changed}\n")
+              f.write(f"hash={digest}\n")
+          print(f"dist hash: {digest} (previous: {previous or '(none)'}) changed={changed}")
+          EOF
+
+      - name: Deploy to Cloudflare Pages (only when changed)
+        if: steps.changed.outputs.changed == 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_ACCOUNT_ID: ${{ vars.CF_ACCOUNT_ID }}
+        run: |
+          python3 scripts/cf_pages_deploy.py --project usnews7 \
+            --site-dir dist --result data/last_deploy.json
+
+      - name: Record the new deploy hash and commit it back
+        if: steps.changed.outputs.changed == 'true'
+        run: |
+          printf '%s\n' "${{ steps.changed.outputs.hash }}" > data/last_deploy_hash.txt
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/last_deploy.json data/last_deploy_hash.txt
+          git commit -m "deploy: usnews7 $(date -u +%Y-%m-%dT%H:%M:%SZ) [skip ci]"
+          git pull --rebase
+          git push || (git pull --rebase && git push)
+
+      - name: No changes, skipping deploy
+        if: steps.changed.outputs.changed != 'true'
+        run: echo "no changes, skipping deploy"

@@ -1,0 +1,15 @@
+# Runtime dependencies for the Autonomous News Engine backend.
+# Installed and verified in a clean venv during Phase 2 (2026-11-29)
+# and Phase 3 (2026-11-29).
+SQLAlchemy==2.1.9
+feedparser==6.0.11
+httpx==0.28.1
+# Phase 5 (2026-11-29): salvaged extraction worker dependencies
+# (trafilatura / readability / requests / Pillow), versions as
+# installed and verified in the Phase 5 clean venv.
+requests==2.34.2
+trafilatura==2.4.0
+readability-lxml==0.9
+beautifulsoup4==4.15.0
+lxml==6.2.0
+Pillow==13.0.0

@@ -1,0 +1,16 @@
+# Test-only dependencies for the Autonomous News Engine backend.
+# NOT a runtime dependency: nothing in backend/app imports these.
+# Installed in CI (tests.yml) and in clean test venvs alongside
+# backend/requirements.txt:
+#   pip install -r backend/requirements.txt -r backend/requirements-test.txt
+#
+# Why PyYAML lives here (Phase 9 decision): the Phase 9 tests validate
+# the GitHub Actions workflow files with yaml.safe_load. The
+# alternative was a hand-rolled YAML subset parser in the tests, but
+# hand-rolled parsers silently misread real YAML (anchors, block
+# scalars, quoted strings) and would test the parser instead of the
+# workflows. PyYAML is the standard parser, tiny, and test-only —
+# the runtime (GitHub Actions runners) never needs it, so it stays
+# out of backend/requirements.txt.
+pytest==9.2.0
+PyYAML==6.0.1

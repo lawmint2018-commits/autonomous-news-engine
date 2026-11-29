@@ -1,0 +1,67 @@
+# Tests — CI for every push and pull request (Phase 9).
+#
+# Runs the full pytest suite in a clean venv with the same
+# dependencies as the local test runs (backend/requirements.txt plus
+# the test-only requirements-test.txt: pytest + PyYAML for the
+# workflow-YAML tests). Any test failure fails the build — pytest's
+# exit code is the gate, no extra parsing.
+#
+# Why each setting exists:
+# - on: [push, pull_request]: every change is tested, including the
+#   bot commit-backs — except those carry `[skip ci]` (see
+#   collect.yml) so the 15-minute cycle does not burn a CI run each
+#   time. A human push always runs CI.
+# - timeout-minutes: 15: the suite runs in seconds locally; 15 is a
+#   generous hard stop, not a budget.
+# - concurrency group `ane-tests`, cancel-in-progress: true: CI runs
+#   are superseded by newer pushes to the same branch — unlike
+#   collection/deploys, a stale test run has no state worth keeping,
+#   so cancelling it saves minutes.
+# - permissions contents: read: CI only reads the code; it writes
+#   nothing back. Least privilege.
+# - No secrets are used in this workflow: all tests are local (tmp
+#   databases, stub feeds, mocked HTTP); no network calls are made.
+name: Tests
+
+on: [push, pull_request]
+
+concurrency:
+  group: ane-tests
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Cache pip packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/pip
+          key: ${{ runner.os }}-pip-${{ hashFiles('backend/requirements.txt', 'backend/requirements-test.txt') }}
+          restore-keys: |
+            ${{ runner.os }}-pip-
+
+      - name: Install dependencies (runtime + test-only)
+        run: pip install -r backend/requirements.txt -r backend/requirements-test.txt
+
+      - name: Run the full pytest suite
+        run: python -m pytest backend/tests -q
+
+      # Phase 11: committed-secret scan — fails the build when any
+      # file matches a secret pattern (see
+      # backend/app/security/secrets_scan.py). Documented fake-token
+      # test fixtures are allowlisted in secrets-allowlist.txt.
+      - name: Secrets scan (no committed credentials)
+        run: python -m backend.app.security.secrets_scan --root .
