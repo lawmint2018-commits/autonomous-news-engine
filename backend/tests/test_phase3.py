@@ -710,14 +710,16 @@ def test_T316_seed_idempotent(tmp_path):
 # ---------------------------------------------------------------------------
 
 def test_T316b_seed_applies_disabled_flag_and_fixed_urls(tmp_path):
-    """T3.16b: the seed carries the 2026-11-29 source repair — the 8
-    no-feed sources seed as inactive, the 6 replaced feed URLs land,
-    and a second seed keeps the disabled rows inactive (the flag must
-    not flip back on re-seed). (The Independent was re-enabled by
-    migration 0006: runner cycle 15:12 UTC fetched it fine.)"""
+    """T3.16b: the seed carries the 2026-11-29 source repair — the 13
+    no-feed / persistently-blocked sources seed as inactive, the 7
+    replaced feed URLs land, and a second seed keeps the disabled
+    rows inactive (the flag must not flip back on re-seed). (The
+    Independent was re-enabled by migration 0006: runner cycle 15:12
+    UTC fetched it fine.)"""
     disabled = {"epa-news", "hud-news", "us-state-dept", "treasury-news",
                 "reuters-world", "ap-top-news", "cnn-top-stories",
-                "usa-today"}
+                "usa-today", "un-news", "hhs-news", "politico",
+                "usda-news", "wikinews"}
     fixed_urls = {
         "fbi-news": "https://www.fbi.gov/news/press-releases/RSS",
         "ftc-news": "https://www.ftc.gov/feeds/press-release.xml",
@@ -725,6 +727,7 @@ def test_T316b_seed_applies_disabled_flag_and_fixed_urls(tmp_path):
         "usgs-news": "https://www.usgs.gov/news/all/feed",
         "dol-news": "https://www.dol.gov/rss/releases.xml",
         "usda-news": "https://www.usda.gov/rss/latest-releases.xml",
+        "europarl-news": "https://www.europarl.europa.eu/rss/doc/press-releases/en.xml",
     }
     engine = get_engine(db_path=_migrated_db(tmp_path))
     try:
@@ -738,7 +741,9 @@ def test_T316b_seed_applies_disabled_flag_and_fixed_urls(tmp_path):
                 assert rows[slug].is_active is False, slug
             for slug, url in fixed_urls.items():
                 assert rows[slug].feed_url == url, slug
-                assert rows[slug].is_active is True, slug
+                # usda-news has a replaced URL AND is disabled (the
+                # replacement 403s from the runner); the rest are live.
+                assert rows[slug].is_active is (slug not in disabled), slug
             active = [s for s in rows.values() if s.is_active]
             assert len(active) == len(SOURCES) - len(disabled)
         # Second seed: flags and URLs survive the round trip.

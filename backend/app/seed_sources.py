@@ -208,8 +208,10 @@ SOURCES: list[dict] = [
          feed_url="https://www.politico.com/rss/politicopicks.xml",
          site_url="https://www.politico.com/", country="US", category="politics",
          permission_full_text=False, permission_images=False,
-         permission_basis="terms",
-         permission_notes="Commercial publisher: Mode B only."),
+         permission_basis="terms", is_active=False,
+         permission_notes="Commercial publisher: Mode B only. DISABLED "
+         "2026-11-29: HTTP 403 on all 4 runner cycles; URL current, "
+         "runner IP-blocked."),
     dict(name="USA Today", slug="usa-today",
          feed_url="https://rssfeeds.usatoday.com/usatoday-NewsTopStories",
          site_url="https://www.usatoday.com/news/", country="US", category="world",
@@ -262,8 +264,10 @@ SOURCES: list[dict] = [
          feed_url="https://news.un.org/feed/subscribe/en/news/all/rss.xml",
          site_url="https://news.un.org/en/", country="UN", category="world",
          permission_full_text=False, permission_images=False,
-         permission_basis="unknown",
-         permission_notes="UN reproduction terms not verified: Mode B only until checked."),
+         permission_basis="unknown", is_active=False,
+         permission_notes="UN reproduction terms not verified: Mode B only until checked. "
+         "DISABLED 2026-11-29: all-news feed 404s on all 4 runner cycles; "
+         "per-topic feeds work but would misrepresent the source."),
     dict(name="WHO News", slug="who-news",
          feed_url="https://www.who.int/rss-feeds/news-english.xml",
          site_url="https://www.who.int/news", country="UN", category="health",
@@ -350,15 +354,19 @@ SOURCES: list[dict] = [
          feed_url="https://www.hhs.gov/rss/news.xml",
          site_url="https://www.hhs.gov/news", country="US", category="health",
          permission_full_text=True, permission_images=True,
-         permission_basis="public_domain",
-         permission_notes="US federal government work: public domain."),
+         permission_basis="public_domain", is_active=False,
+         permission_notes="US federal government work: public domain. "
+         "DISABLED 2026-11-29: HTTP 403 on all 4 runner cycles; URL "
+         "verified live, runner IP-blocked."),
     dict(name="USDA News", slug="usda-news",
          feed_url="https://www.usda.gov/rss/latest-releases.xml",
          site_url="https://www.usda.gov/about-usda/news/press-releases",
          country="US", category="world",
          permission_full_text=True, permission_images=True,
-         permission_basis="public_domain",
-         permission_notes="US federal government work: public domain."),
+         permission_basis="public_domain", is_active=False,
+         permission_notes="US federal government work: public domain. "
+         "DISABLED 2026-11-29: HTTP 403 on all 4 runner cycles, on "
+         "both the old URL and the 0005 replacement; runner IP-blocked."),
     dict(name="CISA News", slug="cisa-news",
          feed_url="https://www.cisa.gov/rss.xml",
          site_url="https://www.cisa.gov/news-events/news", country="US",
@@ -403,7 +411,7 @@ SOURCES: list[dict] = [
          permission_basis="public_domain",
          permission_notes="US federal government work: public domain."),
     dict(name="European Parliament News", slug="europarl-news",
-         feed_url="https://www.europarl.europa.eu/rss/doc/en.xml",
+         feed_url="https://www.europarl.europa.eu/rss/doc/press-releases/en.xml",
          site_url="https://www.europarl.europa.eu/news/en", country="EU",
          category="politics",
          permission_full_text=True, permission_images=True,
@@ -435,8 +443,10 @@ SOURCES: list[dict] = [
          feed_url="https://en.wikinews.org/w/index.php?title=Special:NewsFeed&feed=atom",
          site_url="https://en.wikinews.org/", country="GB", category="world",
          permission_full_text=True, permission_images=True,
-         permission_basis="cc",
-         permission_notes="CC BY 2.5: republish with attribution."),
+         permission_basis="cc", is_active=False,
+         permission_notes="CC BY 2.5: republish with attribution. DISABLED "
+         "2026-11-29: Special:NewsFeed 404s (plain and parameterized "
+         "forms); feed broken since Aug 2024."),
 ]
 
 
