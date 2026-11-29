@@ -710,6 +710,25 @@ def test_t10_13_unpublish_article(tmp_path):
 
 def test_t10_14_sitegen_with_admin_flag(tmp_path):
     db_path, ids = _dashboard_db(tmp_path)
+    # The dashboard DB's published article is Mode B (excerpt-only,
+    # no body) with a dangling image path — the deploy-time gate
+    # refuses to build it. Make it gate-compliant in this test's
+    # copy only: a full body plus a real HD image file.
+    from PIL import Image as PILImage
+    image_file = tmp_path / "dash-hero.jpg"
+    PILImage.new("RGB", (1200, 675), (200, 30, 30)).save(
+        image_file, format="JPEG")
+    engine = get_engine(SETTINGS, db_path=db_path)
+    with get_session(engine) as session:
+        article = session.get(Article, ids["published"])
+        article.content_mode = "A"
+        article.body_text = ("word " * 250).strip()
+        article.word_count = 250
+        image = session.query(Image).filter(
+            Image.local_path == "storage/images/abcd1234.jpg").one()
+        image.local_path = str(image_file)
+        session.flush()
+    engine.dispose()
     out_dir = tmp_path / "dist"
     stats = build_site(db_path, out_dir, with_admin=False)
     assert stats["admin_pages"] == 0

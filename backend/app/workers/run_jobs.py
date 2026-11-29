@@ -26,10 +26,13 @@ Run order (every run, in this order):
 Dispatch table:
 
 * ``extract`` — Phase 5 :func:`article_extractor.extract_article`
-  (fetch + ladder + permission mode), then, for Mode A articles with
-  a picked image, the Phase 6 image store: validate the image,
-  process it into standard + thumbnail derivatives and store the
-  files (``validate_image`` -> ``process_image`` -> ``store_image``).
+  (fetch + ladder + permission mode), then, for Mode A and Mode C
+  articles with a picked image, the Phase 6 image store: validate
+  the image, process it into standard + thumbnail derivatives and
+  store the files (``validate_image`` -> ``process_image`` ->
+  ``store_image``). Mode C stores its image by owner order
+  (2026-11-29: every article carries its own image on-site, stored
+  locally with attribution); Mode B never stores an image.
   An image-store failure does NOT fail the job — the extraction
   already succeeded; the failure is recorded in the job result.
   An extraction failure is retryable only for transient errors
@@ -202,12 +205,12 @@ def _start_heartbeat(engine: Engine, job_id: int, worker_id: str,
 
 
 # ---------------------------------------------------------------------------
-# Mode A image store (Phase 6, after a successful extraction)
+# Mode A / Mode C image store (Phase 6, after a successful extraction)
 # ---------------------------------------------------------------------------
 
 def _store_article_image(article: Article, image: dict, session,
                          settings: Settings) -> dict:
-    """Validate + process + store one Mode A article image.
+    """Validate + process + store one Mode A / Mode C article image.
 
     Returns ``{"image_stored": bool, "image_id": int|None,
     "image_local_path": str|None, "image_error": str|None}``. Any
@@ -281,7 +284,7 @@ def _dispatch(job: ProcessingJob, session, settings: Settings):
         if result.get("status") != "extracted":
             error = result.get("error") or "extraction_failed"
             return ("fail", (error, _extract_retryable(error)))
-        if result.get("mode") == "A" and result.get("image"):
+        if result.get("mode") in ("A", "C") and result.get("image"):
             image_result = _store_article_image(
                 article, result["image"], session, settings)
             result = {**result, **image_result}

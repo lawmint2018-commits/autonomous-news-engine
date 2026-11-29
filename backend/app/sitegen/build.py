@@ -6,10 +6,19 @@ CLI::
         [--site-url https://usnews7.com] [--brand USNews7]
         [--images-dir <path>]
 
-Exit 0 on a clean build. The database is migrated first
+Exit 0 on a clean build. Exit 2 when the deploy-time gate fails
+(see :func:`verify_published_articles`): a published article that
+lacks a full on-site body or a stored HD featured image fails the
+build loudly instead of reaching the live site as an excerpt-only
+page or a page with no image. The database is migrated first
 (idempotent, same pattern as the workers) so a database created
 before Phase 8 still builds. Only ``published`` articles are read;
 nothing is ever written to the database.
+
+Every build also writes ``404.html`` (a real "article not found"
+page in the site's style) so that, once the Cloudflare-side
+homepage fallback for unknown paths is removed, unknown article
+URLs return a proper 404 page instead of the Cloudflare default.
 """
 
 from __future__ import annotations
@@ -19,6 +28,7 @@ import html as html_lib
 import json
 import re
 import shutil
+import sys
 from datetime import datetime, timezone
 from email.utils import format_datetime
 from pathlib import Path
@@ -331,6 +341,106 @@ def _article_page_url(site_url: str, slug: str) -> str:
 
 
 # ---------------------------------------------------------------------------
+# Deploy-time gate (owner order 2026-11-29: permanent system, not a
+# one-time fix). Every published article must be readable in full
+# on-site AND carry its stored HD image. A build that would publish
+# an excerpt-only or imageless article fails loudly instead.
+# ---------------------------------------------------------------------------
+
+class SiteGateError(Exception):
+    """A published article fails the deploy-time gate. ``offenders``
+    is the list of ``{"slug", "mode", "missing"}`` dicts from
+    :func:`verify_published_articles`."""
+
+
+def _word_count(text: str | None) -> int:
+    """Words in a body/summary, tags stripped first (summaries may
+    carry HTML). Same split-based count as
+    ``backend.worker.extractor.word_count`` on plain text."""
+    return len(clean_text(text).split())
+
+
+def verify_published_articles(articles: list[dict], settings: Settings,
+                              copied: dict) -> list[dict]:
+    """Check every loaded published article against the gate; return
+    the offenders (``[]`` when the site is clean).
+
+    ``articles`` are the dicts from :func:`_load_published` AFTER
+    the image-copy step, so ``article["image"]`` is None when the
+    stored file was missing on disk, and ``copied`` maps each
+    stored ``local_path`` to its dist-relative path — an image only
+    counts when it was actually copied into dist/.
+
+    * **Body** — Mode A: ``body_text`` with at least
+      ``settings.min_word_count`` words. Mode C: ``independent_summary``
+      non-empty with at least ``min_word_count`` words. Mode B (or any
+      other mode): fails by definition — an excerpt-only article has
+      no full body, and the excerpt branch is NOT rendered as a
+      fallback; the build fails instead.
+    * **Image** — a featured image with ``local_path`` set, measured
+      width >= ``settings.hd_min_width`` (1130), and actually copied
+      into dist/.
+
+    Each offender is ``{"slug", "mode", "missing"}`` where
+    ``missing`` names what is absent (``"body"`` / ``"image"``,
+    with the shortfall in parentheses).
+    """
+    min_words = settings.min_word_count
+    hd_min = settings.hd_min_width
+    offenders: list[dict] = []
+    for article in articles:
+        missing: list[str] = []
+        mode = article.get("mode")
+        if mode == "A":
+            words = _word_count(article.get("body_text"))
+            if words < min_words:
+                missing.append(
+                    f"body ({words} words, need {min_words})")
+        elif mode == "C":
+            summary = article.get("independent_summary")
+            words = _word_count(summary)
+            if not summary or words < min_words:
+                missing.append(
+                    f"body (independent summary {words} words, "
+                    f"need {min_words})")
+        else:
+            missing.append(
+                f"body (mode {mode or '?'}: excerpt-only, no full body)")
+        image = article.get("image")
+        if (image is None or not image.get("local_path")
+                or (image.get("width") or 0) < hd_min
+                or copied.get(image.get("local_path")) is None):
+            missing.append(
+                f"image (no stored HD featured image, need width "
+                f">= {hd_min})")
+        if missing:
+            offenders.append({"slug": article.get("slug"),
+                              "mode": mode, "missing": missing})
+    return offenders
+
+
+def _gate_or_raise(articles: list[dict], settings: Settings,
+                   copied: dict) -> None:
+    """Run :func:`verify_published_articles` and raise
+    :class:`SiteGateError` listing every offender when the site is
+    not clean. Called by :func:`build_site` after the image-copy
+    step and before any page is written, so a failing build writes
+    no pages at all."""
+    offenders = verify_published_articles(articles, settings, copied)
+    if not offenders:
+        return
+    lines = [f"SITE GATE FAILED: {len(offenders)} published article(s) "
+             "lack a full on-site body and/or a stored HD image:"]
+    for offender in offenders:
+        lines.append(f" - {offender['slug']} (mode {offender['mode']}): "
+                     + "; ".join(offender["missing"]))
+    lines.append("Refusing to build: fix or unpublish the article(s) "
+                 "above — excerpt-only and imageless articles must "
+                 "never reach the live site.")
+    raise SiteGateError("\n".join(lines))
+
+
+# ---------------------------------------------------------------------------
 # Rendering
 # ---------------------------------------------------------------------------
 
@@ -521,6 +631,20 @@ def _render_category(name: str, articles: list[dict], *, site_url: str,
                  canonical=f"{site_url.rstrip('/')}/category/{slug}/")
 
 
+def _render_not_found(*, site_url: str, brand: str) -> str:
+    """The 404 page (``dist/404.html``): an article (or any page)
+    that does not exist, in the site's existing style. Cloudflare
+    Pages serves this file for unknown paths; it is never linked
+    from the site itself."""
+    body = ("<h1>Page not found</h1>\n"
+            "<div class=\"empty\"><p>The article you were looking for "
+            "does not exist or has been removed.</p>"
+            "<p><a href=\"/\">Read the latest news</a> instead, or "
+            "check the address and try again.</p></div>")
+    return _page(f"Page not found — {brand}", body,
+                 brand=brand, site_url=site_url)
+
+
 # ---------------------------------------------------------------------------
 # Build
 # ---------------------------------------------------------------------------
@@ -610,6 +734,14 @@ def build_site(db_path: str | Path, out_dir: str | Path,
         shutil.copyfile(src_path, dest)
         copied[image["local_path"]] = f"images/{src_path.name}"
 
+    # Deploy-time gate (owner order 2026-11-29): a published article
+    # without a full body or a stored HD image fails the build
+    # loudly here, before any page is written — it can never reach
+    # the live site. Runs on every build, including the deploy
+    # workflow's sitegen step (which then fails the run) and the
+    # collect cycle's sitegen step (recorded as a failed step).
+    _gate_or_raise(articles, settings, copied)
+
     # Re-resolve the homepage featured pick after any image drop.
     _write(out_dir / "styles.css", CSS)
     _write(out_dir / "index.html",
@@ -680,6 +812,15 @@ def build_site(db_path: str | Path, out_dir: str | Path,
            "User-agent: *\nAllow: /\n"
            f"Sitemap: {site_url}/sitemap.xml\n")
 
+    # 404.html — a real "article not found" page in the site's
+    # style, written on every build. Cloudflare Pages serves
+    # dist/404.html for unknown paths once the dashboard-side
+    # homepage fallback is removed; until then this file is the
+    # correct page waiting for that fix (see the soft-404 note in
+    # the deploy workflow header).
+    _write(out_dir / "404.html",
+           _render_not_found(brand=brand, site_url=site_url))
+
     last_collection = None
     if last_success is not None and last_success[0] is not None:
         last_collection = _iso_dt(last_success[0])
@@ -716,7 +857,9 @@ def build_site(db_path: str | Path, out_dir: str | Path,
 def main(argv: list[str] | None = None) -> int:
     """``python -m backend.app.sitegen.build --db <path> --out <dist/>
     [--site-url ...] [--brand ...] [--images-dir ...]``. Exit 0 on a
-    clean build; prints the build stats as JSON."""
+    clean build; exit 2 when the deploy-time gate fails (a published
+    article lacks a full body or a stored HD image — the error names
+    every offender); prints the build stats as JSON."""
     parser = argparse.ArgumentParser(
         description="Generate the USNews7 static site (Phase 8).")
     parser.add_argument("--db", type=Path, default=None,
@@ -736,9 +879,13 @@ def main(argv: list[str] | None = None) -> int:
     settings = load_settings()
     db_path = args.db or settings.db_path
     out_dir = args.out or settings.dist_dir
-    stats = build_site(db_path, out_dir, site_url=args.site_url,
-                       brand=args.brand, images_dir=args.images_dir,
-                       settings=settings, with_admin=args.with_admin)
+    try:
+        stats = build_site(db_path, out_dir, site_url=args.site_url,
+                           brand=args.brand, images_dir=args.images_dir,
+                           settings=settings, with_admin=args.with_admin)
+    except SiteGateError as exc:
+        print(str(exc), file=sys.stderr)
+        return 2
     print(json.dumps(stats, indent=2, sort_keys=True))
     return 0
 

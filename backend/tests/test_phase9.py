@@ -26,7 +26,9 @@ from backend.app.config import load_settings
 from backend.app.database import get_engine, get_session
 from backend.app.models import (
     Article,
+    ArticleImage,
     ArticleMetadata,
+    Image,
     ProcessingJob,
     SystemLog,
 )
@@ -135,6 +137,11 @@ class _StubFetcher:
         pass
 
 
+def _words(n):
+    """Exactly n words of plain text."""
+    return ("word " * n).strip()
+
+
 def _fake_extract(article, source, session, settings=None):
     """Fake Phase 5 extraction: Mode B article, excerpt only, no body
     (so no image fetch and no network). Returns the real result shape
@@ -150,6 +157,42 @@ def _fake_extract(article, source, session, settings=None):
         "image": None, "image_tried": [], "html": "",
         "final_url": article.original_url, "author": None,
         "entities": None, "status": "extracted", "mode": "B",
+    }
+
+
+def _fake_extract_mode_a(article, source, session, settings=None):
+    """Fake Phase 5 extraction for a Mode A article: a full 300-word
+    body plus a stored HD hero image (file + Image row + hero link),
+    i.e. the DB effects the real extractor + worker image store
+    would produce — so the publish step can publish it and the
+    sitegen deploy-time gate passes. No network."""
+    from PIL import Image as PILImage
+
+    article.processing_status = "extracted"
+    article.content_mode = "A"
+    article.body_text = _words(300)
+    article.word_count = 300
+    session.flush()
+    images_dir = Path(settings.images_dir)
+    images_dir.mkdir(parents=True, exist_ok=True)
+    path = images_dir / "mode-a-hero.jpg"
+    PILImage.new("RGB", (1200, 675), (200, 30, 30)).save(path, format="JPEG")
+    row = Image(url="https://example.com/mode-a-hero.jpg", width=1200,
+                height=675, permission_status="public_domain",
+                local_path=str(path), source_id=source.id)
+    session.add(row)
+    session.flush()
+    session.add(ArticleImage(article_id=article.id, image_id=row.id,
+                             role="hero", position=0))
+    session.flush()
+    return {
+        "url": article.original_url, "text": article.body_text, "words": 300,
+        "extractor": "stub", "trafilatura_words": 300,
+        "readability_words": 0, "jina_raw_words": 0,
+        "jina_cleaned_words": 0, "fetch_status": 200, "error": None,
+        "image": None, "image_tried": [], "html": "",
+        "final_url": article.original_url, "author": None,
+        "entities": None, "status": "extracted", "mode": "A",
     }
 
 
@@ -239,12 +282,14 @@ def test_T93_cron_expressions_exact():
 # ---------------------------------------------------------------------------
 
 def test_T94_collect_has_no_secrets():
-    """T9.4: collect.yml references no secret anywhere (collection
-    needs no credential)."""
+    """T9.4: collect.yml references exactly one secret —
+    `${{ secrets.GITHUB_TOKEN }}`, only for the deploy-dispatch step
+    (collection itself needs no credential)."""
     _doc, path = _load_workflow("collect.yml")
     text = path.read_text(encoding="utf-8")
-    assert "secrets." not in text
-    assert "secrets:" not in text
+    assert text.count("secrets.") == 1
+    assert "${{ secrets.GITHUB_TOKEN }}" in text
+    assert "CLOUDFLARE_API_TOKEN" not in text
 
 
 # ---------------------------------------------------------------------------
@@ -276,15 +321,25 @@ def test_T96_run_cycle_end_to_end(tmp_path, monkeypatch):
     """T9.6: `run_cycle` on a tmp DB with stub feeds completes all
     steps (monitor -> jobs -> publish -> sitegen) and writes
     last_cycle.json with real counts: 1 discovered, 1 extracted,
-    1 published."""
+    1 published. The stub extraction produces a gate-compliant
+    Mode A article (full body + stored HD image), so the sitegen
+    deploy-time gate passes and the site is written."""
     db_path = _migrated_db(tmp_path)
     settings = _settings(tmp_path)
     engine = get_engine(settings, db_path=db_path)
     with get_session(engine) as session:
-        _make_source(session)
+        # Mode A source on the stub feed's URL (slug "mode-b" keeps
+        # the _StubFetcher mapping); the fake extraction below
+        # produces the full body + stored image for it.
+        from backend.app.services.source_manager import add_source
+        add_source(session, name="Source mode-b", slug="mode-b",
+                   feed_url="https://example.com/mode-b.xml",
+                   permission_full_text=True, permission_images=True,
+                   permission_basis="public_domain")
     engine.dispose()
     monkeypatch.setattr(feed_monitor_mod, "FeedFetcher", _StubFetcher)
-    monkeypatch.setattr(run_jobs_mod, "extract_article", _fake_extract)
+    monkeypatch.setattr(run_jobs_mod, "extract_article",
+                        _fake_extract_mode_a)
     # run_cycle reads ANE_DIST_DIR / ANE_IMAGES_DIR from the env in
     # main(); point them at tmp dirs so the real repo dist/ is untouched.
     monkeypatch.setenv("ANE_DIST_DIR", str(tmp_path / "dist"))
@@ -391,14 +446,22 @@ def test_T98_monitor_failure_does_not_stop_jobs(tmp_path, monkeypatch):
     assert summary["extracted"] == 1
     assert summary["steps"]["publish"]["status"] == "ok"
     assert summary["published"] == 1
+    # The published Mode B article trips the sitegen deploy-time
+    # gate — the sitegen step fails loudly in the summary, but the
+    # isolation rule still holds: the cycle exits 0.
+    assert summary["steps"]["sitegen"]["status"] == "failed"
+    assert "SITE GATE FAILED" in summary["errors"]["sitegen"]
     engine = get_engine(settings, db_path=db_path)
     with get_session(engine) as session:
         job = session.query(ProcessingJob).one()
         assert job.status == "completed"
-        log = (session.query(SystemLog)
-               .filter(SystemLog.component == "run_cycle",
-                       SystemLog.level == "ERROR").one())
-        assert "monitor step failed" in log.message
+        # Two ERROR rows now: the monitor failure AND the sitegen
+        # gate failure (both recorded, cycle still exits 0).
+        logs = (session.query(SystemLog)
+                .filter(SystemLog.component == "run_cycle",
+                        SystemLog.level == "ERROR").all())
+        assert any("monitor step failed" in row.message for row in logs)
+        assert any("sitegen step failed" in row.message for row in logs)
     engine.dispose()
 
 
@@ -525,3 +588,70 @@ def test_T912_cycle_cannot_start_exits_1(tmp_path, monkeypatch):
     rc = run_cycle.main(["--db", str(db_path)])
     assert rc == 1
     assert not (tmp_path / "last_cycle.json").exists()
+
+
+# ---------------------------------------------------------------------------
+# T9.13–T9.14 — deploy trigger + throttle + commit-back fix (2026-11-29)
+# ---------------------------------------------------------------------------
+
+def _steps_by_name(doc, job):
+    return {s["name"]: s for s in doc["jobs"][job]["steps"]}
+
+
+def test_T913_collect_dispatches_deploy_when_published():
+    """T9.13: collect.yml grants `actions: write` and ends with a
+    dispatch step that runs `gh workflow run deploy.yml --ref main`
+    only when the cycle published >= 1 article (read from
+    data/last_cycle.json)."""
+    doc, _path = _load_workflow("collect.yml")
+    assert doc["permissions"] == {"contents": "write",
+                                  "actions": "write"}
+    steps = _steps_by_name(doc, "collect")
+    step = steps["Dispatch deploy when this cycle published"]
+    run = step["run"]
+    assert "gh workflow run deploy.yml --ref main" in run
+    assert "data/last_cycle.json" in run
+    assert "published" in run
+    assert step["env"]["GH_TOKEN"] == "${{ secrets.GITHUB_TOKEN }}"
+
+
+def test_T914_deploy_throttle_guard_and_commit_back_fix():
+    """T9.14: deploy.yml starts with a throttle step (id `throttle`,
+    90-minute guard via scripts/check_deploy_throttle.py); every
+    later step is gated on `throttled != 'true'` (and the deploy /
+    commit-back steps additionally on the change flag); and the
+    commit-back discards the local data/ane.db change before
+    `git pull --rebase` (the migrate step's modification used to
+    make the rebase refuse)."""
+    doc, _path = _load_workflow("deploy.yml")
+    steps = _steps_by_name(doc, "deploy")
+    throttle = steps["Check deploy throttle (skip when last deploy < 90 min ago)"]
+    assert throttle["id"] == "throttle"
+    assert "scripts/check_deploy_throttle.py" in throttle["run"]
+    assert "--min-minutes 90" in throttle["run"]
+    gated = ["Set up Python 3.12", "Cache pip packages",
+             "Install dependencies", "Migrate the database",
+             "Regenerate the site from data/ane.db",
+             "Check whether dist/ changed since the last deploy"]
+    for name in gated:
+        assert steps[name]["if"] == \
+            "steps.throttle.outputs.throttled != 'true'", name
+    for name in ("Deploy to Cloudflare Pages (only when changed)",
+                 "Record the new deploy hash and commit it back"):
+        assert steps[name]["if"] == (
+            "steps.throttle.outputs.throttled != 'true' && "
+            "steps.changed.outputs.changed == 'true'"), name
+    assert steps["No changes, skipping deploy"]["if"] == (
+        "steps.throttle.outputs.throttled != 'true' && "
+        "steps.changed.outputs.changed != 'true'")
+    assert steps["Throttled, skipping deploy"]["if"] == \
+        "steps.throttle.outputs.throttled == 'true'"
+    commit_back = steps["Record the new deploy hash and commit it back"]["run"]
+    assert "git checkout -- data/ane.db" in commit_back
+    # Compare command lines, not substrings: the explanatory comment
+    # above the commands also mentions `git pull --rebase`.
+    lines = [ln.strip() for ln in commit_back.splitlines()
+             if ln.strip() and not ln.strip().startswith("#")]
+    assert "git checkout -- data/ane.db" in lines
+    assert lines.index("git checkout -- data/ane.db") < \
+        lines.index("git pull --rebase")

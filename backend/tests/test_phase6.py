@@ -536,3 +536,48 @@ def test_t6_23_extractor_uses_relevance_pick(tmp_path, monkeypatch):
         row = session.query(Image).filter(Image.url == declared).first()
         assert row is not None
         assert session.query(Image).filter(Image.url == decorative).count() == 0
+
+
+# ---------------------------------------------------------------------------
+# T6.24 — Mode C store: files ARE written (owner order 2026-11-29)
+# ---------------------------------------------------------------------------
+
+def test_t6_24_store_mode_c_writes_files(tmp_path):
+    """T6.24: a Mode C source stores its image locally (standard +
+    thumbnail files on disk, local_path set, hero link) even though
+    its images permission row refuses republication — the owner
+    order overrides that refusal for the image alone. Mode B stays
+    measure-only (T6.21); Mode A unchanged (T6.20)."""
+    db_path = _migrated_db(tmp_path)
+    settings = _settings_with_images_dir(tmp_path)
+    raw = _image_bytes(1600, 900, "JPEG")
+    derivatives = process_image(raw, settings=settings)
+    image_info = {"url": "https://example.com/wire.jpg", "width": 1600,
+                  "height": 900, "kind": "og:image", "source": "declared"}
+    with _session(db_path) as session:
+        source = add_source(
+            session, name="Source wire-test", slug="wire-test",
+            feed_url="https://example.com/wire-test.xml",
+            permission_full_text=False, permission_images=False,
+            permission_basis="terms",
+            publication_rules={"content_mode": "C"})
+        article = _make_article(session, source, "Wire headline",
+                                "https://example.com/wire/1",
+                                content_mode="C")
+        result = image_store.store_image(article, image_info, derivatives,
+                                         session=session, settings=settings)
+        assert result["stored"] is True
+        assert result["reason"] == "stored"
+        assert result["local_path"] is not None
+        assert result["local_path"].endswith(
+            f"{hashlib.sha256(raw).hexdigest()[:16]}.jpg")
+        assert Path(result["standard_path"]).exists()
+        assert Path(result["thumbnail_path"]).exists()
+        row = session.query(Image).filter(
+            Image.url == "https://example.com/wire.jpg").one()
+        assert row.local_path == result["local_path"]
+        assert row.width == 1600 and row.height == 900
+        assert session.query(ArticleImage).filter(
+            ArticleImage.article_id == article.id,
+            ArticleImage.image_id == row.id,
+            ArticleImage.role == "hero").count() == 1

@@ -64,7 +64,12 @@ from backend.app.services.perf import cleanup_temp, storage_status
 from backend.app.services.publishing_engine import publish_article
 from backend.app.services.queue_manager import claim, renew_lease
 from backend.app.services.source_manager import add_source
-from backend.app.sitegen.build import build_site, rich_paragraphs_html
+from backend.app.sitegen.build import (
+    _load_published,
+    _render_article,
+    build_site,
+    rich_paragraphs_html,
+)
 from backend.app.sitegen.dashboard import build_admin
 from backend.app.workers import run_jobs as run_jobs_mod
 from backend.app import run_cycle as run_cycle_mod
@@ -273,7 +278,10 @@ def test_T11_1f_sanitizer_edge_cases():
 def test_T11_2_sitegen_sanitizes_excerpt_keeps_allowed_markup(tmp_path):
     """T11.2: a Mode B excerpt carrying a <script> and a <strong>
     renders with no script and the allowed markup intact; '&' is
-    escaped exactly once."""
+    escaped exactly once. build_site now REFUSES a site containing
+    a published Mode B article (deploy-time gate), so the excerpt
+    branch is exercised directly via _render_article, not via a
+    full build."""
     db_path = _migrated_db(tmp_path)
     settings = _settings(tmp_path)
     with get_session(get_engine(settings, db_path=db_path)) as session:
@@ -284,11 +292,11 @@ def test_T11_2_sitegen_sanitizes_excerpt_keeps_allowed_markup(tmp_path):
             summary='Fish & Chips <script>alert(1)</script> '
                     '<strong>real excerpt</strong>')
         assert _publish(session, article, source, settings)["status"] == "published"
-    out_dir = tmp_path / "dist"
-    build_site(db_path, out_dir, site_url="https://usnews7.com",
-               brand="USNews7", settings=settings)
-    page = (out_dir / "article" / "hostile-excerpt-story"
-            / "index.html").read_text(encoding="utf-8")
+        articles = _load_published(session, settings)
+        assert len(articles) == 1
+        page = _render_article(articles[0], site_url="https://usnews7.com",
+                               brand="USNews7",
+                               out_dir=tmp_path / "dist", copied={})
     # The only <script> on the page is the legitimate JSON-LD block;
     # the hostile script tag and its payload never render as markup.
     assert page.count("<script") == 1

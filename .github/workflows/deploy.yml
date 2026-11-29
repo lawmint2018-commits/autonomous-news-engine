@@ -4,15 +4,26 @@
 # every 15 minutes. Cloudflare Pages free tier allows 500
 # builds/deploys per month; deploying on every cycle would need
 # ~2,880/month and blow the cap in days. So deploys are batched:
-# this workflow runs every 2 hours (12 runs/day by schedule =
-# 360/month, well under the 500/month cap even with a few manual
-# dispatches), and only deploys when the generated site actually
-# changed since the last deploy.
+# this workflow runs every 2 hours by schedule AND is dispatched by
+# the Collect workflow whenever a cycle publishes >= 1 article —
+# but every run first passes the 90-minute throttle guard
+# (scripts/check_deploy_throttle.py): when the last successful
+# deploy was < 90 minutes ago the run exits without deploying.
+# The throttle, not the trigger count, bounds the total rate:
+# worst case 24h / 90min = 16 deploys/day = 496/month (31-day
+# month), under the 500/month cap. A dispatched run with no site
+# changes still exits without consuming a Pages deploy (change
+# detection below).
 #
 # Why each setting exists:
 # - schedule `0 */2 * * *`: every 2 hours. Freshness cost of
 #   batching: a published article goes live within ~2 hours of
-#   readiness (Phase 1 decision, stated honestly).
+#   readiness (Phase 1 decision, stated honestly) — sooner when a
+#   collect dispatch fires and the throttle allows it.
+# - throttle guard: see above. Applies to BOTH the schedule and
+#   the dispatch trigger; a missing/unparseable
+#   data/last_deploy.json proceeds (fail open — the first deploy
+#   must never be blocked by a missing record).
 # - concurrency group `ane-deploy`, cancel-in-progress: false: two
 #   deploys must never race — the second would read a half-updated
 #   `data/last_deploy_hash.txt` and could deploy twice or skip a
@@ -42,6 +53,34 @@
 # - After a deploy, the deployment URL + id are written to
 #   data/last_deploy.json and committed with the new hash, so the
 #   next run can tell what is live.
+# - Deploy-time gate: the sitegen step FAILS the run (non-zero exit)
+#   when any published article lacks a full on-site body or a stored
+#   HD image — a bad article can never reach live. The failure is
+#   loud, not a skipped deploy.
+# - Soft-404 note (2026-11-29, verified by curl): unknown article
+#   URLs return HTTP 200 with the homepage content — Cloudflare
+#   serves the homepage for ANY unknown path. NOTHING in this repo
+#   explains it: no `_redirects` file exists, sitegen writes none,
+#   and the deploy script creates the Pages project with only
+#   `{"name", "production_branch"}` (no redirect/SPA setting), so
+#   the fallback must be a dashboard setting on the `usnews7` Pages
+#   project or the usnews7.com zone (Page Rule / Redirect Rule /
+#   custom 404 / SPA fallback / Worker route). Dashboard check
+#   needed: Pages project Settings -> check for a SPA fallback or
+#   redirect; zone Rules -> check for a rule rewriting unknown paths
+#   to `/`. Sitegen writes a real `dist/404.html` on every build so
+#   that once the dashboard fallback is removed, unknown paths get a
+#   proper 404 page.
+# - Commit-back race (fixed 2026-11-29): the "Migrate the database"
+#   step runs migrations against data/ane.db, which MODIFIES the
+#   local DB file whenever a migration is pending (verified: running
+#   migrate on the repo DB applied 0007 and changed the file hash),
+#   leaving an unstaged change that makes `git pull --rebase`
+#   refuse ("cannot pull with rebase: You have unstaged changes").
+#   The commit-back therefore discards the local DB change
+#   (`git checkout -- data/ane.db`) before pulling — safe because
+#   the runner's DB is rebuilt from the repo each run and the next
+#   collect run re-applies migrations itself.
 name: Deploy
 
 on:
@@ -67,12 +106,24 @@ jobs:
         with:
           fetch-depth: 0
 
+      - name: Check deploy throttle (skip when last deploy < 90 min ago)
+        id: throttle
+        run: |
+          python3 scripts/check_deploy_throttle.py \
+            --deploy-json data/last_deploy.json --min-minutes 90
+
+      - name: Throttled, skipping deploy
+        if: steps.throttle.outputs.throttled == 'true'
+        run: echo "last successful deploy was less than 90 minutes ago; skipping this run"
+
       - name: Set up Python 3.12
+        if: steps.throttle.outputs.throttled != 'true'
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
 
       - name: Cache pip packages
+        if: steps.throttle.outputs.throttled != 'true'
         uses: actions/cache@v4
         with:
           path: ~/.cache/pip
@@ -81,16 +132,20 @@ jobs:
             ${{ runner.os }}-pip-
 
       - name: Install dependencies
+        if: steps.throttle.outputs.throttled != 'true'
         run: pip install -r backend/requirements.txt
 
       - name: Migrate the database
+        if: steps.throttle.outputs.throttled != 'true'
         run: python -m backend.app.migrate migrate --db data/ane.db
 
       - name: Regenerate the site from data/ane.db
+        if: steps.throttle.outputs.throttled != 'true'
         run: python -m backend.app.sitegen.build --db data/ane.db --out dist
 
       - name: Check whether dist/ changed since the last deploy
         id: changed
+        if: steps.throttle.outputs.throttled != 'true'
         run: |
           python3 - <<'EOF'
           import hashlib
@@ -113,7 +168,7 @@ jobs:
           EOF
 
       - name: Deploy to Cloudflare Pages (only when changed)
-        if: steps.changed.outputs.changed == 'true'
+        if: steps.throttle.outputs.throttled != 'true' && steps.changed.outputs.changed == 'true'
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CF_ACCOUNT_ID: ${{ vars.CF_ACCOUNT_ID }}
@@ -122,16 +177,22 @@ jobs:
             --site-dir dist --result data/last_deploy.json
 
       - name: Record the new deploy hash and commit it back
-        if: steps.changed.outputs.changed == 'true'
+        if: steps.throttle.outputs.throttled != 'true' && steps.changed.outputs.changed == 'true'
         run: |
           printf '%s\n' "${{ steps.changed.outputs.hash }}" > data/last_deploy_hash.txt
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add data/last_deploy.json data/last_deploy_hash.txt
           git commit -m "deploy: usnews7 $(date -u +%Y-%m-%dT%H:%M:%SZ) [skip ci]"
+          # The migrate step above modifies data/ane.db whenever a
+          # migration is pending; that unstaged change would make
+          # `git pull --rebase` refuse. Discard the local DB copy
+          # first — the runner rebuilds it from the repo each run
+          # and the next collect run re-applies migrations itself.
+          git checkout -- data/ane.db
           git pull --rebase
           git push || (git pull --rebase && git push)
 
       - name: No changes, skipping deploy
-        if: steps.changed.outputs.changed != 'true'
+        if: steps.throttle.outputs.throttled != 'true' && steps.changed.outputs.changed != 'true'
         run: echo "no changes, skipping deploy"

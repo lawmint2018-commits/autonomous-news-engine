@@ -23,7 +23,10 @@ Modes (spec section 12):
   feed metadata carries them. No prose is invented: the independent
   summary is a later phase, so the article is marked
   ``summary_status = "pending"`` (in ``extraction_evidence`` and in
-  ``article_metadata.extra`` — no schema change was needed).
+  ``article_metadata.extra`` — no schema change was needed). The
+  article's own image IS stored locally with attribution (owner
+  order, 2026-11-29: every article must carry its image on-site) —
+  see :func:`_store_image` with ``allow_mode_c=True``.
 
 Loud refusal: :func:`store_body` raises :class:`PermissionError`
 whenever anyone tries to store a full body for a Mode B or Mode C
@@ -237,14 +240,25 @@ def store_body(article: Article, source: Source, body_text: str,
 
 
 def _store_image(article: Article, source: Source, image: dict | None,
-                 session: Session) -> dict | None:
+                 session: Session, *, allow_mode_c: bool = False) -> dict | None:
     """Store a measured image as the article's hero image (Mode A,
     images allowed). Returns the stored image dict, or None when
-    nothing was stored (no image, or images not allowed)."""
+    nothing was stored (no image, or images not allowed).
+
+    ``allow_mode_c`` is the owner-ordered Mode C carve-out
+    (2026-11-29: every article must carry its own image on-site,
+    stored locally with attribution): when True and the source is
+    Mode C, the image record is stored even though the source's
+    ``images`` permission row refuses republication. Mode B is never
+    covered by this flag — a Mode B source never gets an image row.
+    The file itself is written by :mod:`image_store`, whose own
+    Mode C carve-out mirrors this one.
+    """
     if not image or not image.get("url"):
         return None
     if not allowed_images(source, session):
-        return None
+        if not (allow_mode_c and mode_for(source, session) == "C"):
+            return None
     session.flush()  # autoflush=False: see _permission_rows.
     basis = None
     for row in _permission_rows(source, session).values():
@@ -262,6 +276,7 @@ def _store_image(article: Article, source: Source, image: dict | None,
             url=image["url"],
             width=image.get("width"), height=image.get("height"),
             permission_status=permission_status,
+            credits=image.get("credits") or image.get("credit"),
             source_id=source.id,
         )
         session.add(existing)
@@ -315,7 +330,10 @@ def apply_mode(article: Article, source: Source, extracted: dict,
       date, source, original URL, key entities when the feed metadata
       carries them). No prose is invented; the article is marked
       ``summary_status = "pending"`` until the summary writer (a
-      later phase) produces the independent summary.
+      later phase) produces the independent summary. The extracted
+      image IS stored as the hero image (owner order: every article
+      carries its own image, stored locally with attribution) — the
+      body is still never stored.
 
     The article's ``content_mode`` is set to the enforced mode, so
     the row always states the mode that was actually applied.
@@ -353,7 +371,9 @@ def apply_mode(article: Article, source: Source, extracted: dict,
         return {"mode": "B", "stored": "excerpt",
                 "excerpt": excerpt, "summary_status": None,
                 "image_stored": None}
-    # Mode C: facts only, summary pending.
+    # Mode C: facts only, summary pending. The extracted image IS
+    # stored as the hero image (owner order, 2026-11-29) via the
+    # Mode C carve-out in _store_image; the body is never stored.
     description = _excerpt(article.summary)
     article.body_text = None
     article.word_count = 0
@@ -369,7 +389,9 @@ def apply_mode(article: Article, source: Source, extracted: dict,
         if entities:
             extra["entities"] = list(entities)
         article.metadata_.extra = extra
+    stored_image = _store_image(article, source, image, session,
+                                allow_mode_c=True)
     session.flush()
     return {"mode": "C", "stored": "facts",
             "excerpt": description, "summary_status": "pending",
-            "image_stored": None}
+            "image_stored": stored_image}

@@ -349,6 +349,64 @@ def test_t5_10b_mode_b_also_refuses_via_apply_mode_image(tmp_path):
         assert session.query(ArticleImage).count() == 0
 
 
+def test_t5_10d_mode_c_stores_image_record_with_attribution(tmp_path):
+    # Mode C stores the extracted image as the hero image (owner
+    # order 2026-11-29: every article carries its own image on-site,
+    # stored locally with attribution) — even though the source's
+    # images permission row refuses republication. The body is still
+    # never stored for Mode C.
+    db_path = _migrated_db(tmp_path)
+    with _session(db_path) as session:
+        source = _make_source(session, "wire-test",
+                              publication_rules={"content_mode": "C"})
+        assert pm.mode_for(source, session) == "C"
+        assert pm.allowed_images(source, session) is False
+        article = _make_article(
+            session, source, "Wire headline",
+            "https://example.com/wire/1",
+            summary="Wire description of the event.")
+        applied = pm.apply_mode(
+            article, source,
+            {"text": _words(400), "words": 400,
+             "extractor": "trafilatura",
+             "image": {"url": "https://example.com/wire.jpg",
+                       "width": 1600, "height": 900,
+                       "kind": "og:image",
+                       "credits": "Wire Photo Service"},
+             "entities": ["Springfield"]},
+            session=session)
+        assert applied["mode"] == "C"
+        assert applied["stored"] == "facts"
+        assert applied["summary_status"] == "pending"
+        assert article.body_text is None
+        stored = applied["image_stored"]
+        assert stored is not None
+        assert stored["url"] == "https://example.com/wire.jpg"
+        assert stored["width"] == 1600
+        row = session.query(Image).filter(
+            Image.url == "https://example.com/wire.jpg").one()
+        assert row.width == 1600 and row.height == 900
+        assert row.credits == "Wire Photo Service"
+        link = session.query(ArticleImage).filter(
+            ArticleImage.article_id == article.id,
+            ArticleImage.image_id == row.id,
+            ArticleImage.role == "hero").one()
+        assert link is not None
+        # Re-applying the same image does not duplicate the row/link.
+        pm.apply_mode(
+            article, source,
+            {"text": _words(400), "words": 400,
+             "extractor": "trafilatura",
+             "image": {"url": "https://example.com/wire.jpg",
+                       "width": 1600, "height": 900,
+                       "kind": "og:image"}},
+            session=session)
+        assert session.query(Image).filter(
+            Image.url == "https://example.com/wire.jpg").count() == 1
+        assert session.query(ArticleImage).filter(
+            ArticleImage.article_id == article.id).count() == 1
+
+
 def test_t5_10c_attribution_required_real(tmp_path):
     db_path = _migrated_db(tmp_path)
     with _session(db_path) as session:

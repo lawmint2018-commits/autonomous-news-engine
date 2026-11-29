@@ -27,6 +27,7 @@ from backend.app.config import load_settings
 from backend.app.database import get_engine, get_session
 from backend.app.models import (
     Article,
+    ArticleImage,
     ArticleMetadata,
     ArticleVersion,
     Image,
@@ -845,5 +846,106 @@ def test_T713_cancel_rules(tmp_path):
             with pytest.raises(ValueError):
                 qm.cancel(session, done.id)
             assert qm.cancel(session, 99999) is None
+    finally:
+        engine.dispose()
+
+
+# ---------------------------------------------------------------------------
+# T7.14 — Mode C dispatch stores the image (owner order 2026-11-29)
+# ---------------------------------------------------------------------------
+
+def test_T714_mode_c_dispatch_stores_image(tmp_path, monkeypatch):
+    """T7.14: a Mode C extract job stores its picked image end to
+    end — the image record (apply_mode), then validate + process +
+    store the file (_dispatch) — so the article has a stored HD hero
+    image exactly as Mode A does. The body is still never stored for
+    Mode C, and a Mode C article with no image still completes."""
+    from backend.app.services.publishing_engine import featured_image
+
+    db_path = _migrated_db(tmp_path)
+    settings = _settings(tmp_path)
+    engine = _engine(db_path)
+    try:
+        with get_session(engine) as session:
+            source = add_source(
+                session, name="Source wire", slug="wire",
+                feed_url="https://example.com/wire.xml",
+                permission_full_text=False, permission_images=False,
+                permission_basis="terms",
+                publication_rules={"content_mode": "C"})
+            article = _make_article(
+                session, source, "Wire story with photo",
+                "https://example.com/wire/1", content_mode="C")
+            job = _make_job(session, article)
+            article_id, job_id = article.id, job.id
+        jpeg = _jpeg_bytes(width=1200, height=675)
+
+        def fake_fetch(url, settings=None, **kwargs):
+            return FetchResult(url=url, final_url=url, http_status=200,
+                               content=jpeg, content_type="image/jpeg",
+                               error=None, bytes_received=len(jpeg))
+
+        monkeypatch.setattr(extractor_svc, "extract_url",
+                            lambda url, **kw: _fake_result(
+                                words=300,
+                                image_url="https://example.com/wire.jpg"))
+        monkeypatch.setattr(run_jobs, "fetch_feed", fake_fetch)
+        rc = run_jobs.main(
+            ["--db", str(db_path), "--max-jobs", "5", "--max-seconds",
+             "60", "--types", "extract"],
+            settings=settings)
+        assert rc == 0
+        with get_session(engine) as session:
+            assert session.get(ProcessingJob, job_id).status == "completed"
+            fresh = session.get(Article, article_id)
+            assert fresh.processing_status == "extracted"
+            assert fresh.body_text is None  # facts only, no body stored
+            assert fresh.word_count == 0
+            row = session.query(Image).filter(
+                Image.url == "https://example.com/wire.jpg").one()
+            assert row.local_path is not None
+            assert row.width == 1200 and row.height == 675
+            assert Path(row.local_path).is_file()
+            assert session.query(ArticleImage).filter(
+                ArticleImage.article_id == article_id,
+                ArticleImage.image_id == row.id,
+                ArticleImage.role == "hero").count() == 1
+            # The render path sees it as the featured image.
+            assert featured_image(fresh, session, settings) is not None
+            assert featured_image(fresh, session, settings)[
+                "local_path"] == row.local_path
+    finally:
+        engine.dispose()
+
+
+def test_T714b_mode_c_dispatch_without_image_completes(tmp_path, monkeypatch):
+    """T7.14b: a Mode C extract job with no picked image still
+    completes (no image store attempted, no failure)."""
+    db_path = _migrated_db(tmp_path)
+    settings = _settings(tmp_path)
+    engine = _engine(db_path)
+    try:
+        with get_session(engine) as session:
+            source = add_source(
+                session, name="Source wire", slug="wire",
+                feed_url="https://example.com/wire.xml",
+                permission_full_text=False, permission_images=False,
+                permission_basis="terms",
+                publication_rules={"content_mode": "C"})
+            article = _make_article(
+                session, source, "Wire story without photo",
+                "https://example.com/wire/2", content_mode="C")
+            job = _make_job(session, article)
+            job_id = job.id
+        monkeypatch.setattr(extractor_svc, "extract_url",
+                            lambda url, **kw: _fake_result(words=300))
+        rc = run_jobs.main(
+            ["--db", str(db_path), "--max-jobs", "5", "--max-seconds",
+             "60", "--types", "extract"],
+            settings=settings)
+        assert rc == 0
+        with get_session(engine) as session:
+            assert session.get(ProcessingJob, job_id).status == "completed"
+            assert session.query(Image).count() == 0
     finally:
         engine.dispose()

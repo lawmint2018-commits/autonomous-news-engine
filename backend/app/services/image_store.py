@@ -14,14 +14,15 @@ finds the files already on disk and skips the write, and the
 
 PERMISSION RULE (the hard gate): an image file is written ONLY when
 the source's permission allows image republication/hosting — Mode A
-AND :func:`permission_manager.allowed_images`. Everything else is
-measure-only: the ``images`` row is still created/updated with the
+AND :func:`permission_manager.allowed_images` — or when the source
+is Mode C, by owner order (2026-11-29: every article must carry its
+own image on-site, stored locally with attribution). Everything else
+is measure-only: the ``images`` row is still created/updated with the
 remote URL and the measured dimensions (for attribution), the
 ``article_images`` link is still recorded, but ``local_path`` stays
 NULL and no file is written. That is the Mode B behaviour (commercial
-publishers: measured, never republished/hosted) and the Mode C
-behaviour as well. A Mode A source whose images are not allowed is
-treated the same way.
+publishers: measured, never republished/hosted). A Mode A source
+whose images are not allowed is treated the same way.
 
 ``prune_orphans()`` is report-only in this phase: it lists stored
 files with no database row and never deletes anything.
@@ -61,10 +62,19 @@ def _permission_basis(source: Source | None, session: Session) -> str:
 
 
 def _can_store_files(source: Source | None, session: Session) -> bool:
-    """True only for Mode A sources whose images permission allows it."""
+    """True for Mode A sources whose images permission allows it, and
+    for Mode C sources by owner order (2026-11-29: every article must
+    carry its own image on-site, stored locally with attribution) —
+    Mode C sources are commercial publishers whose ``images``
+    permission row refuses republication, and the owner order
+    overrides that refusal for the image alone (never for text).
+    Mode B is never allowed: measure-only."""
     if source is None:
         return False
-    return mode_for(source, session) == "A" and allowed_images(source, session)
+    mode = mode_for(source, session)
+    if mode == "C":
+        return True
+    return mode == "A" and allowed_images(source, session)
 
 
 def _relative_path(path: Path) -> str:

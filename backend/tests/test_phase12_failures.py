@@ -65,7 +65,7 @@ from backend.app.services.queue_manager import (
 )
 from backend.app.services.recovery_manager import recover_stuck
 from backend.app.services.source_manager import add_source
-from backend.app.sitegen.build import build_site
+from backend.app.sitegen.build import SiteGateError, build_site
 from backend.app.workers import run_jobs as rj_mod
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
@@ -389,7 +389,10 @@ def test_broken_image_rejected_article_publishes_without_it(tmp_path):
     assert broken["error"], "rejection must name the failing check"
 
     # 2. A Mode A article whose only image is broken publishes
-    #    without a featured image; the page carries no <img>.
+    #    without a featured image — but the deploy-time gate now
+    #    refuses to BUILD a site containing that imageless published
+    #    article, so no page is generated at all (an imageless
+    #    article can never reach live).
     db_path = _migrated_db(tmp_path)
     settings = replace(SETTINGS, images_dir=tmp_path / "images")
     engine = get_engine(settings, db_path=db_path)
@@ -421,13 +424,12 @@ def test_broken_image_rejected_article_publishes_without_it(tmp_path):
     assert result["has_image"] is False
     assert result["featured_image"] is None
     out_dir = tmp_path / "dist"
-    stats = build_site(db_path, out_dir, site_url="https://usnews7.com",
-                       brand="USNews7", settings=settings)
-    assert stats["articles"] == 1 and stats["images_copied"] == 0
-    page = out_dir / "article" / result["slug"] / "index.html"
-    html = page.read_text(encoding="utf-8")
-    assert "<img" not in html
-    assert "Real body sentence number 1." in html
+    with pytest.raises(SiteGateError) as excinfo:
+        build_site(db_path, out_dir, site_url="https://usnews7.com",
+                   brand="USNews7", settings=settings)
+    assert result["slug"] in str(excinfo.value)
+    assert "image" in str(excinfo.value)
+    assert not (out_dir / "article").exists()
 
 
 # ---------------------------------------------------------------------------

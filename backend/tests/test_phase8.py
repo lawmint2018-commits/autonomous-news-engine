@@ -42,7 +42,13 @@ from backend.app.services.article_discovery import make_slug
 from backend.app.services.fingerprints import exact_fingerprint
 from backend.app.services.slugify import MAX_SLUG_LENGTH, slugify, unique_slug
 from backend.app.services.source_manager import add_source
-from backend.app.sitegen.build import build_site
+from backend.app.sitegen.build import (
+    SiteGateError,
+    _load_published,
+    _render_article,
+    build_site,
+    verify_published_articles,
+)
 from backend.app.workers import publish_ready as pr_mod
 
 SETTINGS = load_settings(env={})
@@ -474,11 +480,14 @@ def test_t8_13_validation_refusals(tmp_path):
 # ---------------------------------------------------------------------------
 
 def _publish_two(db_path, tmp_path):
-    """One Mode A article with a real HD image file + one Mode B
-    article; returns (db_path, out_dir, image_file)."""
+    """Two Mode A articles, each with a real HD image file; returns
+    (stats, out_dir, first, second). Both articles must pass the
+    deploy-time gate (full body + stored HD image) for build_site
+    to succeed."""
     images_dir = tmp_path / "images"
     images_dir.mkdir()
     image_file = _make_jpeg(images_dir / "hero1234.jpg", 1200, 675)
+    image_file2 = _make_jpeg(images_dir / "hero5678.jpg", 1200, 675)
     with _session(db_path) as session:
         gov = _make_source(session, "gov", full_text=True, images=True)
         mode_a = _make_article(
@@ -493,18 +502,24 @@ def _publish_two(db_path, tmp_path):
                     credits="Government Photo Service")
         session.query(ArticleMetadata).filter(
             ArticleMetadata.article_id == mode_a.id).first().author = "Jane Reporter"
-        bbc = _make_source(session, "bbc", category="world")
-        mode_b = _make_article(
+        bbc = _make_source(session, "bbc", full_text=True, images=True,
+                           category="world")
+        second = _make_article(
             session, bbc, "Markets rally after rate decision",
-            "https://example.com/bbc/markets", content_mode="B",
+            "https://example.com/bbc/markets", content_mode="A",
+            body="Stocks rose sharply after the central bank held "
+                 "rates.\n\n" + _words(250),
             summary="Stocks rose sharply after the central bank held rates.",
             published_at=datetime(2026, 11, 29, 8, 0, 0))
+        _make_image(session, second, "https://example.com/bbc-markets.jpg",
+                    1200, 675, local_path=str(image_file2),
+                    credits="Market Photo Service")
     assert _publish_committed(db_path, mode_a.id)["status"] == "published"
-    assert _publish_committed(db_path, mode_b.id)["status"] == "published"
+    assert _publish_committed(db_path, second.id)["status"] == "published"
     out_dir = tmp_path / "dist"
     stats = build_site(db_path, out_dir, site_url=SITE_URL, brand="USNews7",
                        settings=SETTINGS)
-    return stats, out_dir, mode_a, mode_b
+    return stats, out_dir, mode_a, second
 
 
 def _read(out_dir, rel):
@@ -513,23 +528,24 @@ def _read(out_dir, rel):
 
 def test_t8_14_homepage_newest_first_and_featured(tmp_path):
     db_path = _migrated_db(tmp_path)
-    stats, out_dir, mode_a, mode_b = _publish_two(db_path, tmp_path)
+    stats, out_dir, mode_a, second = _publish_two(db_path, tmp_path)
     assert stats["articles"] == 2
     home = _read(out_dir, "index.html")
-    # Newest first: the Mode B story (29 Nov) is listed, and the
-    # featured Mode A story (28 Nov, with image) is the feature.
+    # Newest first: the markets story (29 Nov) is the feature (Mode A
+    # with image); the climate story (28 Nov) is listed once.
     assert "Government announces new climate plan" in home
     assert "Markets rally after rate decision" in home
     assert 'class="featured"' in home
-    assert "hero1234.jpg" in home
+    assert "hero5678.jpg" in home
     # Featured article appears once as the feature; the list holds
     # the other article (no duplicate listing of the featured one).
+    assert home.count("Markets rally after rate decision") == 1
     assert home.count("Government announces new climate plan") == 1
 
 
 def test_t8_15_article_page_attribution_link_and_json_ld(tmp_path):
     db_path = _migrated_db(tmp_path)
-    _, out_dir, mode_a, mode_b = _publish_two(db_path, tmp_path)
+    _, out_dir, mode_a, second = _publish_two(db_path, tmp_path)
     page = _read(out_dir, "article/government-announces-new-climate-plan/index.html")
     assert "Government announces new climate plan" in page
     assert "Source gov" in page  # publisher attribution
@@ -551,20 +567,34 @@ def test_t8_15_article_page_attribution_link_and_json_ld(tmp_path):
 
 
 def test_t8_16_mode_b_page_excerpt_and_link_no_full_body(tmp_path):
+    # The Mode B excerpt branch still renders correctly — but
+    # build_site now REFUSES a site containing a published Mode B
+    # article (deploy-time gate, T8.30), so the render is exercised
+    # directly via _render_article, not via a full build.
     db_path = _migrated_db(tmp_path)
-    _, out_dir, _, mode_b = _publish_two(db_path, tmp_path)
-    page = _read(out_dir, "article/markets-rally-after-rate-decision/index.html")
+    with _session(db_path) as session:
+        source = _make_source(session, "bbc", category="world")
+        mode_b = _make_article(
+            session, source, "Markets rally after rate decision",
+            "https://example.com/bbc/markets", content_mode="B",
+            summary="Stocks rose sharply after the central bank held rates.")
+    assert _publish_committed(db_path, mode_b.id)["status"] == "published"
+    engine = get_engine(SETTINGS, db_path=db_path)
+    try:
+        with get_session(engine) as session:
+            # The stored body is None for Mode B, so no body text can leak.
+            assert session.get(Article, mode_b.id).body_text is None
+            articles = _load_published(session, SETTINGS)
+            assert len(articles) == 1
+            page = _render_article(articles[0], site_url=SITE_URL,
+                                   brand="USNews7",
+                                   out_dir=tmp_path / "dist", copied={})
+    finally:
+        engine.dispose()
     assert "Stocks rose sharply after the central bank held rates." in page
     assert "Read the full story at" in page
     assert "Source bbc" in page
     assert "https://example.com/bbc/markets" in page
-    # The stored body is None for Mode B, so no body text can leak.
-    engine = get_engine(SETTINGS, db_path=db_path)
-    try:
-        with get_session(engine) as session:
-            assert session.get(Article, mode_b.id).body_text is None
-    finally:
-        engine.dispose()
 
 
 def test_t8_17_sitemap_feed_robots_status(tmp_path):
@@ -601,6 +631,9 @@ def test_t8_17_sitemap_feed_robots_status(tmp_path):
 
 def test_t8_18_feed_capped_at_50_and_sitemap_complete(tmp_path):
     db_path = _migrated_db(tmp_path)
+    images_dir = tmp_path / "images"
+    images_dir.mkdir()
+    image_file = _make_jpeg(images_dir / "bulk-hero.jpg", 1200, 675)
     with _session(db_path) as session:
         source = _make_source(session, "gov", full_text=True, images=True)
         for i in range(55):
@@ -611,6 +644,9 @@ def test_t8_18_feed_capped_at_50_and_sitemap_complete(tmp_path):
                 published_at=datetime(2026, 11, 29, 10, i % 60, 0))
             article.slug = f"bulk-story-number-{i}"
             article.published_url = f"{SITE_URL}/article/bulk-story-number-{i}/"
+            _make_image(session, article,
+                        f"https://example.com/gov/bulk-{i}.jpg",
+                        1200, 675, local_path=str(image_file))
             session.flush()
     out_dir = tmp_path / "dist"
     stats = build_site(db_path, out_dir, site_url=SITE_URL, brand="USNews7",
@@ -648,6 +684,9 @@ def test_t8_19_empty_db_honest_empty_homepage(tmp_path):
 
 def test_t8_20_xss_body_renders_escaped(tmp_path):
     db_path = _migrated_db(tmp_path)
+    images_dir = tmp_path / "images"
+    images_dir.mkdir()
+    image_file = _make_jpeg(images_dir / "xss-hero.jpg", 1200, 675)
     with _session(db_path) as session:
         source = _make_source(session, "gov", full_text=True, images=True)
         article = _make_article(
@@ -655,6 +694,8 @@ def test_t8_20_xss_body_renders_escaped(tmp_path):
             "https://example.com/gov/xss", content_mode="A",
             body='Normal text. <script>alert("pwned")</script> '
                  '<img src=x onerror="alert(2)"> More text. ' + _words(250))
+        _make_image(session, article, "https://example.com/gov/xss.jpg",
+                    1200, 675, local_path=str(image_file))
     assert _publish_committed(db_path, article.id)["status"] == "published"
     out_dir = tmp_path / "dist"
     build_site(db_path, out_dir, site_url=SITE_URL, brand="USNews7",
@@ -668,14 +709,22 @@ def test_t8_20_xss_body_renders_escaped(tmp_path):
 
 def test_t8_21_mode_c_page_labelled_independent_summary(tmp_path):
     db_path = _migrated_db(tmp_path)
+    images_dir = tmp_path / "images"
+    images_dir.mkdir()
+    image_file = _make_jpeg(images_dir / "wire-hero.jpg", 1200, 675)
     with _session(db_path) as session:
         source = _make_source(session, "wire")
         article = _make_article(
             session, source, "Wire story with summary ready",
             "https://example.com/wire/ready", content_mode="C",
             summary="Feed description.")
+        # The gate needs a >= 200-word independent summary AND a
+        # stored HD image for a published Mode C article.
         _set_mode_c(session, article, "ready",
-                    summary_text="Independent summary of the wire story.")
+                    summary_text="Independent summary of the wire story. "
+                    + _words(250))
+        _make_image(session, article, "https://example.com/wire/ready.jpg",
+                    1200, 675, local_path=str(image_file))
     assert _publish_committed(db_path, article.id)["status"] == "published"
     out_dir = tmp_path / "dist"
     build_site(db_path, out_dir, site_url=SITE_URL, brand="USNews7",
@@ -688,15 +737,22 @@ def test_t8_21_mode_c_page_labelled_independent_summary(tmp_path):
 
 def test_t8_22_category_pages_and_related_coverage(tmp_path):
     db_path = _migrated_db(tmp_path)
+    images_dir = tmp_path / "images"
+    images_dir.mkdir()
+    image_file = _make_jpeg(images_dir / "pol-hero.jpg", 1200, 675)
     with _session(db_path) as session:
         gov = _make_source(session, "gov", full_text=True, images=True,
                            category="politics")
         a1 = _make_article(session, gov, "First politics story",
                            "https://example.com/gov/p1", content_mode="A",
                            body=_words(250))
+        _make_image(session, a1, "https://example.com/gov/p1.jpg",
+                    1200, 675, local_path=str(image_file))
         a2 = _make_article(session, gov, "Second politics story",
                            "https://example.com/gov/p2", content_mode="A",
                            body=_words(250))
+        _make_image(session, a2, "https://example.com/gov/p2.jpg",
+                    1200, 675, local_path=str(image_file))
         story = Story(slug="politics-story", title="Politics story")
         session.add(story)
         session.flush()
@@ -764,8 +820,19 @@ def test_t8_25_integration_build_from_real_db_copy(tmp_path):
         if sidecar.is_file():
             shutil.copyfile(sidecar, Path(str(db_copy) + suffix))
     out_dir = tmp_path / "dist"
-    stats = build_site(db_copy, out_dir, site_url=SITE_URL,
-                       brand="USNews7", settings=SETTINGS)
+    # The deploy-time gate fails the build while the live DB still
+    # holds non-compliant published articles (excerpt-only Mode B,
+    # imageless): assert the failure names them. Once the live DB is
+    # clean, the same copy must build normally (original assertions
+    # below) — so this test stays green in both worlds.
+    try:
+        stats = build_site(db_copy, out_dir, site_url=SITE_URL,
+                           brand="USNews7", settings=SETTINGS)
+    except SiteGateError as exc:
+        assert "SITE GATE FAILED" in str(exc)
+        assert "mode B" in str(exc)  # the live DB's known offender class
+        assert real_db.stat().st_mtime_ns == before
+        return
     assert (out_dir / "index.html").is_file()
     assert (out_dir / "sitemap.xml").is_file()
     assert (out_dir / "feed.xml").is_file()
@@ -789,11 +856,16 @@ def test_t8_25_integration_build_from_real_db_copy(tmp_path):
 
 def test_t8_26_publish_ready_worker_publishes_and_regenerates(tmp_path):
     db_path = _migrated_db(tmp_path)
+    images_dir = tmp_path / "images"
+    images_dir.mkdir()
+    image_file = _make_jpeg(images_dir / "worker-hero.jpg", 1200, 675)
     with _session(db_path) as session:
         source = _make_source(session, "gov", full_text=True, images=True)
         good = _make_article(session, source, "Worker good story",
                              "https://example.com/gov/wgood",
                              content_mode="A", body=_words(300))
+        _make_image(session, good, "https://example.com/gov/wgood.jpg",
+                    1200, 675, local_path=str(image_file))
         short = _make_article(session, source, "Worker short story",
                               "https://example.com/gov/wshort",
                               content_mode="A", body=_words(100))
@@ -819,12 +891,18 @@ def test_t8_26_publish_ready_worker_publishes_and_regenerates(tmp_path):
 
 def test_t8_27_publish_ready_limit_is_respected(tmp_path):
     db_path = _migrated_db(tmp_path)
+    images_dir = tmp_path / "images"
+    images_dir.mkdir()
+    image_file = _make_jpeg(images_dir / "limit-hero.jpg", 1200, 675)
     with _session(db_path) as session:
         source = _make_source(session, "gov", full_text=True, images=True)
         for i in range(3):
-            _make_article(session, source, f"Limit story {i}",
-                          f"https://example.com/gov/limit-{i}",
-                          content_mode="A", body=_words(300))
+            article = _make_article(session, source, f"Limit story {i}",
+                                    f"https://example.com/gov/limit-{i}",
+                                    content_mode="A", body=_words(300))
+            _make_image(session, article,
+                        f"https://example.com/gov/limit-{i}.jpg",
+                        1200, 675, local_path=str(image_file))
     out_dir = tmp_path / "dist"
     code = pr_mod.main(["--db", str(db_path), "--out", str(out_dir),
                         "--limit", "1", "--site-url", SITE_URL])
@@ -853,3 +931,167 @@ def test_t8_28_config_defaults_and_migration_0004(tmp_path):
         conn.close()
     assert "published_url" in cols
     assert "original_published_at" in cols
+
+
+# ---------------------------------------------------------------------------
+# T8.29–T8.33 — deploy-time gate (owner order 2026-11-29): a published
+# article without a full body or a stored HD image fails the build
+# loudly; a clean DB builds, including a real 404.html.
+# ---------------------------------------------------------------------------
+
+def _make_clean_db(tmp_path, name="test.db"):
+    """Scratch DB with one compliant Mode A + one compliant Mode C
+    published article (full body / >= 200-word independent summary +
+    stored HD image each). Returns the db path."""
+    db_path = _migrated_db(tmp_path, name=name)
+    images_dir = tmp_path / "images"
+    images_dir.mkdir()
+    image_file = _make_jpeg(images_dir / "clean-hero.jpg", 1200, 675)
+    with _session(db_path) as session:
+        gov = _make_source(session, "gov", full_text=True, images=True)
+        mode_a = _make_article(session, gov, "Clean government story",
+                               "https://example.com/gov/clean",
+                               content_mode="A", body=_words(300))
+        _make_image(session, mode_a, "https://example.com/gov/clean.jpg",
+                    1200, 675, local_path=str(image_file))
+        wire = _make_source(session, "wire",
+                            publication_rules={"content_mode": "C"})
+        mode_c = _make_article(session, wire, "Clean wire story",
+                               "https://example.com/wire/clean",
+                               content_mode="C",
+                               summary="Feed description.")
+        _set_mode_c(session, mode_c, "ready",
+                    summary_text="Independent summary of the clean wire "
+                    "story. " + _words(250))
+        _make_image(session, mode_c, "https://example.com/wire/clean.jpg",
+                    1200, 675, local_path=str(image_file))
+    assert _publish_committed(db_path, mode_a.id)["status"] == "published"
+    assert _publish_committed(db_path, mode_c.id)["status"] == "published"
+    return db_path
+
+
+def test_t8_29_gate_fails_on_body_less_article(tmp_path):
+    # Pure-function check on fabricated loaded dicts: a 100-word
+    # Mode A body fails on body only (its image is fine).
+    offenders = verify_published_articles(
+        [{"slug": "short-story", "mode": "A", "body_text": _words(100),
+          "independent_summary": None,
+          "image": {"local_path": "storage/images/x.jpg", "width": 1200}}],
+        SETTINGS, {"storage/images/x.jpg": "images/x.jpg"})
+    assert len(offenders) == 1
+    assert offenders[0]["slug"] == "short-story"
+    assert any("body" in m for m in offenders[0]["missing"])
+    assert not any("image" in m for m in offenders[0]["missing"])
+    # And a real build fails the same way (short body slipped into
+    # published directly, bypassing the publish gate).
+    db_path = _migrated_db(tmp_path)
+    images_dir = tmp_path / "images"
+    images_dir.mkdir()
+    image_file = _make_jpeg(images_dir / "short-hero.jpg", 1200, 675)
+    with _session(db_path) as session:
+        source = _make_source(session, "gov", full_text=True, images=True)
+        article = _make_article(session, source, "Short story slipped in",
+                                "https://example.com/gov/short",
+                                content_mode="A", status="published",
+                                body=_words(100))
+        _make_image(session, article, "https://example.com/gov/short.jpg",
+                    1200, 675, local_path=str(image_file))
+    out_dir = tmp_path / "dist"
+    with pytest.raises(SiteGateError) as excinfo:
+        build_site(db_path, out_dir, site_url=SITE_URL, brand="USNews7",
+                   settings=SETTINGS)
+    assert "short-story-slipped-in" in str(excinfo.value)
+    assert "body" in str(excinfo.value)
+    # A failing build writes no pages at all.
+    assert not (out_dir / "index.html").is_file()
+
+
+def test_t8_30_gate_fails_on_mode_b_published_article(tmp_path):
+    db_path = _migrated_db(tmp_path)
+    with _session(db_path) as session:
+        source = _make_source(session, "bbc", category="world")
+        mode_b = _make_article(
+            session, source, "Excerpt-only story",
+            "https://example.com/bbc/excerpt", content_mode="B",
+            summary="Feed excerpt here.")
+    assert _publish_committed(db_path, mode_b.id)["status"] == "published"
+    out_dir = tmp_path / "dist"
+    with pytest.raises(SiteGateError) as excinfo:
+        build_site(db_path, out_dir, site_url=SITE_URL, brand="USNews7",
+                   settings=SETTINGS)
+    # Mode B fails on body by definition AND on image (none stored);
+    # the excerpt branch is never rendered as a fallback.
+    assert "excerpt-only-story" in str(excinfo.value)
+    assert "body" in str(excinfo.value)
+    assert "image" in str(excinfo.value)
+    assert not (out_dir / "article").exists()
+
+
+def test_t8_31_gate_fails_on_image_less_article(tmp_path):
+    db_path = _migrated_db(tmp_path)
+    with _session(db_path) as session:
+        source = _make_source(session, "gov", full_text=True, images=True)
+        _make_article(session, source, "Full story but no photo",
+                      "https://example.com/gov/nophoto", content_mode="A",
+                      status="published", body=_words(300))
+    out_dir = tmp_path / "dist"
+    with pytest.raises(SiteGateError) as excinfo:
+        build_site(db_path, out_dir, site_url=SITE_URL, brand="USNews7",
+                   settings=SETTINGS)
+    assert "full-story-but-no-photo" in str(excinfo.value)
+    assert "image" in str(excinfo.value)
+    # The body is fine: the failure names only the image (a "body
+    # (...)" reason would appear for a body shortfall; the header's
+    # generic "body and/or image" wording does not count).
+    assert "body (" not in str(excinfo.value)
+
+
+def test_t8_32_clean_db_builds_and_writes_404(tmp_path):
+    db_path = _make_clean_db(tmp_path)
+    out_dir = tmp_path / "dist"
+    stats = build_site(db_path, out_dir, site_url=SITE_URL, brand="USNews7",
+                       settings=SETTINGS)
+    assert stats["articles"] == 2
+    for slug in ("clean-government-story", "clean-wire-story"):
+        page = _read(out_dir, f"article/{slug}/index.html")
+        assert "<img" in page
+    # A real 404 page in the site's style, written on every build.
+    not_found = out_dir / "404.html"
+    assert not_found.is_file()
+    text = not_found.read_text(encoding="utf-8")
+    assert "Page not found" in text
+    assert "does not exist or has been removed" in text
+    assert "Read the latest news" in text
+    assert "USNews7" in text
+
+
+def test_t8_33_sitegen_cli_exit_code_on_gate_failure(tmp_path):
+    # Bad DB: the CLI exits 2 (not 0, not a silent skip) and names
+    # the offender on stderr.
+    db_path = _migrated_db(tmp_path)
+    with _session(db_path) as session:
+        source = _make_source(session, "bbc", category="world")
+        mode_b = _make_article(
+            session, source, "Excerpt-only story",
+            "https://example.com/bbc/excerpt", content_mode="B",
+            summary="Feed excerpt here.")
+    assert _publish_committed(db_path, mode_b.id)["status"] == "published"
+    proc = subprocess.run(
+        [sys.executable, "-m", "backend.app.sitegen.build",
+         "--db", str(db_path), "--out", str(tmp_path / "dist"),
+         "--site-url", SITE_URL, "--brand", "USNews7"],
+        cwd=str(PROJECT_ROOT), capture_output=True, text=True, timeout=120)
+    assert proc.returncode == 2, proc.stdout + proc.stderr
+    assert "SITE GATE FAILED" in proc.stderr
+    assert "excerpt-only-story" in proc.stderr
+    # Clean DB: the CLI exits 0 and writes 404.html. (A separate
+    # file: _make_clean_db defaults to test.db, which this test
+    # already used for the bad DB above.)
+    clean_db = _make_clean_db(tmp_path, name="clean.db")
+    proc = subprocess.run(
+        [sys.executable, "-m", "backend.app.sitegen.build",
+         "--db", str(clean_db), "--out", str(tmp_path / "dist2"),
+         "--site-url", SITE_URL, "--brand", "USNews7"],
+        cwd=str(PROJECT_ROOT), capture_output=True, text=True, timeout=120)
+    assert proc.returncode == 0, proc.stdout + proc.stderr
+    assert (tmp_path / "dist2" / "404.html").is_file()
