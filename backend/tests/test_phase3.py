@@ -23,7 +23,14 @@ import pytest
 from backend.app import migrate as migrate_mod
 from backend.app.config import load_settings
 from backend.app.database import create_all, get_engine, get_session
-from backend.app.models import Article, ProcessingJob, Source, SourceCheck, SystemLog
+from backend.app.models import (
+    Article,
+    ProcessingJob,
+    Source,
+    SourceCheck,
+    SourcePermission,
+    SystemLog,
+)
 from backend.app.services import feed_monitor, source_manager
 from backend.app.services.feed_fetcher import (
     FeedFetcher,
@@ -133,6 +140,16 @@ def _make_source(session, slug="stub-source", feed_url="http://127.0.0.1:1/feed.
                     country="US", language="en", category="world",
                     permission_full_text=full_text)
     session.add(source)
+    session.flush()
+    # The permission rows, as add_source creates them in production:
+    # mode_for needs the full_text row AND the flag to agree for
+    # Mode A (a bare flag alone discovers as Mode B).
+    session.add(SourcePermission(
+        source_id=source.id, permission_kind="full_text",
+        allowed=full_text, basis="public_domain" if full_text else "terms"))
+    session.add(SourcePermission(
+        source_id=source.id, permission_kind="images",
+        allowed=False, basis="terms"))
     session.flush()
     return source
 
@@ -746,6 +763,18 @@ def test_T316b_seed_applies_disabled_flag_and_fixed_urls(tmp_path):
                 assert rows[slug].is_active is (slug not in disabled), slug
             active = [s for s in rows.values() if s.is_active]
             assert len(active) == len(SOURCES) - len(disabled)
+            # Mode C (owner order 2026-11-29): every non-full-text
+            # source seeds with content_mode "C" — independent
+            # reporting, never excerpt-only — and full-text sources
+            # carry no content_mode key at all.
+            for slug, row in rows.items():
+                if row.permission_full_text:
+                    assert "content_mode" not in (row.publication_rules or {}), slug
+                else:
+                    assert (row.publication_rules or {}).get("content_mode") == "C", slug
+            assert rows["bbc-news"].publication_rules["content_mode"] == "C"
+            assert rows["white-house"].publication_rules is None or \
+                "content_mode" not in rows["white-house"].publication_rules
         # Second seed: flags and URLs survive the round trip.
         with get_session(engine) as session:
             seed(session, verify=False)
@@ -755,6 +784,10 @@ def test_T316b_seed_applies_disabled_flag_and_fixed_urls(tmp_path):
                 assert rows[slug].is_active is False, slug
             for slug, url in fixed_urls.items():
                 assert rows[slug].feed_url == url, slug
+            # The Mode C rule survives a re-seed too.
+            for slug, row in rows.items():
+                if not row.permission_full_text:
+                    assert (row.publication_rules or {}).get("content_mode") == "C", slug
     finally:
         engine.dispose()
 

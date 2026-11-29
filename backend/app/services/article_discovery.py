@@ -17,9 +17,11 @@ produced by Phase 3's parser) into a stored article. The pipeline:
    headline update. This is what makes discovery idempotent.
 4. Insert a new ``articles`` row: stable internal ID (``uuid4().hex``,
    stored in ``public_id``), discovery/publication timestamps, status
-   ``discovered``, content mode from the source's permissions (``A``
-   only when the source allows full-text republication, otherwise
-   ``B``), plus a 1:1 ``article_metadata`` row (author, language,
+   ``discovered``, content mode from :func:`permission_manager.mode_for`
+   (``A`` only when the source allows full-text republication, ``C``
+   when the source's ``publication_rules`` say so, otherwise ``B`` —
+   and ``B`` is never publishable, see ``publishing_engine.publish_gate``),
+   plus a 1:1 ``article_metadata`` row (author, language,
    categories, image URL, feed guid).
 5. Enqueue one ``extract`` job (priority ``high`` when the article was
    published within the last hour, else ``normal``).
@@ -60,6 +62,7 @@ from backend.app.models import (
 from backend.app.services import duplicate_detector
 from backend.app.services.feed_parser import FeedItem
 from backend.app.services.fingerprints import exact_fingerprint
+from backend.app.services.permission_manager import mode_for
 from backend.app.services.url_normalizer import normalize_url
 
 _SLUG_RE = re.compile(r"[^a-z0-9]+")
@@ -220,7 +223,12 @@ def discover(item: FeedItem | dict, source: Source, session: Session, *,
         published_at=published_at,
         modified_at=updated_at,
         processing_status="discovered",
-        content_mode="A" if source.permission_full_text else "B",
+        # The mode comes from mode_for, not a hard-coded A/B
+        # ternary: a source whose publication_rules set
+        # content_mode "C" is discovered as Mode C, so the
+        # independent-article path applies from discovery onward.
+        # Unconfigured sources still map to B (the safe default).
+        content_mode=mode_for(source, session),
         summary=_item_field(item, "description") or None,
         permission_full_text=bool(source.permission_full_text),
         permission_images=bool(source.permission_images),

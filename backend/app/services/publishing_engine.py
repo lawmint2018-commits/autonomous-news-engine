@@ -9,10 +9,17 @@ article. It is the only sanctioned path from ``extracted`` to
     has a content mode A/B/C, a non-empty headline, and attribution
     (source name + original URL);
 2.  dedup re-check against already-published articles;
-3.  mode gates (A: body >= 200 words, HD image or none; B: excerpt
-    only, body must be absent; C: independent summary must be
-    ``ready`` — never publish a Mode C article without it, and never
-    invent the summary here);
+3.  the publish gate (:func:`publish_gate` — the permanent
+    enforcement half of the owner order of 2026-11-29: no article
+    may reach ``published`` without a full on-site body AND a
+    stored HD featured image. Mode A needs body >= 200 words and
+    a stored HD image; Mode C needs a ``ready`` independent
+    summary of >= 200 words and a stored HD image; Mode B — an
+    excerpt-only link-out — is refused outright, always, with
+    ``mode_b_excerpt_only_not_publishable``. The gate is the only
+    sanctioned path: there is no bypass flag and no special case.
+    The deploy-time half of the same bar lives in sitegen's
+    ``verify_published_articles``);
 4.  generate a unique slug (frozen once published), SEO metadata,
     and the publish record (status ``published``,
     ``published_at=now``, ``published_url``) plus a
@@ -179,6 +186,71 @@ def featured_image(article: Article, session: Session,
                 "url": image.url, "width": image.width,
                 "height": image.height, "credits": image.credits}
     return None
+
+
+# ---------------------------------------------------------------------------
+# Publish gate (owner order 2026-11-29: permanent enforcement)
+# ---------------------------------------------------------------------------
+
+def publish_gate(article: Article, session: Session,
+                 settings: Settings) -> dict | None:
+    """The single source of truth for "may this article publish?".
+
+    Returns None when the article meets the bar, or a refusal dict
+    (the same shape :func:`_refused` returns) when it does not.
+    The bar, for every mode, is a full on-site body AND a stored HD
+    featured image — excerpt-only publishing is impossible:
+
+    * Mode A — body >= ``settings.min_word_count`` words, else
+      ``too_short``; no stored HD featured image, else
+      ``missing_featured_image``.
+    * Mode C — independent summary status must be ``ready``, else
+      ``summary_pending``; the summary must be >=
+      ``settings.min_word_count`` words, else ``summary_too_short``;
+      no stored HD featured image, else ``missing_featured_image``.
+    * Mode B (or any mode that is not A or C) — refused outright
+      with ``mode_b_excerpt_only_not_publishable``. A Mode B article
+      has no full on-site body by construction, so there is nothing
+      to check further; it must be converted to Mode C (re-extracted
+      through the writer) before it can ever publish.
+
+    Called by :func:`_publish` (step 3) and by the cycle-time check
+    in :mod:`backend.app.services.publish_ready` before
+    :func:`publish_article` is even called, so a refusal is logged
+    loudly in both places. There is no bypass flag: the reprocess
+    script calls the same :func:`publish_article` and the same gate.
+    """
+    mode = article.content_mode
+    if mode == "A":
+        words = word_count(article.body_text or "")
+        if words < settings.min_word_count:
+            return _refused("too_short", words=words,
+                            min_words=settings.min_word_count,
+                            article_id=article.id)
+        if featured_image(article, session, settings) is None:
+            return _refused("missing_featured_image",
+                            article_id=article.id)
+        return None
+    if mode == "C":
+        if summary_status(article) != "ready":
+            return _refused("summary_pending", article_id=article.id,
+                            summary_status=summary_status(article))
+        summary_text = independent_summary(article)
+        if not summary_text:
+            return _refused("summary_missing", article_id=article.id)
+        words = word_count(summary_text)
+        if words < settings.min_word_count:
+            return _refused("summary_too_short", words=words,
+                            min_words=settings.min_word_count,
+                            article_id=article.id)
+        if featured_image(article, session, settings) is None:
+            return _refused("missing_featured_image",
+                            article_id=article.id)
+        return None
+    # Mode B, or any mode that is not A/C: excerpt-only, never
+    # publishable. Fail loudly — never publish, never invent a body.
+    return _refused("mode_b_excerpt_only_not_publishable", mode=mode,
+                    article_id=article.id)
 
 
 # ---------------------------------------------------------------------------
@@ -370,33 +442,22 @@ def _publish(article: Article, source: Source | None, session: Session,
                         existing_article_id=duplicate.id,
                         existing_url=existing_url)
 
-    # --- 3. Mode gates.
+    # --- 3. The publish gate (permanent enforcement, owner order
+    # 2026-11-29): a full on-site body AND a stored HD featured
+    # image, for every mode. Mode B is refused outright. The gate
+    # is the single source of truth — see publish_gate().
+    gate = publish_gate(article, session, settings)
+    if gate is not None:
+        return gate
+    # The gate passed: fetch the body/image the publish record
+    # needs (re-reads, cheap — the gate already checked them).
     image: dict | None = None
     summary_text: str | None = None
     if mode == "A":
-        words = word_count(article.body_text or "")
-        if words < settings.min_word_count:
-            return _refused("too_short", words=words,
-                            min_words=settings.min_word_count,
-                            article_id=article.id)
-        # HD image or none — never a sub-HD photo as the feature.
         image = featured_image(article, session, settings)
-    elif mode == "B":
-        if article.body_text:
-            # A body must never be stored for Mode B; refusing is
-            # safer than publishing a page that violates the mode.
-            return _refused("mode_b_body_present", article_id=article.id)
-        if not (article.summary or "").strip():
-            return _refused("missing_excerpt", article_id=article.id)
-    else:  # mode == "C"
-        if summary_status(article) != "ready":
-            # Leave the article in review: status untouched, no
-            # summary invented here.
-            return _refused("summary_pending", article_id=article.id,
-                            summary_status=summary_status(article))
+    elif mode == "C":
         summary_text = independent_summary(article)
-        if not summary_text:
-            return _refused("summary_missing", article_id=article.id)
+        image = featured_image(article, session, settings)
 
     # --- 4. Slug (unique, frozen once published), SEO, publish record.
     base_slug = slugify(article.title, article.public_id)
@@ -418,8 +479,9 @@ def _publish(article: Article, source: Source | None, session: Session,
     session.flush()
 
     detail = f"mode {mode}; slug {slug}"
-    if mode == "A" and image is None:
-        detail += "; no featured image (no stored HD image)"
+    # The gate already refused any article without a stored HD
+    # featured image, so `image` is never None here; the detail
+    # line records the mode and slug only.
     session.add(PublicationLog(
         article_id=article.id, action="published",
         destination=url, detail=detail))

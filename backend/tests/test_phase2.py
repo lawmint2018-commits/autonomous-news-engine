@@ -165,18 +165,18 @@ def test_T24_migration_runner_is_idempotent(tmp_path):
     db_path = tmp_path / "idem.db"
     first = migrate_mod.migrate(db_path)
     assert first == ["0001", "0002", "0003", "0004", "0005", "0006",
-                     "0007"]  # source repair added 0005-0007; update if a new migration lands
+                     "0007", "0008"]  # source repair added 0005-0007, Mode C flip added 0008; update if a new migration lands
     second = migrate_mod.migrate(db_path)
     assert second == []
     info = migrate_mod.status(db_path)
-    assert info["current_version"] == "0007"
+    assert info["current_version"] == "0008"
     assert info["pending"] == []
     conn = sqlite3.connect(str(db_path))
     try:
         rows = conn.execute("SELECT COUNT(*) FROM schema_migrations").fetchone()[0]
     finally:
         conn.close()
-    assert rows == 7
+    assert rows == 8
 
 
 def test_T24b_migration_0005_fixes_source_urls(tmp_path):
@@ -200,7 +200,7 @@ def test_T24b_migration_0005_fixes_source_urls(tmp_path):
                                site_url="https://www.bbc.com/news"))
             session.commit()
         applied = migrate_mod.migrate(db_path)
-        assert applied == ["0005", "0006", "0007"]
+        assert applied == ["0005", "0006", "0007", "0008"]
         with get_session(engine) as session:
             fbi = session.query(Source).filter(
                 Source.slug == "fbi-news").one()
@@ -215,6 +215,76 @@ def test_T24b_migration_0005_fixes_source_urls(tmp_path):
             assert bbc.feed_url == \
                 "https://feeds.bbci.co.uk/news/rss.xml"
             assert bbc.is_active is True
+            # Migration 0008 flips the active commercial source to
+            # Mode C (independent reporting, never excerpt-only).
+            assert (bbc.publication_rules or {}).get("content_mode") == "C"
+        # Idempotent: a second migrate applies nothing.
+        assert migrate_mod.migrate(db_path) == []
+    finally:
+        engine.dispose()
+
+
+def test_T24c_migration_0008_flips_active_commercial_sources(tmp_path):
+    """T2.4c: migration 0008 sets publication_rules.content_mode =
+    "C" for every ACTIVE source with permission_full_text = 0, and
+    leaves full-text sources and inactive commercial sources
+    untouched. The update is condition-based (not a slug list), so
+    it adapts to whichever DB it runs on. It also handles the
+    live-DB trap: sources stored with publication_rules None are
+    serialised by SQLAlchemy's JSON column as the literal TEXT
+    'null' (53 of 55 live rows), on which a plain
+    json_set(COALESCE(...)) is a silent no-op — those rows must
+    still flip to C."""
+    db_path = tmp_path / "m0008.db"
+    migrate_mod.migrate(db_path, target="0007")
+    engine = get_engine(db_path=db_path)
+    try:
+        with get_session(engine) as session:
+            session.add(Source(
+                name="BBC News", slug="bbc-news",
+                feed_url="https://feeds.bbci.co.uk/news/rss.xml",
+                site_url="https://www.bbc.com/news",
+                permission_full_text=False, is_active=True,
+                publication_rules={"verification": {"status": "verified"}}))
+            # No publication_rules: stored as the literal TEXT
+            # 'null', exactly like the live rows — this is the
+            # case the naive COALESCE form silently missed.
+            session.add(Source(
+                name="BBC World", slug="bbc-world",
+                feed_url="https://feeds.bbci.co.uk/news/world/rss.xml",
+                site_url="https://www.bbc.com/news/world",
+                permission_full_text=False, is_active=True))
+            session.add(Source(
+                name="USDA News", slug="usda-news",
+                feed_url="https://www.usda.gov/rss/latest-releases.xml",
+                site_url="https://www.usda.gov",
+                permission_full_text=True, is_active=True))
+            session.add(Source(
+                name="AP Top News", slug="ap-top-news",
+                feed_url="https://apnews.com/hub/ap-top-news?output=1",
+                site_url="https://apnews.com/",
+                permission_full_text=False, is_active=False))
+            session.commit()
+        applied = migrate_mod.migrate(db_path)
+        assert applied == ["0008"]
+        with get_session(engine) as session:
+            bbc = session.query(Source).filter(
+                Source.slug == "bbc-news").one()
+            assert bbc.publication_rules["content_mode"] == "C"
+            # json_set preserves the other rules keys.
+            assert bbc.publication_rules["verification"] == {
+                "status": "verified"}
+            # The 'null'-text row flips too — and reads back as a
+            # real object, not None.
+            world = session.query(Source).filter(
+                Source.slug == "bbc-world").one()
+            assert world.publication_rules == {"content_mode": "C"}
+            usda = session.query(Source).filter(
+                Source.slug == "usda-news").one()
+            assert "content_mode" not in (usda.publication_rules or {})
+            ap = session.query(Source).filter(
+                Source.slug == "ap-top-news").one()
+            assert "content_mode" not in (ap.publication_rules or {})
         # Idempotent: a second migrate applies nothing.
         assert migrate_mod.migrate(db_path) == []
     finally:

@@ -33,6 +33,8 @@ from backend.app.services import (
 )
 from backend.app.services.article_discovery import discover
 from backend.app.services.duplicate_detector import find_exact, find_near_duplicates
+from backend.app.services.permission_manager import mode_for
+from backend.app.services.source_manager import add_source
 from backend.app.services.feed_parser import FeedItem, fingerprint_for, normalize_url
 from backend.app.services.fingerprints import (
     exact_fingerprint,
@@ -793,10 +795,10 @@ def test_T417_migration_0002_columns_and_legacy_nulls(tmp_path):
     present), stories.first_seen/last_seen; pre-Phase-4 rows with NULL
     public_id coexist (two NULLs do not violate the unique index)."""
     db_path = _migrated_db(tmp_path)
-    # Source repair added 0005-0007; the version is the latest
-    # migration, the 0002 columns are what this test proves (same
-    # update pattern as T2.4 in Phase 4).
-    assert migrate_mod.status(db_path)["current_version"] == "0007"
+    # Source repair added 0005-0007 and the Mode C flip added 0008;
+    # the version is the latest migration, the 0002 columns are what
+    # this test proves (same update pattern as T2.4 in Phase 4).
+    assert migrate_mod.status(db_path)["current_version"] == "0008"
     engine = get_engine(db_path=db_path)
     try:
         with get_session(engine) as session:
@@ -853,5 +855,60 @@ def test_T418_discover_budget_cap(tmp_path):
                 budget={"new": 1, "skipped_cap": 0}, cap=1)
             assert dup["outcome"] == "exact_duplicate"
             assert session.query(Article).count() == 1
+    finally:
+        engine.dispose()
+
+
+# ---------------------------------------------------------------------------
+# T4.19 — discovery uses mode_for: a Mode C source discovers as Mode C
+# ---------------------------------------------------------------------------
+
+def test_T419_discover_uses_mode_for(tmp_path):
+    """T4.19: discovery assigns the content mode through
+    ``permission_manager.mode_for``, not a hard-coded A/B ternary —
+    so a source whose publication_rules set content_mode "C" is
+    discovered as Mode C (and the extractor then writes a full
+    independent article), a full-text source as Mode A, and an
+    unconfigured commercial source still as Mode B (the safe
+    default — B is never publishable, see publish_gate)."""
+    engine = get_engine(db_path=_migrated_db(tmp_path))
+    try:
+        with get_session(engine) as session:
+            # add_source (not a bare model insert) so the permission
+            # rows exist: mode_for needs the full_text row AND the
+            # flag to agree for Mode A.
+            mode_c = add_source(
+                session, name="Source C", slug="src-c",
+                feed_url="https://example.com/c.xml", category="world",
+                permission_full_text=False, permission_images=False,
+                permission_basis="terms",
+                publication_rules={"content_mode": "C"})
+            mode_a = add_source(
+                session, name="Source A", slug="src-a2",
+                feed_url="https://example.com/a2.xml", category="world",
+                permission_full_text=True, permission_images=True,
+                permission_basis="public_domain")
+            mode_b = add_source(
+                session, name="Source B", slug="src-b",
+                feed_url="https://example.com/b.xml", category="world",
+                permission_full_text=False, permission_images=False,
+                permission_basis="terms")
+            assert mode_for(mode_c, session) == "C"
+            assert mode_for(mode_a, session) == "A"
+            assert mode_for(mode_b, session) == "B"
+            now = _now_naive()
+            discovered_c = discover(
+                _item("https://example.com/c-story", "C Story",
+                      published_at=now), mode_c, session, now=now)
+            discovered_a = discover(
+                _item("https://example.com/a-story", "A Story",
+                      published_at=now), mode_a, session, now=now)
+            discovered_b = discover(
+                _item("https://example.com/b-story", "B Story",
+                      published_at=now), mode_b, session, now=now)
+            assert discovered_c["outcome"] == "new"
+            assert discovered_c["article"].content_mode == "C"
+            assert discovered_a["article"].content_mode == "A"
+            assert discovered_b["article"].content_mode == "B"
     finally:
         engine.dispose()

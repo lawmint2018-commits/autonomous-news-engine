@@ -19,8 +19,13 @@ One article URL in, one stored (or refused) article out. The pipeline:
    (:mod:`backend.app.services.permission_manager`): Mode A stores
    the full text + image + author + timestamps (with a new
    ``article_versions`` row — the previous body is never overwritten
-   without a version row); Mode B stores headline + excerpt only;
-   Mode C stores structured facts only, summary pending.
+   without a version row); Mode B stores headline + excerpt only
+   (and is never publishable — see ``publishing_engine.publish_gate``);
+   Mode C stores structured facts only, then the full-article writer
+   (:mod:`backend.app.services.content_processor`) rewrites the
+   in-memory extracted text into an independent article of at least
+   200 original words; a writer refusal leaves the summary pending
+   and the article in review, never failing the extraction.
 4. Update the article row and return a structured result dict::
 
        {"status": "extracted" | "extraction_failed",
@@ -57,6 +62,8 @@ from backend.app.migrate import migrate as run_migrations
 from backend.app.models import Article, Source
 from backend.app.services import extraction
 from backend.app.services.block_detector import detect_block
+from backend.app.services.content_processor import (
+    write_independent_summary)
 from backend.app.services.extraction import extract_url  # noqa: F401  (test seam)
 from backend.app.services.image_picker import pick_article_image
 from backend.app.services.permission_manager import apply_mode, mode_for
@@ -257,6 +264,16 @@ def extract_article(article: Article, source: Source,
         "entities": result.get("entities"),
         "evidence": evidence_payload,
     }, session=session)
+    # Mode C: rewrite the in-memory extracted text into a full
+    # independent article now — the text is never stored for Mode C,
+    # so the writer must run here, not later. A writer refusal
+    # (thin facts / verbatim overlap) is not an extraction failure:
+    # the summary stays pending, the article stays in review, and
+    # the publish gate refuses it until it is re-extracted.
+    summary_result: dict | None = None
+    if mode == "C":
+        summary_result = write_independent_summary(
+            article, session, settings, source_text=text)
     article.processing_status = "extracted"
     session.flush()
     return {"status": "extracted", "words": words,
@@ -266,6 +283,8 @@ def extract_article(article: Article, source: Source,
             "fetch_status": fetch_status,
             "image_stored": applied.get("image_stored"),
             "stored": applied.get("stored"),
+            "summary_status": (summary_result or {}).get("status"),
+            "summary_words": (summary_result or {}).get("words"),
             "jina_allowed": jina_ok}
 
 

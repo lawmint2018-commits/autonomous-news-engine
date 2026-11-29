@@ -419,7 +419,11 @@ def test_T98_monitor_failure_does_not_stop_jobs(tmp_path, monkeypatch):
     """T9.8: when the monitor step raises, the jobs step still runs
     (the pre-existing extract job completes), the publish step still
     runs, the cycle exits 0, and the failure is recorded in the
-    summary and in system_logs."""
+    summary and in system_logs. The extracted article is Mode B, so
+    the publish-time gate refuses it loudly (mode_b) instead of
+    publishing an excerpt — published 0, refused 1, article left in
+    review, and sitegen builds an honest empty site (no gate
+    failure, because nothing non-compliant was published)."""
     db_path = _migrated_db(tmp_path)
     settings = _settings(tmp_path)
     engine = get_engine(settings, db_path=db_path)
@@ -445,23 +449,31 @@ def test_T98_monitor_failure_does_not_stop_jobs(tmp_path, monkeypatch):
     assert summary["steps"]["jobs"]["status"] == "ok"
     assert summary["extracted"] == 1
     assert summary["steps"]["publish"]["status"] == "ok"
-    assert summary["published"] == 1
-    # The published Mode B article trips the sitegen deploy-time
-    # gate — the sitegen step fails loudly in the summary, but the
-    # isolation rule still holds: the cycle exits 0.
-    assert summary["steps"]["sitegen"]["status"] == "failed"
-    assert "SITE GATE FAILED" in summary["errors"]["sitegen"]
+    # The Mode B article is refused by the publish gate, never
+    # published — so sitegen builds an empty site and succeeds.
+    assert summary["published"] == 0
+    assert summary["refused"] == 1
+    assert summary["steps"]["sitegen"]["status"] == "ok"
+    assert "sitegen" not in summary["errors"]
     engine = get_engine(settings, db_path=db_path)
     with get_session(engine) as session:
         job = session.query(ProcessingJob).one()
         assert job.status == "completed"
-        # Two ERROR rows now: the monitor failure AND the sitegen
-        # gate failure (both recorded, cycle still exits 0).
+        # The article stays in review, never published.
+        assert session.get(Article, article.id).processing_status == "extracted"
+        assert session.get(Article, article.id).published_url is None
+        # One ERROR row for the monitor failure (run_cycle); the
+        # gate refusal is its own ERROR row (publish_ready).
         logs = (session.query(SystemLog)
-                .filter(SystemLog.component == "run_cycle",
-                        SystemLog.level == "ERROR").all())
-        assert any("monitor step failed" in row.message for row in logs)
-        assert any("sitegen step failed" in row.message for row in logs)
+                .filter(SystemLog.level == "ERROR").all())
+        assert any(row.component == "run_cycle"
+                   and "monitor step failed" in row.message
+                   for row in logs)
+        gate_logs = [row for row in logs
+                     if row.component == "publish_ready"]
+        assert len(gate_logs) == 1
+        assert "mode_b_excerpt_only_not_publishable" in (
+            gate_logs[0].message or "")
     engine.dispose()
 
 

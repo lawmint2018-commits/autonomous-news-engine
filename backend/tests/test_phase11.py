@@ -279,9 +279,11 @@ def test_T11_2_sitegen_sanitizes_excerpt_keeps_allowed_markup(tmp_path):
     """T11.2: a Mode B excerpt carrying a <script> and a <strong>
     renders with no script and the allowed markup intact; '&' is
     escaped exactly once. build_site now REFUSES a site containing
-    a published Mode B article (deploy-time gate), so the excerpt
-    branch is exercised directly via _render_article, not via a
-    full build."""
+    a published Mode B article (deploy-time gate) and publish
+    refuses Mode B outright, so the legacy published row is
+    inserted directly (the live DB still holds 24 such rows) and
+    the excerpt branch is exercised directly via _render_article,
+    not via a full build."""
     db_path = _migrated_db(tmp_path)
     settings = _settings(tmp_path)
     with get_session(get_engine(settings, db_path=db_path)) as session:
@@ -289,9 +291,12 @@ def test_T11_2_sitegen_sanitizes_excerpt_keeps_allowed_markup(tmp_path):
         article = _make_article(
             session, source, "Hostile excerpt story",
             url="https://8.8.8.8/hostile-excerpt", content_mode="B",
+            status="published",
             summary='Fish & Chips <script>alert(1)</script> '
                     '<strong>real excerpt</strong>')
-        assert _publish(session, article, source, settings)["status"] == "published"
+        article.published_url = ("https://usnews7.com/article/"
+                                 "hostile-excerpt-story/")
+        session.flush()
         articles = _load_published(session, settings)
         assert len(articles) == 1
         page = _render_article(articles[0], site_url="https://usnews7.com",

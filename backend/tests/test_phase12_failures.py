@@ -65,7 +65,6 @@ from backend.app.services.queue_manager import (
 )
 from backend.app.services.recovery_manager import recover_stuck
 from backend.app.services.source_manager import add_source
-from backend.app.sitegen.build import SiteGateError, build_site
 from backend.app.workers import run_jobs as rj_mod
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
@@ -377,10 +376,13 @@ def test_missing_article_body(tmp_path, monkeypatch):
 # T12.8 — broken image
 # ---------------------------------------------------------------------------
 
-def test_broken_image_rejected_article_publishes_without_it(tmp_path):
+def test_broken_image_rejected_article_publish_refused(tmp_path):
     """T12.8 — a broken image is rejected by validation, and the
-    article still publishes without an image (the actual gate:
-    featured image is HD-or-nothing, never a broken/sub-HD photo)."""
+    article is REFUSED at the publish gate with
+    missing_featured_image (publish gate, owner order 2026-11-29):
+    an article whose only image is broken has no stored HD featured
+    image, so it never publishes and stays in review — it can never
+    reach live as an imageless article."""
     # 1. Validation rejects non-image bytes outright.
     broken = validate_image("https://example.com/broken.jpg",
                             session_bytes=b"<html>not an image</html>")
@@ -388,11 +390,11 @@ def test_broken_image_rejected_article_publishes_without_it(tmp_path):
     assert broken["width"] is None and broken["height"] is None
     assert broken["error"], "rejection must name the failing check"
 
-    # 2. A Mode A article whose only image is broken publishes
-    #    without a featured image — but the deploy-time gate now
-    #    refuses to BUILD a site containing that imageless published
-    #    article, so no page is generated at all (an imageless
-    #    article can never reach live).
+    # 2. A Mode A article whose only image is broken is refused at
+    #    the publish gate — no publish, no PublicationLog, article
+    #    stays in review. No site build is attempted: nothing
+    #    non-compliant was published, so there is nothing for the
+    #    deploy-time gate to catch.
     db_path = _migrated_db(tmp_path)
     settings = replace(SETTINGS, images_dir=tmp_path / "images")
     engine = get_engine(settings, db_path=db_path)
@@ -420,16 +422,18 @@ def test_broken_image_rejected_article_publishes_without_it(tmp_path):
                                      settings=settings)
     finally:
         engine.dispose()
-    assert result["status"] == "published", result
-    assert result["has_image"] is False
-    assert result["featured_image"] is None
-    out_dir = tmp_path / "dist"
-    with pytest.raises(SiteGateError) as excinfo:
-        build_site(db_path, out_dir, site_url="https://usnews7.com",
-                   brand="USNews7", settings=settings)
-    assert result["slug"] in str(excinfo.value)
-    assert "image" in str(excinfo.value)
-    assert not (out_dir / "article").exists()
+    assert result["status"] == "refused", result
+    assert result["reason"] == "missing_featured_image"
+    engine = get_engine(settings, db_path=db_path)
+    try:
+        with get_session(engine) as session:
+            fresh = session.get(Article, article_id)
+            assert fresh.processing_status == "extracted"
+            assert fresh.published_url is None
+            assert session.query(PublicationLog).filter(
+                PublicationLog.article_id == article_id).count() == 0
+    finally:
+        engine.dispose()
 
 
 # ---------------------------------------------------------------------------

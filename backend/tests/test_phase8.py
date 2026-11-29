@@ -285,7 +285,12 @@ def test_t8_6_publish_mode_a_too_short_refused(tmp_path):
         engine.dispose()
 
 
-def test_t8_7_publish_mode_a_no_hd_image_publishes_without_image(tmp_path):
+def test_t8_7_publish_mode_a_no_hd_image_refused(tmp_path):
+    """T8.7: Mode A without a stored HD featured image is refused
+    with missing_featured_image — the publish gate (owner order
+    2026-11-29) requires a full body AND a stored HD image. A
+    sub-HD photo and no photo at all are both refused, and the
+    articles stay in review."""
     db_path = _migrated_db(tmp_path)
     with _session(db_path) as session:
         source = _make_source(session, "gov", full_text=True, images=True)
@@ -301,12 +306,23 @@ def test_t8_7_publish_mode_a_no_hd_image_publishes_without_image(tmp_path):
             body=_words(250))
     for article_id in (small.id, none.id):
         result = _publish_committed(db_path, article_id)
-        assert result["status"] == "published", result
-        assert result["has_image"] is False
-        assert result["featured_image"] is None
+        assert result["status"] == "refused", result
+        assert result["reason"] == "missing_featured_image"
+    engine = get_engine(SETTINGS, db_path=db_path)
+    try:
+        with get_session(engine) as session:
+            for article_id in (small.id, none.id):
+                assert session.get(Article, article_id).processing_status == "extracted"
+    finally:
+        engine.dispose()
 
 
-def test_t8_8_publish_mode_b_body_present_refused_clean_publishes(tmp_path):
+def test_t8_8_publish_mode_b_refused(tmp_path):
+    """T8.8: Mode B is refused outright with
+    mode_b_excerpt_only_not_publishable — excerpt-only publishing
+    is impossible (publish gate, owner order 2026-11-29). Whether
+    the article carries a body or not, it never publishes; it must
+    be converted to Mode C first."""
     db_path = _migrated_db(tmp_path)
     with _session(db_path) as session:
         source = _make_source(session, "bbc")
@@ -318,16 +334,22 @@ def test_t8_8_publish_mode_b_body_present_refused_clean_publishes(tmp_path):
             session, source, "Commercial story excerpt only",
             "https://example.com/bbc/good", content_mode="B",
             summary="Feed excerpt here.")
-    result = _publish_committed(db_path, bad.id)
-    assert result["status"] == "refused"
-    assert result["reason"] == "mode_b_body_present"
-    result = _publish_committed(db_path, good.id)
-    assert result["status"] == "published"
-    assert result["url"] == f"{SITE_URL}/article/commercial-story-excerpt-only/"
+    for article_id in (bad.id, good.id):
+        result = _publish_committed(db_path, article_id)
+        assert result["status"] == "refused", result
+        assert result["reason"] == "mode_b_excerpt_only_not_publishable"
 
 
-def test_t8_9_publish_mode_c_pending_refused_ready_publishes(tmp_path):
+def test_t8_9_publish_mode_c_gate(tmp_path):
+    """T8.9: the Mode C publish gate, in order — pending summary
+    refuses summary_pending; a ready summary under 200 words
+    refuses summary_too_short; a ready >= 200-word summary with no
+    stored HD image refuses missing_featured_image; ready + full
+    summary + HD image publishes."""
     db_path = _migrated_db(tmp_path)
+    images_dir = tmp_path / "images"
+    images_dir.mkdir()
+    image_file = _make_jpeg(images_dir / "wire-hero.jpg", 1200, 675)
     with _session(db_path) as session:
         source = _make_source(session, "wire")
         pending = _make_article(
@@ -335,24 +357,45 @@ def test_t8_9_publish_mode_c_pending_refused_ready_publishes(tmp_path):
             "https://example.com/wire/pending", content_mode="C",
             summary="Feed description.")
         _set_mode_c(session, pending, "pending")
+        short = _make_article(
+            session, source, "Wire story with a short summary",
+            "https://example.com/wire/short", content_mode="C",
+            summary="Feed description.")
+        _set_mode_c(session, short, "ready",
+                    summary_text="Independent summary of the wire story, "
+                    "written from the facts.")
+        no_image = _make_article(
+            session, source, "Wire story with summary but no image",
+            "https://example.com/wire/noimage", content_mode="C",
+            summary="Feed description.")
+        _set_mode_c(session, no_image, "ready",
+                    summary_text="Independent summary of the wire story. "
+                    + _words(250))
         ready = _make_article(
             session, source, "Wire story with summary ready",
             "https://example.com/wire/ready", content_mode="C",
             summary="Feed description.")
         _set_mode_c(session, ready, "ready",
-                    summary_text="Independent summary of the wire story, "
-                    "written from the facts.")
-    result = _publish_committed(db_path, pending.id)
+                    summary_text="Independent summary of the wire story. "
+                    + _words(250))
+        _make_image(session, ready, "https://example.com/wire/ready.jpg",
+                    1200, 675, local_path=str(image_file))
+    assert _publish_committed(db_path, pending.id)["reason"] == "summary_pending"
+    result = _publish_committed(db_path, short.id)
     assert result["status"] == "refused"
-    assert result["reason"] == "summary_pending"
+    assert result["reason"] == "summary_too_short"
+    result = _publish_committed(db_path, no_image.id)
+    assert result["status"] == "refused"
+    assert result["reason"] == "missing_featured_image"
+    result = _publish_committed(db_path, ready.id)
+    assert result["status"] == "published"
     engine = get_engine(SETTINGS, db_path=db_path)
     try:
         with get_session(engine) as session:
-            assert session.get(Article, pending.id).processing_status == "extracted"
+            for article_id in (pending.id, short.id, no_image.id):
+                assert session.get(Article, article_id).processing_status == "extracted"
     finally:
         engine.dispose()
-    result = _publish_committed(db_path, ready.id)
-    assert result["status"] == "published"
 
 
 # ---------------------------------------------------------------------------
@@ -367,6 +410,9 @@ def test_t8_10_publish_twice_is_idempotent(tmp_path):
             session, source, "Idempotent story",
             "https://example.com/gov/idem", content_mode="A",
             body=_words(300))
+        # The publish gate needs a stored HD image.
+        _make_image(session, article, "https://example.com/img.jpg",
+                    1200, 675, local_path="storage/images/idem.jpg")
     first = _publish_committed(db_path, article.id)
     second = _publish_committed(db_path, article.id)
     assert first["status"] == "published"
@@ -392,6 +438,11 @@ def test_t8_11_duplicate_of_published_refused(tmp_path):
             session, source, "Original story",
             "https://example.com/gov/orig", content_mode="A",
             body=_words(300))
+        # The publish gate needs a stored HD image on the article
+        # that is about to publish (the duplicate is refused at the
+        # dedup step, before the gate, so it needs none).
+        _make_image(session, first, "https://example.com/img.jpg",
+                    1200, 675, local_path="storage/images/dup-first.jpg")
         # Same canonical URL carried by a DIFFERENT source (a wire
         # story under two outlets): allowed by the (source_id,
         # canonical_url) key, caught by the publish dedup re-check.
@@ -421,6 +472,10 @@ def test_t8_12_failure_preserves_unpublished_state(tmp_path, monkeypatch):
             session, source, "Story that will fail mid-publish",
             "https://example.com/gov/fail", content_mode="A",
             body=_words(300))
+        # The publish gate needs a stored HD image, so the article
+        # reaches the slug step (where unique_slug raises).
+        _make_image(session, article, "https://example.com/slug.jpg",
+                    1200, 675, local_path="storage/images/slug.jpg")
 
     def _boom(*args, **kwargs):
         raise RuntimeError("boom: simulated slug failure")
@@ -470,7 +525,11 @@ def test_t8_13_validation_refusals(tmp_path):
             summary=None)
     assert _publish_committed(db_path, discovered.id)["reason"] == "wrong_status"
     assert _publish_committed(db_path, no_headline.id)["reason"] == "missing_headline"
-    assert _publish_committed(db_path, no_excerpt.id)["reason"] == "missing_excerpt"
+    # Mode B is refused by the publish gate
+    # (mode_b_excerpt_only_not_publishable) regardless of whether
+    # it carries an excerpt — the old missing_excerpt refusal is
+    # gone with the excerpt-only path.
+    assert _publish_committed(db_path, no_excerpt.id)["reason"] == "mode_b_excerpt_only_not_publishable"
     # None article: failed, not a crash.
     assert pub.publish_article(None, None, session=None)["status"] == "failed"
 
@@ -568,17 +627,23 @@ def test_t8_15_article_page_attribution_link_and_json_ld(tmp_path):
 
 def test_t8_16_mode_b_page_excerpt_and_link_no_full_body(tmp_path):
     # The Mode B excerpt branch still renders correctly — but
-    # build_site now REFUSES a site containing a published Mode B
-    # article (deploy-time gate, T8.30), so the render is exercised
-    # directly via _render_article, not via a full build.
+    # publish_article now REFUSES Mode B articles and build_site
+    # now REFUSES a site containing a published Mode B article
+    # (deploy-time gate, T8.30), so the legacy published row is
+    # inserted directly (the live DB still holds 24 such rows) and
+    # the render is exercised directly via _render_article, not via
+    # a full build.
     db_path = _migrated_db(tmp_path)
     with _session(db_path) as session:
         source = _make_source(session, "bbc", category="world")
         mode_b = _make_article(
             session, source, "Markets rally after rate decision",
             "https://example.com/bbc/markets", content_mode="B",
+            status="published",
             summary="Stocks rose sharply after the central bank held rates.")
-    assert _publish_committed(db_path, mode_b.id)["status"] == "published"
+        mode_b.published_url = (f"{SITE_URL}/article/"
+                                "markets-rally-after-rate-decision/")
+        session.flush()
     engine = get_engine(SETTINGS, db_path=db_path)
     try:
         with get_session(engine) as session:
@@ -921,7 +986,7 @@ def test_t8_28_config_defaults_and_migration_0004(tmp_path):
     assert load_settings(
         env={"ANE_MAX_PUBLISH_PER_RUN": "5"}).max_publish_per_run == 5
     db_path = _migrated_db(tmp_path)
-    assert migrate_mod.status(db_path)["current_version"] == "0007"  # source repair added 0005-0007
+    assert migrate_mod.status(db_path)["current_version"] == "0008"  # source repair added 0005-0007; Mode C flip added 0008
     assert migrate_mod.status(db_path)["pending"] == []
     import sqlite3
     conn = sqlite3.connect(str(db_path))
@@ -1007,14 +1072,18 @@ def test_t8_29_gate_fails_on_body_less_article(tmp_path):
 
 
 def test_t8_30_gate_fails_on_mode_b_published_article(tmp_path):
+    # Legacy published Mode B row, inserted directly (publish
+    # refuses Mode B now) — the deploy-time gate must still catch
+    # it, and the excerpt branch is never rendered as a fallback.
     db_path = _migrated_db(tmp_path)
     with _session(db_path) as session:
         source = _make_source(session, "bbc", category="world")
         mode_b = _make_article(
             session, source, "Excerpt-only story",
             "https://example.com/bbc/excerpt", content_mode="B",
-            summary="Feed excerpt here.")
-    assert _publish_committed(db_path, mode_b.id)["status"] == "published"
+            status="published", summary="Feed excerpt here.")
+        mode_b.published_url = f"{SITE_URL}/article/excerpt-only-story/"
+        session.flush()
     out_dir = tmp_path / "dist"
     with pytest.raises(SiteGateError) as excinfo:
         build_site(db_path, out_dir, site_url=SITE_URL, brand="USNews7",
@@ -1066,16 +1135,18 @@ def test_t8_32_clean_db_builds_and_writes_404(tmp_path):
 
 
 def test_t8_33_sitegen_cli_exit_code_on_gate_failure(tmp_path):
-    # Bad DB: the CLI exits 2 (not 0, not a silent skip) and names
-    # the offender on stderr.
+    # Bad DB: legacy published Mode B row, inserted directly
+    # (publish refuses Mode B now) — the CLI exits 2 (not 0, not a
+    # silent skip) and names the offender on stderr.
     db_path = _migrated_db(tmp_path)
     with _session(db_path) as session:
         source = _make_source(session, "bbc", category="world")
         mode_b = _make_article(
             session, source, "Excerpt-only story",
             "https://example.com/bbc/excerpt", content_mode="B",
-            summary="Feed excerpt here.")
-    assert _publish_committed(db_path, mode_b.id)["status"] == "published"
+            status="published", summary="Feed excerpt here.")
+        mode_b.published_url = f"{SITE_URL}/article/excerpt-only-story/"
+        session.flush()
     proc = subprocess.run(
         [sys.executable, "-m", "backend.app.sitegen.build",
          "--db", str(db_path), "--out", str(tmp_path / "dist"),

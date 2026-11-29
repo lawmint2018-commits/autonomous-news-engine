@@ -1,0 +1,119 @@
+# Reprocess Mode C — convert the published Mode B articles into full
+# Mode C articles (owner order 2026-11-29).
+#
+# Runs `scripts/reprocess_mode_c.py` ON THE RUNNER against the
+# production DB committed back — never run locally against the repo's
+# data/ane.db (the script itself refuses without
+# ANE_REPROCESS_ALLOW_PROD=1, which this workflow sets).
+#
+# Each published Mode B article is un-published, re-fetched through
+# `extract_article()` (migration 0008 has flipped its source to Mode
+# C, so the writer produces a full independent article of >= 200
+# original words), its image is stored through the same
+# `_store_article_image` the worker uses, and it is re-published
+# through the same `publish_article` + `publish_gate` every publish
+# goes through. An article that cannot meet the gate stays in review
+# and is reported in the script's JSON summary — it is NEVER
+# published as an excerpt. The run is idempotent: already-converted
+# articles are skipped, so re-running it converts only what is left.
+#
+# Why each setting exists:
+# - workflow_dispatch only: a one-off conversion, run by hand when
+#   the writer + gate are in place; the 15-minute collect cycle
+#   already publishes every NEW article as Mode C.
+# - concurrency group `ane-collect`, cancel-in-progress: false:
+#   shares the collect cycle's group, so this run SERIALIZES with
+#   the collection cycle and never races it on the same SQLite file.
+# - timeout-minutes: 30: 24 re-fetches + rewrites + image downloads
+#   take longer than one collect cycle; 30 is the hard stop.
+# - checkout fetch-depth: 0: the DB is versioned, so the run needs
+#   full history for `git pull --rebase` before pushing its commit
+#   back. A shallow checkout cannot rebase onto new upstream commits.
+# - pip cache on ~/.cache/pip keyed by backend/requirements.txt:
+#   same as collect.yml.
+# - permissions contents: write: the job needs to push its commit
+#   back. No other permission is granted, and no secret is used:
+#   re-fetching public BBC pages needs no credential.
+# - commit message `[skip ci]`: the commit-back must not trigger
+#   tests.yml.
+# - push retry: `git push || (git pull --rebase && git push)` — one
+#   retry on a push conflict (a collect cycle landed first). If the
+#   retry also fails the step fails loudly; the DB changes are not
+#   lost (they stay in the runner log) and the next run re-derives
+#   them — the script is idempotent.
+# - No deploy dispatch here: the re-published articles go live on
+#   the next scheduled deploy (or a manual deploy dispatch). The
+#   articles keep their slugs, so their URLs do not change.
+name: Reprocess Mode C
+
+on:
+  workflow_dispatch:
+    inputs:
+      limit:
+        description: "Max published Mode B articles to convert this run (blank = all)"
+        type: number
+        default: 0
+      article_id:
+        description: "Convert one article by id instead (blank = all published Mode B)"
+        type: number
+        default: 0
+
+# Serialize with the collect cycle; never overlap, never cancel.
+concurrency:
+  group: ane-collect
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  reprocess:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out (full history — the DB is versioned, rebase needs it)
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Cache pip packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/pip
+          key: ${{ runner.os }}-pip-${{ hashFiles('backend/requirements.txt') }}
+          restore-keys: |
+            ${{ runner.os }}-pip-
+
+      - name: Install dependencies
+        run: pip install -r backend/requirements.txt
+
+      - name: Reprocess published Mode B articles into Mode C
+        env:
+          ANE_REPROCESS_ALLOW_PROD: "1"
+        run: |
+          ARGS="--db data/ane.db"
+          if [ "${{ inputs.limit }}" != "0" ] && [ -n "${{ inputs.limit }}" ]; then ARGS="$ARGS --limit ${{ inputs.limit }}"; fi
+          if [ "${{ inputs.article_id }}" != "0" ] && [ -n "${{ inputs.article_id }}" ]; then ARGS="$ARGS --article-id ${{ inputs.article_id }}"; fi
+          python scripts/reprocess_mode_c.py $ARGS
+
+      - name: Commit the database and images back
+        # Only when something changed. Rebase first so a concurrent
+        # collect cycle's commit does not reject the push; one retry
+        # on push conflict.
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data
+          if [ -d storage/images ]; then git add storage/images; fi
+          if git diff --cached --quiet; then
+            echo "no changes to commit"
+            exit 0
+          fi
+          git commit -m "reprocess: Mode B -> Mode C conversion [skip ci]"
+          git pull --rebase
+          git push || (git pull --rebase && git push)

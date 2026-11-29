@@ -13,9 +13,16 @@ Run order:
 2. Publish each one in its own session via
    :func:`publishing_engine.publish_article` — one article's failure
    (or refusal) never stops the run and never loses another
-   article's result. Refusals and failures are recorded as
-   structured JSON lines on stdout and as ``system_logs`` rows
-   (component ``publish_ready``), not crashes.
+   article's result. Before each publish, the cycle-time check
+   runs :func:`publishing_engine.publish_gate`: an article that
+   fails the gate (no full body, no stored HD image, or Mode B)
+   is refused LOUDLY — an ERROR JSON line plus an ERROR
+   ``system_logs`` row (component ``publish_ready``) — and left
+   in review; ``publish_article`` is never called for it, and it
+   re-runs the same gate internally anyway (defence in depth).
+   Refusals and failures are recorded as structured JSON lines
+   on stdout and as ``system_logs`` rows (component
+   ``publish_ready``), not crashes.
 3. Regenerate the site into ``dist/`` with the site generator.
 
 Exit codes: **0** = the run completed — even when individual
@@ -36,14 +43,15 @@ from backend.app.config import Settings, load_settings
 from backend.app.database import get_engine, get_session
 from backend.app.migrate import migrate as run_migrations
 from backend.app.models import Article, Source, SystemLog
-from backend.app.services.publishing_engine import publish_article
+from backend.app.services.publishing_engine import (
+    publish_article, publish_gate)
 from backend.app.sitegen.build import build_site
 
 
-def _log(event: str, **fields) -> None:
+def _log(event: str, level: str = "INFO", **fields) -> None:
     """One structured JSON line on stdout."""
     record = {"ts": datetime.now(timezone.utc).isoformat(),
-              "level": "INFO", "component": "publish_ready",
+              "level": level, "component": "publish_ready",
               "event": event}
     record.update(fields)
     print(json.dumps(record, default=str))
@@ -74,6 +82,32 @@ def publish_ready(db_path: Path, out_dir: Path, *,
                 if article is None:
                     continue
                 source = session.get(Source, article.source_id)
+                # Cycle-time check (owner order 2026-11-29): the
+                # publish gate runs BEFORE publish_article. A
+                # refusal here is loud (ERROR log + ERROR SystemLog
+                # row) and the article stays in review — publish is
+                # never attempted for it. publish_article re-runs
+                # the same gate internally (defence in depth).
+                gate = publish_gate(article, session, settings)
+                if gate is not None:
+                    reason = gate.get("reason")
+                    summary["results"].append(
+                        {"article_id": article_id,
+                         "status": "refused", "reason": reason,
+                         "gate": "publish_gate"})
+                    summary["refused"] += 1
+                    _log("gate_refused", level="ERROR",
+                         article_id=article_id, reason=reason,
+                         mode=article.content_mode)
+                    session.add(SystemLog(
+                        level="ERROR", component="publish_ready",
+                        message=f"publish gate refused article "
+                                f"{article_id}: {reason}",
+                        context={"article_id": article_id,
+                                 "reason": reason,
+                                 "gate": "publish_gate",
+                                 "mode": article.content_mode}))
+                    continue
                 result = publish_article(article, source, session,
                                          site_root=site_url,
                                          settings=settings)

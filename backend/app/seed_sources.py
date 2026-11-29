@@ -11,8 +11,8 @@ Permission flags are set honestly per source:
   where their Creative Commons licence allows verbatim republication
   with attribution (recorded in the permission notes; verbatim only,
   no edits, for the -ND licences).
-* Commercial publishers -> Mode B only (headline + excerpt + link-out,
-  never full text).
+* Commercial publishers -> Mode C (independent reporting in our own
+  words, never verbatim, never an excerpt-only link-out).
 
 Verification rule (Phase 1 section 5.6): a feed that fails from THIS
 VM is recorded as ``unverified_vm`` with the exact error — this VM's
@@ -64,32 +64,32 @@ from backend.app.services.source_manager import add_source, update_source
 # ---------------------------------------------------------------------------
 
 SOURCES: list[dict] = [
-    # -- Commercial publishers: Mode B only -------------------------------
+    # -- Commercial publishers: Mode C (independent reporting) ------------
     dict(name="BBC News", slug="bbc-news",
          feed_url="https://feeds.bbci.co.uk/news/rss.xml",
          site_url="https://www.bbc.com/news", country="GB", category="world",
          permission_full_text=False, permission_images=False,
          permission_basis="terms",
-         permission_notes="Commercial publisher: headline + excerpt + link-out only."),
+         permission_notes="Commercial publisher: Mode C: independent reporting, never verbatim."),
     dict(name="BBC World", slug="bbc-world",
          feed_url="https://feeds.bbci.co.uk/news/world/rss.xml",
          site_url="https://www.bbc.com/news/world", country="GB", category="world",
          permission_full_text=False, permission_images=False,
          permission_basis="terms",
-         permission_notes="Commercial publisher: Mode B only."),
+         permission_notes="Commercial publisher: Mode C: independent reporting, never verbatim."),
     dict(name="BBC Technology", slug="bbc-technology",
          feed_url="https://feeds.bbci.co.uk/news/technology/rss.xml",
          site_url="https://www.bbc.com/news/technology", country="GB",
          category="technology",
          permission_full_text=False, permission_images=False,
          permission_basis="terms",
-         permission_notes="Commercial publisher: Mode B only."),
+         permission_notes="Commercial publisher: Mode C: independent reporting, never verbatim."),
     dict(name="Reuters World", slug="reuters-world",
          feed_url="https://www.reuters.com/world/rss",
          site_url="https://www.reuters.com/world/", country="US", category="world",
          permission_full_text=False, permission_images=False,
          permission_basis="terms", is_active=False,
-         permission_notes="Commercial publisher: Mode B only. DISABLED "
+         permission_notes="Commercial publisher: Mode C: independent reporting, never verbatim. DISABLED "
          "2026-11-29: Reuters discontinued public RSS (June 2020); "
          "runner got HTTP 401. No working public feed exists."),
     dict(name="AP Top News", slug="ap-top-news",
@@ -97,7 +97,7 @@ SOURCES: list[dict] = [
          site_url="https://apnews.com/", country="US", category="world",
          permission_full_text=False, permission_images=False,
          permission_basis="terms", is_active=False,
-         permission_notes="Commercial publisher: Mode B only. DISABLED "
+         permission_notes="Commercial publisher: Mode C: independent reporting, never verbatim. DISABLED "
          "2026-11-29: AP's own RSS now 403s behind a bot check; no "
          "working public feed found."),
     dict(name="NPR News", slug="npr-news",
@@ -105,44 +105,44 @@ SOURCES: list[dict] = [
          site_url="https://www.npr.org/", country="US", category="world",
          permission_full_text=False, permission_images=False,
          permission_basis="terms",
-         permission_notes="Commercial publisher: Mode B only."),
+         permission_notes="Commercial publisher: Mode C: independent reporting, never verbatim."),
     dict(name="NPR World", slug="npr-world",
          feed_url="https://feeds.npr.org/1004/rss.xml",
          site_url="https://www.npr.org/sections/world/", country="US",
          category="world",
          permission_full_text=False, permission_images=False,
          permission_basis="terms",
-         permission_notes="Commercial publisher: Mode B only."),
+         permission_notes="Commercial publisher: Mode C: independent reporting, never verbatim."),
     dict(name="CBS News", slug="cbs-news",
          feed_url="https://www.cbsnews.com/latest/rss/main",
          site_url="https://www.cbsnews.com/", country="US", category="world",
          permission_full_text=False, permission_images=False,
          permission_basis="terms",
-         permission_notes="Commercial publisher: Mode B only."),
+         permission_notes="Commercial publisher: Mode C: independent reporting, never verbatim."),
     dict(name="NBC News", slug="nbc-news",
          feed_url="https://feeds.nbcnews.com/nbcnews/public/news",
          site_url="https://www.nbcnews.com/", country="US", category="world",
          permission_full_text=False, permission_images=False,
          permission_basis="terms",
-         permission_notes="Commercial publisher: Mode B only."),
+         permission_notes="Commercial publisher: Mode C: independent reporting, never verbatim."),
     dict(name="ABC News", slug="abc-news",
          feed_url="https://abcnews.go.com/abcnews/topstories",
          site_url="https://abcnews.go.com/", country="US", category="world",
          permission_full_text=False, permission_images=False,
          permission_basis="terms",
-         permission_notes="Commercial publisher: Mode B only."),
+         permission_notes="Commercial publisher: Mode C: independent reporting, never verbatim."),
     dict(name="Fox News", slug="fox-news",
          feed_url="https://moxie.foxnews.com/google-publisher/latest.xml",
          site_url="https://www.foxnews.com/", country="US", category="world",
          permission_full_text=False, permission_images=False,
          permission_basis="terms",
-         permission_notes="Commercial publisher: Mode B only."),
+         permission_notes="Commercial publisher: Mode C: independent reporting, never verbatim."),
     dict(name="CNN Top Stories", slug="cnn-top-stories",
          feed_url="https://rss.cnn.com/rss/edition.rss",
          site_url="https://www.cnn.com/", country="US", category="world",
          permission_full_text=False, permission_images=False,
          permission_basis="terms", is_active=False,
-         permission_notes="Commercial publisher: Mode B only. DISABLED "
+         permission_notes="Commercial publisher: Mode C: independent reporting, never verbatim. DISABLED "
          "2026-11-29: feed frozen — newest item Aug 2024; runner got "
          "SSL EOF. No working current feed found."),
     dict(name="The Guardian World", slug="guardian-world",
@@ -151,65 +151,65 @@ SOURCES: list[dict] = [
          category="world",
          permission_full_text=False, permission_images=False,
          permission_basis="terms",
-         permission_notes="Commercial publisher: Mode B only."),
+         permission_notes="Commercial publisher: Mode C: independent reporting, never verbatim."),
     dict(name="The Guardian US", slug="guardian-us",
          feed_url="https://www.theguardian.com/us/rss",
          site_url="https://www.theguardian.com/us-news", country="US",
          category="world",
          permission_full_text=False, permission_images=False,
          permission_basis="terms",
-         permission_notes="Commercial publisher: Mode B only."),
+         permission_notes="Commercial publisher: Mode C: independent reporting, never verbatim."),
     dict(name="The Guardian Technology", slug="guardian-technology",
          feed_url="https://www.theguardian.com/uk/technology/rss",
          site_url="https://www.theguardian.com/uk/technology", country="GB",
          category="technology",
          permission_full_text=False, permission_images=False,
          permission_basis="terms",
-         permission_notes="Commercial publisher: Mode B only."),
+         permission_notes="Commercial publisher: Mode C: independent reporting, never verbatim."),
     dict(name="Al Jazeera", slug="al-jazeera",
          feed_url="https://www.aljazeera.com/xml/rss/all.xml",
          site_url="https://www.aljazeera.com/", country="QA", category="world",
          permission_full_text=False, permission_images=False,
          permission_basis="terms",
-         permission_notes="Commercial publisher: Mode B only."),
+         permission_notes="Commercial publisher: Mode C: independent reporting, never verbatim."),
     dict(name="Sky News", slug="sky-news",
          feed_url="https://feeds.skynews.com/feeds/rss/home.xml",
          site_url="https://news.sky.com/", country="GB", category="world",
          permission_full_text=False, permission_images=False,
          permission_basis="terms",
-         permission_notes="Commercial publisher: Mode B only."),
+         permission_notes="Commercial publisher: Mode C: independent reporting, never verbatim."),
     dict(name="DW Top Stories", slug="dw-top-stories",
          feed_url="https://rss.dw.com/rdf/rss-en-all",
          site_url="https://www.dw.com/en/top-stories/s-9097", country="DE",
          category="world",
          permission_full_text=False, permission_images=False,
          permission_basis="terms",
-         permission_notes="Commercial publisher: Mode B only."),
+         permission_notes="Commercial publisher: Mode C: independent reporting, never verbatim."),
     dict(name="DW World", slug="dw-world",
          feed_url="https://rss.dw.com/rdf/rss-en-world",
          site_url="https://www.dw.com/en/world/s-9100", country="DE",
          category="world",
          permission_full_text=False, permission_images=False,
          permission_basis="terms",
-         permission_notes="Commercial publisher: Mode B only."),
+         permission_notes="Commercial publisher: Mode C: independent reporting, never verbatim."),
     dict(name="France 24", slug="france-24",
          feed_url="https://www.france24.com/en/rss",
          site_url="https://www.france24.com/en/", country="FR", category="world",
          permission_full_text=False, permission_images=False,
          permission_basis="terms",
-         permission_notes="Commercial publisher: Mode B only."),
+         permission_notes="Commercial publisher: Mode C: independent reporting, never verbatim."),
     dict(name="Euronews", slug="euronews",
          feed_url="https://www.euronews.com/rss?format=mrss",
          site_url="https://www.euronews.com/", country="FR", category="world",
          permission_full_text=False, permission_images=False,
          permission_basis="terms",
-         permission_notes="Commercial publisher: Mode B only."),
+         permission_notes="Commercial publisher: Mode C: independent reporting, never verbatim."),
     dict(name="Politico", slug="politico",
          feed_url="https://www.politico.com/rss/politicopicks.xml",
          site_url="https://www.politico.com/", country="US", category="politics",
          permission_full_text=False, permission_images=False,
          permission_basis="terms", is_active=False,
-         permission_notes="Commercial publisher: Mode B only. DISABLED "
+         permission_notes="Commercial publisher: Mode C: independent reporting, never verbatim. DISABLED "
          "2026-11-29: HTTP 403 on all 4 runner cycles; URL current, "
          "runner IP-blocked."),
     dict(name="USA Today", slug="usa-today",
@@ -217,7 +217,7 @@ SOURCES: list[dict] = [
          site_url="https://www.usatoday.com/news/", country="US", category="world",
          permission_full_text=False, permission_images=False,
          permission_basis="terms", is_active=False,
-         permission_notes="Commercial publisher: Mode B only. DISABLED "
+         permission_notes="Commercial publisher: Mode C: independent reporting, never verbatim. DISABLED "
          "2026-11-29: rssfeeds.usatoday.com now redirects to the "
          "homepage; runner got HTTP 200 with 0 items / malformed feed."),
     dict(name="ABC Australia", slug="abc-australia",
@@ -225,20 +225,20 @@ SOURCES: list[dict] = [
          site_url="https://www.abc.net.au/news/", country="AU", category="world",
          permission_full_text=False, permission_images=False,
          permission_basis="terms",
-         permission_notes="Public broadcaster, but no CC licence on news text: Mode B only."),
+         permission_notes="Public broadcaster, but no CC licence on news text: Mode C: independent reporting, never verbatim."),
     dict(name="The Hindu", slug="the-hindu",
          feed_url="https://www.thehindu.com/news/national/feeder/default.rss",
          site_url="https://www.thehindu.com/", country="IN", category="world",
          permission_full_text=False, permission_images=False,
          permission_basis="terms",
-         permission_notes="Commercial publisher: Mode B only."),
+         permission_notes="Commercial publisher: Mode C: independent reporting, never verbatim."),
     dict(name="The Independent", slug="the-independent",
          feed_url="https://www.independent.co.uk/rss",
          site_url="https://www.independent.co.uk/news", country="GB",
          category="world",
          permission_full_text=False, permission_images=False,
          permission_basis="terms",
-         permission_notes="Commercial publisher: Mode B only. NOTE "
+         permission_notes="Commercial publisher: Mode C: independent reporting, never verbatim. NOTE "
          "2026-11-29: feed 429s intermittently (runner: 429 at 14:46 "
          "and 15:54 UTC, HTTP 200 with 100 items at 15:12 UTC) — "
          "transient rate-limiting, not a dead feed; keep active."),
@@ -247,25 +247,25 @@ SOURCES: list[dict] = [
          site_url="https://www.sciencedaily.com/", country="US", category="science",
          permission_full_text=False, permission_images=False,
          permission_basis="terms",
-         permission_notes="Commercial publisher: Mode B only."),
+         permission_notes="Commercial publisher: Mode C: independent reporting, never verbatim."),
     dict(name="Phys.org", slug="phys-org",
          feed_url="https://phys.org/rss-feed/",
          site_url="https://phys.org/", country="US", category="science",
          permission_full_text=False, permission_images=False,
          permission_basis="terms",
-         permission_notes="Commercial publisher: Mode B only."),
+         permission_notes="Commercial publisher: Mode C: independent reporting, never verbatim."),
     dict(name="MIT News", slug="mit-news",
          feed_url="https://news.mit.edu/rss/topic/all",
          site_url="https://news.mit.edu/", country="US", category="science",
          permission_full_text=False, permission_images=False,
          permission_basis="unknown",
-         permission_notes="Licence not verified for news text: Mode B only until checked."),
+         permission_notes="Licence not verified for news text: Mode C: independent reporting until checked."),
     dict(name="UN News", slug="un-news",
          feed_url="https://news.un.org/feed/subscribe/en/news/all/rss.xml",
          site_url="https://news.un.org/en/", country="UN", category="world",
          permission_full_text=False, permission_images=False,
          permission_basis="unknown", is_active=False,
-         permission_notes="UN reproduction terms not verified: Mode B only until checked. "
+         permission_notes="UN reproduction terms not verified: Mode C: independent reporting until checked. "
          "DISABLED 2026-11-29: all-news feed 404s on all 4 runner cycles; "
          "per-topic feeds work but would misrepresent the source."),
     dict(name="WHO News", slug="who-news",
@@ -273,7 +273,7 @@ SOURCES: list[dict] = [
          site_url="https://www.who.int/news", country="UN", category="health",
          permission_full_text=False, permission_images=False,
          permission_basis="unknown",
-         permission_notes="WHO licence scope not verified for news releases: Mode B only until checked."),
+         permission_notes="WHO licence scope not verified for news releases: Mode C: independent reporting until checked."),
 
     # -- US government / public domain: Mode A ------------------------------
     dict(name="White House", slug="white-house",
@@ -538,6 +538,18 @@ def seed(session, verify: bool = False,
                 verification.append(verify_result)
                 rules = dict(existing.publication_rules or {}) if existing else {}
                 rules["verification"] = verify_result
+                fields["publication_rules"] = rules
+            if not spec["permission_full_text"]:
+                # Mode C (owner order 2026-11-29): commercial
+                # publishers are reported independently, never
+                # excerpt-only. Set on every seed so a fresh DB and
+                # a re-seed converge. Merge with the existing rules
+                # (a previous verification record survives) — never
+                # overwrite them.
+                rules = dict(fields.get("publication_rules") or {})
+                if not rules and existing is not None:
+                    rules = dict(existing.publication_rules or {})
+                rules["content_mode"] = "C"
                 fields["publication_rules"] = rules
             try:
                 outcome = _upsert_source(session, spec, fields, existing)

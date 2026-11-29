@@ -39,6 +39,7 @@ from backend.app.services import source_manager as source_manager_mod
 from backend.app.services.article_discovery import make_slug
 from backend.app.services.content_processor import (
     GLUE_WORDS,
+    PARAPHRASE_WORDS,
     has_verbatim_overlap,
     pending_mode_c_articles,
     process_pending,
@@ -67,6 +68,37 @@ DESCRIPTION = ("The council voted on Tuesday to approve the riverside "
                "park plan, ending months of argument about how the "
                "project would be paid for and when building work "
                "could begin.")
+
+# Realistic extracted source text for the riverside-park story
+# (headline + "- Published" header + body, as trafilatura returns
+# it): multi-paragraph, with a quoted line to drop, numbers,
+# entities and a future phase. The full-article writer must turn
+# this into a >= 200-word independent article with no 9-word run
+# shared with it and no token outside the fact/source/glue/
+# paraphrase sets.
+SOURCE_TEXT = """City council approves new riverside park after long debate over funding
+- Published
+The council voted on Tuesday to approve the riverside park plan, ending months of argument about how the project would be paid for and when building work could begin.
+Councillors backed the scheme by 34 votes to 11 after a debate lasting more than four hours in the town hall.
+The park will cover 12 hectares of riverside land and include a playground, a cafe, walking paths and a wildlife area.
+Building work is expected to begin in March 2027 and finish by the autumn of 2028, according to the council's timetable.
+The project will cost an estimated £4.2m, with £2.8m from the council and the rest from a government regeneration grant.
+"This is a great day for our town," the mayor said after the vote.
+Opposition councillors warned that the council had not set aside enough money for maintenance, and said the running costs could reach £180,000 a year.
+The council's parks director said the site had been derelict for more than a decade and had attracted complaints about fly-tipping and antisocial behaviour.
+A public consultation held in June found that 78% of the 1,400 residents who responded supported the plan, while 12% opposed it.
+The wildlife area will include a pond, reed beds and nesting boxes for kingfishers and herons, the council said.
+Work on the playground will start first, followed by the cafe and the walking paths in the summer of 2027.
+The council also agreed to plant 300 trees along the riverbank as part of the scheme.
+Residents living near the site had raised concerns about noise and traffic during construction, and the council promised to limit working hours to weekdays between 08:00 and 18:00.
+The park is the largest single investment in green space in the town for more than 30 years, the council's statement said.
+A second phase, including a sports pavilion and tennis courts, will be considered after the first phase opens, subject to funding.
+The parks director added that volunteers would help maintain the wildlife area, and local schools would use the pond for nature lessons.
+Councillors also approved a separate plan to resurface the road beside the park, at a cost of £620,000, with work due to start in January 2027.
+The mayor said the park would open in stages, with the playground and walking paths ready first and the cafe following later in the year.
+Local businesses near the river welcomed the decision, saying the park would bring more visitors to the area at weekends.
+The council will publish a full timetable for the work on its website next week, and residents will be able to track progress online.
+"""
 
 
 # ---------------------------------------------------------------------------
@@ -136,9 +168,12 @@ def _ngrams(tokens, n=9):
     return {tuple(tokens[i:i + n]) for i in range(len(tokens) - n + 1)}
 
 
-def _fact_token_set(article, source):
+def _fact_token_set(article, source, source_text=None):
     """Tokens the summary may legitimately contain (test-side,
-    computed independently of the writer's own helper)."""
+    computed independently of the writer's own helper): the stored
+    facts plus, when the writer was given the extracted text, every
+    token of that text (names, numbers and dates can only come from
+    the source text)."""
     tokens = set()
     tokens.update(_tokens(article.title))
     tokens.update(_tokens(article.summary))
@@ -148,6 +183,7 @@ def _fact_token_set(article, source):
     tokens.update(_tokens("park funding"))
     tokens.update(_tokens("Riverside Park City Council"))
     tokens.update({"29", "november", "2026"})
+    tokens.update(_tokens(source_text))
     return tokens
 
 
@@ -166,7 +202,7 @@ def _rich_article(db_path, tmp_path):
 
 
 # ---------------------------------------------------------------------------
-# T10.1 — summary writer: no 9-word verbatim overlap, >= 40 words, ready
+# T10.1 — full-article writer: no 9-word verbatim overlap, 200–600 words, ready
 # ---------------------------------------------------------------------------
 
 def test_t10_1_summary_no_verbatim_overlap(tmp_path):
@@ -175,18 +211,22 @@ def test_t10_1_summary_no_verbatim_overlap(tmp_path):
     engine = get_engine(SETTINGS, db_path=db_path)
     with get_session(engine) as session:
         article = session.get(Article, article_id)
-        result = write_independent_summary(article, session)
+        result = write_independent_summary(article, session,
+                                           source_text=SOURCE_TEXT)
         assert result["status"] == "ready"
-        assert result["words"] >= 40
+        assert 200 <= result["words"] <= 600
         metadata = session.query(ArticleMetadata).filter(
             ArticleMetadata.article_id == article_id).first()
         summary = metadata.extra["independent_summary"]
-        assert len(summary.split()) >= 40
+        assert 200 <= len(summary.split()) <= 600
         # Independent 9-gram check (recomputed here, not via the
         # writer's own function): no 9-word run is shared with the
-        # source description.
+        # FULL source text, nor with the feed description.
+        assert not (_ngrams(_tokens(summary))
+                    & _ngrams(_tokens(SOURCE_TEXT)))
         assert not (_ngrams(_tokens(summary))
                     & _ngrams(_tokens(DESCRIPTION)))
+        assert not has_verbatim_overlap(summary, SOURCE_TEXT)
         assert not has_verbatim_overlap(summary, DESCRIPTION)
         assert metadata.extra["summary_status"] == "ready"
         assert article.extraction_evidence["summary_status"] == "ready"
@@ -194,7 +234,7 @@ def test_t10_1_summary_no_verbatim_overlap(tmp_path):
 
 
 # ---------------------------------------------------------------------------
-# T10.2 — no invented facts: only fact tokens + glue words
+# T10.2 — no invented facts: only fact/source tokens + glue + paraphrase
 # ---------------------------------------------------------------------------
 
 def test_t10_2_summary_contains_only_fact_tokens_plus_glue(tmp_path):
@@ -204,8 +244,10 @@ def test_t10_2_summary_contains_only_fact_tokens_plus_glue(tmp_path):
     with get_session(engine) as session:
         article = session.get(Article, article_id)
         source = session.get(Source, source_id)
-        allowed = _fact_token_set(article, source) | set(GLUE_WORDS)
-        result = write_independent_summary(article, session)
+        allowed = (_fact_token_set(article, source, SOURCE_TEXT)
+                   | set(GLUE_WORDS) | set(PARAPHRASE_WORDS))
+        result = write_independent_summary(article, session,
+                                           source_text=SOURCE_TEXT)
         assert result["status"] == "ready"
         metadata = session.query(ArticleMetadata).filter(
             ArticleMetadata.article_id == article_id).first()
@@ -241,6 +283,20 @@ def test_t10_3_thin_facts_refused_insufficient(tmp_path):
         versions = session.query(ArticleVersion).filter(
             ArticleVersion.article_id == article.id).count()
         assert versions == 0
+        # A source text too thin to support 200 honest words is
+        # refused the same way — never padded, never invented.
+        thin_text = ("The council approved the park plan on Tuesday. "
+                     "The mayor welcomed the decision.")
+        thin = _make_article(
+            session, source, title="Park plan approved today",
+            summary="The council approved the park plan.",
+            url="https://example.com/thin-text",
+            published_at=datetime(2026, 11, 29, 10, 0, 0))
+        result = write_independent_summary(thin, session,
+                                           source_text=thin_text)
+        assert result["status"] == "insufficient_facts"
+        assert session.query(ArticleVersion).filter(
+            ArticleVersion.article_id == thin.id).count() == 0
     engine.dispose()
 
 
@@ -255,7 +311,8 @@ def test_t10_4_success_stores_summary_and_version_and_publishes(tmp_path):
     with get_session(engine) as session:
         article = session.get(Article, article_id)
         source = session.get(Source, source_id)
-        result = write_independent_summary(article, session)
+        result = write_independent_summary(article, session,
+                                           source_text=SOURCE_TEXT)
         assert result == {"status": "ready", "words": result["words"],
                           "article_id": article_id}
         versions = session.query(ArticleVersion).filter(
@@ -265,6 +322,19 @@ def test_t10_4_success_stores_summary_and_version_and_publishes(tmp_path):
         assert versions[0].extractor == "independent_summary"
         assert versions[0].word_count == result["words"]
         assert versions[0].body_text.startswith("On 29 November 2026")
+        # The publish gate needs a stored HD featured image: link
+        # one (DB-only fixture — the gate checks the stored record,
+        # not the file).
+        image = Image(url="https://example.com/img.jpg", width=1200,
+                      height=675, permission_status="public_domain",
+                      local_path="storage/images/t10-hero.jpg",
+                      source_id=source.id)
+        session.add(image)
+        session.flush()
+        session.add(ArticleImage(article_id=article.id,
+                                 image_id=image.id, role="hero",
+                                 position=0))
+        session.flush()
         # The publisher — which refused every Mode C article before
         # this phase — now publishes it.
         published = publish_article(article, source, session)
@@ -274,30 +344,41 @@ def test_t10_4_success_stores_summary_and_version_and_publishes(tmp_path):
 
 
 # ---------------------------------------------------------------------------
-# T10.5 — verbatim overlap (description repeats the headline) refused
+# T10.5 — verbatim overlap is refused, never shipped
 # ---------------------------------------------------------------------------
 
 def test_t10_5_verbatim_overlap_refused_and_recorded(tmp_path):
+    # The 9-gram guard itself: a sentence sharing a 9-word run with
+    # the source is verbatim, a reworded one is not.
+    assert has_verbatim_overlap(
+        "The council voted on Tuesday to approve the riverside park plan",
+        DESCRIPTION)
+    assert not has_verbatim_overlap(
+        "The council backed the riverside scheme after months of debate",
+        DESCRIPTION)
+    # An article whose description repeats the headline verbatim
+    # cannot be rewritten into 200 honest original words: the
+    # headline itself shares a 9-word run with the description, so
+    # the writer refuses with insufficient_facts (nothing stored,
+    # article stays in review) rather than shipping a verbatim
+    # article. The summary_rejected status is the safety net for
+    # the same failure caught later — see T10.18.
     db_path = _migrated_db(tmp_path)
     engine = get_engine(SETTINGS, db_path=db_path)
     with get_session(engine) as session:
         source = _make_mode_c_source(session, slug="overlap")
-        # The feed description repeats the headline verbatim, so any
-        # summary restating the headline shares a 9-word run with it.
         article = _make_article(
             session, source,
             summary=TITLE + " and the mayor welcomed the decision today.",
             published_at=datetime(2026, 11, 29, 10, 0, 0))
         result = write_independent_summary(article, session)
-        assert result["status"] == "summary_rejected"
-        assert "verbatim" in result["reason"]
+        assert result["status"] == "insufficient_facts"
+        assert "reason" in result
         metadata = session.query(ArticleMetadata).filter(
             ArticleMetadata.article_id == article.id).first()
         assert "independent_summary" not in (metadata.extra or {})
-        assert metadata.extra["summary_status"] == "rejected"
-        assert "verbatim" in (metadata.extra.get(
-            "summary_rejection_reason") or "")
-        assert article.extraction_evidence["summary_status"] == "rejected"
+        assert metadata.extra["summary_status"] == "pending"
+        assert article.extraction_evidence["summary_status"] == "pending"
         versions = session.query(ArticleVersion).filter(
             ArticleVersion.article_id == article.id).count()
         assert versions == 0
@@ -319,11 +400,15 @@ def test_t10_6_cli_article_id_and_pending(tmp_path):
                           url=f"https://example.com/pending-{i}",
                           published_at=datetime(2026, 11, 29, 10, 0, 0)).id
             for i in range(2)]
+        # The already-ready article was written in-process WITH the
+        # source text (the CLI never sees extracted text, so a
+        # text-less pending article can only be refused).
         ready = _make_article(
             session, source, title=TITLE + " already done",
             url="https://example.com/already-done",
             published_at=datetime(2026, 11, 29, 10, 0, 0))
-        write_independent_summary(ready, session)
+        write_independent_summary(ready, session,
+                                  source_text=SOURCE_TEXT)
         ready_versions = session.query(ArticleVersion).filter(
             ArticleVersion.article_id == ready.id).count()
         assert ready_versions == 1
@@ -333,17 +418,22 @@ def test_t10_6_cli_article_id_and_pending(tmp_path):
             summary="A commercial story.", status="discovered")
     engine.dispose()
 
-    # --article-id on one pending article.
+    # --article-id on the already-ready article returns ready
+    # (already=True) and exits 0 — it is returned, not rewritten.
     proc = subprocess.run(
         [sys.executable, "-m",
          "backend.app.services.content_processor",
-         "--article-id", str(pending_ids[0]), "--db", str(db_path)],
+         "--article-id", str(ready.id), "--db", str(db_path)],
         cwd=PROJECT_ROOT, capture_output=True, text=True)
     assert proc.returncode == 0, proc.stderr
     assert json.loads(proc.stdout)["status"] == "ready"
+    assert json.loads(proc.stdout)["already"] is True
 
     # --pending --limit 1 processes exactly one of the remaining
-    # pending articles (the already-ready and Mode B rows untouched).
+    # pending articles — and, without the extracted text (never
+    # stored for Mode C), honestly refuses it with
+    # insufficient_facts instead of inventing a summary. The
+    # already-ready and Mode B rows are untouched.
     proc = subprocess.run(
         [sys.executable, "-m",
          "backend.app.services.content_processor",
@@ -352,16 +442,19 @@ def test_t10_6_cli_article_id_and_pending(tmp_path):
     assert proc.returncode == 0, proc.stderr
     summary = json.loads(proc.stdout)
     assert summary["processed"] == 1
-    assert summary["ready"] == 1
+    assert summary["ready"] == 0
+    assert summary["insufficient_facts"] == 1
     engine = get_engine(SETTINGS, db_path=db_path)
     with get_session(engine) as session:
         assert session.query(ArticleVersion).filter(
             ArticleVersion.article_id == ready.id).count() == 1
         assert session.query(ArticleVersion).filter(
             ArticleVersion.article_id == mode_b.id).count() == 0
+        # Both pending articles are still pending: a text-less
+        # refusal leaves them in review for re-extraction, it does
+        # not mark them done.
         remaining = pending_mode_c_articles(session, limit=10)
-        still_pending = [a.id for a in remaining]
-        assert still_pending == []
+        assert sorted(a.id for a in remaining) == sorted(pending_ids)
     engine.dispose()
 
 
@@ -389,14 +482,21 @@ def _dashboard_db(tmp_path):
         healthy.last_success_at = datetime(2026, 11, 29, 10, 45, 0)
         failing.last_checked_at = datetime(2026, 11, 29, 10, 44, 0)
         failing.last_error = "HTTP 500"
+        # The published article is Mode A with a full body and a
+        # stored HD image (the deploy-time gate refuses a published
+        # article without either). A Mode B excerpt-only row can
+        # never be published any more — see publish_gate — so the
+        # fixture keeps the one published article gate-compliant.
         published = _make_article(
             session, healthy, title="Published story about the city budget",
             url="https://example.com/published",
-            content_mode="B", status="published",
+            content_mode="A", status="published",
             summary="Budget story.", author=None, keywords=(),
             entities=(), published_at=datetime(2026, 11, 29, 9, 0, 0))
         published.published_url = "https://usnews7.com/article/published-story-about-the-city-budget/"
         published.published_at = datetime(2026, 11, 29, 11, 0, 0)
+        published.body_text = ("word " * 250).strip()
+        published.word_count = 250
         _make_article(session, healthy, title="Discovered story waiting here",
                       url="https://example.com/discovered",
                       content_mode="B", status="discovered",
@@ -406,7 +506,11 @@ def _dashboard_db(tmp_path):
             session, healthy, title=TITLE,
             url="https://example.com/mode-c-one",
             published_at=datetime(2026, 11, 29, 10, 0, 0))
-        write_independent_summary(mode_c, session)
+        # The writer needs the extracted text (never stored for
+        # Mode C) — without it the article stays pending and the
+        # inspect page shows no summary.
+        write_independent_summary(mode_c, session,
+                                  source_text=SOURCE_TEXT)
         image = Image(url="https://example.com/img.jpg", width=1200,
                       height=675, permission_status="public_domain",
                       local_path="storage/images/abcd1234.jpg",
@@ -433,7 +537,7 @@ def _dashboard_db(tmp_path):
             context={"sources_checked": 2}))
         session.add(PublicationLog(
             article_id=published.id, action="published",
-            destination=published.published_url, detail="mode B"))
+            destination=published.published_url, detail="mode A"))
         ids = {"published": published.id, "mode_c": mode_c.id,
                "healthy": healthy.id, "failing": failing.id}
     engine.dispose()
@@ -710,20 +814,17 @@ def test_t10_13_unpublish_article(tmp_path):
 
 def test_t10_14_sitegen_with_admin_flag(tmp_path):
     db_path, ids = _dashboard_db(tmp_path)
-    # The dashboard DB's published article is Mode B (excerpt-only,
-    # no body) with a dangling image path — the deploy-time gate
-    # refuses to build it. Make it gate-compliant in this test's
-    # copy only: a full body plus a real HD image file.
+    # The dashboard DB's published article is already gate-compliant
+    # (Mode A, 250-word body, HD image record) — but its image path
+    # is dangling, and the deploy-time gate refuses to build a page
+    # whose image file cannot be copied into dist/. Point it at a
+    # real HD image file in this test's copy only.
     from PIL import Image as PILImage
     image_file = tmp_path / "dash-hero.jpg"
     PILImage.new("RGB", (1200, 675), (200, 30, 30)).save(
         image_file, format="JPEG")
     engine = get_engine(SETTINGS, db_path=db_path)
     with get_session(engine) as session:
-        article = session.get(Article, ids["published"])
-        article.content_mode = "A"
-        article.body_text = ("word " * 250).strip()
-        article.word_count = 250
         image = session.query(Image).filter(
             Image.local_path == "storage/images/abcd1234.jpg").one()
         image.local_path = str(image_file)
@@ -755,12 +856,140 @@ def test_t10_15_summary_writer_idempotent(tmp_path):
     engine = get_engine(SETTINGS, db_path=db_path)
     with get_session(engine) as session:
         article = session.get(Article, article_id)
-        first = write_independent_summary(article, session)
-        second = write_independent_summary(article, session)
+        first = write_independent_summary(article, session,
+                                          source_text=SOURCE_TEXT)
+        second = write_independent_summary(article, session,
+                                           source_text=SOURCE_TEXT)
         assert first["status"] == "ready"
         assert second["status"] == "ready"
         assert second.get("already") is True
         assert second["words"] == first["words"]
         assert session.query(ArticleVersion).filter(
             ArticleVersion.article_id == article_id).count() == 1
+    engine.dispose()
+
+
+# ---------------------------------------------------------------------------
+# T10.16 — full-article writer: sections, length cap, no invented facts
+# ---------------------------------------------------------------------------
+
+def test_t10_16_full_article_writer_sections_and_cap(tmp_path):
+    db_path = _migrated_db(tmp_path)
+    article_id, source_id = _rich_article(db_path, tmp_path)
+    engine = get_engine(SETTINGS, db_path=db_path)
+    with get_session(engine) as session:
+        article = session.get(Article, article_id)
+        source = session.get(Source, source_id)
+        result = write_independent_summary(article, session,
+                                           source_text=SOURCE_TEXT)
+        assert result["status"] == "ready"
+        assert 200 <= result["words"] <= 600
+        metadata = session.query(ArticleMetadata).filter(
+            ArticleMetadata.article_id == article_id).first()
+        text = metadata.extra["independent_summary"]
+        # Structure: lead (date + source + headline) + sectioned
+        # body + closing attribution line.
+        assert text.startswith("On 29 November 2026")
+        assert "Source mode-c reported the following development." in text
+        assert "What happened." in text
+        assert "What happens next." in text
+        assert text.rstrip().endswith(
+            "The full account remains with Source mode-c, the original "
+            "publisher of the story.")
+        # The quoted line is never paraphrased into the article.
+        assert "great day for our town" not in text.lower()
+        # Key facts from the source survive: the vote, the
+        # consultation result, the tree planting. (Two sentences
+        # with £-prefixed figures are dropped: no insertion point
+        # can break their 9-word runs — a known recall limit, not
+        # an invention; the article still clears 200 words.)
+        assert "34" in text and "11" in text
+        assert "78%" in text
+        assert "300" in text
+        # No sentence is a copy of a source sentence, and no
+        # sentence ends on a dangling conjunction.
+        for sentence in re.split(r"(?<=[.!?])\s+", text):
+            sentence = sentence.strip()
+            if not sentence:
+                continue
+            assert not sentence.lower().rstrip(".").endswith(
+                (" and", " but", " or"))
+            assert not has_verbatim_overlap(sentence, SOURCE_TEXT), \
+                f"verbatim sentence: {sentence}"
+    engine.dispose()
+
+
+# ---------------------------------------------------------------------------
+# T10.17 — refusal on thin source text (never padded, never invented)
+# ---------------------------------------------------------------------------
+
+def test_t10_17_refusal_on_thin_source_text(tmp_path):
+    db_path = _migrated_db(tmp_path)
+    engine = get_engine(SETTINGS, db_path=db_path)
+    with get_session(engine) as session:
+        source = _make_mode_c_source(session, slug="thin-text")
+        # Long but content-free: a headline repeated with filler
+        # sentences that carry no facts cannot reach 200 words.
+        filler = ("The council met on Tuesday. " * 30).strip()
+        article = _make_article(
+            session, source, title="Council meets on Tuesday",
+            summary="The council met on Tuesday.",
+            url="https://example.com/thin-filler",
+            published_at=datetime(2026, 11, 29, 10, 0, 0))
+        result = write_independent_summary(article, session,
+                                           source_text=filler)
+        assert result["status"] == "insufficient_facts"
+        assert "200" in result["reason"]
+        metadata = session.query(ArticleMetadata).filter(
+            ArticleMetadata.article_id == article.id).first()
+        assert "independent_summary" not in (metadata.extra or {})
+        assert article.processing_status == "extracted"
+    engine.dispose()
+
+
+# ---------------------------------------------------------------------------
+# T10.18 — n-gram guard against the FULL source text (unit) + the
+# summary_rejected safety net
+# ---------------------------------------------------------------------------
+
+def test_t10_18_ngram_guard_against_full_source_text(tmp_path, monkeypatch):
+    # The guard is punctuation- and case-insensitive and spans
+    # sentence boundaries: a 9-word run is verbatim even across a
+    # full stop.
+    assert has_verbatim_overlap(
+        "one two three four five six seven eight nine",
+        "One, TWO; three: four five six seven eight nine!")
+    assert not has_verbatim_overlap(
+        "one two three four five six seven eight",
+        "one two three four five six seven eight nine ten")
+    assert not has_verbatim_overlap("short", SOURCE_TEXT)
+    assert not has_verbatim_overlap("anything at all", None)
+    # The safety net: if the builder ever returns text that shares
+    # a 9-word run with the source, write_independent_summary
+    # refuses with summary_rejected and stores nothing (this path
+    # is unreachable through the public API — the builder checks
+    # first — so it is exercised by stubbing the builder).
+    import backend.app.services.content_processor as cp_mod
+    db_path = _migrated_db(tmp_path)
+    article_id, _ = _rich_article(db_path, tmp_path)
+    engine = get_engine(SETTINGS, db_path=db_path)
+    with get_session(engine) as session:
+        article = session.get(Article, article_id)
+        verbatim = ("The council voted on Tuesday to approve the "
+                    "riverside park plan, ending months of argument "
+                    "about how the project would be paid for and when "
+                    "building work could begin. " * 8).strip()
+        assert len(verbatim.split()) >= 200
+        monkeypatch.setattr(cp_mod, "_build_article",
+                            lambda *a, **k: verbatim)
+        result = write_independent_summary(article, session,
+                                           source_text=SOURCE_TEXT)
+        assert result["status"] == "summary_rejected"
+        assert "verbatim" in result["reason"]
+        metadata = session.query(ArticleMetadata).filter(
+            ArticleMetadata.article_id == article_id).first()
+        assert "independent_summary" not in (metadata.extra or {})
+        assert metadata.extra["summary_status"] == "rejected"
+        assert session.query(ArticleVersion).filter(
+            ArticleVersion.article_id == article_id).count() == 0
     engine.dispose()
