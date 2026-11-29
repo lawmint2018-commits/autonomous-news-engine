@@ -1,32 +1,32 @@
 {
   "discovered": 8,
   "dry_run": false,
-  "duration_s": 137.626,
+  "duration_s": 59.171,
   "errors": {},
   "extracted": 8,
-  "finished_at": "2026-11-29T15:56:39+00:00",
+  "finished_at": "2026-11-29T16:34:32+00:00",
   "health": {
-    "checked_at": "2026-11-29T15:56:39Z",
+    "checked_at": "2026-11-29T16:34:32Z",
     "checks": {
       "database": {
         "integrity": "ok",
         "ok": true,
-        "size_bytes": 778240,
+        "size_bytes": 1048576,
         "tables": 19
       },
       "disk": {
-        "free_mb": 88626.54,
+        "free_mb": 88623.66,
         "ok": true
       },
       "images": {
-        "count": 0,
-        "dir_size_mb": 0.0,
+        "count": 8,
+        "dir_size_mb": 1.113,
         "ok": true
       },
       "publishing": {
         "last_deploy_at": "2026-11-29T15:01:41.734123+00:00",
         "ok": true,
-        "published_total": 24
+        "published_total": 32
       },
       "queue": {
         "failed": 0,
@@ -37,14 +37,14 @@
       },
       "scheduler": {
         "age_min": 0.01,
-        "last_cycle_at": "2026-11-29T15:56:39Z",
+        "last_cycle_at": "2026-11-29T16:34:32Z",
         "ok": true
       },
       "sources": {
-        "active": 55,
-        "failed": 17,
-        "healthy": 33,
-        "never_checked": 5,
+        "active": 47,
+        "failed": 14,
+        "healthy": 41,
+        "never_checked": 0,
         "total": 55
       }
     },
@@ -53,13 +53,16 @@
   },
   "health_path": "data/health.json",
   "jobs_failed": 0,
-  "migrations_applied": [],
+  "migrations_applied": [
+    "0005",
+    "0006"
+  ],
   "published": 8,
   "refused": 0,
-  "sources_checked": 50,
-  "sources_failed": 17,
-  "sources_ok": 33,
-  "started_at": "2026-11-29T15:54:21+00:00",
+  "sources_checked": 47,
+  "sources_failed": 7,
+  "sources_ok": 40,
+  "started_at": "2026-11-29T16:33:33+00:00",
   "steps": {
     "jobs": {
       "claimed": 8,
@@ -71,9 +74,9 @@
     "monitor": {
       "discovered": 8,
       "jobs_enqueued": 8,
-      "sources_checked": 50,
-      "sources_failed": 17,
-      "sources_ok": 33,
+      "sources_checked": 47,
+      "sources_failed": 7,
+      "sources_ok": 40,
       "status": "ok"
     },
     "publish": {
@@ -83,23 +86,23 @@
       "status": "ok"
     },
     "sitegen": {
-      "articles": 24,
-      "pages": 26,
+      "articles": 32,
+      "pages": 34,
       "status": "ok"
     }
   },
   "storage": {
     "db_path": "data/ane.db",
-    "db_size_bytes": 778240,
-    "db_size_mb": 0.742,
-    "disk_free_bytes": 92931674112,
-    "disk_free_mb": 88626.55,
+    "db_size_bytes": 1048576,
+    "db_size_mb": 1.0,
+    "disk_free_bytes": 92928659456,
+    "disk_free_mb": 88623.68,
     "disk_free_warn_mb": 500,
     "disk_total_bytes": 154993672192,
-    "images_count": 0,
+    "images_count": 16,
     "images_dir": "/home/runner/work/autonomous-news-engine/autonomous-news-engine/storage/images",
-    "images_size_bytes": 0,
-    "images_size_mb": 0.0,
+    "images_size_bytes": 1166928,
+    "images_size_mb": 1.113,
     "ok": true
   },
   "temp_cleaned": {
