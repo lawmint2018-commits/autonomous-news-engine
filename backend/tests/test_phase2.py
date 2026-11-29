@@ -164,18 +164,18 @@ def test_T24_migration_runner_is_idempotent(tmp_path):
     and no duplicate ledger rows; status() reports no pending work."""
     db_path = tmp_path / "idem.db"
     first = migrate_mod.migrate(db_path)
-    assert first == ["0001", "0002", "0003", "0004", "0005"]  # source repair added 0005; update if a new migration lands
+    assert first == ["0001", "0002", "0003", "0004", "0005", "0006"]  # source repair added 0005-0006; update if a new migration lands
     second = migrate_mod.migrate(db_path)
     assert second == []
     info = migrate_mod.status(db_path)
-    assert info["current_version"] == "0005"
+    assert info["current_version"] == "0006"
     assert info["pending"] == []
     conn = sqlite3.connect(str(db_path))
     try:
         rows = conn.execute("SELECT COUNT(*) FROM schema_migrations").fetchone()[0]
     finally:
         conn.close()
-    assert rows == 5
+    assert rows == 6
 
 
 def test_T24b_migration_0005_fixes_source_urls(tmp_path):
@@ -199,7 +199,7 @@ def test_T24b_migration_0005_fixes_source_urls(tmp_path):
                                site_url="https://www.bbc.com/news"))
             session.commit()
         applied = migrate_mod.migrate(db_path)
-        assert applied == ["0005"]
+        assert applied == ["0005", "0006"]
         with get_session(engine) as session:
             fbi = session.query(Source).filter(
                 Source.slug == "fbi-news").one()

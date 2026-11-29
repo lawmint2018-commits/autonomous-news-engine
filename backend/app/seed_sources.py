@@ -235,10 +235,11 @@ SOURCES: list[dict] = [
          site_url="https://www.independent.co.uk/news", country="GB",
          category="world",
          permission_full_text=False, permission_images=False,
-         permission_basis="terms", is_active=False,
-         permission_notes="Commercial publisher: Mode B only. DISABLED "
-         "2026-11-29: no working public RSS feed; runner got HTTP 429 "
-         "on a non-feed endpoint."),
+         permission_basis="terms",
+         permission_notes="Commercial publisher: Mode B only. NOTE "
+         "2026-11-29: feed 429s intermittently (runner: 429 at 14:46 "
+         "and 15:54 UTC, HTTP 200 with 100 items at 15:12 UTC) — "
+         "transient rate-limiting, not a dead feed; keep active."),
     dict(name="ScienceDaily", slug="sciencedaily",
          feed_url="https://www.sciencedaily.com/rss/top/science.xml",
          site_url="https://www.sciencedaily.com/", country="US", category="science",

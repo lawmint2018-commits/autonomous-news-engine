@@ -753,10 +753,10 @@ def test_T711_migration_0003_lease_columns_and_statuses(tmp_path):
     status is still rejected; pre-existing rows survive."""
     db_path = _migrated_db(tmp_path)
     info = migrate_mod.status(db_path)
-    # Source repair added 0005; the version is the latest migration,
-    # the 0003 columns are what this test proves (same update pattern
-    # as T2.4 in Phase 4).
-    assert info["current_version"] == "0005"
+    # Source repair added 0005-0006; the version is the latest
+    # migration, the 0003 columns are what this test proves (same
+    # update pattern as T2.4 in Phase 4).
+    assert info["current_version"] == "0006"
     assert info["pending"] == []
     engine = _engine(db_path)
     try:

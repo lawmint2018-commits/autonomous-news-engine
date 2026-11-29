@@ -843,7 +843,7 @@ def test_t8_28_config_defaults_and_migration_0004(tmp_path):
     assert load_settings(
         env={"ANE_MAX_PUBLISH_PER_RUN": "5"}).max_publish_per_run == 5
     db_path = _migrated_db(tmp_path)
-    assert migrate_mod.status(db_path)["current_version"] == "0005"  # source repair added 0005
+    assert migrate_mod.status(db_path)["current_version"] == "0006"  # source repair added 0005-0006
     assert migrate_mod.status(db_path)["pending"] == []
     import sqlite3
     conn = sqlite3.connect(str(db_path))

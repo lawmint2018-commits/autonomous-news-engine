@@ -1,0 +1,21 @@
+-- 0006_reenable_independent.sql — source repair correction, 2026-11-29.
+--
+-- Re-enables the-independent, which migration 0005 disabled on the
+-- research finding "no working public RSS feed". Runner evidence
+-- collected AFTER 0005 was pushed contradicts that finding:
+-- collect cycle 2026-11-29 15:12 UTC fetched
+-- https://www.independent.co.uk/rss successfully (HTTP 200, 100
+-- items), while the 14:46 and 15:54 cycles got HTTP 429. The feed
+-- exists and serves current items; the 429s are intermittent
+-- rate-limiting, i.e. transient by the repair brief's classification
+-- ("the block is transient — leave it"), not a dead feed.
+--
+-- Migrations are append-only: 0005 stays as pushed; this migration
+-- reverses only its the-independent row. The seed carries the same
+-- correction. If the feed 429s on every cycle for a full day, it
+-- should be disabled again — with runner evidence, not research
+-- alone.
+--
+-- Apply with: python -m backend.app.migrate migrate
+
+UPDATE sources SET is_active = 1 WHERE slug = 'the-independent';

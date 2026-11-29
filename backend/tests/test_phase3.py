@@ -710,13 +710,14 @@ def test_T316_seed_idempotent(tmp_path):
 # ---------------------------------------------------------------------------
 
 def test_T316b_seed_applies_disabled_flag_and_fixed_urls(tmp_path):
-    """T3.16b: the seed carries the 2026-11-29 source repair — the 9
+    """T3.16b: the seed carries the 2026-11-29 source repair — the 8
     no-feed sources seed as inactive, the 6 replaced feed URLs land,
     and a second seed keeps the disabled rows inactive (the flag must
-    not flip back on re-seed)."""
+    not flip back on re-seed). (The Independent was re-enabled by
+    migration 0006: runner cycle 15:12 UTC fetched it fine.)"""
     disabled = {"epa-news", "hud-news", "us-state-dept", "treasury-news",
                 "reuters-world", "ap-top-news", "cnn-top-stories",
-                "the-independent", "usa-today"}
+                "usa-today"}
     fixed_urls = {
         "fbi-news": "https://www.fbi.gov/news/press-releases/RSS",
         "ftc-news": "https://www.ftc.gov/feeds/press-release.xml",
