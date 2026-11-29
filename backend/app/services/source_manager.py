@@ -218,7 +218,15 @@ def list_sources(session: Session, *, active_only: bool = False) -> list[dict]:
 
 def due_sources(session: Session, now: datetime | None = None) -> list[Source]:
     """Active sources whose re-check interval has elapsed since their
-    last check. A source never checked is always due."""
+    last check. A source never checked is always due.
+
+    Ordered by staleness — never-checked first, then
+    ``last_checked_at`` ascending — so that when the caller truncates
+    the list to ``max_feeds_per_run`` the cut drops the *freshest*
+    sources, never the highest ids. (Before this fix the list was
+    id-ordered and the truncation starved sources 51-55 forever:
+    cycle 2026-11-29 14:46 UTC checked 50 of 55 and ids 51-55 were
+    never checked.)"""
     now = now or _utcnow_naive()
     due: list[Source] = []
     for source in session.query(Source).filter(
@@ -230,6 +238,8 @@ def due_sources(session: Session, now: datetime | None = None) -> list[Source]:
             minutes=source.collection_interval_minutes or 15)
         if now - source.last_checked_at >= interval:
             due.append(source)
+    due.sort(key=lambda s: (s.last_checked_at is not None,
+                            s.last_checked_at or datetime.min))
     return due
 
 

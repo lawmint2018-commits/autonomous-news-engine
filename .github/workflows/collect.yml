@@ -57,9 +57,9 @@ on:
         type: boolean
         default: false
       max_feeds:
-        description: "Max feeds to check this run (overrides the config default of 50)"
+        description: "Max feeds to check this run (overrides the config default of 60)"
         type: number
-        default: 50
+        default: 60
 
 # Serialize collection runs; never overlap, never cancel a running one.
 concurrency:
@@ -99,10 +99,10 @@ jobs:
         run: |
           ARGS="--db data/ane.db"
           if [ "${{ inputs.dry_run }}" = "true" ]; then ARGS="$ARGS --dry-run"; fi
-          # workflow_dispatch default is 50; on a schedule trigger the
-          # input is empty, so fall back to 50 there too.
+          # workflow_dispatch default is 60; on a schedule trigger the
+          # input is empty, so fall back to 60 there too.
           MAX_FEEDS="${{ inputs.max_feeds }}"
-          ARGS="$ARGS --max-feeds ${MAX_FEEDS:-50}"
+          ARGS="$ARGS --max-feeds ${MAX_FEEDS:-60}"
           python -m backend.app.run_cycle $ARGS
 
       - name: Commit the database, cycle JSON and images back

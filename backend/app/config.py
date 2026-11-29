@@ -126,9 +126,12 @@ class Settings:
     collection_interval_minutes: int = 15
     """GitHub Actions cron cadence (*/15). Also the default per-source
     re-check interval; a source may override it in the registry."""
-    max_feeds_per_run: int = 50
+    max_feeds_per_run: int = 60
     """Upper bound on feeds fetched in one collection run. Keeps a run
-    inside the ~4-minute Actions budget (Phase 1 minutes math)."""
+    inside the ~4-minute Actions budget (Phase 1 minutes math); 60
+    leaves headroom over the 55-source registry so no source is cut
+    by the per-run bound (cycle 2026-11-29 14:46 UTC took 137s for
+    50 feeds)."""
     max_new_articles_per_run: int = 8
     """Upper bound on new articles discovered per run (same budget)."""
     max_extractions_per_run: int = 8
@@ -287,7 +290,7 @@ def load_settings(env: Mapping[str, str] | None = None) -> Settings:
         images_dir=_get_path(env, "IMAGES_DIR", PROJECT_ROOT / "storage" / "images"),
         dist_dir=_get_path(env, "DIST_DIR", PROJECT_ROOT / "dist"),
         collection_interval_minutes=_get_int(env, "COLLECTION_INTERVAL_MINUTES", 15),
-        max_feeds_per_run=_get_int(env, "MAX_FEEDS_PER_RUN", 50),
+        max_feeds_per_run=_get_int(env, "MAX_FEEDS_PER_RUN", 60),
         max_new_articles_per_run=_get_int(env, "MAX_NEW_ARTICLES_PER_RUN", 8),
         max_extractions_per_run=_get_int(env, "MAX_EXTRACTIONS_PER_RUN", 8),
         max_jina_calls_per_run=_get_int(env, "MAX_JINA_CALLS_PER_RUN", 3),

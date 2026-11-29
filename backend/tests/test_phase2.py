@@ -74,7 +74,7 @@ def test_T21_config_defaults_and_env_overrides():
     values are rejected."""
     defaults = load_settings(env={})
     assert defaults.collection_interval_minutes == 15
-    assert defaults.max_feeds_per_run == 50
+    assert defaults.max_feeds_per_run == 60
     assert defaults.max_extractions_per_run == 8
     assert defaults.max_jina_calls_per_run == 3
     assert defaults.hd_min_width == 1130
@@ -164,18 +164,60 @@ def test_T24_migration_runner_is_idempotent(tmp_path):
     and no duplicate ledger rows; status() reports no pending work."""
     db_path = tmp_path / "idem.db"
     first = migrate_mod.migrate(db_path)
-    assert first == ["0001", "0002", "0003", "0004"]  # Phase 8 added 0004; update if a new migration lands
+    assert first == ["0001", "0002", "0003", "0004", "0005"]  # source repair added 0005; update if a new migration lands
     second = migrate_mod.migrate(db_path)
     assert second == []
     info = migrate_mod.status(db_path)
-    assert info["current_version"] == "0004"
+    assert info["current_version"] == "0005"
     assert info["pending"] == []
     conn = sqlite3.connect(str(db_path))
     try:
         rows = conn.execute("SELECT COUNT(*) FROM schema_migrations").fetchone()[0]
     finally:
         conn.close()
-    assert rows == 4
+    assert rows == 5
+
+
+def test_T24b_migration_0005_fixes_source_urls(tmp_path):
+    """T2.4b: migration 0005 repairs the runner's registry — the six
+    replaced feed URLs and the nine disabled sources — applied to
+    pre-existing rows. (The seed alone cannot fix the live DB: the
+    collect cycle runs migrations, never the seed.)"""
+    db_path = tmp_path / "m0005.db"
+    migrate_mod.migrate(db_path, target="0004")
+    engine = get_engine(db_path=db_path)
+    try:
+        with get_session(engine) as session:
+            session.add(Source(name="FBI News", slug="fbi-news",
+                               feed_url="https://www.fbi.gov/feeds/fbi-news",
+                               site_url="https://www.fbi.gov/news"))
+            session.add(Source(name="EPA News Releases", slug="epa-news",
+                               feed_url="https://www.epa.gov/newsreleases/rss.xml",
+                               site_url="https://www.epa.gov/newsreleases"))
+            session.add(Source(name="BBC News", slug="bbc-news",
+                               feed_url="https://feeds.bbci.co.uk/news/rss.xml",
+                               site_url="https://www.bbc.com/news"))
+            session.commit()
+        applied = migrate_mod.migrate(db_path)
+        assert applied == ["0005"]
+        with get_session(engine) as session:
+            fbi = session.query(Source).filter(
+                Source.slug == "fbi-news").one()
+            assert fbi.feed_url == \
+                "https://www.fbi.gov/news/press-releases/RSS"
+            assert fbi.is_active is True
+            epa = session.query(Source).filter(
+                Source.slug == "epa-news").one()
+            assert epa.is_active is False
+            bbc = session.query(Source).filter(
+                Source.slug == "bbc-news").one()
+            assert bbc.feed_url == \
+                "https://feeds.bbci.co.uk/news/rss.xml"
+            assert bbc.is_active is True
+        # Idempotent: a second migrate applies nothing.
+        assert migrate_mod.migrate(db_path) == []
+    finally:
+        engine.dispose()
 
 
 # ---------------------------------------------------------------------------

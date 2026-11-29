@@ -88,14 +88,18 @@ SOURCES: list[dict] = [
          feed_url="https://www.reuters.com/world/rss",
          site_url="https://www.reuters.com/world/", country="US", category="world",
          permission_full_text=False, permission_images=False,
-         permission_basis="terms",
-         permission_notes="Commercial publisher: Mode B only."),
+         permission_basis="terms", is_active=False,
+         permission_notes="Commercial publisher: Mode B only. DISABLED "
+         "2026-11-29: Reuters discontinued public RSS (June 2020); "
+         "runner got HTTP 401. No working public feed exists."),
     dict(name="AP Top News", slug="ap-top-news",
          feed_url="https://apnews.com/hub/ap-top-news?output=1",
          site_url="https://apnews.com/", country="US", category="world",
          permission_full_text=False, permission_images=False,
-         permission_basis="terms",
-         permission_notes="Commercial publisher: Mode B only."),
+         permission_basis="terms", is_active=False,
+         permission_notes="Commercial publisher: Mode B only. DISABLED "
+         "2026-11-29: AP's own RSS now 403s behind a bot check; no "
+         "working public feed found."),
     dict(name="NPR News", slug="npr-news",
          feed_url="https://feeds.npr.org/1001/rss.xml",
          site_url="https://www.npr.org/", country="US", category="world",
@@ -137,8 +141,10 @@ SOURCES: list[dict] = [
          feed_url="https://rss.cnn.com/rss/edition.rss",
          site_url="https://www.cnn.com/", country="US", category="world",
          permission_full_text=False, permission_images=False,
-         permission_basis="terms",
-         permission_notes="Commercial publisher: Mode B only."),
+         permission_basis="terms", is_active=False,
+         permission_notes="Commercial publisher: Mode B only. DISABLED "
+         "2026-11-29: feed frozen — newest item Aug 2024; runner got "
+         "SSL EOF. No working current feed found."),
     dict(name="The Guardian World", slug="guardian-world",
          feed_url="https://www.theguardian.com/world/rss",
          site_url="https://www.theguardian.com/world", country="GB",
@@ -208,8 +214,10 @@ SOURCES: list[dict] = [
          feed_url="https://rssfeeds.usatoday.com/usatoday-NewsTopStories",
          site_url="https://www.usatoday.com/news/", country="US", category="world",
          permission_full_text=False, permission_images=False,
-         permission_basis="terms",
-         permission_notes="Commercial publisher: Mode B only."),
+         permission_basis="terms", is_active=False,
+         permission_notes="Commercial publisher: Mode B only. DISABLED "
+         "2026-11-29: rssfeeds.usatoday.com now redirects to the "
+         "homepage; runner got HTTP 200 with 0 items / malformed feed."),
     dict(name="ABC Australia", slug="abc-australia",
          feed_url="https://www.abc.net.au/news/feed/51120/rss.xml",
          site_url="https://www.abc.net.au/news/", country="AU", category="world",
@@ -227,8 +235,10 @@ SOURCES: list[dict] = [
          site_url="https://www.independent.co.uk/news", country="GB",
          category="world",
          permission_full_text=False, permission_images=False,
-         permission_basis="terms",
-         permission_notes="Commercial publisher: Mode B only."),
+         permission_basis="terms", is_active=False,
+         permission_notes="Commercial publisher: Mode B only. DISABLED "
+         "2026-11-29: no working public RSS feed; runner got HTTP 429 "
+         "on a non-feed endpoint."),
     dict(name="ScienceDaily", slug="sciencedaily",
          feed_url="https://www.sciencedaily.com/rss/top/science.xml",
          site_url="https://www.sciencedaily.com/", country="US", category="science",
@@ -284,8 +294,10 @@ SOURCES: list[dict] = [
          feed_url="https://www.state.gov/feed/",
          site_url="https://www.state.gov/", country="US", category="politics",
          permission_full_text=True, permission_images=True,
-         permission_basis="public_domain",
-         permission_notes="US federal government work: public domain."),
+         permission_basis="public_domain", is_active=False,
+         permission_notes="US federal government work: public domain. "
+         "DISABLED 2026-11-29: feed returns 'Technical Difficulties… "
+         "forbidden'; current site exposes no RSS feed."),
     dict(name="CDC Newsroom", slug="cdc-newsroom",
          feed_url="https://tools.cdc.gov/api/v2/resources/media/316422.rss",
          site_url="https://www.cdc.gov/media/", country="US", category="health",
@@ -293,7 +305,7 @@ SOURCES: list[dict] = [
          permission_basis="public_domain",
          permission_notes="US federal government work: public domain."),
     dict(name="NIH News Releases", slug="nih-news",
-         feed_url="https://www.nih.gov/news-events/news-releases/feed",
+         feed_url="https://www.nih.gov/news-releases/feed.xml",
          site_url="https://www.nih.gov/news-events/news-releases", country="US",
          category="health",
          permission_full_text=True, permission_images=True,
@@ -306,7 +318,7 @@ SOURCES: list[dict] = [
          permission_basis="public_domain",
          permission_notes="US federal government work: public domain."),
     dict(name="USGS News", slug="usgs-news",
-         feed_url="https://www.usgs.gov/news/rss.xml",
+         feed_url="https://www.usgs.gov/news/all/feed",
          site_url="https://www.usgs.gov/news", country="US", category="science",
          permission_full_text=True, permission_images=True,
          permission_basis="public_domain",
@@ -319,7 +331,7 @@ SOURCES: list[dict] = [
          permission_basis="public_domain",
          permission_notes="US federal government work: public domain."),
     dict(name="US Department of Labor", slug="dol-news",
-         feed_url="https://www.dol.gov/newsroom/releases/rss",
+         feed_url="https://www.dol.gov/rss/releases.xml",
          site_url="https://www.dol.gov/newsroom/releases", country="US",
          category="business",
          permission_full_text=True, permission_images=True,
@@ -330,8 +342,9 @@ SOURCES: list[dict] = [
          site_url="https://home.treasury.gov/news/press-releases", country="US",
          category="business",
          permission_full_text=True, permission_images=True,
-         permission_basis="public_domain",
-         permission_notes="US federal government work: public domain."),
+         permission_basis="public_domain", is_active=False,
+         permission_notes="US federal government work: public domain. "
+         "DISABLED 2026-11-29: feed URL 404s; no current RSS URL found."),
     dict(name="HHS News", slug="hhs-news",
          feed_url="https://www.hhs.gov/rss/news.xml",
          site_url="https://www.hhs.gov/news", country="US", category="health",
@@ -339,7 +352,7 @@ SOURCES: list[dict] = [
          permission_basis="public_domain",
          permission_notes="US federal government work: public domain."),
     dict(name="USDA News", slug="usda-news",
-         feed_url="https://www.usda.gov/rss/news.xml",
+         feed_url="https://www.usda.gov/rss/latest-releases.xml",
          site_url="https://www.usda.gov/about-usda/news/press-releases",
          country="US", category="world",
          permission_full_text=True, permission_images=True,
@@ -356,15 +369,19 @@ SOURCES: list[dict] = [
          feed_url="https://www.hud.gov/rss/press_releases",
          site_url="https://www.hud.gov/news", country="US", category="politics",
          permission_full_text=True, permission_images=True,
-         permission_basis="public_domain",
-         permission_notes="US federal government work: public domain."),
+         permission_basis="public_domain", is_active=False,
+         permission_notes="US federal government work: public domain. "
+         "DISABLED 2026-11-29: feed URL 404s; redesigned site exposes "
+         "no RSS feed (email subscriptions only)."),
     dict(name="EPA News Releases", slug="epa-news",
          feed_url="https://www.epa.gov/newsreleases/rss.xml",
          site_url="https://www.epa.gov/newsreleases", country="US",
          category="science",
          permission_full_text=True, permission_images=True,
-         permission_basis="public_domain",
-         permission_notes="US federal government work: public domain."),
+         permission_basis="public_domain", is_active=False,
+         permission_notes="US federal government work: public domain. "
+         "DISABLED 2026-11-29: feed URL 404s; current site offers "
+         "email (GovDelivery) subscriptions only, no RSS."),
     dict(name="US Department of Energy", slug="doe-news",
          feed_url="https://www.energy.gov/rss/news",
          site_url="https://www.energy.gov/news", country="US", category="science",
@@ -372,14 +389,14 @@ SOURCES: list[dict] = [
          permission_basis="public_domain",
          permission_notes="US federal government work: public domain."),
     dict(name="FTC News", slug="ftc-news",
-         feed_url="https://www.ftc.gov/news-events/news/rss",
+         feed_url="https://www.ftc.gov/feeds/press-release.xml",
          site_url="https://www.ftc.gov/news-events/news", country="US",
          category="business",
          permission_full_text=True, permission_images=True,
          permission_basis="public_domain",
          permission_notes="US federal government work: public domain."),
     dict(name="FBI News", slug="fbi-news",
-         feed_url="https://www.fbi.gov/feeds/fbi-news",
+         feed_url="https://www.fbi.gov/news/press-releases/RSS",
          site_url="https://www.fbi.gov/news", country="US", category="world",
          permission_full_text=True, permission_images=True,
          permission_basis="public_domain",
@@ -430,12 +447,24 @@ def _upsert_source(session, spec: dict, fields: dict,
                    existing: Source | None, *, dns_check: bool = True) -> str:
     """Insert or update one registry row. Returns ``"inserted"`` or
     ``"updated"``. ``dns_check`` is passed through to the URL
-    validation (see :func:`seed` for why it is ever False)."""
+    validation (see :func:`seed` for why it is ever False).
+
+    ``is_active`` is False only for sources whose publisher no longer
+    offers a working public feed (recorded in the permission notes
+    with the date and the evidence); the seed applies the flag so a
+    fresh database never re-activates a dead feed.
+    """
     if existing is None:
-        add_source(session, slug=spec["slug"],
-                   permission_basis=spec["permission_basis"],
-                   permission_notes=spec["permission_notes"],
-                   dns_check=dns_check, **fields)
+        insert_fields = {k: v for k, v in fields.items()
+                         if k != "is_active"}
+        source = add_source(session, slug=spec["slug"],
+                            permission_basis=spec["permission_basis"],
+                            permission_notes=spec["permission_notes"],
+                            dns_check=dns_check, **insert_fields)
+        # add_source has no is_active parameter; the flag is applied
+        # here so a disabled spec seeds as disabled.
+        source.is_active = fields.get("is_active", True)
+        session.flush()
         return "inserted"
     update_source(session, existing, dns_check=dns_check, **fields)
     # Keep the recorded permission decision in sync.
@@ -487,6 +516,7 @@ def seed(session, verify: bool = False,
                 "site_url": spec["site_url"], "country": spec["country"],
                 "language": spec.get("language", "en"),
                 "category": spec["category"], "feed_format": spec.get("feed_format", "rss"),
+                "is_active": spec.get("is_active", True),
                 "permission_full_text": spec["permission_full_text"],
                 "permission_images": spec["permission_images"],
                 "permission_link_out": True,

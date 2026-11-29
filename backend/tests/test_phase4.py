@@ -793,10 +793,10 @@ def test_T417_migration_0002_columns_and_legacy_nulls(tmp_path):
     present), stories.first_seen/last_seen; pre-Phase-4 rows with NULL
     public_id coexist (two NULLs do not violate the unique index)."""
     db_path = _migrated_db(tmp_path)
-    # Phase 8 added 0004; the version is the latest migration, the
-    # 0002 columns are what this test proves (same update pattern as
-    # T2.4 in Phase 4).
-    assert migrate_mod.status(db_path)["current_version"] == "0004"
+    # Source repair added 0005; the version is the latest migration,
+    # the 0002 columns are what this test proves (same update pattern
+    # as T2.4 in Phase 4).
+    assert migrate_mod.status(db_path)["current_version"] == "0005"
     engine = get_engine(db_path=db_path)
     try:
         with get_session(engine) as session:

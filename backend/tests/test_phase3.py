@@ -451,6 +451,44 @@ def test_T311_source_manager_crud(tmp_path):
 
 
 # ---------------------------------------------------------------------------
+# T3.11b — due_sources orders by staleness (starvation regression)
+# ---------------------------------------------------------------------------
+
+def test_T311b_due_sources_staleness_order(tmp_path):
+    """T3.11b: due_sources returns never-checked sources first, then
+    last_checked_at ascending — so a per-run truncation drops the
+    freshest sources, never the highest ids. Regression for cycle
+    2026-11-29 14:46 UTC, where id-ordering + the 50-feed cap meant
+    sources 51-55 were never checked."""
+    engine = get_engine(db_path=_migrated_db(tmp_path))
+    try:
+        with get_session(engine) as session:
+            now = datetime.now(timezone.utc).replace(tzinfo=None)
+            low_id = _make_source(session, slug="low-id",
+                                  feed_url="http://127.0.0.1:1/low.xml")
+            low_id.last_checked_at = now - timedelta(minutes=16)
+            never = _make_source(session, slug="never-checked",
+                                 feed_url="http://127.0.0.1:1/never.xml")
+            # last_checked_at stays None: never checked.
+            stale = _make_source(session, slug="stalest",
+                                 feed_url="http://127.0.0.1:1/stale.xml")
+            stale.last_checked_at = now - timedelta(hours=2)
+            fresh = _make_source(session, slug="fresh-not-due",
+                                 feed_url="http://127.0.0.1:1/fresh.xml")
+            fresh.last_checked_at = now - timedelta(minutes=5)
+            session.flush()
+            due = source_manager.due_sources(session, now=now)
+            # Never-checked first, then oldest first; the fresh
+            # (not-due) source is excluded entirely — and the
+            # high-id never-checked source sorts ahead of the
+            # low-id merely-due one.
+            assert [s.slug for s in due] == [
+                "never-checked", "stalest", "low-id"]
+    finally:
+        engine.dispose()
+
+
+# ---------------------------------------------------------------------------
 # T3.12 — test_feed returns items + diagnostics, inserts nothing
 # ---------------------------------------------------------------------------
 
@@ -668,6 +706,54 @@ def test_T316_seed_idempotent(tmp_path):
 
 
 # ---------------------------------------------------------------------------
+# T3.16b — seed applies the disabled flag + fixed feed URLs (source repair)
+# ---------------------------------------------------------------------------
+
+def test_T316b_seed_applies_disabled_flag_and_fixed_urls(tmp_path):
+    """T3.16b: the seed carries the 2026-11-29 source repair — the 9
+    no-feed sources seed as inactive, the 6 replaced feed URLs land,
+    and a second seed keeps the disabled rows inactive (the flag must
+    not flip back on re-seed)."""
+    disabled = {"epa-news", "hud-news", "us-state-dept", "treasury-news",
+                "reuters-world", "ap-top-news", "cnn-top-stories",
+                "the-independent", "usa-today"}
+    fixed_urls = {
+        "fbi-news": "https://www.fbi.gov/news/press-releases/RSS",
+        "ftc-news": "https://www.ftc.gov/feeds/press-release.xml",
+        "nih-news": "https://www.nih.gov/news-releases/feed.xml",
+        "usgs-news": "https://www.usgs.gov/news/all/feed",
+        "dol-news": "https://www.dol.gov/rss/releases.xml",
+        "usda-news": "https://www.usda.gov/rss/latest-releases.xml",
+    }
+    engine = get_engine(db_path=_migrated_db(tmp_path))
+    try:
+        with get_session(engine) as session:
+            result = seed(session, verify=False)
+        assert result["inserted"] == len(SOURCES)
+        with get_session(engine) as session:
+            rows = {s.slug: s for s in session.query(Source).all()}
+            assert len(rows) == len(SOURCES)
+            for slug in disabled:
+                assert rows[slug].is_active is False, slug
+            for slug, url in fixed_urls.items():
+                assert rows[slug].feed_url == url, slug
+                assert rows[slug].is_active is True, slug
+            active = [s for s in rows.values() if s.is_active]
+            assert len(active) == len(SOURCES) - len(disabled)
+        # Second seed: flags and URLs survive the round trip.
+        with get_session(engine) as session:
+            seed(session, verify=False)
+        with get_session(engine) as session:
+            rows = {s.slug: s for s in session.query(Source).all()}
+            for slug in disabled:
+                assert rows[slug].is_active is False, slug
+            for slug, url in fixed_urls.items():
+                assert rows[slug].feed_url == url, slug
+    finally:
+        engine.dispose()
+
+
+# ---------------------------------------------------------------------------
 # T3.17 — live seed verification record (informational, not a gate)
 # ---------------------------------------------------------------------------
 
@@ -681,9 +767,12 @@ def test_T317_live_seed_verification_record():
     python -m backend.app.seed_sources --db data/ane.db"""
     from backend.app.seed_sources import verification_report_path
     report_path = verification_report_path()
-    assert report_path.exists(), (
-        "data/seed_verification.json missing — run the seed script "
-        "with verification first")
+    if not report_path.exists():
+        # Informational record, not a gate (see docstring): the file
+        # is produced by a local seed run and is not committed, so a
+        # clean checkout (including CI) has nothing to check against.
+        pytest.skip("data/seed_verification.json missing — run the seed "
+                    "script with verification first")
     records = json.loads(report_path.read_text(encoding="utf-8"))
     recorded_slugs = {r["slug"] for r in records}
     expected_slugs = {s["slug"] for s in SOURCES}
