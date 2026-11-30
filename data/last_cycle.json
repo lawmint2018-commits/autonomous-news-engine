@@ -1,43 +1,43 @@
 {
-  "discovered": 13,
+  "discovered": 24,
   "dry_run": false,
-  "duration_s": 357.274,
+  "duration_s": 373.117,
   "errors": {},
-  "extracted": 8,
-  "finished_at": "2026-11-30T19:43:36+00:00",
+  "extracted": 0,
+  "finished_at": "2026-11-30T20:02:13+00:00",
   "health": {
-    "checked_at": "2026-11-30T19:43:36Z",
+    "checked_at": "2026-11-30T20:02:13Z",
     "checks": {
       "database": {
         "integrity": "ok",
         "ok": true,
-        "size_bytes": 14991360,
+        "size_bytes": 15380480,
         "tables": 19
       },
       "disk": {
-        "free_mb": 92023.42,
+        "free_mb": 88526.41,
         "ok": true
       },
       "images": {
         "count": 279,
-        "dir_size_mb": 26.346,
+        "dir_size_mb": 26.432,
         "ok": true
       },
       "publishing": {
         "last_deploy_at": "2026-11-30T18:51:15.578539+00:00",
         "ok": true,
-        "published_total": 703
+        "published_total": 715
       },
       "queue": {
-        "failed": 204,
+        "failed": 216,
         "ok": true,
         "pending": 0,
         "processing": 0,
         "stuck": 0
       },
       "scheduler": {
-        "age_min": 0.0,
-        "last_cycle_at": "2026-11-30T19:43:36Z",
+        "age_min": 0.01,
+        "last_cycle_at": "2026-11-30T20:02:13Z",
         "ok": true
       },
       "sources": {
@@ -53,18 +53,18 @@
   },
   "health_path": "data/health.json",
   "image_rescued": 0,
-  "jobs_failed": 0,
+  "jobs_failed": 12,
   "migrations_applied": [],
-  "newest_story_latency_s": -4583.8,
-  "published": 8,
+  "newest_story_latency_s": -3466.4,
+  "published": 12,
   "refused": 0,
   "retired": 0,
   "rewrite_backfill_queued": 0,
-  "rewritten": 5,
+  "rewritten": 3,
   "sources_checked": 33,
   "sources_failed": 1,
   "sources_ok": 32,
-  "started_at": "2026-11-30T19:37:38+00:00",
+  "started_at": "2026-11-30T19:56:00+00:00",
   "steps": {
     "image_rescue": {
       "attempted": 2,
@@ -77,15 +77,15 @@
       "status": "ok"
     },
     "jobs": {
-      "claimed": 8,
-      "completed": 8,
-      "failed": 0,
+      "claimed": 12,
+      "completed": 0,
+      "failed": 12,
       "recovered": 0,
       "status": "ok"
     },
     "monitor": {
-      "discovered": 13,
-      "jobs_enqueued": 8,
+      "discovered": 24,
+      "jobs_enqueued": 12,
       "sources_checked": 33,
       "sources_failed": 1,
       "sources_ok": 32,
@@ -93,7 +93,7 @@
     },
     "publish": {
       "failed": 0,
-      "published": 8,
+      "published": 12,
       "refused": 0,
       "skipped_no_image": 137,
       "status": "ok"
@@ -105,53 +105,48 @@
       "status": "ok"
     },
     "rewrite": {
-      "attempted": 18,
+      "attempted": 19,
       "backfill_queued": 0,
       "by_kind": {
         "ai": 2,
         "commons": 0,
-        "feed": 3
+        "feed": 1
       },
       "by_source": {
-        "Al Jazeera": 2,
-        "BBC News": 3,
-        "CNN Top Stories": 1,
-        "The Guardian Technology": 1,
+        "Al Jazeera": 1,
+        "BBC News": 1,
         "The Guardian US": 1,
         "The Guardian World": 1
       },
-      "done": 5,
+      "done": 3,
       "duration_s": 300.0,
       "errors": [
-        "1127: github-models: unexpected response shape: OK\r\n | github-models: unexpected response shape: OK\r\n | pollinations-text validation: source mention: 'bbc' | pollinations-text validation: source mention: 'bbc'",
-        "1122: source text too short (164 words)",
-        "1155: source text too short (89 words)",
-        "1132: github-models: unexpected response shape: OK\r\n | github-models: unexpected response shape: OK\r\n | pollinations-text validation: source mention: 'guardian'; source mention: 'the guardian' | pollinations-text validation: source mention: 'guardian'; source mention: 'guardian view'; source mention: 'the guardian'"
+        "1155: source text too short (89 words)"
       ],
-      "failed": 4,
+      "failed": 1,
       "image_pending": 0,
-      "max_job_s": 292.18,
+      "max_job_s": 298.77,
       "status": "ok"
     },
     "sitegen": {
-      "articles": 703,
+      "articles": 715,
       "gate_excluded": [],
-      "pages": 716,
+      "pages": 728,
       "status": "ok"
     }
   },
   "storage": {
     "db_path": "data/ane.db",
-    "db_size_bytes": 14991360,
-    "db_size_mb": 14.297,
-    "disk_free_bytes": 96493580288,
-    "disk_free_mb": 92023.45,
+    "db_size_bytes": 15380480,
+    "db_size_mb": 14.668,
+    "disk_free_bytes": 92826689536,
+    "disk_free_mb": 88526.43,
     "disk_free_warn_mb": 500,
     "disk_total_bytes": 154993672192,
-    "images_count": 465,
+    "images_count": 467,
     "images_dir": "/home/runner/work/autonomous-news-engine/autonomous-news-engine/storage/images",
-    "images_size_bytes": 27626148,
-    "images_size_mb": 26.346,
+    "images_size_bytes": 27715879,
+    "images_size_mb": 26.432,
     "ok": true
   },
   "temp_cleaned": {
