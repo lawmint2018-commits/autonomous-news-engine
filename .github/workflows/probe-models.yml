@@ -1,11 +1,12 @@
 # Probe: GitHub Models via the built-in GITHUB_TOKEN (Mode R primary
 # text route). Runs on push of this file and on manual dispatch.
 #
-# Bisect 2: the tiny request passes via curl but fails via urllib,
-# so the difference is transport/headers, not the prompt shape.
-# Each variant is its own step (pass/fail readable from the job API
-# without log access). All variants send the tiny payload; only the
-# client and headers vary.
+# Bisect 3: the curl tiny control passed at 11:40 UTC and fails at
+# 11:48 UTC, with nothing changed in the request - the endpoint (or
+# the token's quota) changed. Each step below exits 0 only when the
+# tiny request returns one specific status class, so the per-step
+# pass/fail pattern (readable from the job API without log access)
+# identifies the actual status.
 name: Probe GitHub Models
 
 on:
@@ -23,171 +24,68 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - name: Control - curl tiny (known pass)
+      - name: status is 200
+        if: always()
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          CODE=$(curl -s -o /tmp/c-body.json -w "%{http_code}" \
+          CODE=$(curl -s -o /tmp/d-body.txt -w "%{http_code}" --max-time 60 \
             -X POST https://models.github.ai/inference/chat/completions \
             -H "Authorization: Bearer $GH_TOKEN" \
             -H "Content-Type: application/json" \
             -H "X-GitHub-Api-Version: 2022-11-28" \
             -d '{"model":"openai/gpt-4o-mini","messages":[{"role":"user","content":"Reply with the word OK."}],"max_tokens":20}')
+          echo "status=$CODE body_head=$(head -c 200 /tmp/d-body.txt)"
           test "$CODE" = "200"
-          python3 -c "import json; d=json.load(open('/tmp/c-body.json')); assert d.get('choices'), d"
-      - name: urllib tiny + X-GitHub-Api-Version header
+      - name: status is 429 (rate limited)
+        if: always()
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          python3 - <<'EOF'
-          import json, os, sys, urllib.request, urllib.error
-          def _check(payload, token, extra_headers=None):
-              headers = {"Content-Type": "application/json",
-                           "Authorization": f"Bearer {token}"}
-              if extra_headers:
-                  headers.update(extra_headers)
-              req = urllib.request.Request(
-                  "https://models.github.ai/inference/chat/completions",
-                  data=json.dumps(payload).encode("utf-8"),
-                  headers=headers, method="POST")
-              try:
-                  with urllib.request.urlopen(req, timeout=90.0) as resp:
-                      raw = resp.read().decode("utf-8", "replace")
-                      status = resp.status
-              except urllib.error.HTTPError as exc:
-                  raw = exc.read().decode("utf-8", "replace")
-                  status = exc.code
-              except Exception as exc:
-                  print("transport error:", repr(exc)); return False
-              print("status:", status, "| body bytes:", len(raw), "| head:", repr(raw[:200]))
-              if status != 200:
-                  return False
-              try:
-                  d = json.loads(raw)
-              except Exception as exc:
-                  print("unparsable:", repr(exc)); return False
-              choices = d.get("choices") or []
-              print("choices:", len(choices))
-              return len(choices) > 0
-          payload = {"model": "openai/gpt-4o-mini",
-                     "messages": [{"role": "user", "content": "Reply with the word OK."}],
-                     "max_tokens": 20}
-          sys.exit(0 if _check(payload, os.environ["GH_TOKEN"], {"X-GitHub-Api-Version": "2022-11-28"}) else 1)
-          EOF
-      - name: urllib tiny + curl-like User-Agent
+          CODE=$(curl -s -o /tmp/d-body.txt -w "%{http_code}" --max-time 60 \
+            -X POST https://models.github.ai/inference/chat/completions \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Content-Type: application/json" \
+            -H "X-GitHub-Api-Version: 2022-11-28" \
+            -d '{"model":"openai/gpt-4o-mini","messages":[{"role":"user","content":"Reply with the word OK."}],"max_tokens":20}')
+          echo "status=$CODE body_head=$(head -c 200 /tmp/d-body.txt)"
+          test "$CODE" = "429"
+      - name: status is 401 or 403 (auth/permission)
+        if: always()
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          python3 - <<'EOF'
-          import json, os, sys, urllib.request, urllib.error
-          def _check(payload, token, extra_headers=None):
-              headers = {"Content-Type": "application/json",
-                           "Authorization": f"Bearer {token}"}
-              if extra_headers:
-                  headers.update(extra_headers)
-              req = urllib.request.Request(
-                  "https://models.github.ai/inference/chat/completions",
-                  data=json.dumps(payload).encode("utf-8"),
-                  headers=headers, method="POST")
-              try:
-                  with urllib.request.urlopen(req, timeout=90.0) as resp:
-                      raw = resp.read().decode("utf-8", "replace")
-                      status = resp.status
-              except urllib.error.HTTPError as exc:
-                  raw = exc.read().decode("utf-8", "replace")
-                  status = exc.code
-              except Exception as exc:
-                  print("transport error:", repr(exc)); return False
-              print("status:", status, "| body bytes:", len(raw), "| head:", repr(raw[:200]))
-              if status != 200:
-                  return False
-              try:
-                  d = json.loads(raw)
-              except Exception as exc:
-                  print("unparsable:", repr(exc)); return False
-              choices = d.get("choices") or []
-              print("choices:", len(choices))
-              return len(choices) > 0
-          payload = {"model": "openai/gpt-4o-mini",
-                     "messages": [{"role": "user", "content": "Reply with the word OK."}],
-                     "max_tokens": 20}
-          sys.exit(0 if _check(payload, os.environ["GH_TOKEN"], {"User-Agent": "curl/8.5.0"}) else 1)
-          EOF
-      - name: urllib tiny + version header + curl UA
+          CODE=$(curl -s -o /tmp/d-body.txt -w "%{http_code}" --max-time 60 \
+            -X POST https://models.github.ai/inference/chat/completions \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Content-Type: application/json" \
+            -H "X-GitHub-Api-Version: 2022-11-28" \
+            -d '{"model":"openai/gpt-4o-mini","messages":[{"role":"user","content":"Reply with the word OK."}],"max_tokens":20}')
+          echo "status=$CODE body_head=$(head -c 200 /tmp/d-body.txt)"
+          test "$CODE" = "401" -o "$CODE" = "403"
+      - name: status is 400 (bad request)
+        if: always()
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          python3 - <<'EOF'
-          import json, os, sys, urllib.request, urllib.error
-          def _check(payload, token, extra_headers=None):
-              headers = {"Content-Type": "application/json",
-                           "Authorization": f"Bearer {token}"}
-              if extra_headers:
-                  headers.update(extra_headers)
-              req = urllib.request.Request(
-                  "https://models.github.ai/inference/chat/completions",
-                  data=json.dumps(payload).encode("utf-8"),
-                  headers=headers, method="POST")
-              try:
-                  with urllib.request.urlopen(req, timeout=90.0) as resp:
-                      raw = resp.read().decode("utf-8", "replace")
-                      status = resp.status
-              except urllib.error.HTTPError as exc:
-                  raw = exc.read().decode("utf-8", "replace")
-                  status = exc.code
-              except Exception as exc:
-                  print("transport error:", repr(exc)); return False
-              print("status:", status, "| body bytes:", len(raw), "| head:", repr(raw[:200]))
-              if status != 200:
-                  return False
-              try:
-                  d = json.loads(raw)
-              except Exception as exc:
-                  print("unparsable:", repr(exc)); return False
-              choices = d.get("choices") or []
-              print("choices:", len(choices))
-              return len(choices) > 0
-          payload = {"model": "openai/gpt-4o-mini",
-                     "messages": [{"role": "user", "content": "Reply with the word OK."}],
-                     "max_tokens": 20}
-          sys.exit(0 if _check(payload, os.environ["GH_TOKEN"], {"X-GitHub-Api-Version": "2022-11-28", "User-Agent": "curl/8.5.0"}) else 1)
-          EOF
-      - name: urllib tiny, worker headers exactly (no extras)
+          CODE=$(curl -s -o /tmp/d-body.txt -w "%{http_code}" --max-time 60 \
+            -X POST https://models.github.ai/inference/chat/completions \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Content-Type: application/json" \
+            -H "X-GitHub-Api-Version: 2022-11-28" \
+            -d '{"model":"openai/gpt-4o-mini","messages":[{"role":"user","content":"Reply with the word OK."}],"max_tokens":20}')
+          echo "status=$CODE body_head=$(head -c 200 /tmp/d-body.txt)"
+          test "$CODE" = "400"
+      - name: status is 5xx (server error)
+        if: always()
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          python3 - <<'EOF'
-          import json, os, sys, urllib.request, urllib.error
-          def _check(payload, token, extra_headers=None):
-              headers = {"Content-Type": "application/json",
-                           "Authorization": f"Bearer {token}"}
-              if extra_headers:
-                  headers.update(extra_headers)
-              req = urllib.request.Request(
-                  "https://models.github.ai/inference/chat/completions",
-                  data=json.dumps(payload).encode("utf-8"),
-                  headers=headers, method="POST")
-              try:
-                  with urllib.request.urlopen(req, timeout=90.0) as resp:
-                      raw = resp.read().decode("utf-8", "replace")
-                      status = resp.status
-              except urllib.error.HTTPError as exc:
-                  raw = exc.read().decode("utf-8", "replace")
-                  status = exc.code
-              except Exception as exc:
-                  print("transport error:", repr(exc)); return False
-              print("status:", status, "| body bytes:", len(raw), "| head:", repr(raw[:200]))
-              if status != 200:
-                  return False
-              try:
-                  d = json.loads(raw)
-              except Exception as exc:
-                  print("unparsable:", repr(exc)); return False
-              choices = d.get("choices") or []
-              print("choices:", len(choices))
-              return len(choices) > 0
-          payload = {"model": "openai/gpt-4o-mini",
-                     "messages": [{"role": "user", "content": "Reply with the word OK."}],
-                     "max_tokens": 20}
-          sys.exit(0 if _check(payload, os.environ["GH_TOKEN"]) else 1)
-          EOF
+          CODE=$(curl -s -o /tmp/d-body.txt -w "%{http_code}" --max-time 60 \
+            -X POST https://models.github.ai/inference/chat/completions \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Content-Type: application/json" \
+            -H "X-GitHub-Api-Version: 2022-11-28" \
+            -d '{"model":"openai/gpt-4o-mini","messages":[{"role":"user","content":"Reply with the word OK."}],"max_tokens":20}')
+          echo "status=$CODE body_head=$(head -c 200 /tmp/d-body.txt)"
+          test "$CODE" -ge "500"
