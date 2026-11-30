@@ -312,6 +312,41 @@ def test_pollinations_text_posts_prompt(monkeypatch):
     assert seen["payload"]["messages"][0]["content"].startswith("Rewrite https")
 
 
+class _FakeHTTPResponse:
+    def __init__(self, status, body):
+        self.status = status
+        self._body = body.encode("utf-8")
+
+    def read(self):
+        return self._body
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        return False
+
+
+def test_post_json_plain_text_200_returns_raw_string(monkeypatch):
+    """A 200 whose body is not JSON (Pollinations text answers plain
+    text on success) must come back as the raw string — not raise a
+    JSONDecodeError that the provider then reports as a 'network
+    error'. First live runs: every Pollinations fallback failed this
+    way."""
+    import urllib.request
+    from backend.app.services import rewrite_providers as rp
+
+    monkeypatch.setattr(
+        urllib.request, "urlopen",
+        lambda req, timeout=90.0: _FakeHTTPResponse(200, "rewritten body"))
+    assert rp._post_json("https://example.com/", {}, {}) == (
+        200, "rewritten body")
+    # And the Pollinations provider accepts that plain-text 200.
+    monkeypatch.setattr(rp, "_pace", lambda *a: None)
+    res = PollinationsTextProvider().rewrite("prompt")
+    assert res.ok and res.text == "rewritten body"
+
+
 # --- T20.6: image chain --------------------------------------------------
 
 

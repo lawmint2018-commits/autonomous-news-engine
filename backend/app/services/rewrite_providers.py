@@ -81,7 +81,16 @@ def _post_json(url: str, payload: dict, headers: dict,
     try:
         with urllib.request.urlopen(req, timeout=timeout_s) as resp:
             raw = resp.read().decode("utf-8", "replace")
-            return resp.status, json.loads(raw) if raw else {}
+            if not raw:
+                return resp.status, {}
+            try:
+                return resp.status, json.loads(raw)
+            except json.JSONDecodeError:
+                # A 200 with a non-JSON body (Pollinations text
+                # answers plain text on success): hand the raw body
+                # back instead of failing the call as a "network
+                # error" — the provider decides what it means.
+                return resp.status, raw
     except urllib.error.HTTPError as exc:
         raw = exc.read().decode("utf-8", "replace")
         try:
