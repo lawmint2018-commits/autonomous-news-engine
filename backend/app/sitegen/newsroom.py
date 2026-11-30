@@ -395,7 +395,17 @@ def build_newsroom(articles: list[dict], copied: dict,
                     thumb_width = width
             image_width = image.get("width")
             image_credits = image.get("credits")
-        dek = _plain(article.get("summary"))
+        # The dek is our own words for a rewrite: the first sentence
+        # of the rewrite body. The feed summary is the publisher's
+        # own excerpt - using it as a Mode R dek shipped a source
+        # mention ('tells CNN...') into the JSON and failed the
+        # deploy gate (article 574, 2026-11-30). Mode B keeps the
+        # summary as its dek: the excerpt IS its shipped text.
+        if mode == "R":
+            first = next((b for b in blocks if isinstance(b, str)), None)
+            dek = _first_sentence(first) or ""
+        else:
+            dek = _plain(article.get("summary"))
         if not dek:
             first = next((b for b in blocks if isinstance(b, str)), None)
             dek = _first_sentence(first) or ""

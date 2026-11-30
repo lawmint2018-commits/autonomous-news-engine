@@ -593,12 +593,26 @@ def test_newsroom_mode_r_no_source_mention():
 
 def test_newsroom_flags_source_mention():
     bad = _article_dict()
-    bad["summary"] = "As the BBC reported, Spain held an election."
-    bad["rewrite_text"] = GOOD_REWRITE
+    bad["rewrite_text"] = GOOD_REWRITE + "\n\nAs the BBC reported, the count continued."
     newsroom = build_newsroom([bad], copied={})
     offenders = verify_newsroom(newsroom, [bad], SETTINGS, {})
     assert offenders and any("source mention" in m
                              for o in offenders for m in o["missing"])
+
+
+def test_newsroom_mode_r_dek_comes_from_rewrite_not_summary():
+    """Regression (article 574, 2026-11-30): a Mode R story whose
+    feed summary mentions a source ('tells CNN...') failed the
+    deploy gate because the dek was taken from the summary. The
+    dek must come from the rewrite (our own words); the summary
+    is not shipped for Mode R, so a mention in it is harmless."""
+    story = _article_dict(
+        summary="A source briefed on the meeting tells CNN the talks stalled.")
+    newsroom = build_newsroom([story], copied={})
+    built = newsroom["stories"][0]
+    assert "CNN" not in built["dek"]
+    assert built["dek"] and "CNN" not in json.dumps(built)
+    assert verify_newsroom(newsroom, [story], SETTINGS, {}) == []
 
 
 def test_live_newsroom_keeps_mode_r():
