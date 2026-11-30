@@ -571,6 +571,11 @@ def test_t15_9_live_and_ticker_from_freshest(tmp_path):
     assert newsroom["live"][0]["text"] == newsroom["stories"][0]["title"]
     assert newsroom["live"][0]["at"] == newsroom["stories"][0]["published"]
     assert newsroom["ticker"][0]["story"] == newsroom["stories"][0]["id"]
+    # Every live update links to its article page (owner order
+    # 2026-11-30: Latest updates items must be clickable).
+    assert all(item["story"] == story["id"]
+               for item, story in zip(newsroom["live"],
+                                      newsroom["stories"]))
     # Absolute times only — nothing derived from a stale offset.
     dumped = json.dumps(newsroom)
     assert "minsAgo" not in dumped

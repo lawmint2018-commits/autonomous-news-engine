@@ -433,7 +433,7 @@ def build_newsroom(articles: list[dict], copied: dict,
             "live": False,
         })
     live = [{"text": story["title"], "at": story["published"],
-             "key": i == 0}
+             "story": story["id"], "key": i == 0}
             for i, story in enumerate(stories[:_LIVE_UPDATES_MAX])]
     ticker = [{"text": story["title"], "story": story["id"]}
               for story in stories[:_TICKER_MAX]]
@@ -657,7 +657,7 @@ def build_live_newsroom(newsroom: dict,
     authors = newsroom.get("authors") or {}
     used_keys = {story.get("author") for story in kept}
     live = [{"text": story["title"], "at": story["published"],
-             "key": i == 0}
+             "story": story["id"], "key": i == 0}
             for i, story in enumerate(kept[:_LIVE_UPDATES_MAX])]
     ticker = [{"text": story["title"], "story": story["id"]}
               for story in kept[:_TICKER_MAX]]

@@ -55,7 +55,7 @@ export default function LivePanel({ data, storyId, title, variant = 'rail' }) {
         {shown.map((e) => (
           <li key={e.text} className={`${e.key ? 'is-key' : ''} ${e.fresh ? 'is-fresh' : ''}`}>
             <time dateTime={e.at.toISOString()}>{clock(e.at)}</time>
-            <p>{e.text}</p>
+            <p>{e.story ? <a href={to.story(e.story)}>{e.text}</a> : e.text}</p>
           </li>
         ))}
       </ol>

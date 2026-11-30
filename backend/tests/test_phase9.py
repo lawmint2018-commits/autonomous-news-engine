@@ -286,14 +286,16 @@ def test_T93_cron_expressions_exact():
 
 def test_T94_collect_has_no_secrets():
     """T9.4: collect.yml references exactly one secret —
-    `${{ secrets.GITHUB_TOKEN }}` — in the guard, the deploy-dispatch
-    and the chain-dispatch steps (collection itself needs no
-    credential; the token also drives the self-chaining loop). No
-    other secret is referenced anywhere in the file."""
+    `${{ secrets.GITHUB_TOKEN }}` — in the guard, the cycle step
+    (Mode R rewrites: GitHub Models needs the token in the process
+    env), the deploy-dispatch and the chain-dispatch steps
+    (collection itself needs no credential; the token also drives
+    the self-chaining loop). No other secret is referenced
+    anywhere in the file."""
     _doc, path = _load_workflow("collect.yml")
     text = path.read_text(encoding="utf-8")
-    assert text.count("secrets.GITHUB_TOKEN") == 3, text.count("secrets.")
-    assert text.count("secrets.") == 3
+    assert text.count("secrets.GITHUB_TOKEN") == 4, text.count("secrets.")
+    assert text.count("secrets.") == 4
     assert "CLOUDFLARE_API_TOKEN" not in text
 
 

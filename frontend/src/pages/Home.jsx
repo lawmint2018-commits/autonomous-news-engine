@@ -85,7 +85,7 @@ function Cover({ lead, live }) {
             {live.slice(0, 3).map((u) => (
               <li key={u.text}>
                 <time dateTime={u.at.toISOString()}>{clock(u.at)}</time>
-                <p>{u.text}</p>
+                <p>{u.story ? <a href={to.story(u.story)}>{u.text}</a> : u.text}</p>
               </li>
             ))}
           </ol>

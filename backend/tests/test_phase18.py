@@ -527,6 +527,10 @@ def test_t18_8_build_live_newsroom_filtering(tmp_path):
     assert "Fresh agency story" not in kept_titles
     assert {item["text"] for item in live["live"]} == kept_titles
     assert {item["text"] for item in live["ticker"]} == kept_titles
+    # Live updates carry their article id so the frontend can link
+    # each item to its article page (owner order 2026-11-30).
+    assert {item["story"] for item in live["live"]} == {
+        s["id"] for s in live["stories"]}
     # The same filter, called directly: with no deploy at all, only
     # Mode B is live-safe.
     assert {s["title"] for s in
