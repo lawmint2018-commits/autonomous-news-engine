@@ -89,3 +89,69 @@ jobs:
             -d '{"model":"openai/gpt-4o-mini","messages":[{"role":"user","content":"Reply with the word OK."}],"max_tokens":20}')
           echo "status=$CODE body_head=$(head -c 200 /tmp/d-body.txt)"
           test "$CODE" -ge "500"
+
+      # Body-shape steps (Phase 22, 2026-12-01): the status steps
+      # above cannot tell "200 + valid JSON" from "200 + a plain
+      # 'OK' body" — and the rewrite worker keeps failing with
+      # "unexpected response shape: OK" even though curl returns
+      # 200. These steps exit 0 only for one body shape each, so
+      # the per-step pass/fail pattern (readable from the job API
+      # without log access) identifies the actual body.
+      - name: body is valid JSON with choices
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          curl -s --max-time 60 \
+            -X POST https://models.github.ai/inference/chat/completions \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Content-Type: application/json" \
+            -H "X-GitHub-Api-Version: 2022-11-28" \
+            -d '{"model":"openai/gpt-4o-mini","messages":[{"role":"user","content":"Reply with the word OK."}],"max_tokens":20}' \
+            -o /tmp/p-body.txt
+          python3 -c "
+          import json
+          data = json.loads(open('/tmp/p-body.txt').read())
+          content = data['choices'][0]['message']['content']
+          assert isinstance(content, str) and content.strip(), 'empty content'
+          print('valid JSON, content:', content[:100])
+          "
+      - name: body is plain OK text
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          curl -s --max-time 60 \
+            -X POST https://models.github.ai/inference/chat/completions \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Content-Type: application/json" \
+            -H "X-GitHub-Api-Version: 2022-11-28" \
+            -d '{"model":"openai/gpt-4o-mini","messages":[{"role":"user","content":"Reply with the word OK."}],"max_tokens":20}' \
+            -o /tmp/p-body2.txt
+          python3 -c "
+          body = open('/tmp/p-body2.txt').read().strip()
+          assert body == 'OK', 'body is not plain OK: %r' % body[:200]
+          print('body is plain OK text')
+          "
+      # Same check with the rewrite provider's exact request shape
+      # (system message + temperature + max_tokens 2500): rules out
+      # a body-shape cause for the worker's "OK" failures.
+      - name: body is valid JSON for provider-shaped request
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          curl -s --max-time 60 \
+            -X POST https://models.github.ai/inference/chat/completions \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Content-Type: application/json" \
+            -H "X-GitHub-Api-Version: 2022-11-28" \
+            -d '{"model":"openai/gpt-4o-mini","messages":[{"role":"system","content":"You are a staff journalist rewriting news in original words. Reply with the article body only."},{"role":"user","content":"Rewrite this in 250 words."}],"max_tokens":2500,"temperature":0.7}' \
+            -o /tmp/p-body3.txt
+          python3 -c "
+          import json
+          data = json.loads(open('/tmp/p-body3.txt').read())
+          content = data['choices'][0]['message']['content']
+          assert isinstance(content, str) and content.strip(), 'empty content'
+          print('valid JSON, content head:', content[:100])
+          "

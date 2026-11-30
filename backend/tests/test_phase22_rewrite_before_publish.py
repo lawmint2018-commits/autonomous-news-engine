@@ -26,6 +26,10 @@
 * T22.6 — extractor image fallback: _store_page_image stores the
   page's og:image on the metadata row when no feed image exists;
   an image_pending retry recovers it from a fresh fetch.
+* T22.7 — connection pool: 50 concurrent sessions can each check
+  out a connection and read (the default pool starved the 50
+  workers and lost 25 of 31 backfill jobs in the first new-code
+  cycle).
 """
 
 from __future__ import annotations
@@ -564,3 +568,34 @@ def test_image_pending_retry_recovers_page_image(tmp_path, monkeypatch):
             ArticleMetadata.article_id == row.id).one()
         assert meta.extra["image_url"] == "https://example.com/page-still.jpg"
     engine.dispose()
+
+
+# --- T22.7: connection pool serves 50 concurrent workers ----------------
+
+def test_engine_pool_serves_fifty_concurrent_sessions(tmp_path):
+    """Phase 22 pool fix: the rewrite step runs 50 worker threads,
+    each holding its own session for the whole job. The default
+    QueuePool (size 5 + overflow 10) starved it — the first
+    new-code cycle lost 25 of 31 backfill jobs to 'QueuePool
+    limit of size 5 overflow 10 reached'. 50 threads must each
+    be able to check out a connection and read."""
+    from concurrent.futures import ThreadPoolExecutor
+
+    db, engine = _scratch_db(tmp_path)
+    with get_session(engine) as session:
+        src = _add_source(session, "BBC News", "bbc")
+        _add_article(session, src.id, "pool-story")
+        session.commit()
+
+    def _read_once(_i):
+        with get_session(engine) as session:
+            row = session.query(Article).filter(
+                Article.slug == "pool-story").one()
+            return row.title
+
+    with ThreadPoolExecutor(max_workers=50) as pool:
+        titles = list(pool.map(_read_once, range(50)))
+    assert titles == [TITLE] * 50
+    engine.dispose()
+
+

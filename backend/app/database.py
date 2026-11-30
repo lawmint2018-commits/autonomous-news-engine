@@ -64,12 +64,29 @@ def get_engine(settings: Settings | None = None,
         path.parent.mkdir(parents=True, exist_ok=True)
     busy_timeout_ms = settings.sqlite_busy_timeout_ms
 
+    # Pool sizing (Phase 22, 2026-12-01): the rewrite step runs up
+    # to 50 worker threads (settings.rewrite_max_workers), each
+    # holding its own session — and therefore its own pooled
+    # connection — for the whole job, including the slow provider
+    # call. The SQLAlchemy default (QueuePool size 5 + overflow 10
+    # = 15 connections, 30 s timeout) starved the step: the first
+    # new-code cycle lost 25 of 31 backfill jobs to
+    # "QueuePool limit of size 5 overflow 10 reached, connection
+    # timed out". 50 + 10 covers the 50 workers plus the main
+    # thread and the other steps; WAL mode means readers never
+    # block each other, and each job's single write (UPDATE +
+    # commit) is milliseconds, so 50 concurrent writers just
+    # serialise briefly behind the busy timeout instead of
+    # timing out waiting for a connection.
     engine = create_engine(
         f"sqlite:///{path}",
         connect_args={
             "check_same_thread": False,
             "timeout": max(1.0, busy_timeout_ms / 1000.0),
         },
+        pool_size=50,
+        max_overflow=10,
+        pool_timeout=60,
         pool_pre_ping=False,
     )
 
