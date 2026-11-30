@@ -1,35 +1,35 @@
 {
-  "discovered": 8,
+  "discovered": 24,
   "dry_run": false,
-  "duration_s": 43.54,
+  "duration_s": 68.32,
   "errors": {},
-  "extracted": 8,
-  "finished_at": "2026-11-30T03:09:02+00:00",
+  "extracted": 9,
+  "finished_at": "2026-11-30T04:23:45+00:00",
   "health": {
-    "checked_at": "2026-11-30T03:09:02Z",
+    "checked_at": "2026-11-30T04:23:45Z",
     "checks": {
       "database": {
         "integrity": "ok",
         "ok": true,
-        "size_bytes": 4595712,
+        "size_bytes": 5087232,
         "tables": 19
       },
       "disk": {
-        "free_mb": 88586.59,
+        "free_mb": 88587.59,
         "ok": true
       },
       "images": {
-        "count": 121,
-        "dir_size_mb": 13.866,
+        "count": 130,
+        "dir_size_mb": 14.541,
         "ok": true
       },
       "publishing": {
         "last_deploy_at": "2026-11-30T02:51:40.578576+00:00",
         "ok": true,
-        "published_total": 42
+        "published_total": 11
       },
       "queue": {
-        "failed": 0,
+        "failed": 15,
         "ok": true,
         "pending": 0,
         "processing": 0,
@@ -37,69 +37,76 @@
       },
       "scheduler": {
         "age_min": 0.01,
-        "last_cycle_at": "2026-11-30T03:09:02Z",
+        "last_cycle_at": "2026-11-30T04:23:45Z",
         "ok": true
       },
       "sources": {
-        "active": 42,
-        "failed": 13,
-        "healthy": 42,
+        "active": 25,
+        "failed": 14,
+        "healthy": 49,
         "never_checked": 0,
-        "total": 55
+        "total": 63
       }
     },
     "errors": [],
     "status": "degraded"
   },
   "health_path": "data/health.json",
-  "jobs_failed": 0,
+  "jobs_failed": 15,
   "migrations_applied": [],
-  "published": 0,
-  "refused": 20,
-  "sources_checked": 42,
+  "published": 3,
+  "refused": 6,
+  "retired": 34,
+  "sources_checked": 25,
   "sources_failed": 1,
-  "sources_ok": 41,
-  "started_at": "2026-11-30T03:08:19+00:00",
+  "sources_ok": 24,
+  "started_at": "2026-11-30T04:22:37+00:00",
   "steps": {
     "jobs": {
-      "claimed": 8,
-      "completed": 8,
-      "failed": 0,
+      "claimed": 24,
+      "completed": 9,
+      "failed": 15,
       "recovered": 0,
       "status": "ok"
     },
     "monitor": {
-      "discovered": 8,
-      "jobs_enqueued": 8,
-      "sources_checked": 42,
+      "discovered": 24,
+      "jobs_enqueued": 24,
+      "sources_checked": 25,
       "sources_failed": 1,
-      "sources_ok": 41,
+      "sources_ok": 24,
       "status": "ok"
     },
     "publish": {
       "failed": 0,
-      "published": 0,
-      "refused": 20,
+      "published": 3,
+      "refused": 6,
+      "status": "ok"
+    },
+    "retire": {
+      "gated": false,
+      "reason": null,
+      "retired": 34,
       "status": "ok"
     },
     "sitegen": {
-      "articles": 42,
-      "pages": 43,
+      "articles": 11,
+      "pages": 20,
       "status": "ok"
     }
   },
   "storage": {
     "db_path": "data/ane.db",
-    "db_size_bytes": 4595712,
-    "db_size_mb": 4.383,
-    "disk_free_bytes": 92889796608,
-    "disk_free_mb": 88586.61,
+    "db_size_bytes": 5087232,
+    "db_size_mb": 4.852,
+    "disk_free_bytes": 92890849280,
+    "disk_free_mb": 88587.62,
     "disk_free_warn_mb": 500,
     "disk_total_bytes": 154993672192,
-    "images_count": 242,
+    "images_count": 254,
     "images_dir": "/home/runner/work/autonomous-news-engine/autonomous-news-engine/storage/images",
-    "images_size_bytes": 14539076,
-    "images_size_mb": 13.866,
+    "images_size_bytes": 15247817,
+    "images_size_mb": 14.541,
     "ok": true
   },
   "temp_cleaned": {
