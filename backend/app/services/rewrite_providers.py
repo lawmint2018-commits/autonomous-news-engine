@@ -28,7 +28,7 @@ import urllib.request
 from dataclasses import dataclass
 
 GITHUB_MODELS_URL = "https://models.github.ai/inference/chat/completions"
-POLLINATIONS_TEXT_URL = "https://text.pollinations.ai/{prompt}"
+POLLINATIONS_TEXT_URL = "https://text.pollinations.ai/"
 
 #: Minimum seconds between two calls to the same free provider.
 PACE_SECONDS = 45.0
@@ -90,20 +90,6 @@ def _post_json(url: str, payload: dict, headers: dict,
             return exc.code, raw
     except Exception as exc:  # noqa: BLE001 - network errors are data
         return 0, {"error": repr(exc)}
-
-
-def _get_text(url: str, headers: dict,
-              timeout_s: float = 90.0) -> tuple[int, str, dict]:
-    req = urllib.request.Request(url, headers=headers, method="GET")
-    try:
-        with urllib.request.urlopen(req, timeout=timeout_s) as resp:
-            return (resp.status,
-                    resp.read().decode("utf-8", "replace"),
-                    dict(resp.headers))
-    except urllib.error.HTTPError as exc:
-        return exc.code, exc.read().decode("utf-8", "replace"), dict(exc.headers)
-    except Exception as exc:  # noqa: BLE001 - network errors are data
-        return 0, repr(exc), {}
 
 
 class GitHubModelsProvider(TextProvider):
@@ -170,27 +156,37 @@ class PollinationsTextProvider(TextProvider):
         self._last_called: list[float] = [0.0]
 
     def rewrite(self, prompt: str) -> ProviderResult:
+        # POST, not GET: a rewrite prompt is ~6,000+ chars, and a
+        # GET puts the whole prompt in the URL path — overlong paths
+        # 404. The OpenAI-compatible POST body has no length issue.
         # Global pace: the 45 s limit is per IP, not per instance.
         with _POLLINATIONS_LOCK:
             _pace(_POLLINATIONS_LAST_CALLED)
-            url = POLLINATIONS_TEXT_URL.format(
-                prompt=urllib.parse.quote(prompt, safe="")) + f"?model={self.model}"
-            status, body, _headers = _get_text(
-                url, {"User-Agent": "USNews7-Rewriter/1.0 (usnews7.com)"})
+            status, payload = _post_json(
+                POLLINATIONS_TEXT_URL,
+                {"model": self.model,
+                 "messages": [{"role": "user", "content": prompt}]},
+                {"User-Agent": "USNews7-Rewriter/1.0 (usnews7.com)"})
         if status == 0:
             return ProviderResult(ok=False, model=self.name,
-                                  error=f"network error: {body[:200]}",
+                                  error=f"network error: {str(payload)[:200]}",
                                   retryable=True, retry_after_s=60.0)
         if status in (429, 402):
             return ProviderResult(
                 ok=False, model=self.name,
-                error=f"Pollinations text HTTP {status}: {body[:200]}",
+                error=f"Pollinations text HTTP {status}: {str(payload)[:200]}",
                 retryable=True, retry_after_s=60.0)
         if status != 200:
             return ProviderResult(
                 ok=False, model=self.name,
-                error=f"Pollinations text HTTP {status}: {body[:200]}")
-        text = body.strip()
+                error=f"Pollinations text HTTP {status}: {str(payload)[:200]}")
+        if isinstance(payload, dict):
+            try:
+                text = payload["choices"][0]["message"]["content"].strip()
+            except (KeyError, IndexError, TypeError):
+                text = ""
+        else:
+            text = str(payload).strip()
         if not text:
             return ProviderResult(ok=False, model=self.name,
                                   error="empty reply", retryable=True,

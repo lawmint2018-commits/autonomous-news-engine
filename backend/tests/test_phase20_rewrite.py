@@ -283,33 +283,33 @@ def test_github_models_429_retryable_and_no_token(monkeypatch):
 
 def test_pollinations_text_402_retryable(monkeypatch):
     monkeypatch.setattr(
-        "backend.app.services.rewrite_providers._get_text",
-        lambda *a, **k: (402, "free limit", {}))
+        "backend.app.services.rewrite_providers._post_json",
+        lambda *a, **k: (402, {"error": "free limit"}))
     monkeypatch.setattr(
         "backend.app.services.rewrite_providers._pace", lambda *a: None)
     res = PollinationsTextProvider().rewrite("prompt")
     assert not res.ok and res.retryable
 
 
-def test_pollinations_text_url_escapes_slashes(monkeypatch):
-    """A prompt containing URLs must not leak '/' into the request
-    path (that made the API answer 404 on real rewrites)."""
+def test_pollinations_text_posts_prompt(monkeypatch):
+    """The fallback POSTs the prompt as a JSON body (a GET would put
+    ~6,000 chars in the URL path and 404 on long rewrites)."""
     seen: dict = {}
 
-    def fake_get(url, headers, timeout_s=90.0):
+    def fake_post(url, payload, headers, timeout_s=90.0):
         seen["url"] = url
-        return 200, "rewritten body", {}
+        seen["payload"] = payload
+        return 200, {"choices": [{"message": {"content": "rewritten body"}}]}
 
     monkeypatch.setattr(
-        "backend.app.services.rewrite_providers._get_text", fake_get)
+        "backend.app.services.rewrite_providers._post_json", fake_post)
     monkeypatch.setattr(
         "backend.app.services.rewrite_providers._pace", lambda *a: None)
     res = PollinationsTextProvider().rewrite(
         "Rewrite https://example.com/news/story now.")
     assert res.ok and res.text == "rewritten body"
-    path = seen["url"].split("text.pollinations.ai/", 1)[1]
-    assert path.count("/") == 0  # no extra path segments
-    assert "%2F" in path  # the URL's slashes are percent-encoded
+    assert seen["url"] == "https://text.pollinations.ai/"
+    assert seen["payload"]["messages"][0]["content"].startswith("Rewrite https")
 
 
 # --- T20.6: image chain --------------------------------------------------
