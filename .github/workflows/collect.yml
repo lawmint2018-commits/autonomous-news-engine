@@ -36,6 +36,11 @@
 #    dispatches the next chain run, self-healing within 30 minutes.
 #    It is deliberately sparse — a */5 cron would queue a second
 #    lineage next to the chain (see the guard).
+# 4b. Push trigger (2026-11-30, owner order: no waiting): a push to
+#    main ALSO starts a cycle when no run is live — the instant start
+#    that needs no cron wait and no manual Run tap. Cycle commit-backs
+#    carry [skip ci], so they never retrigger; a push while the chain
+#    is live just queues a run that stands down at the guard.
 # 5. The single-run guard (after the sleep): a run lists the
 #    workflow's recent runs and exits WITHOUT work and WITHOUT
 #    dispatching when another collect run is already in progress or
@@ -114,6 +119,10 @@ on:
     # BACKUP ONLY (see header): the self-chaining loop is the
     # driver; the cron restarts it within 30 minutes if it dies.
     - cron: "0,30 * * * *"
+  push:
+    # Instant start (see header 4b): any push to main starts a cycle
+    # when no run is live; the guard + concurrency group stand down extras.
+    branches: [main]
   repository_dispatch:
     types: [ane-collect-chain]
   workflow_dispatch:
