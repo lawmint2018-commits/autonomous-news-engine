@@ -1,34 +1,34 @@
 {
-  "discovered": 23,
+  "discovered": 0,
   "dry_run": false,
-  "duration_s": 248.021,
+  "duration_s": 181.059,
   "errors": {
     "sitegen": "SiteGateError('NEWSROOM GATE FAILED: the generated newsroom.json does not cover every published article with a full body and a stored HD image:\\n - the-princess-of-wales-explores-life-in-the-face-of-serious-illness: body (184 words, need 200)\\n - jennings-says-trump-officials-should-resign-if-theyre-running-in-2028: body (191 words, need 200)\\n - brazil-legend-neymar-passes-500-career-goals: body (196 words, need 200)\\nRefusing to build: the frontend data file must never ship an excerpt-only, imageless or invented story.')"
   },
-  "extracted": 1,
-  "finished_at": "2026-11-30T15:59:12+00:00",
+  "extracted": 0,
+  "finished_at": "2026-11-30T16:10:43+00:00",
   "health": {
-    "checked_at": "2026-11-30T15:59:12Z",
+    "checked_at": "2026-11-30T16:10:43Z",
     "checks": {
       "database": {
         "integrity": "ok",
         "ok": true,
-        "size_bytes": 12922880,
+        "size_bytes": 13017088,
         "tables": 19
       },
       "disk": {
-        "free_mb": 88550.19,
+        "free_mb": 88550.68,
         "ok": true
       },
       "images": {
         "count": 246,
-        "dir_size_mb": 24.43,
+        "dir_size_mb": 24.563,
         "ok": true
       },
       "publishing": {
         "last_deploy_at": "2026-11-30T12:34:17.820113+00:00",
         "ok": true,
-        "published_total": 389
+        "published_total": 390
       },
       "queue": {
         "failed": 201,
@@ -39,7 +39,7 @@
       },
       "scheduler": {
         "age_min": 0.01,
-        "last_cycle_at": "2026-11-30T15:59:12Z",
+        "last_cycle_at": "2026-11-30T16:10:43Z",
         "ok": true
       },
       "sources": {
@@ -54,32 +54,32 @@
     "status": "degraded"
   },
   "health_path": "data/health.json",
-  "jobs_failed": 1,
+  "jobs_failed": 0,
   "migrations_applied": [],
-  "newest_story_latency_s": 12210.3,
+  "newest_story_latency_s": 12901.4,
   "published": 1,
   "refused": 47,
   "retired": 0,
   "rewrite_backfill_queued": 0,
   "rewritten": 1,
-  "sources_checked": 33,
-  "sources_failed": 1,
-  "sources_ok": 32,
-  "started_at": "2026-11-30T15:55:04+00:00",
+  "sources_checked": 0,
+  "sources_failed": 0,
+  "sources_ok": 0,
+  "started_at": "2026-11-30T16:07:42+00:00",
   "steps": {
     "jobs": {
-      "claimed": 2,
-      "completed": 1,
-      "failed": 1,
+      "claimed": 0,
+      "completed": 0,
+      "failed": 0,
       "recovered": 0,
       "status": "ok"
     },
     "monitor": {
-      "discovered": 23,
-      "jobs_enqueued": 2,
-      "sources_checked": 33,
-      "sources_failed": 1,
-      "sources_ok": 32,
+      "discovered": 0,
+      "jobs_enqueued": 0,
+      "sources_checked": 0,
+      "sources_failed": 0,
+      "sources_ok": 0,
       "status": "ok"
     },
     "publish": {
@@ -98,20 +98,20 @@
       "attempted": 12,
       "backfill_queued": 0,
       "by_kind": {
-        "ai": 0,
+        "ai": 1,
         "commons": 0,
-        "feed": 1
+        "feed": 0
       },
       "by_source": {
         "Al Jazeera": 1,
-        "The Guardian World": 1
+        "BBC News": 1
       },
       "done": 1,
       "duration_s": 180.0,
       "errors": [],
       "failed": 0,
       "image_pending": 1,
-      "max_job_s": 91.81,
+      "max_job_s": 136.93,
       "status": "ok"
     },
     "sitegen": {
@@ -121,16 +121,16 @@
   },
   "storage": {
     "db_path": "data/ane.db",
-    "db_size_bytes": 12922880,
-    "db_size_mb": 12.324,
-    "disk_free_bytes": 92851617792,
-    "disk_free_mb": 88550.2,
+    "db_size_bytes": 13017088,
+    "db_size_mb": 12.414,
+    "disk_free_bytes": 92852133888,
+    "disk_free_mb": 88550.7,
     "disk_free_warn_mb": 500,
     "disk_total_bytes": 154993672192,
-    "images_count": 431,
+    "images_count": 433,
     "images_dir": "/home/runner/work/autonomous-news-engine/autonomous-news-engine/storage/images",
-    "images_size_bytes": 25617202,
-    "images_size_mb": 24.43,
+    "images_size_bytes": 25755660,
+    "images_size_mb": 24.563,
     "ok": true
   },
   "temp_cleaned": {
