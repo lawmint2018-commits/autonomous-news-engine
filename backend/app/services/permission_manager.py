@@ -49,6 +49,7 @@ from backend.app.models import (
     SourcePermission,
 )
 from backend.app.services.fingerprints import text_fingerprint
+from backend.app.services.source_scrub import scrub_source_names
 
 #: Maximum characters of feed description stored as the Mode B excerpt
 #: / Mode C description. The feed description is permitted metadata;
@@ -350,6 +351,12 @@ def apply_mode(article: Article, source: Source, extracted: dict,
         article.metadata_.author = author
     if mode == "A":
         text = extracted.get("text") or ""
+        # Source-name scrub (owner order 2026-11-30): no publisher
+        # name may appear in the text of an article. The stored
+        # body is scrubbed here, so the rewrite worker's source
+        # text and the publish gate both see clean text. Titles
+        # are never touched.
+        text = scrub_source_names(text)[0]
         evidence = extracted.get("evidence")
         version = store_body(article, source, text,
                              extracted.get("extractor"),
@@ -361,8 +368,11 @@ def apply_mode(article: Article, source: Source, extracted: dict,
                 "version_number": version.version_number}
     if mode == "B":
         # The extracted body is NEVER stored for Mode B. The excerpt
-        # is the feed description (permitted metadata), capped.
+        # is the feed description (permitted metadata), capped and
+        # source-name scrubbed (owner order 2026-11-30).
         excerpt = _excerpt(article.summary)
+        if excerpt:
+            excerpt = scrub_source_names(excerpt)[0]
         article.body_text = None
         article.word_count = 0
         article.extractor = None
@@ -375,6 +385,8 @@ def apply_mode(article: Article, source: Source, extracted: dict,
     # stored as the hero image (owner order, 2026-11-29) via the
     # Mode C carve-out in _store_image; the body is never stored.
     description = _excerpt(article.summary)
+    if description:
+        description = scrub_source_names(description)[0]
     article.body_text = None
     article.word_count = 0
     article.extractor = None

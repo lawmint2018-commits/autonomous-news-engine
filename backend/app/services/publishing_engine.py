@@ -74,6 +74,8 @@ from backend.app.models import (
     SystemLog,
 )
 from backend.app.services.slugify import slugify, unique_slug
+from backend.app.services.source_scrub import (
+    find_source_mentions, scrub_source_names)
 from backend.worker.extractor import word_count
 
 #: Pre-publish statuses accepted by the publisher.
@@ -466,6 +468,37 @@ def _publish(article: Article, source: Source | None, session: Session,
     original_url = article.original_url or article.canonical_url
     if not (source.name or "").strip() or not original_url:
         return _refused("missing_attribution", article_id=article.id)
+
+    # --- 1.5. Source-name scrub (owner order 2026-11-30): no
+    # publisher name may appear in the text of a published
+    # article — body, dek or summary. The scrub is also applied
+    # at extract time (apply_mode); this is the belt-and-braces
+    # pass for rows extracted before the scrub existed, and it
+    # runs BEFORE the gate so the gate sees the final text.
+    # Titles are never touched.
+    for field in ("summary", "body_text", "rewrite_text"):
+        value = getattr(article, field, None)
+        if not value:
+            continue
+        cleaned, removed = scrub_source_names(value)
+        if removed:
+            setattr(article, field, cleaned)
+            session.add(SystemLog(
+                level="INFO", component="publisher",
+                message=f"source-name scrub removed {sorted(removed)} "
+                        f"from article {article.id} ({field})",
+                context={"article_id": article.id, "field": field,
+                         "removed": sorted(removed)}))
+            session.flush()
+    # A mention the scrub could not remove must not ship: the
+    # gate below would still publish it, so refuse it here.
+    leftover = (find_source_mentions(article.summary)
+                + find_source_mentions(article.body_text)
+                + find_source_mentions(article.rewrite_text))
+    if leftover:
+        return _refused("source_mention_in_text",
+                        article_id=article.id,
+                        mentions=sorted(set(leftover)))
 
     # --- 2. Dedup re-check against already-published articles.
     duplicate = _find_published_duplicate(article, session)

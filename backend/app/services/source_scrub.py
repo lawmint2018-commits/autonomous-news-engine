@@ -1,0 +1,597 @@
+"""Source-name scrub (owner order 2026-11-30).
+
+No publisher name may appear in the TEXT of an article on the
+site — not in the body, the dek or the summary. Titles stay
+exactly as they are (standing owner order: keep the same title).
+
+:func:`scrub_source_names` removes publisher-name mentions from
+a text while keeping it readable and grammatical:
+
+* a possessive prefix drops to the name — "CNN's Audie Cornish"
+  becomes "Audie Cornish";
+* a publisher in subject position becomes a generic role noun —
+  "CNN is tracking..." becomes "The broadcaster is tracking...",
+  "the Guardian sought..." becomes "the newspaper sought...";
+* an attribution clause drops entirely — "according to CNN"
+  disappears, "vetted by Guardian US" disappears;
+* a publisher in a list drops with its comma — "from BBC News,
+  Associated Press, DW News, Robert H Jackson Centre" becomes
+  "from Robert H Jackson Centre".
+
+Nothing is invented: no replacement fact is ever written in.
+A sentence junction (two mashed feed sentences, e.g. "...and
+experts Channel 4 should not air...") gets a full stop and a
+capitalised role noun, so the text stays grammatical.
+
+The detector is deliberately conservative: bare "Fox" is a
+surname (Martha Lane Fox), bare "Sky" is the sky, bare "AP" /
+"DW" are too short to trust, lowercase "guardian" is a common
+noun, and bare "The Conversation" is a common phrase. Only the
+full publisher forms are matched, and "Guardian" only with a
+capital G.
+
+Used in three places: the feed monitor (sitemap meta-description
+enrichment), the extract step (``apply_mode`` — Mode B excerpt
+and Mode A body, so the rewrite worker's source text is clean
+too), and publish (belt-and-braces for rows extracted before
+this code deployed). The rewrite validator's pattern list is
+the same set, so Mode R can never carry a source name either.
+"""
+
+from __future__ import annotations
+
+import re
+
+#: Lowercase substring patterns for the detector / rewrite
+#: validator. Deliberately no bare "guardian" (common noun),
+#: "fox", "sky", "ap", "dw", "the independent" or "the
+#: conversation" — those are ambiguous and would false-fire.
+SOURCE_MENTION_PATTERNS = (
+    "bbc",
+    "cnn",
+    "al jazeera",
+    "aljazeera",
+    "the guardian",
+    "guardian news",
+    "guardian us",
+    "guardian view",
+    "guardian australia",
+    "guardian uk",
+    "associated press",
+    "ap news",
+    "ap archive",
+    "reuters",
+    "fox news",
+    "al jazeera english",
+    "dw news",
+    "new york times",
+    "washington post",
+    "nbc",
+    "cbs",
+    "abc news",
+    "sky news",
+    "france 24",
+    "euronews",
+    "npr",
+    "bloomberg",
+    "politico",
+    "axios",
+    "huffpost",
+    "usa today",
+    "financial times",
+    "wall street journal",
+    "wsj",
+    "the hill",
+    "channel 4",
+    "cnbc",
+    "the conversation weekly",
+    "the conversation uk",
+    "originally published",
+    "read the full story",
+)
+
+#: Case-sensitive check for a capital-G "Guardian" (the newspaper).
+#: Lowercase "guardian" is a common noun and must NOT match —
+#: "their parent or guardian would refuse" is clean.
+_GUARDIAN_RE = re.compile(r"\bGuardian\b")
+
+#: Word-boundary regexes for the detector: a plain substring
+#: check false-fires ("npr" inside "nonprofit" / "unprecedented",
+#: "the hill" inside "the hills"), so every pattern is matched
+#: on word boundaries.
+_DETECTION_RES = [
+    (key, re.compile(
+        r"\b" + r"\s+".join(re.escape(w) for w in key.split()) + r"\b"))
+    for key in SOURCE_MENTION_PATTERNS
+]
+
+#: Publisher key -> generic role noun used when the publisher is
+#: the subject of a sentence.
+_ROLE = {
+    "bbc": "broadcaster",
+    "cnn": "broadcaster",
+    "al jazeera": "broadcaster",
+    "guardian": "newspaper",
+    "fox news": "broadcaster",
+    "channel 4": "broadcaster",
+    "cnbc": "broadcaster",
+    "associated press": "news agency",
+    "reuters": "news agency",
+    "afp": "news agency",
+    "nbc": "broadcaster",
+    "cbs": "broadcaster",
+    "abc news": "broadcaster",
+    "sky news": "broadcaster",
+    "dw news": "broadcaster",
+    "euronews": "broadcaster",
+    "france 24": "broadcaster",
+    "npr": "broadcaster",
+    "new york times": "newspaper",
+    "washington post": "newspaper",
+    "financial times": "newspaper",
+    "wall street journal": "newspaper",
+    "the independent": "newspaper",
+    "daily mail": "newspaper",
+    "usa today": "newspaper",
+    "the hill": "newspaper",
+    "bloomberg": "news agency",
+    "politico": "news outlet",
+    "axios": "news outlet",
+    "huffpost": "news outlet",
+    "the conversation": "news outlet",
+    "bbc sport": "sports desk",
+}
+
+#: Publisher key -> regex fragment matching its surface forms.
+#: Longest forms first so "BBC Sport" wins over "BBC" and
+#: "Al Jazeera English" over "Al Jazeera". "Guardian" is
+#: case-sensitive (capital G only); acronyms are case-insensitive.
+_SURFACE = {
+    "bbc sport": r"BBC\s+Sport",
+    "al jazeera": r"Al\s+Jazeera(?:\s+English)?",
+    "bbc": r"BBC(?:\s+News)?",
+    "cnn": r"CNN\s+Underscored|CNN(?:\s+News)?",
+    "guardian": r"(?:[Tt]he\s+)?Guardian(?:\s+US|\s+UK|\s+Australia)?",
+    "associated press": r"Associated\s+Press|AP\s+News|AP\s+Archive",
+    "fox news": r"Fox\s+News",
+    "channel 4": r"Channel\s+4(?:\s+news)?",
+    "cnbc": r"CNBC",
+    "reuters": r"Reuters",
+    "afp": r"AFP",
+    "nbc": r"NBC",
+    "cbs": r"CBS",
+    "abc news": r"ABC\s+News",
+    "sky news": r"Sky\s+News",
+    "dw news": r"DW\s+News",
+    "euronews": r"Euronews",
+    "france 24": r"France\s+24",
+    "npr": r"NPR",
+    "new york times": r"New\s+York\s+Times|NYT",
+    "washington post": r"Washington\s+Post",
+    "financial times": r"Financial\s+Times",
+    "wall street journal": r"Wall\s+Street\s+Journal|WSJ",
+    "the independent": r"The\s+Independent",
+    "daily mail": r"Daily\s+Mail",
+    "usa today": r"USA\s+Today",
+    "the hill": r"The\s+Hill",
+    "bloomberg": r"Bloomberg",
+    "politico": r"Politico",
+    "axios": r"Axios",
+    "huffpost": r"HuffPost",
+    "the conversation": r"The\s+Conversation\s+Weekly|The\s+Conversation\s+UK",
+}
+
+#: Verbs that put a publisher in subject position when they
+#: follow it directly ("CNN is tracking...", "the Guardian
+#: sought...", "Channel 4 should..."). Only 3rd-person / past /
+#: auxiliary forms: a bare base form ("show", "broadcast") can
+#: also be a noun ("the CNN show"), so those only count after
+#: "to" (see :data:`_INFINITIVE_VERBS`).
+_SUBJECT_VERBS = frozenset("""
+    is was has have had will would could can may might must shall
+    should did does do said says say told tells asked asks reported
+    reports revealed reveals sought seeks called calls urged urges
+    announced announces confirmed confirms warned warns found finds
+    noted notes wrote writes argued argues claimed claims suggested
+    suggests explained explains added adds believes believe thinks
+    think expects expect plans plan aims aim hopes hope wants want
+    needs need looks looked examines examines covers covers followed
+    follows tracked tracks investigating investigates launched launches
+    published publishes released releases issued issues decided decides
+    ruled rules ordered orders demanded demands refused refuses
+    declined declines promised promises insisted insists accused
+    accuses denied denies dismissed dismisses rejected rejects
+    attacked attacks criticised criticized praised praises thanked
+    thanks blamed blames sued sues settled settles negotiated
+    negotiates met meets spoke speaks talked talks appeared appears
+    joined joins left leaves quit quits resigned resigns retired
+    retires died dies won wins lost loses scored scores played plays
+    performed performs starred stars interviewed interviews questioned
+    questions challenged challenges pressed presses grilled grills
+    confronted confronts faced faces took takes gave gives made makes
+    got gets became becomes remained remains continued continues
+    began begins started starts ended ends finished finishes opened
+    opens closed closes moved moves returned returns arrived arrives
+    went goes came comes brought brings sent sends showed shows
+    offered offers provided provides helped helps supported supports
+    opposed opposes backed backs endorsed endorses condemned condemns
+    denounced denounces welcomed welcomes celebrated celebrates
+    marked marks observed observes highlighted highlights emphasised
+    emphasizes stressed stresses underlined underlines pointed points
+    maintained maintains contended contends asserted asserts declared
+    declares stated states replied replies responded responds
+    answered answers admitted admits conceded concedes acknowledged
+    acknowledges disclosed discloses vowed vows pledged pledges
+    threatened threatens clashed clashes fought fights battled
+    battles debated debates sparred spars feuded feuds hosts presents
+    anchors moderates broadcasts broadcast airs aired screens
+    screened transmits transmitted streams streamed withdraws withdrew
+    cancels cancelled postpones postponed delays delayed holds held
+    drops dropped cuts cut edits edited produces produced films filmed
+    records recorded shoots shot directs directed features featured
+    explores explored analyses analyzes analysed analyzed reviews
+    reviewed assesses assessed evaluates evaluated compares compared
+    contrasts contrasted ranks ranked rates rated lists listed names
+    named chooses chose picks picked selects selected
+""".split())
+
+#: Base-form verbs that put a publisher in subject position only
+#: after "to" ("Channel 4 to withdraw", "Channel 4 not to
+#: broadcast") — the "to" disambiguates them from nouns.
+_INFINITIVE_VERBS = frozenset("""
+    broadcast withdraw air publish show feature screen transmit
+    stream cancel postpone delay hold drop cut edit produce make
+    film record shoot direct present host anchor moderate interview
+    question examine investigate report cover follow track monitor
+    look explore analyse analyze review assess evaluate compare
+    contrast rank rate list name choose pick select begin start end
+    continue resume stop go come take give get become remain move
+    return arrive leave open close launch release issue decide rule
+    order demand refuse decline promise insist accuse deny dismiss
+    reject attack criticise praise thank blame sue settle negotiate
+    meet speak talk appear join quit resign retire die win lose
+    score play perform star say tell ask reveal seek call urge
+    announce confirm warn find note write argue claim suggest
+    explain add believe think expect plan aim hope want need
+    challenge press grill confront face offer provide help support
+    oppose back endorse condemn denounce welcome celebrate mark
+    observe highlight emphasise stress underline point maintain
+    contend assert declare state reply respond answer admit concede
+    acknowledge disclose vow pledge threaten clash fight battle
+    debate spar feud
+""".split())
+
+#: Words before a publisher that mean the publisher continues the
+#: same sentence (reporting verb, preposition, conjunction,
+#: participle) — so the role noun stays lowercase. Any other
+#: preceding word means two mashed sentences: insert a full stop.
+_CONTINUATION_WORDS = frozenset("""
+    says said tells told asks asked claims claim argues argued notes
+    noted writes wrote added adds according urging calling organising
+    organizing asking and but or as on to for by with in of that
+    which who after before while when if unless although though
+    despite during against between through under over per via from
+    into about than then so yet nor
+""".split())
+
+#: Words after "on <publisher>" that mean the publisher was a
+#: location/preposition phrase ("on Fox News from Shenzhen") —
+#: the phrase drops. A verb after it means the publisher is the
+#: subject, which the subject rule handles instead.
+_ON_FOLLOWERS = frozenset("""
+    from at in on to for by with during after before near across
+    via through under over between about as when where while and
+    but or just hours today yesterday tonight tomorrow now here
+    there
+""".split())
+
+#: Words after a publisher that are NOT the noun of an
+#: attributive phrase ("the Guardian investigation") — pronouns,
+#: conjunctions, adverbs — so the article does not survive the
+#: drop ("reads the Guardian and..." drops the whole match).
+_NON_NOUNS = frozenset("""
+    he she it they we you i this that these those who which
+    and but or so then now here there today yesterday tomorrow
+    also just not never very really already still yet even only
+""".split())
+
+#: Words that are never a publisher mention even though they
+#: share a surface (checked by the tests, not the scrub).
+_ABBREV_BEFORE_PERIOD = frozenset({
+    "mr", "mrs", "ms", "dr", "st", "vs", "etc", "e.g", "i.e",
+    "no", "u.s", "u.k", "u.s.a", "a.m", "p.m",
+})
+
+
+def find_source_mentions(text: str | None) -> list[str]:
+    """Publisher keys found in ``text`` (lowercase, sorted,
+    deduplicated). Returns ``[]`` for clean text. Case-sensitive
+    for "Guardian": lowercase "guardian" (common noun) is not a
+    mention, so "their parent or guardian would refuse" is clean
+    while "vetted by Guardian US" reports "guardian" and
+    "guardian us"."""
+    if not text:
+        return []
+    lowered = text.lower()
+    found = {key for key, rx in _DETECTION_RES if rx.search(lowered)}
+    if _GUARDIAN_RE.search(text):
+        found.add("guardian")
+    return sorted(found)
+
+
+def _capitalise_sentence_starts(text: str, original: str) -> str:
+    """Capitalise a word that a removal left at a sentence start.
+
+    Only when the word is NEW there: the first word is capitalised
+    only if it differs from the original's first word (a removal
+    exposed it), and a word after a full stop only if the exact
+    ". <word> <next>" sequence does not appear in the original
+    (so a text that already starts lowercase, or a legitimate
+    lowercase sentence start, is left alone — a body of repeated
+    "word" must come back byte-identical). Abbreviations (U.S.,
+    Mr., e.g.) never trigger it, and legitimately lowercase-opening
+    words (iPhone, iPad) are left alone."""
+    if not text:
+        return text
+    words = text.split(" ", 1)
+    first = words[0]
+    # A removal at the very start exposes the next word: it is
+    # capitalised. A text that merely starts lowercase (a body of
+    # repeated "word", "iPhone...") is left alone.
+    leading = original.lstrip()
+    starts_with_removal = bool(
+        re.match(r"(?:[Tt]he\s+)?" + _all_surfaces_re(), leading)
+        or re.match(r"[Aa]cquired for\s+", leading))
+    if starts_with_removal and re.fullmatch(r"[a-z]{2,}", first):
+        text = first[0].upper() + first[1:] + (
+            " " + words[1] if len(words) > 1 else "")
+
+    def _cap(match: re.Match) -> str:
+        before = match.group(1)
+        space = match.group(2)
+        word = match.group(3)
+        following = match.group(4) or ""
+        # The word before the period: an abbreviation or a single
+        # capital (U.S., Dr.) means this is not a sentence start.
+        tail = before.rstrip().split()[-1].lower().rstrip(".")
+        if tail in _ABBREV_BEFORE_PERIOD or len(tail) == 1:
+            return match.group(0)
+        if not re.fullmatch(r"[a-z]{2,}", word):
+            return match.group(0)
+        # Only a NEW sentence start: the original text must not
+        # already contain this ". <word> <next>" sequence.
+        if ("." + space + word + following) in original:
+            return match.group(0)
+        return before + space + word[0].upper() + word[1:] + following
+
+    return re.sub(r"(.{1,80}?\.)(\s+)([a-z]{2,})(\s+\S+)?", _cap,
+                  text)
+
+
+def _cleanup(text: str, original: str) -> str:
+    """Fix the punctuation left behind by a removal: orphaned
+    commas, doubled punctuation, trailing dashes, double spaces.
+    Runs until stable, then capitalises sentence starts that a
+    removal created (``original`` is the pre-scrub text)."""
+    for _ in range(5):
+        new = text
+        new = re.sub(r",\s*,", ",", new)
+        new = re.sub(r",\s*\.", ".", new)
+        new = re.sub(r"\s+and\s*\.", ".", new)
+        new = re.sub(r"\s+from\s*\.", ".", new)
+        # A comma left directly after a preposition is an orphan
+        # from a removed list item ("from , Robert..." -> "from
+        # Robert..."); a comma never legitimately follows one.
+        # The comma must be spaced off ("from ,"), so a real
+        # list comma ("work for, consult", "traveling to, from")
+        # is untouched.
+        new = re.sub(
+            r"\b(from|of|by|to|at|in|on|for|with|and)\s+,", r"\1",
+            new)
+        new = re.sub(r"\s+,", ",", new)
+        new = re.sub(r"\s+\.", ".", new)
+        new = re.sub(r"\s+([!?;:])", r"\1", new)
+        new = re.sub(r"[ \t]+", " ", new)
+        if new == text:
+            break
+        text = new
+    # A standalone dash at the end of a line is a leftover
+    # separator ("...deals and sales –\nCyber Monday..."); a
+    # hyphen attached to a word ("well-\nknown") is untouched.
+    text = re.sub(r"\s[–—][ \t]*\n", "\n", text)
+    text = re.sub(r"\s*[–—-]\s*$", "", text)
+    text = text.strip()
+    text = re.sub(r"^[,;]\s*", "", text)
+    return _capitalise_sentence_starts(text, original)
+
+
+def _surf(key: str) -> str:
+    """One publisher's surface regex, grouped — so a prefix or a
+    suffix concatenated around it applies to every alternative.
+    (An ungrouped ``A|B`` would let a suffix bind only to ``B``.)"""
+    return "(?:" + _SURFACE[key] + ")"
+
+
+def _all_surfaces_re() -> str:
+    """One alternation over every publisher surface, longest
+    first."""
+    order = sorted(_SURFACE, key=lambda k: -len(_SURFACE[k]))
+    return "(?:" + "|".join(_SURFACE[k] for k in order) + ")"
+
+
+def scrub_source_names(text: str | None) -> tuple[str, list[str]]:
+    """Remove publisher-name mentions from ``text``.
+
+    Returns ``(cleaned_text, removed_keys)`` — the cleaned text
+    and the publisher keys that were actually removed (the
+    mentions found in the original minus any that survive, so a
+    missed phrase is never reported as removed). ``None`` in
+    gives ``(None, [])``; clean text comes back unchanged."""
+    if not text:
+        return text, []
+    started_with_conj = bool(
+        re.match(r"^(and|or|but)\b", text, re.IGNORECASE))
+    out = text
+
+    # --- 1. Possessive: "CNN's Audie Cornish" -> "Audie Cornish".
+    # The full publisher surface must precede the apostrophe, so
+    # "Martha Lane Fox's" (bare Fox) is untouched.
+    for key in _SURFACE:
+        pat = re.compile(r"\b" + _surf(key) + r"['\u2019]s\s+")
+        out = pat.sub("", out)
+
+    # --- 2. Attribution clauses: drop the whole clause.
+    # "according to CNN, ..." -> "..."; "vetted by Guardian US"
+    # -> ""; "Acquired for the BBC, the princess's..." -> the
+    # princess's... (the dangling credit line goes whole). The
+    # optional possessive covers "by CNN Underscored's gift
+    # guide editor" -> "gift guide editor".
+    for lead, tail in (
+        (r"[Aa]ccording to\s+", r",?\s*"),
+        (r"[Aa]s reported by\s+", r",?\s*"),
+        (r"[Rr]eported by\s+", r""),
+        (r"[Vv]etted by\s+", r""),
+        (r"[Ss]urveyed by\s+", r""),
+        (r"[Pp]er\s+", r""),
+        (r"[Vv]ia\s+", r""),
+        (r"[Bb]y\s+", r""),
+        (r"[Aa]cquired for\s+", r",?\s*"),
+    ):
+        pat = re.compile(
+            r"\b" + lead + r"(?:[Tt]he\s+)?" + _all_surfaces_re()
+            + r"(?:['\u2019]s)?" + tail)
+        out = pat.sub("", out)
+
+    # --- 3. "tells / told <publisher>" -> "says" / "said".
+    for verb, repl in (("tells", "says"), ("told", "said")):
+        for cap, rep in ((verb, repl), (verb.capitalize(),
+                                        repl.capitalize())):
+            pat = re.compile(
+                r"\b" + cap + r"\s+(?:[Tt]he\s+)?"
+                + _all_surfaces_re() + r"\b")
+            out = pat.sub(rep, out)
+
+    # --- 4. "The Conversation Weekly podcast" -> "a podcast";
+    # "at The Conversation UK" -> ""; remaining
+    # "The Conversation Weekly" -> "the podcast".
+    out = out.replace("The Conversation Weekly podcast", "a podcast")
+    out = re.sub(r"\s+at\s+The\s+Conversation\s+UK\b", "", out)
+    out = re.sub(r"The\s+Conversation\s+Weekly\b", "the podcast", out)
+    out = re.sub(r"The\s+Conversation\s+UK\b", "", out)
+
+    # --- 5. "CNN Underscored" (+ possessive) -> "".
+    out = re.sub(r"\bCNN\s+Underscored(?:['\u2019]s)?\s+", "", out)
+
+    # --- 6. "BBC Sport" -> the sports desk.
+    out = re.sub(r"\bBBC\s+Sport\b", "the sports desk", out)
+
+    # --- 7. "on <publisher> " before a preposition/adverb, or
+    # before punctuation / end of text: drop the phrase.
+    # "in an exclusive live interview on Fox News from Shenzhen"
+    # -> "...interview from Shenzhen". The same for "to", "with"
+    # and "for" ("speaks to CNN about his visits" -> "speaks
+    # about his visits"). "from" is deliberately NOT in the list:
+    # it introduces publisher lists ("Newsclips ... from BBC News,
+    # Associated Press, ..."), which the list-aware drop in
+    # phase 9 handles.
+    follower_alt = "|".join(sorted(_ON_FOLLOWERS))
+    for pat in (
+        re.compile(r"\bon\s+(?:[Tt]he\s+)?" + _all_surfaces_re()
+                   + r"\s+(?=(?:" + follower_alt + r")\b)"),
+        re.compile(r"\bon\s+(?:[Tt]he\s+)?" + _all_surfaces_re()
+                   + r"(?=[.,;!?]|$)"),
+        re.compile(r"\b(?:to|with|for)\s+(?:[Tt]he\s+)?"
+                   + _all_surfaces_re()
+                   + r"\s+(?=(?:" + follower_alt + r")\b)"),
+        re.compile(r"\b(?:to|with|for)\s+(?:[Tt]he\s+)?"
+                   + _all_surfaces_re()
+                   + r"(?=[.,;!?]|$)"),
+    ):
+        out = pat.sub("", out)
+
+    # --- 8. Subject position: publisher + verb -> role noun.
+    # "CNN is tracking" -> "The broadcaster is tracking";
+    # "the Guardian sought" -> "the newspaper sought";
+    # "experts Channel 4 should" -> "experts. The broadcaster
+    # should" (two mashed sentences get a full stop);
+    # "urging Channel 4 to withdraw" -> "urging the broadcaster
+    # to withdraw" (the "to" + base verb is the infinitive form).
+    verb_alt = "|".join(sorted(_SUBJECT_VERBS))
+    inf_alt = "|".join(sorted(_INFINITIVE_VERBS))
+    adverb = r"(?:(?:not|never|also|just)\s+)?"
+    for key in sorted(_SURFACE, key=lambda k: -len(_SURFACE[k])):
+        if key == "bbc sport":
+            continue
+        role = _ROLE[key]
+        pat = re.compile(
+            r"\b(?:[Tt]he\s+)?" + _surf(key)
+            + r"(?=\s+" + adverb + r"(?:" + verb_alt + r")\b"
+            + r"|\s+" + adverb + r"to\s+(?:" + inf_alt + r")\b)")
+
+        def _role_repl(match: re.Match, _role=role) -> str:
+            before = out[:match.start()].rstrip()
+            if not before or before.endswith(
+                    (".", "!", "?", "\u201c", '"', "(", "[", "\u2014",
+                     "\u2013")):
+                return "The " + _role
+            if before.endswith((",", ";", ":")):
+                return "the " + _role
+            last = re.split(r"\s+", before)[-1].strip(",;:)").lower()
+            if last in _CONTINUATION_WORDS:
+                return "the " + _role
+            return ". The " + _role
+
+        out = pat.sub(_role_repl, out)
+
+    # --- 9. Generic drop (list-aware): whatever is left.
+    # "BBC Young Sports Personality" -> "Young Sports Personality";
+    # "Zelenskyy's Al Jazeera interview" -> "Zelenskyy's interview";
+    # a list item drops with its comma or its "and".
+    for key in sorted(_SURFACE, key=lambda k: -len(_SURFACE[k])):
+        if key == "bbc sport":
+            continue
+        surf = _surf(key)
+        # (a) item followed by a comma: "BBC News, Associated..."
+        out = re.sub(r"\b(?:[Tt]he\s+)?" + surf + r",\s+", "", out)
+        # (b) last item: "..., Channel 4 news and Al Jazeera
+        # English." -> "... and Al Jazeera English." drops whole.
+        out = re.sub(
+            r"(?:,\s+and\s+|\s+and\s+)(?:[Tt]he\s+)?" + surf
+            + r"(?=[.,;!?]|$)", "", out)
+        # (c) middle item after a comma: "..., AP Archive, ..."
+        out = re.sub(
+            r",\s+(?:[Tt]he\s+)?" + surf
+            + r"(?=,\s+|\s+and\s+|[.,;!?]|$)", "", out)
+        # (d) bare: "Guardian investigation" -> "investigation".
+        # When the match carried its article ("the Guardian
+        # investigation", "the BBC story") and a noun follows,
+        # the article stays: "the investigation", "the story".
+        # Otherwise the whole match drops.
+        def _bare_repl(match: re.Match) -> str:
+            matched = match.group(0)
+            if not matched[:4].lower().startswith("the "):
+                return ""
+            rest = out[match.end():].lstrip()
+            nxt = re.split(r"\s+", rest, 1)[0] if rest else ""
+            nxt = nxt.strip(",;:.!?\"'“”()[]")
+            if (nxt and re.fullmatch(r"[A-Za-z][a-z]+", nxt)
+                    and nxt.lower() not in _SUBJECT_VERBS
+                    and nxt.lower() not in _CONTINUATION_WORDS
+                    and nxt.lower() not in _NON_NOUNS):
+                return "the"
+            return ""
+
+        out = re.sub(r"\b(?:[Tt]he\s+)?" + surf + r"\b", _bare_repl,
+                     out)
+
+    out = _cleanup(out, text)
+    # A leading "and"/"or"/"but" is an orphan from a removed
+    # publisher, unless the original text started with one.
+    if not started_with_conj:
+        out = re.sub(r"^(and|or|but)\s+", "", out, flags=re.IGNORECASE)
+        out = (_capitalise_sentence_starts(out, text)
+               if out else out)
+    original = find_source_mentions(text)
+    remaining = find_source_mentions(out)
+    removed = sorted(set(original) - set(remaining))
+    return out, removed

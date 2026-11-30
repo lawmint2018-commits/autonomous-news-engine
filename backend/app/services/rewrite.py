@@ -25,6 +25,11 @@ from __future__ import annotations
 
 import re
 
+from backend.app.services.source_scrub import (
+    SOURCE_MENTION_PATTERNS,
+    find_source_mentions as _scrub_find_source_mentions,
+)
+
 #: The four continuously monitored sources. One dedicated worker
 #: queue per source; the names live here so the worker, the
 #: publisher and the tests agree on the set.
@@ -43,17 +48,14 @@ BIG4_SOURCE_NAMES = (
 #: case-insensitively against every rewrite and against the public
 #: newsroom JSON. A photo credit naming the photo's own author or
 #: licence is not a source mention and is exempt (it never contains
-#: these strings).
-SOURCE_MENTION_PATTERNS = (
-    "bbc",
-    "cnn",
-    "al jazeera",
-    "aljazeera",
-    "the guardian",
-    "guardian news",
-    "originally published",
-    "read the full story",
-)
+#: these strings). The list lives in ``source_scrub`` (the single
+#: source of truth, shared with the scrub and the detector); it is
+#: re-exported here so the newsroom gate and the tests keep
+#: importing it from this module. Deliberately no bare "guardian"
+#: (common noun), "fox", "sky", "ap", "dw", "the independent" or
+#: "the conversation" — those are ambiguous and would false-fire;
+#: a capital-G "Guardian" is caught by the case-sensitive check
+#: in :func:`validate_rewrite` instead.
 
 #: Formulaic AI phrasing the owner explicitly barred. A rewrite
 #: containing any of these fails validation.
@@ -238,9 +240,15 @@ def validate_rewrite(*, title: str, source_text: str,
     for phrase in BANNED_PHRASES:
         if phrase in lowered:
             problems.append(f"banned phrase: {phrase!r}")
-    for pattern in SOURCE_MENTION_PATTERNS:
-        if pattern in lowered:
-            problems.append(f"source mention: {pattern!r}")
+    # Word-boundary matched (via find_source_mentions): a plain
+    # substring check false-fires ("npr" inside "nonprofit" /
+    # "unprecedented", "the hill" inside "the hills"). The
+    # detector is also case-sensitive for a capital-G "Guardian"
+    # (the newspaper); lowercase "guardian" is a common noun
+    # ("their parent or guardian would refuse") and must NOT
+    # fail a rewrite.
+    for pattern in find_source_mentions(body):
+        problems.append(f"source mention: {pattern!r}")
     # No verbatim sentence from the source (>= 8 words).
     source_sents = {_norm(s) for s in _sentences(source_text)
                     if len(s.split()) >= 8}
@@ -274,6 +282,9 @@ def validate_rewrite(*, title: str, source_text: str,
 
 
 def find_source_mentions(text: str) -> list[str]:
-    """Source-mention patterns present in ``text`` (public-JSON gate)."""
-    lowered = _plain(text).lower()
-    return [p for p in SOURCE_MENTION_PATTERNS if p in lowered]
+    """Source-mention patterns present in ``text`` (public-JSON gate).
+    Word-boundary matched, so "nonprofit" / "unprecedented" are not
+    "npr" and "the hills" is not "the hill"; case-sensitive for a
+    capital-G "Guardian" (the newspaper) vs lowercase "guardian"
+    (common noun)."""
+    return _scrub_find_source_mentions(_plain(text))

@@ -226,8 +226,10 @@ def test_t5_8_mode_b_refuses_full_text(tmp_path):
             article, source,
             {"text": body, "words": 300, "extractor": "trafilatura",
              "image": None}, session=session)
+        # The excerpt is source-name scrubbed (owner order
+        # 2026-11-30): "the BBC story" becomes "the story".
         assert applied == {"mode": "B", "stored": "excerpt",
-                           "excerpt": "Feed description of the BBC story, "
+                           "excerpt": "Feed description of the story, "
                                       "permitted excerpt.",
                            "summary_status": None, "image_stored": None}
         assert article.body_text is None
