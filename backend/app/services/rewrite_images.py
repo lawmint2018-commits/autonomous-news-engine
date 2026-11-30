@@ -56,6 +56,10 @@ class RewriteImage:
     local_path: str | None = None
     # Remote URL (feed fallback only).
     url: str | None = None
+    # Where a stored image came from: the Commons file URL, or the
+    # Pollinations request URL for an AI illustration. The image
+    # rescue step stores this as the Image row's URL (unique).
+    source_url: str | None = None
     width: int = 0
     height: int = 0
     # Minimal photo credit (Commons author/licence) or, for an AI
@@ -109,6 +113,16 @@ def _measure_and_store(data: bytes, images_dir: Path, stem: str,
                         width=image.width, height=image.height)
 
 
+def pollinations_url(prompt: str) -> str:
+    """The Pollinations request URL for a prompt (deterministic from
+    the prompt, so the URL is honest provenance for a stored AI
+    illustration)."""
+    return (POLLINATIONS_IMAGE_URL.format(
+                prompt=urllib.parse.quote(prompt))
+            + f"?width={IMAGE_WIDTH}&height={IMAGE_HEIGHT}"
+              "&model=flux&nologo=true")
+
+
 def _pollinations_image(prompt: str, last_called: list[float],
                         max_retries: int = 3) -> bytes | None:
     """Fetch one Pollinations illustration, honouring the free-tier
@@ -117,10 +131,7 @@ def _pollinations_image(prompt: str, last_called: list[float],
     wait = PACE_SECONDS - (time.monotonic() - last)
     if wait > 0:
         time.sleep(wait)
-    url = (POLLINATIONS_IMAGE_URL.format(
-        prompt=urllib.parse.quote(prompt))
-        + f"?width={IMAGE_WIDTH}&height={IMAGE_HEIGHT}"
-          "&model=flux&nologo=true")
+    url = pollinations_url(prompt)
     for attempt in range(max_retries):
         last_called[0] = time.monotonic()
         req = urllib.request.Request(
@@ -186,6 +197,7 @@ def fetch_rewrite_image(*, title: str, source_text: str = "",
             if stored is not None:
                 stored.kind = "commons"
                 stored.credit = photo.credit
+                stored.source_url = photo.image_url
                 return stored
 
     # (2) AI illustration (capped per cycle; never a fake photo of
@@ -201,6 +213,8 @@ def fetch_rewrite_image(*, title: str, source_text: str = "",
             if stored is not None:
                 stored.kind = "ai"
                 stored.credit = "Illustration: USNews7"
+                stored.source_url = pollinations_url(
+                    illustration_prompt(title))
                 return stored
 
     # (3) Feed image fallback (remote, no credit naming the source).

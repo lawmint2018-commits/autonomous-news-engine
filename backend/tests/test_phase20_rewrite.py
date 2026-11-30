@@ -214,6 +214,27 @@ def test_split_rewrite_drops_leading_title_echo():
     assert split_rewrite(text)[0] == {"type": "h", "text": text.splitlines()[0]}
 
 
+def test_validate_counts_shipped_words_not_raw_words():
+    """A rewrite of 207 raw words that ships as 193 (title-echo
+    first line + short lines turned into subheads, which the gate
+    does not count) must FAIL validation. The validator and the
+    sitegen gate must count the same words: three live Mode R
+    rewrites of 204 raw / 184-196 shipped words passed validation
+    as "done" and then froze every collect cycle and deploy for
+    hours (2026-11-30)."""
+    cut = (" Regional parties, whose handful of seats now hold the "
+           "balance, will be courted by both large blocs in the days "
+           "ahead.")
+    short = GOOD_REWRITE.replace(cut, "")
+    assert _words(short) == 207  # raw count alone would pass
+    shipped = [b for b in split_rewrite(short, TITLE)
+               if isinstance(b, str)]
+    assert sum(_words(b) for b in shipped) == 193
+    problems = validate_rewrite(
+        title=TITLE, source_text=SOURCE_TEXT, rewrite=short)
+    assert problems == ["too short (193 shipped words, need 200)"]
+
+
 def test_find_source_mentions():
     assert find_source_mentions("as reported by the BBC today") == ["bbc"]
     assert find_source_mentions("plain news text") == []

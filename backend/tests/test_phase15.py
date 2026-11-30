@@ -492,9 +492,11 @@ def test_t15_6_build_writes_newsroom_redirects_and_thumbs(tmp_path):
                     f"{SITE_URL}/article/government-announces-new-climate-plan/"]
 
 
-def test_t15_6b_build_fails_when_newsroom_would_drop_a_story(tmp_path):
-    # An article whose image file is missing on disk: the deploy
-    # gate fails first (no image), so no newsroom.json is written.
+def test_t15_6b_build_excludes_story_with_missing_image_file(tmp_path):
+    # An article whose image file is missing on disk: since
+    # 2026-11-30 the deploy gate excludes it (logged, listed under
+    # gate_excluded) and builds the rest, instead of failing the
+    # whole build — one bad article used to freeze the live site.
     db_path = _migrated_db(tmp_path)
     with _session(db_path) as session:
         source = _make_source(session, "gov", full_text=True, images=True)
@@ -506,10 +508,12 @@ def test_t15_6b_build_fails_when_newsroom_would_drop_a_story(tmp_path):
                     1200, 675,
                     local_path=str(tmp_path / "images" / "gone.jpg"))
     out_dir = tmp_path / "dist"
-    with pytest.raises(SiteGateError):
-        build_site(db_path, out_dir, site_url=SITE_URL, brand="USNews7",
-                   settings=SETTINGS)
-    assert not (out_dir / "data" / "newsroom.json").is_file()
+    stats = build_site(db_path, out_dir, site_url=SITE_URL, brand="USNews7",
+                       settings=SETTINGS)
+    assert stats["gate_excluded"] == ["story-with-missing-image-file"]
+    newsroom = json.loads(
+        (out_dir / "data" / "newsroom.json").read_text(encoding="utf-8"))
+    assert newsroom["stories"] == []
 
 
 # ---------------------------------------------------------------------------

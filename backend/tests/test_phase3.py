@@ -265,6 +265,50 @@ def test_T35_parser_missing_fields():
     assert result.items[1].link == "https://example.com/notitle"
 
 
+NEWS_SITEMAP_LASTMOD = """<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">
+  <url>
+    <loc>https://www.cnn.com/2026/11/30/world/dated-story</loc>
+    <news:news>
+      <news:publication><news:name>CNN</news:name>
+      <news:language>en</news:language></news:publication>
+      <news:publication_date>2026-11-30T10:00:00Z</news:publication_date>
+      <news:title>Dated story</news:title>
+    </news:news>
+    <lastmod>2026-11-30T10:00:00Z</lastmod>
+  </url>
+  <url>
+    <loc>https://www.cnn.com/2026/11/29/world/dateless-story</loc>
+    <news:news>
+      <news:publication><news:name>CNN</news:name>
+      <news:language>en</news:language></news:publication>
+      <news:title>Dateless story</news:title>
+    </news:news>
+    <lastmod>2026-11-29T14:32:00Z</lastmod>
+  </url>
+</urlset>"""
+
+
+def test_T35b_sitemap_lastmod_fills_missing_publication_date():
+    """T3.5b (2026-11-30): a news-sitemap item without
+    news:publication_date takes <lastmod> instead of staying
+    dateless — a dateless item is stamped with the ingest time at
+    publish and jumps to the top of the homepage ahead of today's
+    major news."""
+    result = parse_feed(NEWS_SITEMAP_LASTMOD.encode())
+    assert result.feed_format == "sitemap"
+    assert len(result.items) == 2
+    by_link = {i.link: i for i in result.items}
+    dated = by_link["https://www.cnn.com/2026/11/30/world/dated-story"]
+    assert dated.published_at == datetime(
+        2026, 11, 30, 10, 0, tzinfo=timezone.utc)
+    dateless = by_link[
+        "https://www.cnn.com/2026/11/29/world/dateless-story"]
+    assert dateless.published_at == datetime(
+        2026, 11, 29, 14, 32, tzinfo=timezone.utc)
+
+
 # ---------------------------------------------------------------------------
 # T3.6 — parser: bad XML, empty feed, empty RSS
 # ---------------------------------------------------------------------------

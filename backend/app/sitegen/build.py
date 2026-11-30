@@ -53,6 +53,7 @@ from datetime import datetime, timezone
 from email.utils import format_datetime
 from pathlib import Path
 
+from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 from PIL import Image as PILImage
@@ -208,12 +209,21 @@ def _rfc2822(dt: datetime | None) -> str:
 
 def _load_published(session: Session, settings: Settings) -> list[dict]:
     """Published articles as plain dicts (detached from the session),
-    newest first (publish time, then id — fixed order, deterministic).
+    newest first by the SOURCE's publication date, then id — fixed
+    order, deterministic. The date is the source-stated date
+    (``original_published_at``), falling back to the ingest time
+    only when the feed carried no date at all: ordering by the
+    ingest/publish time let old items re-discovered late (a 2025
+    Guardian newsletter sign-up, days-old CNN deals pages still in
+    the sitemap) jump to the top of the homepage ahead of today's
+    major news (2026-11-30).
     Each dict carries source, metadata, hero image, tags and related
     coverage, all resolved here so rendering is pure string work."""
     rows = (session.query(Article)
             .filter(Article.processing_status == "published")
-            .order_by(Article.published_at.desc().nulls_last(),
+            .order_by(func.coalesce(Article.original_published_at,
+                                    Article.published_at,
+                                    Article.discovered_at).desc(),
                       Article.id.desc()).all())
     articles: list[dict] = []
     for article in rows:
@@ -436,26 +446,46 @@ def verify_published_articles(articles: list[dict], settings: Settings,
     return offenders
 
 
-def _gate_or_raise(articles: list[dict], settings: Settings,
-                   copied: dict) -> None:
-    """Run :func:`verify_published_articles` and raise
-    :class:`SiteGateError` listing every offender when the site is
-    not clean. Called by :func:`build_site` after the image-copy
-    step and before any page is written, so a failing build writes
-    no pages at all."""
+def _log_gate_excluded(offender: dict) -> None:
+    """One structured JSON ERROR line on stderr for an article the
+    gate excluded from this build (loud, like every other refusal
+    in this codebase — the exclusion must be visible in the cycle
+    logs, not silent)."""
+    record = {"ts": datetime.now(timezone.utc).isoformat(),
+              "level": "ERROR", "component": "sitegen",
+              "event": "gate_excluded",
+              "slug": offender.get("slug"),
+              "mode": offender.get("mode"),
+              "missing": offender.get("missing")}
+    print(json.dumps(record), file=sys.stderr)
+
+
+def _exclude_gate_offenders(articles: list[dict], settings: Settings,
+                            copied: dict
+                            ) -> tuple[list[dict], list[str]]:
+    """Drop gate-failing published articles from this build (logged
+    loudly) instead of failing the whole build.
+
+    One short or imageless article used to freeze the entire site:
+    the newsroom was never rebuilt, the live file went stale for
+    hours, and every deploy failed (2026-11-30: three Mode R
+    rewrites of 184/191/196 shipped words held 369 stories
+    hostage). The bar itself is unchanged — a failing article still
+    never ships (no page, no newsroom story, no sitemap/feed
+    entry) — it is simply left out of THIS build while the rest of
+    the site rebuilds. The article stays ``published`` in the DB and
+    is re-checked every cycle, so a later repair (a longer rewrite,
+    a stored image) brings it back automatically.
+    Returns ``(kept_articles, excluded_slugs)``.
+    """
     offenders = verify_published_articles(articles, settings, copied)
     if not offenders:
-        return
-    lines = [f"SITE GATE FAILED: {len(offenders)} published article(s) "
-             "lack the shipped text and/or image their mode requires:"]
+        return articles, []
+    bad = {o["slug"] for o in offenders}
     for offender in offenders:
-        lines.append(f" - {offender['slug']} (mode {offender['mode']}): "
-                     + "; ".join(offender["missing"]))
-    lines.append("Refusing to build: fix or unpublish the article(s) "
-                 "above — a Mode A article without a full body or a "
-                 "stored HD image, and a Mode B article without its "
-                 "feed excerpt, must never reach the live site.")
-    raise SiteGateError("\n".join(lines))
+        _log_gate_excluded(offender)
+    kept = [a for a in articles if a.get("slug") not in bad]
+    return kept, sorted(bad)
 
 
 def _render_redirect(*, target: str, title: str, note: str) -> str:
@@ -647,21 +677,41 @@ def build_site(db_path: str | Path, out_dir: str | Path,
                 thumb_dest.unlink(missing_ok=True)
 
     # Deploy-time gate (owner order 2026-11-29): a published article
-    # without a full body or a stored HD image fails the build
-    # loudly here, before any page is written — it can never reach
-    # the live site. Runs on every build, including the deploy
-    # workflow's sitegen step (which then fails the run) and the
-    # collect cycle's sitegen step (recorded as a failed step).
-    _gate_or_raise(articles, settings, copied)
+    # without a full body or a stored HD image never reaches the
+    # live site. Since 2026-11-30 the gate EXCLUDES such articles
+    # from the build (logged loudly, listed in the returned stats)
+    # instead of failing the whole build — one bad article used to
+    # freeze the newsroom and every deploy for hours.
+    articles, gate_excluded = _exclude_gate_offenders(
+        articles, settings, copied)
 
     # Newsroom JSON — the React frontend's data file (Phase 15).
     # Same bar as the gate above, checked against the GENERATED
-    # file itself: every published article must appear as a story
+    # file itself: every shipped article must appear as a story
     # with a full body and a stored HD image, and nothing fictional
-    # or invented may be in it. A failure here also fails the build
-    # before anything is written.
+    # or invented may be in it. An offender found here is excluded
+    # and the file is rebuilt without it (same rule as the gate);
+    # only a failure that names no article at all (a systemic
+    # problem with the file itself) still fails the build loudly.
     newsroom = build_newsroom(articles, copied, thumb_widths=thumb_widths)
-    newsroom_offenders = verify_newsroom(newsroom, articles, settings, copied)
+    newsroom_offenders = verify_newsroom(newsroom, articles, settings,
+                                         copied)
+    for _attempt in range(2):
+        if not newsroom_offenders:
+            break
+        slugs = {o["slug"] for o in newsroom_offenders
+                 if o.get("slug") != "(newsroom)"}
+        if not slugs:
+            break
+        for offender in newsroom_offenders:
+            if offender.get("slug") in slugs:
+                _log_gate_excluded(offender)
+        gate_excluded.extend(sorted(slugs))
+        articles = [a for a in articles if a.get("slug") not in slugs]
+        newsroom = build_newsroom(articles, copied,
+                                  thumb_widths=thumb_widths)
+        newsroom_offenders = verify_newsroom(newsroom, articles, settings,
+                                             copied)
     if newsroom_offenders:
         lines = ["NEWSROOM GATE FAILED: the generated newsroom.json "
                  "does not cover every published article with a full "
@@ -832,6 +882,7 @@ def build_site(db_path: str | Path, out_dir: str | Path,
             "sitemap_entries": len(sitemap_urls),
             "feed_items": len(feed_items),
             "images_copied": len(copied),
+            "gate_excluded": sorted(set(gate_excluded)),
             "admin_pages": (len(admin_stats["pages"])
                             if admin_stats is not None else 0),
             "out_dir": str(out_dir)}
@@ -840,9 +891,12 @@ def build_site(db_path: str | Path, out_dir: str | Path,
 def main(argv: list[str] | None = None) -> int:
     """``python -m backend.app.sitegen.build --db <path> --out <dist/>
     [--site-url ...] [--brand ...] [--images-dir ...]``. Exit 0 on a
-    clean build; exit 2 when the deploy-time gate fails (a published
-    article lacks a full body or a stored HD image — the error names
-    every offender); prints the build stats as JSON."""
+    clean build; exit 2 when the build itself fails (a systemic
+    newsroom-gate failure that names no single article — see
+    :func:`build_site`); prints the build stats as JSON. Articles
+    that fail their mode's bar are excluded from the build (logged
+    as JSON ERROR lines, listed under ``gate_excluded`` in the
+    stats) instead of failing it."""
     parser = argparse.ArgumentParser(
         description="Generate the USNews7 static site data + redirects "
                     "(Phase 8; React frontend in Phase 15).")

@@ -53,10 +53,12 @@
 # - After a deploy, the deployment URL + id are written to
 #   data/last_deploy.json and committed with the new hash, so the
 #   next run can tell what is live.
-# - Deploy-time gate: the sitegen step FAILS the run (non-zero exit)
-#   when any published article lacks a full on-site body or a stored
-#   HD image — a bad article can never reach live. The failure is
-#   loud, not a skipped deploy.
+# - Deploy-time gate: since 2026-11-30 the sitegen step EXCLUDES a
+#   published article that lacks a full on-site body or a stored HD
+#   image (logged loudly, listed under `gate_excluded` in the build
+#   stats) instead of failing the run — one bad article used to fail
+#   every deploy and freeze the live newsroom for hours. The bar is
+#   unchanged: a failing article never reaches the live site.
 # - React frontend (Phase 15): the site's frontend is the React 19 +
 #   Vite app in frontend/. The deploy builds it (Node 22, `npm ci`,
 #   `vite build --mode artifact` — fonts inlined, fully

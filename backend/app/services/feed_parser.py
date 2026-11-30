@@ -365,6 +365,16 @@ def _parse_native_xml(content: bytes) -> ParseResult:
                 pub = parse_date(news.findtext(
                     "news:publication_date", default="",
                     namespaces=_NS))
+            if pub is None:
+                # A sitemap item without news:publication_date still
+                # carries <lastmod>: use it rather than leaving the
+                # item dateless — a dateless item is stamped with
+                # the ingest time at publish and jumps to the top of
+                # the homepage ahead of today's major news.
+                pub = parse_date(
+                    elem.findtext("sm:lastmod", default="",
+                                  namespaces=_NS)
+                    or elem.findtext("lastmod", default=""))
             image = ""
             img_loc = elem.find("image:image/image:loc", _NS)
             if img_loc is not None and img_loc.text:

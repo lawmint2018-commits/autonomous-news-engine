@@ -8,8 +8,15 @@ Usage::
 
 Run order:
 
-1. Find ``extracted`` articles (oldest discovered first), bounded
-   by ``--limit`` (default: ``settings.max_publish_per_run``, 48).
+1. Find ``extracted`` articles, bounded by ``--limit`` (default:
+   ``settings.max_publish_per_run``, 48). Fresh first, then the
+   backlog — the same policy as the rewrite worker: articles
+   discovered in the last 2 h, newest first, then older articles,
+   oldest first. News is perishable and the owner's bar is a story
+   live within ~10 minutes of feed publication; oldest-first alone
+   left fresh major news waiting ~4 cycles behind a backlog of
+   old items (2026-11-30: Duterte/Sarkozy/earthquake items
+   discovered 15:55 sat behind ~170 older extracted rows).
    Candidate selection mirrors the publish gate: Mode A and Mode B
    articles are selected (Mode C summaries were dropped by the
    owner decision of 2026-11-30 and can never publish) and a Mode A
@@ -20,6 +27,16 @@ Run order:
    rejected) summaries were refused again every cycle. The gate
    still runs per article before publishing (defence in depth);
    this selection is only an optimisation, never a bypass.
+   Since 2026-11-30 the selection mirrors the FULL gate: a Mode A
+   article without a stored HD featured image is also skipped
+   before the limit is spent. Before that, imageless Mode A
+   articles passed the word-count pre-check, took every publish
+   slot, and were then refused by the gate — 826 refusals in four
+   hours — while fresh Mode B major news (Duterte, Sarkozy, the
+   Mexico earthquake) sat behind them in the queue and never
+   published at all. An imageless Mode A article stays
+   ``extracted`` until the image rescue step gives it an image;
+   it never consumes a slot again.
 2. Publish each one in its own session via
    :func:`publishing_engine.publish_article` — one article's failure
    (or refusal) never stops the run and never loses another
@@ -46,7 +63,7 @@ from __future__ import annotations
 
 import argparse
 import json
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from backend.app.config import Settings, load_settings
@@ -54,9 +71,14 @@ from backend.app.database import get_engine, get_session
 from backend.app.migrate import migrate as run_migrations
 from backend.app.models import Article, Source, SystemLog
 from backend.app.services.publishing_engine import (
-    publish_article, publish_gate)
+    featured_image, publish_article, publish_gate)
 from backend.app.sitegen.build import build_site
 from backend.worker.extractor import word_count
+
+#: Fresh window for publish priority (same as the rewrite worker):
+#: articles discovered inside it go first, newest first; older
+#: articles follow, oldest first, with whatever slots remain.
+FRESH_WINDOW = timedelta(hours=2)
 
 
 def _log(event: str, level: str = "INFO", **fields) -> None:
@@ -76,33 +98,47 @@ def publish_ready(db_path: Path, out_dir: Path, *,
     engine = get_engine(settings, db_path=db_path)
     summary: dict = {"published": 0, "refused": 0, "failed": 0,
                      "skipped_short_body": 0, "skipped_no_excerpt": 0,
+                     "skipped_no_image": 0,
                      "results": []}
     try:
         with get_session(engine) as session:
-            # Candidate selection (see the module docstring): Mode A
-            # and Mode B, oldest first, from a pool 3x the limit so
-            # a short-bodied Mode A article (or an excerpt-less
-            # Mode B article) does not consume a slot. The readiness
-            # pre-check mirrors the gate per mode; the gate still
-            # runs per article below.
-            rows = (session.query(Article.id, Article.body_text,
-                                  Article.summary,
-                                  Article.content_mode)
-                    .filter(Article.processing_status == "extracted",
-                            Article.content_mode.in_(("A", "B")))
-                    .order_by(Article.discovered_at.asc(),
-                              Article.id.asc())
-                    .limit(limit * 3).all())
+            # Candidate selection (see the module docstring): fresh
+            # first (discovered in the last 2 h, newest first),
+            # then the backlog (oldest first), from pools 3x the
+            # limit each, so a short-bodied Mode A article (or an
+            # excerpt-less Mode B article) does not consume a slot.
+            # The readiness pre-check mirrors the FULL gate per mode
+            # — including the Mode A stored-HD-image bar — so an
+            # article the gate would refuse never takes a publish
+            # slot; the gate still runs per article below.
+            cutoff = datetime.now(timezone.utc).replace(tzinfo=None) - FRESH_WINDOW
+            fresh_rows = (session.query(Article)
+                          .filter(Article.processing_status == "extracted",
+                                  Article.content_mode.in_(("A", "B")),
+                                  Article.discovered_at >= cutoff)
+                          .order_by(Article.discovered_at.desc(),
+                                    Article.id.desc())
+                          .limit(limit * 3).all())
+            backfill_rows = (session.query(Article)
+                             .filter(Article.processing_status == "extracted",
+                                     Article.content_mode.in_(("A", "B")),
+                                     Article.discovered_at < cutoff)
+                             .order_by(Article.discovered_at.asc(),
+                                       Article.id.asc())
+                             .limit(limit * 3).all())
             article_ids: list[int] = []
-            for row_id, body_text, excerpt, mode in rows:
-                if mode == "A":
-                    if word_count(body_text or "") >= settings.min_word_count:
-                        article_ids.append(row_id)
-                    else:
+            for article in list(fresh_rows) + list(backfill_rows):
+                if article.content_mode == "A":
+                    if word_count(article.body_text or "") < settings.min_word_count:
                         summary["skipped_short_body"] += 1
-                elif mode == "B":
-                    if (excerpt or "").strip():
-                        article_ids.append(row_id)
+                    elif featured_image(article, session,
+                                        settings) is None:
+                        summary["skipped_no_image"] += 1
+                    else:
+                        article_ids.append(article.id)
+                elif article.content_mode == "B":
+                    if (article.summary or "").strip():
+                        article_ids.append(article.id)
                     else:
                         summary["skipped_no_excerpt"] += 1
                 if len(article_ids) >= limit:
@@ -204,6 +240,7 @@ def main(argv: list[str] | None = None) -> int:
          refused=summary["refused"], failed=summary["failed"],
          skipped_short_body=summary["skipped_short_body"],
          skipped_no_excerpt=summary["skipped_no_excerpt"],
+         skipped_no_image=summary["skipped_no_image"],
          site_articles=stats["articles"], site_pages=stats["pages"])
     print(json.dumps(summary, indent=2, sort_keys=True, default=str))
     return 0

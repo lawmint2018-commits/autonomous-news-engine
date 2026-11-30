@@ -14,7 +14,7 @@ import subprocess
 import sys
 import uuid
 import xml.etree.ElementTree as ET
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import pytest
@@ -944,19 +944,14 @@ def test_t8_25_integration_build_from_real_db_copy(tmp_path):
         if sidecar.is_file():
             shutil.copyfile(sidecar, Path(str(db_copy) + suffix))
     out_dir = tmp_path / "dist"
-    # The deploy-time gate fails the build while the live DB still
-    # holds non-compliant published articles (excerpt-only Mode B,
-    # imageless): assert the failure names them. Once the live DB is
-    # clean, the same copy must build normally (original assertions
-    # below) — so this test stays green in both worlds.
-    try:
-        stats = build_site(db_copy, out_dir, site_url=SITE_URL,
-                           brand="USNews7", settings=SETTINGS)
-    except SiteGateError as exc:
-        assert "SITE GATE FAILED" in str(exc)
-        assert "mode B" in str(exc)  # the live DB's known offender class
-        assert real_db.stat().st_mtime_ns == before
-        return
+    # Since 2026-11-30 the gate EXCLUDES non-compliant published
+    # articles and builds the rest, instead of failing the whole
+    # build (three short Mode R rewrites used to freeze the live
+    # newsroom for hours). The build must succeed on a copy of the
+    # live DB however dirty it is, with every excluded slug absent
+    # from the newsroom — so this test stays green in both worlds.
+    stats = build_site(db_copy, out_dir, site_url=SITE_URL,
+                       brand="USNews7", settings=SETTINGS)
     assert (out_dir / "data" / "newsroom.json").is_file()
     assert (out_dir / "sitemap.xml").is_file()
     assert (out_dir / "feed.xml").is_file()
@@ -981,6 +976,10 @@ def test_t8_25_integration_build_from_real_db_copy(tmp_path):
     newsroom = json.loads(_read(out_dir, "data/newsroom.json"))
     assert {s["id"] for s in newsroom["stories"]} == redirect_slugs
     assert len(newsroom["stories"]) == stats["articles"]
+    # Excluded articles ship nowhere.
+    assert not ({s["id"] for s in newsroom["stories"]}
+                & set(stats["gate_excluded"]))
+    assert not (set(stats["gate_excluded"]) & redirect_slugs)
 
 
 # ---------------------------------------------------------------------------
@@ -1049,6 +1048,112 @@ def test_t8_27_publish_ready_limit_is_respected(tmp_path):
     assert status["published_articles"] == 1
 
 
+def test_t8_34_publish_ready_skips_imageless_mode_a(tmp_path):
+    # 2026-11-30: an imageless Mode A article with a full body used
+    # to take every publish slot and then be refused by the gate
+    # (826 refusals in four hours), while fresh Mode B major news
+    # behind it in the queue never published. The pre-check now
+    # mirrors the FULL gate: the imageless article is skipped before
+    # the limit is spent, and the fresh Mode B article publishes.
+    db_path = _migrated_db(tmp_path)
+    with _session(db_path) as session:
+        source = _make_source(session, "gov", full_text=True, images=True)
+        imageless = _make_article(session, source, "Imageless gov story",
+                                  "https://example.com/gov/noimg",
+                                  content_mode="A", body=_words(300))
+        fresh = _make_article(session, source, "Fresh major story",
+                              "https://example.com/gov/fresh",
+                              content_mode="B",
+                              summary="Major news just happened.")
+        # The fresh story is an hour old; the imageless one is the
+        # newest, so it is evaluated first — and skipped, not
+        # published, leaving the one slot for the fresh story.
+        fresh.discovered_at = (datetime.now(timezone.utc)
+                               .replace(tzinfo=None) - timedelta(hours=1))
+        session.flush()
+    out_dir = tmp_path / "dist"
+    summary = pr_mod.publish_ready(db_path, out_dir, limit=1,
+                                   site_url=SITE_URL, settings=SETTINGS)
+    assert summary["published"] == 1
+    assert summary["refused"] == 0
+    assert summary["skipped_no_image"] == 1
+    engine = get_engine(SETTINGS, db_path=db_path)
+    try:
+        with get_session(engine) as session:
+            assert (session.get(Article, imageless.id).processing_status
+                    == "extracted")
+            assert (session.get(Article, fresh.id).processing_status
+                    == "published")
+    finally:
+        engine.dispose()
+
+
+def test_t8_35_published_order_is_source_date_not_ingest_time(tmp_path):
+    # 2026-11-30: the homepage top was an old item re-discovered
+    # late (a 2025 Guardian newsletter sign-up, days-old CNN deals
+    # pages still in the sitemap) because stories were ordered by
+    # ingest/publish time. Ordering is by the source's publication
+    # date; the ingest time is only a fallback for dateless items.
+    from backend.app.sitegen.build import _load_published
+    db_path = _migrated_db(tmp_path)
+    with _session(db_path) as session:
+        source = _make_source(session, "bbc", category="world")
+        ancient = _make_article(
+            session, source, "Sign up for our newsletter",
+            "https://example.com/bbc/old", content_mode="B",
+            status="published", summary="Sign up today.",
+            published_at=datetime(2026, 11, 30, 12, 51))
+        ancient.original_published_at = datetime(2025, 1, 24, 15, 29)
+        deals = _make_article(
+            session, source, "Cyber Monday deals",
+            "https://example.com/bbc/deals", content_mode="B",
+            status="published", summary="Deals inside.",
+            published_at=datetime(2026, 11, 30, 12, 0))
+        deals.original_published_at = datetime(2026, 11, 29, 14, 32)
+        major = _make_article(
+            session, source, "Major news today",
+            "https://example.com/bbc/major", content_mode="B",
+            status="published", summary="Major news.",
+            published_at=datetime(2026, 11, 30, 11, 5))
+        major.original_published_at = datetime(2026, 11, 30, 11, 0)
+        session.flush()
+        loaded = _load_published(session, SETTINGS)
+    assert [a["slug"] for a in loaded] == [
+        major.slug, deals.slug, ancient.slug]
+
+
+def test_t8_36_publish_ready_fresh_jumps_backlog(tmp_path):
+    # 2026-11-30: fresh major news waited ~4 cycles behind a
+    # backlog of old extracted rows under oldest-first ordering.
+    # Fresh (last 2 h, newest first) now goes first; the backlog
+    # fills whatever slots remain.
+    db_path = _migrated_db(tmp_path)
+    with _session(db_path) as session:
+        source = _make_source(session, "gov", full_text=True, images=True)
+        old = _make_article(session, source, "Old backlog story",
+                            "https://example.com/gov/old",
+                            content_mode="B", summary="Old news.")
+        old.discovered_at = (datetime.now(timezone.utc).replace(tzinfo=None)
+                             - timedelta(hours=5))
+        fresh = _make_article(session, source, "Fresh major story",
+                              "https://example.com/gov/fresh2",
+                              content_mode="B", summary="Major news now.")
+        session.flush()
+    out_dir = tmp_path / "dist"
+    summary = pr_mod.publish_ready(db_path, out_dir, limit=1,
+                                   site_url=SITE_URL, settings=SETTINGS)
+    assert summary["published"] == 1
+    engine = get_engine(SETTINGS, db_path=db_path)
+    try:
+        with get_session(engine) as session:
+            assert (session.get(Article, fresh.id).processing_status
+                    == "published")
+            assert (session.get(Article, old.id).processing_status
+                    == "extracted")
+    finally:
+        engine.dispose()
+
+
 def test_t8_28_config_defaults_and_migration_0004(tmp_path):
     settings = load_settings(env={})
     assert settings.site_url == "https://usnews7.com"
@@ -1104,7 +1209,7 @@ def _make_clean_db(tmp_path, name="test.db"):
     return db_path
 
 
-def test_t8_29_gate_fails_on_body_less_article(tmp_path):
+def test_t8_29_gate_excludes_body_less_article(tmp_path):
     # Pure-function check on fabricated loaded dicts: a 100-word
     # Mode A body fails on body only (its image is fine).
     offenders = verify_published_articles(
@@ -1116,8 +1221,11 @@ def test_t8_29_gate_fails_on_body_less_article(tmp_path):
     assert offenders[0]["slug"] == "short-story"
     assert any("body" in m for m in offenders[0]["missing"])
     assert not any("image" in m for m in offenders[0]["missing"])
-    # And a real build fails the same way (short body slipped into
-    # published directly, bypassing the publish gate).
+    # And a real build excludes it the same way (short body slipped
+    # into published directly, bypassing the publish gate): since
+    # 2026-11-30 the gate EXCLUDES the offender and builds the rest
+    # of the site instead of failing the whole build — one bad
+    # article used to freeze the live newsroom for hours.
     db_path = _migrated_db(tmp_path)
     images_dir = tmp_path / "images"
     images_dir.mkdir()
@@ -1131,21 +1239,23 @@ def test_t8_29_gate_fails_on_body_less_article(tmp_path):
         _make_image(session, article, "https://example.com/gov/short.jpg",
                     1200, 675, local_path=str(image_file))
     out_dir = tmp_path / "dist"
-    with pytest.raises(SiteGateError) as excinfo:
-        build_site(db_path, out_dir, site_url=SITE_URL, brand="USNews7",
-                   settings=SETTINGS)
-    assert "short-story-slipped-in" in str(excinfo.value)
-    assert "body" in str(excinfo.value)
-    # A failing build writes no newsroom data or redirect pages.
-    assert not (out_dir / "data" / "newsroom.json").is_file()
-    assert not (out_dir / "article").exists()
+    stats = build_site(db_path, out_dir, site_url=SITE_URL, brand="USNews7",
+                       settings=SETTINGS)
+    assert stats["gate_excluded"] == ["short-story-slipped-in"]
+    # The excluded article ships nowhere: no newsroom story, no
+    # redirect page, no sitemap entry.
+    newsroom = json.loads(_read(out_dir, "data/newsroom.json"))
+    assert newsroom["stories"] == []
+    assert not (out_dir / "article" / "short-story-slipped-in").exists()
+    assert "short-story-slipped-in" not in _read(out_dir, "sitemap.xml")
 
 
-def test_t8_30_gate_fails_on_mode_b_published_article(tmp_path):
+def test_t8_30_gate_excludes_mode_b_published_article(tmp_path):
     """T8.30 (rewritten 2026-11-30): a published Mode B row WITHOUT
     an excerpt is still caught by the deploy-time gate (the excerpt
-    IS the shipped text for Mode B) — the build fails before writing
-    anything. A Mode B row with an excerpt builds fine (T8.16)."""
+    IS the shipped text for Mode B) — since 2026-11-30 the build
+    excludes it and builds the rest instead of failing. A Mode B row
+    with an excerpt builds fine (T8.16)."""
     db_path = _migrated_db(tmp_path)
     with _session(db_path) as session:
         source = _make_source(session, "bbc", category="world")
@@ -1156,16 +1266,15 @@ def test_t8_30_gate_fails_on_mode_b_published_article(tmp_path):
         mode_b.published_url = f"{SITE_URL}/article/excerpt-only-story/"
         session.flush()
     out_dir = tmp_path / "dist"
-    with pytest.raises(SiteGateError) as excinfo:
-        build_site(db_path, out_dir, site_url=SITE_URL, brand="USNews7",
-                   settings=SETTINGS)
-    assert "excerpt-only-story" in str(excinfo.value)
-    assert "body" in str(excinfo.value)
-    assert "excerpt missing" in str(excinfo.value)
+    stats = build_site(db_path, out_dir, site_url=SITE_URL, brand="USNews7",
+                       settings=SETTINGS)
+    assert stats["gate_excluded"] == ["excerpt-only-story"]
+    newsroom = json.loads(_read(out_dir, "data/newsroom.json"))
+    assert newsroom["stories"] == []
     assert not (out_dir / "article").exists()
 
 
-def test_t8_31_gate_fails_on_image_less_article(tmp_path):
+def test_t8_31_gate_excludes_image_less_article(tmp_path):
     db_path = _migrated_db(tmp_path)
     with _session(db_path) as session:
         source = _make_source(session, "gov", full_text=True, images=True)
@@ -1173,15 +1282,14 @@ def test_t8_31_gate_fails_on_image_less_article(tmp_path):
                       "https://example.com/gov/nophoto", content_mode="A",
                       status="published", body=_words(300))
     out_dir = tmp_path / "dist"
-    with pytest.raises(SiteGateError) as excinfo:
-        build_site(db_path, out_dir, site_url=SITE_URL, brand="USNews7",
-                   settings=SETTINGS)
-    assert "full-story-but-no-photo" in str(excinfo.value)
-    assert "image" in str(excinfo.value)
-    # The body is fine: the failure names only the image (a "body
-    # (...)" reason would appear for a body shortfall; the header's
-    # generic "body and/or image" wording does not count).
-    assert "body (" not in str(excinfo.value)
+    stats = build_site(db_path, out_dir, site_url=SITE_URL, brand="USNews7",
+                       settings=SETTINGS)
+    assert stats["gate_excluded"] == ["full-story-but-no-photo"]
+    newsroom = json.loads(_read(out_dir, "data/newsroom.json"))
+    assert newsroom["stories"] == []
+    # The body is fine: the exclusion names only the image (a "body
+    # (...)" reason would appear for a body shortfall).
+    assert stats["articles"] == 0
 
 
 def test_t8_32_clean_db_builds_and_writes_404(tmp_path):
@@ -1210,11 +1318,12 @@ def test_t8_32_clean_db_builds_and_writes_404(tmp_path):
     assert "USNews7" in text
 
 
-def test_t8_33_sitegen_cli_exit_code_on_gate_failure(tmp_path):
+def test_t8_33_sitegen_cli_excludes_gate_offender(tmp_path):
     # Bad DB: published Mode B row without an excerpt — the gate
     # must still catch it (the excerpt IS the shipped text for
-    # Mode B). The CLI exits 2 (not 0, not a silent skip) and names
-    # the offender on stderr.
+    # Mode B). Since 2026-11-30 the CLI exits 0 and excludes the
+    # offender (named on stderr as a JSON gate_excluded line) instead
+    # of failing the whole build.
     db_path = _migrated_db(tmp_path)
     with _session(db_path) as session:
         source = _make_source(session, "bbc", category="world")
@@ -1229,9 +1338,12 @@ def test_t8_33_sitegen_cli_exit_code_on_gate_failure(tmp_path):
          "--db", str(db_path), "--out", str(tmp_path / "dist"),
          "--site-url", SITE_URL, "--brand", "USNews7"],
         cwd=str(PROJECT_ROOT), capture_output=True, text=True, timeout=120)
-    assert proc.returncode == 2, proc.stdout + proc.stderr
-    assert "SITE GATE FAILED" in proc.stderr
+    assert proc.returncode == 0, proc.stdout + proc.stderr
+    assert "gate_excluded" in proc.stderr
     assert "excerpt-only-story" in proc.stderr
+    stats = json.loads(proc.stdout)
+    assert stats["gate_excluded"] == ["excerpt-only-story"]
+    assert (tmp_path / "dist" / "data" / "newsroom.json").is_file()
     # Clean DB: the CLI exits 0 and writes 404.html. (A separate
     # file: _make_clean_db defaults to test.db, which this test
     # already used for the bad DB above.)

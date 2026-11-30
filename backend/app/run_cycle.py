@@ -229,6 +229,7 @@ def run_full_cycle(db_path: Path, settings: Settings, *,
                     "published": pub["published"],
                     "refused": pub["refused"],
                     "failed": pub["failed"],
+                    "skipped_no_image": pub["skipped_no_image"],
                 }
             except Exception as exc:  # noqa: BLE001 - isolation rule
                 summary["steps"]["publish"] = {"status": "failed",
@@ -317,6 +318,40 @@ def run_full_cycle(db_path: Path, settings: Settings, *,
                         f"run_cycle: rewrite step failed: {exc!r}",
                         {"step": "rewrite", "error": repr(exc)})
 
+        # Step 3.7 — image rescue (2026-11-30). Extracted Mode A
+        # articles whose only blocker is a missing stored HD image
+        # get one from the rewrite image chain (Commons photo, else
+        # AI illustration), so they can publish in a later cycle
+        # instead of being refused every cycle and clogging the
+        # publish queue. A failure here is recorded, never fatal,
+        # and sitegen still runs after it.
+        if skip_publish or dry_run:
+            summary["steps"]["image_rescue"] = {
+                "status": "skipped",
+                "reason": "dry_run" if dry_run else "flag"}
+            summary["image_rescued"] = 0
+        else:
+            try:
+                from backend.app.services.image_rescue import (
+                    run_image_rescue_step)
+                res = run_image_rescue_step(engine, settings)
+                summary["image_rescued"] = res["rescued"]
+                summary["steps"]["image_rescue"] = {
+                    "status": "ok",
+                    "attempted": res["attempted"],
+                    "rescued": res["rescued"],
+                    "failed": res["failed"],
+                    "errors": res["errors"][:5],
+                }
+            except Exception as exc:  # noqa: BLE001 - isolation rule
+                summary["image_rescued"] = 0
+                summary["steps"]["image_rescue"] = {
+                    "status": "failed", "error": repr(exc)}
+                summary["errors"]["image_rescue"] = repr(exc)
+                _log_db(engine, "ERROR",
+                        f"run_cycle: image_rescue step failed: {exc!r}",
+                        {"step": "image_rescue", "error": repr(exc)})
+
         # Step 4 — sitegen (Phase 8). Reads the DB, writes dist/ only;
         # safe to run even in dry-run mode. Also writes the live
         # (fast-path) newsroom to data/newsroom.json next to the DB,
@@ -336,6 +371,7 @@ def run_full_cycle(db_path: Path, settings: Settings, *,
                     "status": "ok",
                     "articles": stats["articles"],
                     "pages": stats["pages"],
+                    "gate_excluded": stats.get("gate_excluded", []),
                 }
             except Exception as exc:  # noqa: BLE001 - isolation rule
                 summary["steps"]["sitegen"] = {"status": "failed",

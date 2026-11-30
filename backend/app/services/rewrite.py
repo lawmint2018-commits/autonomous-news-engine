@@ -220,9 +220,20 @@ def validate_rewrite(*, title: str, source_text: str,
     failure reasons (``[]`` = valid). Pure function, unit-tested."""
     problems: list[str] = []
     body = _plain(rewrite)
-    words = body.split()
-    if len(words) < min_words:
-        problems.append(f"too short ({len(words)} words, need {min_words})")
+    # Word count the way the sitegen gate does: words in the SHIPPED
+    # body blocks only. split_rewrite drops a title-echo first line
+    # and turns short lines into subheads, which the gate does not
+    # count — a rewrite of 204 raw words shipped as 184 and froze
+    # every collect cycle and deploy for hours (2026-11-30). The
+    # validator and the gate must agree, or short rewrites keep
+    # slipping through as "done" and blocking the whole site.
+    shipped = [b for b in split_rewrite(rewrite, title)
+               if isinstance(b, str)]
+    shipped_words = sum(len(_plain(b).split()) for b in shipped)
+    if shipped_words < min_words:
+        problems.append(
+            f"too short ({shipped_words} shipped words, need "
+            f"{min_words})")
     lowered = body.lower()
     for phrase in BANNED_PHRASES:
         if phrase in lowered:
