@@ -47,7 +47,11 @@ from backend.app.models import (
 )
 from backend.app.services import article_discovery
 from backend.app.services.article_discovery import discover
-from backend.app.services.permission_manager import mode_for
+from backend.app.services.meta_description import fetch_meta_description
+from backend.app.services.permission_manager import (
+    MAX_EXCERPT_CHARS,
+    mode_for,
+)
 from backend.app.services.feed_fetcher import (
     FeedFetcher,
     FetchResult,
@@ -258,7 +262,8 @@ def _check_one_source(session, source: Source, fetcher: FeedFetcher,
         if parsed.warnings:
             per["error"] = "; ".join(parsed.warnings[:3])
         new_count, jobs_count, skipped = _insert_new_items(
-            session, source, parsed.items, now, dry_run, settings, budget)
+            session, source, parsed.items, now, dry_run, settings, budget,
+            fetcher=fetcher)
         per["articles_new"] = new_count
         per["jobs_enqueued"] = jobs_count
         per["articles_skipped_cap"] = skipped
@@ -317,10 +322,22 @@ def _record_check(session, source: Source, fetched: FetchResult | None,
     session.flush()
 
 
+def _cap_excerpt(text: str) -> str | None:
+    """Cap an excerpt at MAX_EXCERPT_CHARS, the same rule apply_mode
+    uses for feed descriptions (199 chars + ellipsis = 200 total)."""
+    if not text:
+        return None
+    text = " ".join(str(text).split())
+    if len(text) > MAX_EXCERPT_CHARS:
+        text = text[:MAX_EXCERPT_CHARS - 1].rstrip() + "…"
+    return text or None
+
+
 def _insert_new_items(session, source: Source, items: list[FeedItem],
                       now: datetime, dry_run: bool,
                       settings: Settings | None = None,
-                      budget: dict | None = None) -> tuple[int, int, int]:
+                      budget: dict | None = None,
+                      fetcher=None) -> tuple[int, int, int]:
     """Insert items that are not already stored. Returns
     (new_articles, jobs_enqueued, skipped_by_cap). In dry-run mode counts
     what *would* be inserted, without writing anything. The per-run
@@ -333,6 +350,16 @@ def _insert_new_items(session, source: Source, items: list[FeedItem],
     an extract job + run the near-duplicate / story-grouping check —
     except Mode B items, which enqueue no job (complete from the
     feed) and are not counted here as jobs.
+
+    Sitemap sources (CNN, 2026-11-30) carry no excerpt, so a NEW
+    Mode B article from one gets its excerpt from the article page's
+    meta description (head metadata only, never the body — see
+    :mod:`backend.app.services.meta_description`). Only genuinely
+    new items are enriched, so the extra fetches are bounded by the
+    per-source cap; a failed enrichment leaves the excerpt empty
+    and the publish gate refuses the article instead of publishing
+    it excerpt-less. ``fetcher`` is optional: without it (dry runs,
+    unit tests) no enrichment is attempted.
     """
     new_count = 0
     jobs_count = 0
@@ -348,6 +375,19 @@ def _insert_new_items(session, source: Source, items: list[FeedItem],
                           per_source_cap=per_source_cap)
         if result["outcome"] == "new":
             new_count += 1
+            article = result.get("article")
+            if (not dry_run and fetcher is not None
+                    and article is not None
+                    and article.content_mode == "B"
+                    and not (article.summary or "").strip()
+                    and getattr(source, "feed_format", "") == "sitemap"):
+                excerpt = fetch_meta_description(
+                    fetcher,
+                    article.original_url or article.canonical_url)
+                capped = _cap_excerpt(excerpt)
+                if capped:
+                    article.summary = capped
+                    session.flush()
             # A real job, or one counted in dry-run — except Mode B,
             # which enqueues no extract job (its article is complete
             # from the feed). In dry-run no job row exists, so the

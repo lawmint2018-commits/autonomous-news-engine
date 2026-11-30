@@ -1,4 +1,5 @@
-# Collect — the 15-minute collection cycle (Phase 9, spec §8).
+# Collect — the real-time collection cycle (Phase 9, spec §8; self-chaining
+# since 2026-11-30, Phase 19).
 #
 # Runs the full pipeline locally on the runner (monitor -> jobs ->
 # publish -> sitegen) via `backend/app/run_cycle.py`, then commits the
@@ -7,57 +8,93 @@
 # from the repo) and any new images back to the repo. The repo IS the
 # datastore: the next run checks out this commit and resumes from it.
 #
+# REAL-TIME DESIGN (2026-11-30, owner order: minutes-level sync, the
+# ~35-60 min cron-drift latency is not acceptable). GitHub's free-tier
+# cron is a request, not a guarantee — scheduled cycles landed 43-84
+# minutes apart even on a */5 schedule. So the cron is NO LONGER the
+# driver. The driver is a self-chaining loop:
+#
+# 1. Every run ends by dispatching the NEXT run via repository_dispatch
+#    (`POST /repos/{owner}/{repo}/dispatches`, event_type
+#    `ane-collect-chain`) with the GITHUB_TOKEN. Repository_dispatch
+#    events triggered by GITHUB_TOKEN DO start new workflow runs —
+#    the documented exception to the "token-triggered runs don't
+#    trigger workflows" rule (the same exception the deploy dispatch
+#    already relies on).
+# 2. Every run sleeps 5 minutes inside the job before doing its work,
+#    so the chain paces itself at ~7-8 minutes per cycle (sleep 5 +
+#    setup ~1 + collect work ~1-2 + commit-back ~1). No external
+#    scheduler, no new credentials, zero budget (the repo is public,
+#    so Actions minutes are unlimited).
+# 3. The chain dispatch step runs `if: always()` once the guard has
+#    passed, so a run whose collect work FAILED still queues the next
+#    run — a single failed run cannot kill the chain. Only a failure
+#    before the guard (checkout / setup) or a broken workflow file
+#    can break it, and the cron backup (below) restarts it.
+# 4. The cron schedule (`0,30 * * * *`, every 30 minutes) is a BACKUP
+#    only: if the chain ever dies, the next cron run does a cycle and
+#    dispatches the next chain run, self-healing within 30 minutes.
+#    It is deliberately sparse — a */5 cron would queue a second
+#    lineage next to the chain (see the guard).
+# 5. The single-run guard (after the sleep): a run lists the
+#    workflow's recent runs and exits WITHOUT work and WITHOUT
+#    dispatching when another collect run is already in progress or
+#    queued. Without it, a cron run landing mid-chain would dispatch
+#    a second chain, and the lineages would multiply. With it, at
+#    most one lineage survives: a duplicate run sees the live one
+#    and stands down. The guard runs AFTER the sleep because the run
+#    that dispatched this one is still finishing when this one
+#    starts — five minutes later it is gone. On an API failure the
+#    guard fails OPEN (proceeds): a duplicate chain is self-
+#    correcting via the guard, a dead chain needs the cron.
+#
+# Latency budget (honest): feed publication -> next chain fetch
+# (0-8 min, avg ~4) -> collect + commit (~1-2 min) ->
+# raw.githubusercontent 5-minute CDN cache (0-5 min, avg 2.5) ->
+# frontend poll (0-2 min, avg 1). Typical ~8 minutes, worst case
+# ~15. The 5-minute CDN cache is the binding worst-case leg; the
+# typical case meets the owner's ~10-minute bar.
+#
 # Why each setting exists:
-# - schedule `*/5 * * * *`: the spec §8 cadence was every 15 minutes,
-#   but measured cycles land 43-84 minutes apart (GitHub free-tier
-#   cron drift — the schedule is a request, not a guarantee). A
-#   5-minute schedule gives the scheduler far more start
-#   opportunities, so a fresh feed item is picked up sooner; the
-#   concurrency group still serialises runs, and a quiet cycle
-#   commits nothing. The repo is public, so Actions minutes are
-#   unlimited — the tighter schedule costs nothing. The deploy rate
-#   is still bounded by the deploy workflow's own 90-minute throttle
-#   (the 500-builds/month Pages cap), and the live newsroom JSON
-#   (data/newsroom.json, committed here) is what actually carries a
-#   fresh Mode B story to readers between deploys.
 # - concurrency group `ane-collect`, cancel-in-progress: false: runs
 #   SERIALIZE and never overlap. A slow run delays the next one; it
 #   never duplicates it. Two writers on the same SQLite file would
 #   corrupt the commit-back, so overlap is forbidden, not merely
 #   unlikely. (Manual operations in manual.yml share this group, so
 #   an admin run also waits its turn instead of racing a cycle.)
-# - timeout-minutes: 15: a run must fit the ~4-minute budget of the
-#   Phase 1 minutes math; 15 is the hard stop so a hung feed fetch
-#   cannot burn a whole day of runner time. (The workflow timeout
-#   kills the job; the next run recovers leased jobs — see below.)
+# - timeout-minutes: 20: a run must fit sleep (5) + setup (~1) +
+#   collect work (~2-4) + commit-back (~1); 20 is the hard stop so a
+#   hung feed fetch cannot burn a whole day of runner time. (The
+#   workflow timeout kills the job; the next run recovers leased
+#   jobs — see below.)
 # - checkout fetch-depth: 0: the DB is versioned, so the run needs
 #   full history for `git pull --rebase` before pushing its commit
 #   back. A shallow checkout cannot rebase onto new upstream commits.
 # - pip cache on ~/.cache/pip keyed by backend/requirements.txt: the
 #   venv install is the slowest fixed cost of every run; the cache
-#   makes the 2,880 runs/month affordable in wall time.
+#   makes the ~200 runs/day affordable in wall time.
 # - permissions contents: write + actions: write: the job needs to
-#   push its commit back, and to dispatch the Deploy workflow when
-#   the cycle published (see the last step). No other permission is
-#   granted.
-# - Deploy dispatch (last step): when the cycle published >= 1 new
-#   article, this dispatches the Deploy workflow (`gh workflow run
-#   deploy.yml --ref main`) so the article goes live promptly
-#   instead of waiting for the next 2-hourly schedule. The Deploy
-#   workflow's own 90-minute throttle guard bounds the total rate
-#   (worst case 16/day = 496/month, under the 500/month Pages cap),
-#   and its change detection still skips the upload when nothing
-#   changed. A quiet cycle (0 published) dispatches nothing; a dry
-#   run publishes 0, so it never dispatches either. Dispatching via
-#   the GITHUB_TOKEN is the documented exception to the
-#   "token-triggered runs don't trigger workflows" rule:
+#   push its commit back, to dispatch the Deploy workflow when the
+#   cycle published (see the last steps), and to list workflow runs
+#   for the guard. No other permission is granted.
+# - Deploy dispatch: when the cycle published >= 1 new article, or
+#   retired >= 1 summary, this dispatches the Deploy workflow (`gh
+#   workflow run deploy.yml --ref main`) so the article goes live
+#   promptly instead of waiting for the next 2-hourly schedule. The
+#   Deploy workflow's own 90-minute throttle guard bounds the total
+#   rate (worst case 16/day = 496/month, under the 500/month Pages
+#   cap), and its change detection still skips the upload when
+#   nothing changed. A quiet cycle (0 published) dispatches nothing;
+#   a dry run publishes 0, so it never dispatches either.
+#   Dispatching via the GITHUB_TOKEN is the documented exception to
+#   the "token-triggered runs don't trigger workflows" rule:
 #   workflow_dispatch events triggered by GITHUB_TOKEN DO run.
 # - Secrets: collection itself needs no credential (feeds are
 #   public); the ONLY secret reference is the GITHUB_TOKEN in the
-#   deploy-dispatch step's env (the Cloudflare token lives only in
+#   dispatch steps' env (the Cloudflare token lives only in
 #   deploy.yml).
 # - commit message `[skip ci]`: the commit-back must not trigger
-#   tests.yml, or every 15-minute cycle would burn a CI run.
+#   tests.yml, or every cycle would burn a CI run.
 # - push retry: `git push || (git pull --rebase && git push)` — one
 #   retry on a push conflict (another run landed first). If the
 #   retry also fails the step fails loudly; the DB changes are not
@@ -74,7 +111,11 @@ name: Collect
 
 on:
   schedule:
-    - cron: "*/5 * * * *"
+    # BACKUP ONLY (see header): the self-chaining loop is the
+    # driver; the cron restarts it within 30 minutes if it dies.
+    - cron: "0,30 * * * *"
+  repository_dispatch:
+    types: [ane-collect-chain]
   workflow_dispatch:
     inputs:
       dry_run:
@@ -98,7 +139,7 @@ permissions:
 jobs:
   collect:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - name: Check out (full history — the DB is versioned, rebase needs it)
         uses: actions/checkout@v4
@@ -121,7 +162,46 @@ jobs:
       - name: Install dependencies
         run: pip install -r backend/requirements.txt
 
+      - name: Pace the chain — sleep 5 minutes before the work
+        # The chain's metronome: each run waits 5 minutes after
+        # starting, so cycles land ~7-8 minutes apart (sleep + setup
+        # + work + commit-back) instead of whenever GitHub's drifted
+        # cron happens to fire. Without the sleep the chain would
+        # run back-to-back and hammer the sources.
+        run: sleep 300
+
+      - name: Guard — skip when another collect run is already active
+        # A cron run landing mid-chain (or a duplicate chain run)
+        # must stand down: exit with proceed=false, doing no work
+        # and dispatching nothing — the live run will dispatch its
+        # own successor. Runs AFTER the sleep: the run that
+        # dispatched this one is still finishing when this one
+        # starts, and is gone five minutes later. Fails OPEN on an
+        # API error (a duplicate chain self-corrects via this guard;
+        # a dead chain needs the cron). Never fails the job.
+        id: guard
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          ACTIVE=$(gh api "repos/${{ github.repository }}/actions/workflows/collect.yml/runs?per_page=20" \
+            --jq "[.workflow_runs[] | select(.id != ${{ github.run_id }} and (.status == \"in_progress\" or .status == \"queued\" or .status == \"requested\" or .status == \"waiting\" or .status == \"pending\"))] | length" \
+            2>/dev/null) || ACTIVE=""
+          if [ -z "$ACTIVE" ]; then
+            echo "guard API call failed; proceeding (fail open)"
+            echo "proceed=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if [ "$ACTIVE" -gt 0 ]; then
+            echo "another collect run is active ($ACTIVE); standing down"
+            echo "proceed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "no other collect run active; proceeding"
+            echo "proceed=true" >> "$GITHUB_OUTPUT"
+          fi
+          exit 0
+
       - name: Run one full collection cycle
+        if: steps.guard.outputs.proceed == 'true'
         run: |
           ARGS="--db data/ane.db"
           if [ "${{ inputs.dry_run }}" = "true" ]; then ARGS="$ARGS --dry-run"; fi
@@ -132,6 +212,7 @@ jobs:
           python -m backend.app.run_cycle $ARGS
 
       - name: Commit the database, cycle JSON and images back
+        if: steps.guard.outputs.proceed == 'true'
         # Only when something changed; a dry run or a quiet cycle
         # commits nothing. Rebase first so a concurrent run's commit
         # does not reject the push; one retry on push conflict.
@@ -152,6 +233,7 @@ jobs:
           git push || (git pull --rebase && git push)
 
       - name: Dispatch deploy when this cycle published or retired
+        if: steps.guard.outputs.proceed == 'true'
         # When the cycle published >= 1 new article, or retired >= 1
         # summary (top-level `published` / `retired` in
         # data/last_cycle.json, written by run_cycle every run — 0 on
@@ -175,3 +257,36 @@ jobs:
           else
             echo "cycle published ${PUBLISHED:-0} article(s), retired ${RETIRED:-0}; no deploy dispatch"
           fi
+
+      - name: Dispatch the next chained collect run
+        # The chain's heartbeat: queue the next run via
+        # repository_dispatch (GITHUB_TOKEN-triggered dispatches DO
+        # start runs). Runs even when the work failed (`if:
+        # always()`), as long as the guard passed — a single failed
+        # run must not kill the chain. Skipped only when the guard
+        # stood this run down (another run is live and will dispatch
+        # its own successor). One retry on a failed API call; if
+        # both fail the cron backup restarts the chain within
+        # 30 minutes.
+        if: ${{ always() && steps.guard.outputs.proceed == 'true' }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          dispatch() {
+            curl -s -o /dev/null -w "%{http_code}" -X POST \
+              -H "Authorization: Bearer $GH_TOKEN" \
+              -H "Accept: application/vnd.github+json" \
+              "https://api.github.com/repos/${{ github.repository }}/dispatches" \
+              -d '{"event_type":"ane-collect-chain"}'
+          }
+          CODE=$(dispatch)
+          if [ "$CODE" != "204" ]; then
+            echo "chain dispatch HTTP $CODE; retrying once"
+            sleep 10
+            CODE=$(dispatch)
+          fi
+          if [ "$CODE" != "204" ]; then
+            echo "chain dispatch failed (HTTP $CODE); cron backup restarts the chain"
+            exit 1
+          fi
+          echo "next chained collect run dispatched (HTTP 204)"

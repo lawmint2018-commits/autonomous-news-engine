@@ -61,7 +61,7 @@ class ParseResult:
     items: list[FeedItem] = field(default_factory=list)
     warnings: list[str] = field(default_factory=list)
     feed_title: str = ""
-    feed_format: str = ""  # "rss" | "atom" | "rdf" | "unknown"
+    feed_format: str = ""  # "rss" | "atom" | "rdf" | "sitemap" | "unknown"
     feed_link: str = ""
 
 
@@ -302,6 +302,9 @@ _NS = {
     "content": "http://purl.org/rss/1.0/modules/content/",
     "rdf": "http://www.w3.org/1999/02/22-rdf-syntax-ns#",
     "rss1": "http://purl.org/rss/1.0/",
+    "sm": "http://www.sitemaps.org/schemas/sitemap/0.9",
+    "news": "http://www.google.com/schemas/sitemap-news/0.9",
+    "image": "http://www.google.com/schemas/sitemap-image/1.1",
 }
 
 
@@ -314,8 +317,9 @@ def _find_text(elem: ET.Element, names: list[str]) -> str:
 
 
 def _parse_native_xml(content: bytes) -> ParseResult:
-    """Minimal RSS 2.0 / Atom / RDF 1.0 parser. Raises on bad XML — the
-    caller catches it and records a warning instead."""
+    """Minimal RSS 2.0 / Atom / RDF 1.0 parser, plus Google News
+    sitemaps (``<urlset>``). Raises on bad XML — the caller catches
+    it and records a warning instead."""
     result = ParseResult()
     # Strip a leading BOM / junk before the XML declaration.
     text = content.decode("utf-8", errors="replace")
@@ -324,6 +328,69 @@ def _parse_native_xml(content: bytes) -> ParseResult:
         text = text[start:]
     root = ET.fromstring(text.encode("utf-8", errors="replace"))
     tag = root.tag.split("}")[-1].lower()
+
+    if tag == "sitemapindex":
+        # A sitemap index lists sitemaps, not articles — there is
+        # nothing to ingest from it.
+        result.feed_format = "sitemap"
+        result.warnings.append(
+            "sitemap index: lists sitemaps, not articles")
+        return result
+
+    if tag == "urlset":
+        # Google News sitemap (CNN's robots.txt-listed news sitemap,
+        # 2026-11-30 — its RSS endpoints are frozen at 2023/2024):
+        # <url><loc> + <news:news><news:title> /
+        # <news:publication_date> + <image:image><image:loc>. A
+        # sitemap carries no excerpt — description stays empty and
+        # the monitor fills it from the article page's meta
+        # description (head metadata only, never the body) for new
+        # Mode B items. Newest first, so the per-source cap takes
+        # the freshest stories.
+        result.feed_format = "sitemap"
+        entries = root.findall("sm:url", _NS) or root.findall("url")
+        seen: set[str] = set()
+        for elem in entries:
+            loc = (elem.findtext("sm:loc", default="", namespaces=_NS)
+                   or elem.findtext("loc", default="") or "").strip()
+            if not _is_valid_url(loc):
+                match = re.search(r"https?://[^\s\"'<>]+", loc)
+                loc = match.group(0) if match else ""
+            news = elem.find("news:news", _NS)
+            title = ""
+            pub = None
+            if news is not None:
+                title = (news.findtext("news:title", default="",
+                                       namespaces=_NS) or "").strip()
+                pub = parse_date(news.findtext(
+                    "news:publication_date", default="",
+                    namespaces=_NS))
+            image = ""
+            img_loc = elem.find("image:image/image:loc", _NS)
+            if img_loc is not None and img_loc.text:
+                candidate = img_loc.text.strip()
+                if _is_valid_url(candidate):
+                    image = candidate
+            if not loc:
+                continue
+            key = loc
+            if key in seen:
+                result.warnings.append(
+                    f"duplicate entry skipped: {key[:120]}")
+                continue
+            seen.add(key)
+            raw = (f"{clean_text(title)}\n{loc}\n"
+                   f"{pub.isoformat() if pub else ''}")
+            result.items.append(FeedItem(
+                guid=loc, title=clean_text(title), link=loc,
+                description="", published_at=pub, updated_at=pub,
+                author="", categories=[], image_url=image,
+                raw_hash_input=raw,
+            ))
+        result.items.sort(
+            key=lambda i: i.published_at or datetime.min.replace(
+                tzinfo=timezone.utc), reverse=True)
+        return result
 
     def item_from(elem: ET.Element, is_atom: bool) -> FeedItem:
         if is_atom:
@@ -458,6 +525,14 @@ def parse_feed(content: bytes | str,
             fallback.warnings = result.warnings + [
                 "feedparser found no entries; native-XML fallback recovered "
                 f"{len(fallback.items)} item(s)"]
+            return fallback
+        if fallback.feed_format == "sitemap":
+            # A sitemap with no entries (an empty urlset, or a sitemap
+            # index listing sitemaps rather than articles) is a real,
+            # identified format — report it as such rather than the
+            # feedparser "unknown".
+            fallback.warnings = result.warnings + [
+                "sitemap parsed: no entries"]
             return fallback
         result.warnings.append(
             "no entries found (feedparser + native-XML fallback agree)")

@@ -15,11 +15,17 @@ Permission flags are set honestly per source:
   permission_images is False for the CC outlets.
 * Commercial publishers -> Mode B (headline + feed excerpt + link-out
   only, 2026-11-30 real-time sync): BBC, Guardian and Al Jazeera
-  reactivated as Mode B; CNN stays inactive — no live public RSS
-  exists (every endpoint serves stale 2023/2024 content). No verbatim
-  republication is permitted, and no Mode C configuration is set, so
-  mode_for() falls through to "B", which the publish gate now accepts
-  for excerpt-only publishing (see publishing_engine.publish_gate).
+  reactivated as Mode B; CNN reactivated 2026-11-30 via its
+  robots.txt-listed Google News sitemap (no live public RSS exists).
+  No verbatim republication is permitted, and no Mode C configuration
+  is set, so mode_for() falls through to "B", which the publish gate
+  now accepts for excerpt-only publishing (see
+  publishing_engine.publish_gate).
+  CNN has no live public RSS (frozen 2023/2024), so it is fed by its
+  robots.txt-listed Google News sitemap instead (feed_format
+  "sitemap"; excerpt from the article page's meta description only).
+  Google News RSS was rejected as a CNN route: its own terms limit
+  it to personal feed-reader use and expressly prohibit any other use.
   The old Mode C (independent reporting in our own words) is retired:
   the owner ordered Mode C summaries dropped, and the site now
   carries only verbatim-allowed full articles plus Mode B excerpts.
@@ -157,13 +163,12 @@ SOURCES: list[dict] = [
          permission_basis="terms",
          permission_notes="Commercial publisher: DEACTIVATED 2026-11-30 (Phase 17 verbatim-only policy): contributes nothing; verbatim republication not permitted; no Mode C config - mode_for falls through to B, which the publish gate refuses."),
     dict(name="CNN Top Stories", slug="cnn-top-stories",
-         feed_url="https://rss.cnn.com/rss/edition.rss",
+         feed_url="https://www.cnn.com/sitemap/news.xml",
+         feed_format="sitemap",
          site_url="https://www.cnn.com/", country="US", category="world",
          permission_full_text=False, permission_images=False,
-         permission_basis="terms", is_active=False,
-         permission_notes="Commercial publisher: DEACTIVATED 2026-11-30 (Phase 17 verbatim-only policy): contributes nothing; verbatim republication not permitted; no Mode C config - mode_for falls through to B, which the publish gate refuses. STILL INACTIVE 2026-11-30 (Mode B sync): no live public RSS — edition.rss frozen Aug 2024, topstories/world/latest newest item Apr 2023, HTTPS endpoint SSL EOF from the runner; needs a non-RSS mechanism. DISABLED "
-         "2026-11-29: feed frozen — newest item Aug 2024; runner got "
-         "SSL EOF. No working current feed found."),
+         permission_basis="terms", is_active=True,
+         permission_notes="Commercial publisher: REACTIVATED 2026-11-30 as Mode B (headline + sitemap title + link-out) for real-time sync; verbatim republication still not permitted; article pages are never scraped. CNN has no live public RSS (edition.rss frozen Aug 2024, other endpoints Apr 2023) — the feed is its robots.txt-listed Google News sitemap (headline + URL + publication date + image; no excerpt), and the excerpt comes from each article page's <meta name=\"description\"> only (head metadata, never the body). Google News RSS was REJECTED as a route: its own terms limit it to personal feed-reader use and expressly prohibit any other use."),
     dict(name="The Guardian World", slug="guardian-world",
          feed_url="https://www.theguardian.com/world/rss",
          site_url="https://www.theguardian.com/world", country="GB",

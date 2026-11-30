@@ -267,13 +267,14 @@ def test_T92_required_keys():
 # ---------------------------------------------------------------------------
 
 def test_T93_cron_expressions_exact():
-    """T9.3: collect cron is exactly `*/5 * * * *` (tightened
-    2026-11-30 for the Mode B real-time sync — GitHub cron drift
-    makes the */15 schedule land ~55 min apart); deploy cron is
+    """T9.3: collect cron is exactly `0,30 * * * *` (a sparse BACKUP
+    since 2026-11-30 Phase 19 — the self-chaining loop is the driver
+    and the cron only restarts it if it dies; the old */5 schedule
+    would queue a second lineage next to the chain); deploy cron is
     exactly `0 */2 * * *`."""
     doc, _ = _load_workflow("collect.yml")
     crons = [row["cron"] for row in _on_schedule(doc)["schedule"]]
-    assert crons == ["*/5 * * * *"], crons
+    assert crons == ["0,30 * * * *"], crons
     doc, _ = _load_workflow("deploy.yml")
     crons = [row["cron"] for row in _on_schedule(doc)["schedule"]]
     assert crons == ["0 */2 * * *"], crons
@@ -285,12 +286,14 @@ def test_T93_cron_expressions_exact():
 
 def test_T94_collect_has_no_secrets():
     """T9.4: collect.yml references exactly one secret —
-    `${{ secrets.GITHUB_TOKEN }}`, only for the deploy-dispatch step
-    (collection itself needs no credential)."""
+    `${{ secrets.GITHUB_TOKEN }}` — in the guard, the deploy-dispatch
+    and the chain-dispatch steps (collection itself needs no
+    credential; the token also drives the self-chaining loop). No
+    other secret is referenced anywhere in the file."""
     _doc, path = _load_workflow("collect.yml")
     text = path.read_text(encoding="utf-8")
-    assert text.count("secrets.") == 1
-    assert "${{ secrets.GITHUB_TOKEN }}" in text
+    assert text.count("secrets.GITHUB_TOKEN") == 3, text.count("secrets.")
+    assert text.count("secrets.") == 3
     assert "CLOUDFLARE_API_TOKEN" not in text
 
 

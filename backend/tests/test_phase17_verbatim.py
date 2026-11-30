@@ -132,10 +132,11 @@ def test_T173_no_commercial_source_active_or_mode_C(tmp_path):
     """T17.3 (updated 2026-11-30): after seeding, every non-full-text
     source carries no content_mode key at all; the seed also strips
     a stale content_mode 'C' left on a row by the old policy. The
-    ONLY active non-full-text sources are the 7 Mode B feeds
+    ONLY active non-full-text sources are the 8 Mode B feeds
     reactivated 2026-11-30 for real-time sync (BBC News/World/
-    Technology, Guardian World/US/Technology, Al Jazeera) — every
-    other commercial / unverified-licence source stays inactive."""
+    Technology, Guardian World/US/Technology, Al Jazeera, CNN via
+    its news sitemap) — every other commercial / unverified-licence
+    source stays inactive."""
     engine = get_engine(SETTINGS, db_path=_migrated_db(tmp_path))
     try:
         with get_session(engine) as session:
@@ -163,7 +164,8 @@ def test_T173_no_commercial_source_active_or_mode_C(tmp_path):
             assert len(rows) == len(SOURCES)
             mode_b_slugs = {"bbc-news", "bbc-world", "bbc-technology",
                             "guardian-world", "guardian-us",
-                            "guardian-technology", "al-jazeera"}
+                            "guardian-technology", "al-jazeera",
+                            "cnn-top-stories"}
             for row in rows:
                 rules = row.publication_rules or {}
                 if not row.permission_full_text:

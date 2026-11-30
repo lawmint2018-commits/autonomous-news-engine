@@ -98,18 +98,33 @@ covered by the CC licence on the text.
 
 ## 2. Deactivated — commercial publishers (contribute nothing)
 
-All 31 non-full-text registry sources are `is_active=False` and
-carry no `content_mode` config, so `mode_for()` falls through to
-"B", which the publish gate refuses. They are: BBC News, BBC World,
-BBC Technology, Reuters World, AP Top News, NPR News, NPR World,
-CBS News, NBC News, ABC News, Fox News, CNN Top Stories, The
-Guardian World, The Guardian US, The Guardian Technology,
-Al Jazeera, Sky News, DW Top Stories, DW World, France 24,
-Euronews, Politico, USA Today, ABC Australia, The Hindu, The
-Independent, ScienceDaily, Phys.org, MIT News, UN News, WHO News.
-Six were already inactive for dead feeds (Reuters, AP, CNN,
-Politico, USA Today, UN News); the other 25 were deactivated by
-Phase 17 on 2026-11-30. No article records were deleted.
+23 of the 31 non-full-text registry sources are `is_active=False`
+and carry no `content_mode` config, so `mode_for()` falls through
+to "B", which the publish gate refuses for excerpt-less items.
+They are: Reuters World, AP Top News, NPR News, NPR World, CBS
+News, NBC News, ABC News, Fox News, Sky News, DW Top Stories, DW
+World, France 24, Euronews, Politico, USA Today, ABC Australia,
+The Hindu, The Independent, ScienceDaily, Phys.org, MIT News, UN
+News, WHO News. Six were already inactive for dead feeds (Reuters,
+AP, CNN, Politico, USA Today, UN News); the other 25 were
+deactivated by Phase 17 on 2026-11-30. No article records were
+deleted.
+
+The other 8 are ACTIVE as Mode B (headline + feed excerpt +
+link-out, never verbatim) for real-time sync since 2026-11-30:
+BBC News, BBC World, BBC Technology, The Guardian World, The
+Guardian US, The Guardian Technology, Al Jazeera, and CNN Top
+Stories. CNN has no live public RSS (edition.rss frozen Aug 2024,
+other endpoints Apr 2023), so it is fed by its robots.txt-listed
+Google News sitemap (https://www.cnn.com/sitemap/news.xml —
+headline + URL + publication date + image, no excerpt); the excerpt
+comes from each article page's `<meta name="description">` only
+(head metadata, never the body). Google News RSS
+(news.google.com/rss/search?q=site:cnn.com) was REJECTED as a CNN
+route: its own terms limit it to rendering Google News results in
+a personal feed reader for personal, non-commercial use and
+expressly prohibit any other use — populating a public site with
+it would breach those terms.
 
 ## 3. Open licence caveats the owner/coordinator still has to decide
 

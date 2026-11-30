@@ -1,6 +1,6 @@
-import { Activity, Component, Suspense, use, useLayoutEffect } from 'react';
+import { Activity, Component, Suspense, use, useEffect, useLayoutEffect, useState } from 'react';
 import { AppProvider } from './lib/store.jsx';
-import { getNewsroom, retryNewsroom } from './lib/api.js';
+import { getNewsroom, retryNewsroom, startLivePolling, onNewsroomUpdate } from './lib/api.js';
 import { parseRoute, rememberedScroll, useHash, to } from './lib/router.js';
 import { Masthead, TopBar, TabBar, Toasts, Footer } from './components/Masthead.jsx';
 import CommandPalette from './components/CommandPalette.jsx';
@@ -66,6 +66,20 @@ function NotFound() {
 
 function Site() {
   const data = use(getNewsroom());
+  // Live polling (Phase 19): every 2 minutes the data layer checks
+  // the live newsroom and swaps in fresh data when it changed; this
+  // tick re-renders the site with it (the swapped promise is already
+  // resolved, so `use()` above returns the new data without
+  // re-suspending).
+  const [, setLiveTick] = useState(0);
+  useEffect(() => {
+    const stop = startLivePolling();
+    const off = onNewsroomUpdate(() => setLiveTick((t) => t + 1));
+    return () => {
+      off();
+      stop();
+    };
+  }, []);
   const hash = useHash();
   const route = parseRoute(hash);
   const story = route.name === 'story' ? data.byId[route.id] : null;

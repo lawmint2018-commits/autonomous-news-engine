@@ -341,13 +341,24 @@ def test_T38b_ssrf_public_host_passes():
     The check does a live DNS lookup, so when the VM's resolver
     cannot resolve the host the test is skipped, not failed — a down
     resolver proves nothing about the check itself (the BBC host's
-    DNS is intermittent from this VM)."""
+    DNS is intermittent from this VM). The pre-check and the lookup
+    inside check_url_safe are separate resolutions, so a flaky
+    resolver can pass the first and fail the second a moment later
+    (observed once in a local run at 3033a87 — 331 passed / 1 FAILED
+    — while the CI run on the same commit was green); a DNS failure
+    inside the check therefore skips too.
+    Only a non-DNS rejection (a real SSRF block) fails the test."""
     try:
         socket.getaddrinfo("feeds.bbci.co.uk", 443)
     except socket.gaierror:
         pytest.skip("VM DNS cannot resolve feeds.bbci.co.uk")
-    check_url_safe("https://feeds.bbci.co.uk/news/rss.xml")
-    check_url_safe("https://www.example.com/feed")
+    try:
+        check_url_safe("https://feeds.bbci.co.uk/news/rss.xml")
+        check_url_safe("https://www.example.com/feed")
+    except SSRFBlockedError as exc:
+        if "DNS resolution failed" in str(exc):
+            pytest.skip(f"DNS failed inside the SSRF check: {exc}")
+        raise
 
 
 # ---------------------------------------------------------------------------
@@ -743,7 +754,7 @@ def test_T316_seed_idempotent(tmp_path):
 def test_T316b_seed_applies_disabled_flag_and_fixed_urls(tmp_path):
     """T3.16b: the seed carries the source repair plus the Phase 17
     (2026-11-30) verbatim-only policy — the 7 no-feed / persistently-
-    blocked full-text sources seed as inactive, 24 commercial /
+    blocked full-text sources seed as inactive, 23 commercial /
     unverified-licence sources seed as inactive (they contribute
     nothing), the 7 replaced feed URLs land, and a second seed keeps
     the disabled rows inactive (the flag must not flip back on
@@ -752,12 +763,13 @@ def test_T316b_seed_applies_disabled_flag_and_fixed_urls(tmp_path):
     every non-full-text source. (The Independent was re-enabled by
     migration 0006: runner cycle 15:12 UTC fetched it fine — it was
     re-disabled by Phase 17 with the other commercial publishers.)
-    The 7 Mode B feeds (BBC News/World/Technology, Guardian
-    World/US/Technology, Al Jazeera) were REACTIVATED 2026-11-30 for
-    real-time sync — they seed as ACTIVE, headline + feed excerpt +
-    link-out, never verbatim — so they are NOT in `disabled`."""
+    The 8 Mode B feeds (BBC News/World/Technology, Guardian
+    World/US/Technology, Al Jazeera, CNN via its news sitemap) were
+    REACTIVATED 2026-11-30 for real-time sync — they seed as ACTIVE,
+    headline + feed excerpt + link-out, never verbatim — so they are
+    NOT in `disabled`."""
     disabled = {"epa-news", "hud-news", "us-state-dept", "treasury-news",
-                "reuters-world", "ap-top-news", "cnn-top-stories",
+                "reuters-world", "ap-top-news",
                 "usa-today", "un-news", "hhs-news", "politico",
                 "usda-news", "wikinews",
                 # Phase 17: every commercial / unverified-licence source
@@ -798,15 +810,17 @@ def test_T316b_seed_applies_disabled_flag_and_fixed_urls(tmp_path):
             # explicit content_mode — the old Mode C config is gone.
             # Non-full-text sources fall through to "B" in mode_for();
             # full-text sources carry no content_mode key at all.
-            # The 7 Mode B feeds seed as ACTIVE (2026-11-30).
+            # The 8 Mode B feeds seed as ACTIVE (2026-11-30).
             for slug, row in rows.items():
                 assert "content_mode" not in (row.publication_rules or {}), slug
             assert "content_mode" not in (rows["bbc-news"].publication_rules or {})
             assert rows["bbc-news"].is_active is True
             for slug in ("bbc-world", "bbc-technology", "guardian-world",
                          "guardian-us", "guardian-technology",
-                         "al-jazeera"):
+                         "al-jazeera", "cnn-top-stories"):
                 assert rows[slug].is_active is True, slug
+            assert rows["cnn-top-stories"].feed_url == (
+                "https://www.cnn.com/sitemap/news.xml")
             assert rows["white-house"].publication_rules is None or \
                 "content_mode" not in rows["white-house"].publication_rules
         # Second seed: flags and URLs survive the round trip.
