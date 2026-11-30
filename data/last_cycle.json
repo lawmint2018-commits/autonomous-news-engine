@@ -1,12 +1,12 @@
 {
-  "discovered": 48,
+  "discovered": 0,
   "dry_run": false,
-  "duration_s": 243.831,
+  "duration_s": 181.053,
   "errors": {},
-  "extracted": 9,
-  "finished_at": "2026-11-30T11:02:25+00:00",
+  "extracted": 0,
+  "finished_at": "2026-11-30T11:13:35+00:00",
   "health": {
-    "checked_at": "2026-11-30T11:02:25Z",
+    "checked_at": "2026-11-30T11:13:35Z",
     "checks": {
       "database": {
         "integrity": "ok",
@@ -15,7 +15,7 @@
         "tables": 19
       },
       "disk": {
-        "free_mb": 88567.87,
+        "free_mb": 92064.03,
         "ok": true
       },
       "images": {
@@ -26,7 +26,7 @@
       "publishing": {
         "last_deploy_at": "2026-11-30T10:42:50.348595+00:00",
         "ok": true,
-        "published_total": 273
+        "published_total": 286
       },
       "queue": {
         "failed": 77,
@@ -37,7 +37,7 @@
       },
       "scheduler": {
         "age_min": 0.01,
-        "last_cycle_at": "2026-11-30T11:02:25Z",
+        "last_cycle_at": "2026-11-30T11:13:35Z",
         "ok": true
       },
       "sources": {
@@ -52,38 +52,38 @@
     "status": "degraded"
   },
   "health_path": "data/health.json",
-  "jobs_failed": 9,
+  "jobs_failed": 0,
   "migrations_applied": [],
-  "newest_story_latency_s": 855.7,
-  "published": 25,
-  "refused": 23,
+  "newest_story_latency_s": 1525.6,
+  "published": 13,
+  "refused": 29,
   "retired": 0,
   "rewrite_backfill_queued": 0,
   "rewritten": 0,
-  "sources_checked": 33,
-  "sources_failed": 1,
-  "sources_ok": 32,
-  "started_at": "2026-11-30T10:58:21+00:00",
+  "sources_checked": 0,
+  "sources_failed": 0,
+  "sources_ok": 0,
+  "started_at": "2026-11-30T11:10:34+00:00",
   "steps": {
     "jobs": {
-      "claimed": 18,
-      "completed": 9,
-      "failed": 9,
+      "claimed": 0,
+      "completed": 0,
+      "failed": 0,
       "recovered": 0,
       "status": "ok"
     },
     "monitor": {
-      "discovered": 48,
-      "jobs_enqueued": 18,
-      "sources_checked": 33,
-      "sources_failed": 1,
-      "sources_ok": 32,
+      "discovered": 0,
+      "jobs_enqueued": 0,
+      "sources_checked": 0,
+      "sources_failed": 0,
+      "sources_ok": 0,
       "status": "ok"
     },
     "publish": {
       "failed": 0,
-      "published": 25,
-      "refused": 23,
+      "published": 13,
+      "refused": 29,
       "status": "ok"
     },
     "retire": {
@@ -101,21 +101,25 @@
         "feed": 0
       },
       "by_source": {
-        "Al Jazeera": 1
+        "Al Jazeera": 1,
+        "BBC World": 1,
+        "The Guardian US": 1
       },
       "done": 0,
       "duration_s": 180.0,
       "errors": [
-        "266: source text too short (63 words)"
+        "266: source text too short (63 words)",
+        "291: github-models: network error: {'error': \"JSONDecodeError('Expecting value: line 1 column 1 (char 0)')\"} | github-models: network error: {'error': \"JSONDecodeError('Expecting value: line 1 column 1 (char 0)')\"} | pollinations-text: network error: {'error': \"JSONDecodeError('Expecting value: line 1 column 1 (char 0)')\"} | pollinations-text: network error: {'error': \"JSONDecodeError('Expecting value: line 1 column 1 (char 0)')\"}",
+        "420: source text too short (182 words)"
       ],
-      "failed": 1,
+      "failed": 3,
       "image_pending": 0,
-      "max_job_s": 2.53,
+      "max_job_s": 92.7,
       "status": "ok"
     },
     "sitegen": {
-      "articles": 273,
-      "pages": 285,
+      "articles": 286,
+      "pages": 298,
       "status": "ok"
     }
   },
@@ -123,8 +127,8 @@
     "db_path": "data/ane.db",
     "db_size_bytes": 7733248,
     "db_size_mb": 7.375,
-    "disk_free_bytes": 92870144000,
-    "disk_free_mb": 88567.87,
+    "disk_free_bytes": 96536158208,
+    "disk_free_mb": 92064.05,
     "disk_free_warn_mb": 500,
     "disk_total_bytes": 154993672192,
     "images_count": 324,
