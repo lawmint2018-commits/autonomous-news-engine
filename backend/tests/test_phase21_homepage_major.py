@@ -288,51 +288,84 @@ def test_enqueue_never_queues_minor(tmp_path):
 
 
 # --- T21.4: provider retries a garbage 200 in-provider --------------------
+# Phase 22: the GitHub provider now calls the ``curl`` binary (see
+# rewrite_providers._curl_post_json — the probe workflow proved
+# curl returns a real 200 + JSON from the runner while urllib gets
+# a plain-text "200 OK" body). These tests mock _curl_post_json
+# (status, body, error) instead of _post_json. Garbage 200 bodies
+# now FAIL FAST on the first attempt (the old code burned 3
+# attempts x 5 s on a systematically broken shape); only
+# transient errors (429/402/5xx/network) are retried in-provider.
 
 
 def test_github_models_retries_garbage_200_then_succeeds(monkeypatch):
+    GitHubModelsProvider.reset_circuit()
+    import json
+
     import backend.app.services.rewrite_providers as rp
     calls = {"n": 0}
     good = {"choices": [{"message": {"content": "rewritten body"}}]}
 
-    def fake_post(url, payload, headers, timeout_s=90.0):
+    def fake_curl(url, payload, headers, timeout_s=60.0):
         calls["n"] += 1
         if calls["n"] < 3:
-            return 200, "OK\r\n"  # the garbage body seen live
-        return 200, good
+            return 429, "rate limited", ""
+        return 200, json.dumps(good), ""
 
-    monkeypatch.setattr(rp, "_post_json", fake_post)
+    monkeypatch.setattr(rp, "_curl_post_json", fake_curl)
     monkeypatch.setattr(rp, "GITHUB_RETRY_DELAY_S", 0)
+    monkeypatch.setattr(rp, "GITHUB_PACE_SECONDS", 0)
     res = GitHubModelsProvider("tok").rewrite("prompt")
     assert res.ok and res.text == "rewritten body"
     assert calls["n"] == 3
 
 
-def test_github_models_persistent_garbage_stays_retryable(monkeypatch):
+def test_github_models_garbage_200_fails_fast(monkeypatch):
+    GitHubModelsProvider.reset_circuit()
     import backend.app.services.rewrite_providers as rp
     calls = {"n": 0}
 
-    def fake_post(url, payload, headers, timeout_s=90.0):
+    def fake_curl(url, payload, headers, timeout_s=60.0):
         calls["n"] += 1
-        return 200, "OK\r\n"
+        return 200, "OK\r\n", ""  # the garbage body seen live
 
-    monkeypatch.setattr(rp, "_post_json", fake_post)
+    monkeypatch.setattr(rp, "_curl_post_json", fake_curl)
     monkeypatch.setattr(rp, "GITHUB_RETRY_DELAY_S", 0)
+    monkeypatch.setattr(rp, "GITHUB_PACE_SECONDS", 0)
     res = GitHubModelsProvider("tok").rewrite("prompt")
     assert not res.ok and res.retryable
-    assert calls["n"] == 3
+    assert calls["n"] == 1
+
+
+def test_github_models_persistent_garbage_stays_retryable(monkeypatch):
+    GitHubModelsProvider.reset_circuit()
+    import backend.app.services.rewrite_providers as rp
+    calls = {"n": 0}
+
+    def fake_curl(url, payload, headers, timeout_s=60.0):
+        calls["n"] += 1
+        return 200, "OK\r\n", ""
+
+    monkeypatch.setattr(rp, "_curl_post_json", fake_curl)
+    monkeypatch.setattr(rp, "GITHUB_RETRY_DELAY_S", 0)
+    monkeypatch.setattr(rp, "GITHUB_PACE_SECONDS", 0)
+    res = GitHubModelsProvider("tok").rewrite("prompt")
+    assert not res.ok and res.retryable
+    assert calls["n"] == 1
 
 
 def test_github_models_auth_error_not_retried(monkeypatch):
+    GitHubModelsProvider.reset_circuit()
     import backend.app.services.rewrite_providers as rp
     calls = {"n": 0}
 
-    def fake_post(url, payload, headers, timeout_s=90.0):
+    def fake_curl(url, payload, headers, timeout_s=60.0):
         calls["n"] += 1
-        return 401, {"error": {"message": "unauthorized"}}
+        return 401, '{"error": {"message": "unauthorized"}}', ""
 
-    monkeypatch.setattr(rp, "_post_json", fake_post)
+    monkeypatch.setattr(rp, "_curl_post_json", fake_curl)
     monkeypatch.setattr(rp, "GITHUB_RETRY_DELAY_S", 0)
+    monkeypatch.setattr(rp, "GITHUB_PACE_SECONDS", 0)
     res = GitHubModelsProvider("tok").rewrite("prompt")
     assert not res.ok and not res.retryable
     assert calls["n"] == 1
@@ -343,8 +376,8 @@ def test_github_models_auth_error_not_retried(monkeypatch):
 
 def test_rewrite_acceleration_defaults():
     assert SETTINGS.rewrite_max_seconds == 300.0
-    assert SETTINGS.rewrite_per_source_per_cycle == 3
-    # The AI-image cap stays at 2: the image-rescue step has its
-    # own 2-per-cycle, and both share the Pollinations
-    # 1-image-per-45-s free tier per runner IP.
-    assert SETTINGS.rewrite_max_images_per_cycle == 2
+    # Phase 22: backfill per-source cap 3 -> 5, AI-image cap 2 -> 6,
+    # and 50 parallel workers (owner order 2026-12-01).
+    assert SETTINGS.rewrite_per_source_per_cycle == 5
+    assert SETTINGS.rewrite_max_workers == 50
+    assert SETTINGS.rewrite_max_images_per_cycle == 6

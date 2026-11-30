@@ -72,6 +72,7 @@ from backend.app.migrate import migrate as run_migrations
 from backend.app.models import Article, Source, SystemLog
 from backend.app.services.publishing_engine import (
     featured_image, publish_article, publish_gate)
+from backend.app.services.rewrite import BIG4_SOURCE_NAMES
 from backend.app.sitegen.build import build_site
 from backend.worker.extractor import word_count
 
@@ -98,7 +99,7 @@ def publish_ready(db_path: Path, out_dir: Path, *,
     engine = get_engine(settings, db_path=db_path)
     summary: dict = {"published": 0, "refused": 0, "failed": 0,
                      "skipped_short_body": 0, "skipped_no_excerpt": 0,
-                     "skipped_no_image": 0,
+                     "skipped_no_image": 0, "held_for_rewrite": 0,
                      "results": []}
     try:
         with get_session(engine) as session:
@@ -112,6 +113,11 @@ def publish_ready(db_path: Path, out_dir: Path, *,
             # article the gate would refuse never takes a publish
             # slot; the gate still runs per article below.
             cutoff = datetime.now(timezone.utc).replace(tzinfo=None) - FRESH_WINDOW
+            # Big-four source ids (rewrite-before-publish hold
+            # below): a fresh commercial article may only publish
+            # once fully rewritten.
+            big4_ids = {row[0] for row in session.query(Source.id)
+                        .filter(Source.name.in_(BIG4_SOURCE_NAMES)).all()}
             fresh_rows = (session.query(Article)
                           .filter(Article.processing_status == "extracted",
                                   Article.content_mode.in_(("A", "B")),
@@ -138,7 +144,20 @@ def publish_ready(db_path: Path, out_dir: Path, *,
                         article_ids.append(article.id)
                 elif article.content_mode == "B":
                     if (article.summary or "").strip():
-                        article_ids.append(article.id)
+                        # Rewrite-before-publish (Phase 22, owner
+                        # order 2026-12-01): a big-four Mode B
+                        # article may only publish once its rewrite
+                        # is done — it then publishes as a full
+                        # Mode R article via the gate. Until then
+                        # it waits in queue for the next cycle; it
+                        # never goes live as a 1–2 line excerpt.
+                        # Held articles consume no publish slot
+                        # and are not refusals.
+                        if (article.source_id in big4_ids
+                                and article.rewrite_status != "done"):
+                            summary["held_for_rewrite"] += 1
+                        else:
+                            article_ids.append(article.id)
                     else:
                         summary["skipped_no_excerpt"] += 1
                 if len(article_ids) >= limit:

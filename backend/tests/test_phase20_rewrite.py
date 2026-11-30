@@ -297,27 +297,31 @@ def test_find_event_photo_rejects_stale(monkeypatch):
 
 
 def test_github_models_parses_200(monkeypatch):
+    import json
+
+    import backend.app.services.rewrite_providers as rp
+    GitHubModelsProvider.reset_circuit()
     payload = {"choices": [{"message": {"content": "rewritten body"}}]}
     monkeypatch.setattr(
-        "backend.app.services.rewrite_providers._post_json",
-        lambda *a, **k: (200, payload))
-    monkeypatch.setattr(
-        "backend.app.services.rewrite_providers._pace", lambda *a: None)
+        rp, "_curl_post_json",
+        lambda *a, **k: (200, json.dumps(payload), ""))
+    monkeypatch.setattr(rp, "GITHUB_PACE_SECONDS", 0)
     res = GitHubModelsProvider("tok").rewrite("prompt")
     assert res.ok and res.text == "rewritten body"
 
 
 def test_github_models_429_retryable_and_no_token(monkeypatch):
     import backend.app.services.rewrite_providers as rp
+    GitHubModelsProvider.reset_circuit()
     monkeypatch.setattr(rp, "GITHUB_RETRY_DELAY_S", 0)
+    monkeypatch.setattr(rp, "GITHUB_PACE_SECONDS", 0)
     monkeypatch.setattr(
-        "backend.app.services.rewrite_providers._post_json",
-        lambda *a, **k: (429, {"error": {"message": "rate limited"}}))
-    monkeypatch.setattr(
-        "backend.app.services.rewrite_providers._pace", lambda *a: None)
+        rp, "_curl_post_json",
+        lambda *a, **k: (429, "rate limited", ""))
     res = GitHubModelsProvider("tok").rewrite("prompt")
     assert not res.ok and res.retryable
     assert not GitHubModelsProvider(None).rewrite("prompt").ok
+    GitHubModelsProvider.reset_circuit()
 
 
 def test_pollinations_text_402_retryable(monkeypatch):

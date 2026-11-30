@@ -73,6 +73,7 @@ from backend.app.models import (
     Source,
     SystemLog,
 )
+from backend.app.services.rewrite import BIG4_SOURCE_NAMES
 from backend.app.services.slugify import slugify, unique_slug
 from backend.app.services.source_scrub import (
     find_source_mentions, scrub_source_names)
@@ -227,13 +228,20 @@ def publish_gate(article: Article, session: Session,
     * Mode A — body >= ``settings.min_word_count`` words, else
       ``too_short``; no stored HD featured image, else
       ``missing_featured_image``.
-    * Mode B (2026-11-30 real-time sync) — a non-empty feed excerpt
+    * Mode B (2026-11-30 real-time sync, Phase 22 rewrite-before-
+      publish 2026-12-01) — a big-four Mode B article may only
+      publish once its rewrite is done (``awaiting_rewrite``),
+      so it goes live as a full Mode R article and never as a
+      1–2 line excerpt. A non-big-four Mode B article (none exist
+      today) needs a non-empty feed excerpt
       (``article.summary``, the feed description capped at 200 chars
       by apply_mode at discovery), else ``mode_b_missing_excerpt``;
       the original URL must be present (``missing_attribution``).
       The image is optional: the feed supplies one or it does not,
       and there is no word floor — an excerpt is not a body, and
-      excerpt-only publishing IS the lawful form for these sources.
+      excerpt-only publishing WAS the lawful form for these sources
+      until the owner order of 2026-12-01 replaced it with
+      rewrite-before-publish for the big four.
     * Mode C — refused outright with
       ``mode_c_summary_not_publishable`` (owner decision 2026-11-30:
       the live site carries full exact articles only; summaries are
@@ -260,6 +268,21 @@ def publish_gate(article: Article, session: Session,
                             article_id=article.id)
         return None
     if mode == "B":
+        # Rewrite-before-publish (Phase 22, owner order
+        # 2026-12-01): a big-four Mode B article may only publish
+        # once its rewrite is done — it then publishes as a full
+        # Mode R article, never as a 1–2 line excerpt. The
+        # selection in publish_ready filters these first, so this
+        # refusal rarely fires; it is the defence in depth. A
+        # big-four article whose rewrite failed waits in queue
+        # (it is NOT published as an excerpt); thin sources that
+        # can never yield >= 200 words (video pages, live blogs)
+        # therefore never publish — see the Phase 22 report.
+        if article.rewrite_status != "done":
+            source = session.get(Source, article.source_id)
+            if source is not None and source.name in BIG4_SOURCE_NAMES:
+                return _refused("awaiting_rewrite",
+                                article_id=article.id)
         # Headline + the feed's own excerpt + link-out. The excerpt
         # is the feed description (apply_mode caps it at 200 chars
         # at discovery); the image is optional and there is no word

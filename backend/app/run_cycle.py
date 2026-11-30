@@ -13,10 +13,18 @@ phases — it does not reimplement any of them:
    claim and run ``extract`` jobs. Bounded by ``settings``
    ``max_extractions_per_run`` (``--max-jobs``) and 240 s
    (``--max-seconds``).
-4. **Publish** — Phase 8 ``publish_ready.publish_ready``: publish
+4. **Rewrite-fresh** — Phase 22 ``rewrite_worker.run_rewrite_step``
+   (``fresh=True``): rewrite fresh extracted Mode B big-four
+   articles BEFORE they publish (50 workers, newest first, no
+   per-source cap, 180 s budget), so they go live as full
+   articles, never as excerpts. A fresh article whose rewrite
+   fails waits in queue for the next cycle.
+5. **Publish** — Phase 8 ``publish_ready.publish_ready``: publish
    ``extracted`` articles. Bounded by ``settings.max_publish_per_run``
-   (``--limit``).
-5. **Sitegen** — Phase 8 ``sitegen.build.build_site``: regenerate
+   (``--limit``). A big-four Mode B article whose rewrite is not
+   done is HELD (``held_for_rewrite``), never published as an
+   excerpt; Mode A still publishes immediately.
+6. **Sitegen** — Phase 8 ``sitegen.build.build_site``: regenerate
    ``dist/`` from the published articles.
 
 Isolation rule: **a failure in one step never stops the later
@@ -62,6 +70,7 @@ import argparse
 import json
 import os
 import sys
+import threading
 import time
 from dataclasses import replace
 from datetime import datetime, timezone
@@ -82,6 +91,12 @@ from backend.app.workers import run_jobs as run_jobs_mod
 #: worker default: inside the ~4-minute Actions budget with room for
 #: the monitor before it and publish/sitegen after it.
 DEFAULT_MAX_SECONDS = 240.0
+
+#: Rewrite budget split (Phase 22): the total rewrite budget stays
+#: 300 s — 180 s for the fresh rewrite-before-publish step, 120 s
+#: for the backfill step.
+REWRITE_FRESH_MAX_SECONDS = 180.0
+REWRITE_BACKFILL_MAX_SECONDS = 120.0
 
 
 def _utcnow_iso() -> str:
@@ -135,6 +150,7 @@ def run_full_cycle(db_path: Path, settings: Settings, *,
         "published": 0,
         "retired": 0,
         "rewritten": 0,
+        "rewritten_fresh": 0,
         "refused": 0,
         "jobs_failed": 0,
         "duration_s": 0.0,
@@ -210,6 +226,59 @@ def run_full_cycle(db_path: Path, settings: Settings, *,
                         f"run_cycle: jobs step failed: {exc!r}",
                         {"step": "jobs", "error": repr(exc)})
 
+        # Shared rewrite image state (Phase 22): one AI-image pace
+        # clock + count + lock for the whole cycle, so the fresh
+        # (Step 2.5) and backfill (Step 3.6) rewrite steps share
+        # the per-cycle AI-image cap and the 45 s Pollinations
+        # pace across the step boundary.
+        rewrite_image_state = {"last_ai_called": [0.0],
+                               "ai_images_used": 0,
+                               "image_lock": threading.Lock()}
+
+        # Step 2.5 — rewrite-fresh (Phase 22, owner order
+        # 2026-12-01). Rewrite BEFORE publish: fresh extracted
+        # Mode B big-four articles are rewritten first (50
+        # workers, newest first, no per-source cap, 180 s budget)
+        # and only then published as full articles by Step 3. A
+        # fresh article whose rewrite fails waits in queue for the
+        # next cycle — it never goes live as a 1–2 line excerpt.
+        # Also a write: skipped in dry-run (same gate as publish).
+        if skip_publish or dry_run:
+            summary["steps"]["rewrite_fresh"] = {
+                "status": "skipped",
+                "reason": "dry_run" if dry_run else "flag"}
+        else:
+            try:
+                from backend.app.services.rewrite_worker import (
+                    run_rewrite_step)
+                rwf = run_rewrite_step(
+                    engine, settings, fresh=True,
+                    max_seconds=REWRITE_FRESH_MAX_SECONDS,
+                    state=rewrite_image_state)
+                summary["rewritten_fresh"] = rwf["done"]
+                summary["steps"]["rewrite_fresh"] = {
+                    "status": "ok",
+                    "attempted": rwf["attempted"],
+                    "done": rwf["done"],
+                    "failed": rwf["failed"],
+                    "image_pending": rwf["image_pending"],
+                    "by_kind": rwf["by_kind"],
+                    "by_source": rwf["by_source"],
+                    "errors": rwf["errors"][:5],
+                    "duration_s": rwf.get("duration_s"),
+                    # Per-job wall time: the speed evidence for the
+                    # owner's ~10-minute feed-to-live bar.
+                    "max_job_s": rwf.get("max_job_s"),
+                    "job_durations_s": rwf.get("job_durations_s"),
+                }
+            except Exception as exc:  # noqa: BLE001 - isolation rule
+                summary["steps"]["rewrite_fresh"] = {
+                    "status": "failed", "error": repr(exc)}
+                summary["errors"]["rewrite_fresh"] = repr(exc)
+                _log_db(engine, "ERROR",
+                        f"run_cycle: rewrite-fresh step failed: {exc!r}",
+                        {"step": "rewrite_fresh", "error": repr(exc)})
+
         # Step 3 — publish (Phase 8). Also a write: skipped in dry-run.
         if skip_publish or dry_run:
             summary["steps"]["publish"] = {
@@ -230,6 +299,7 @@ def run_full_cycle(db_path: Path, settings: Settings, *,
                     "refused": pub["refused"],
                     "failed": pub["failed"],
                     "skipped_no_image": pub["skipped_no_image"],
+                    "held_for_rewrite": pub.get("held_for_rewrite", 0),
                 }
             except Exception as exc:  # noqa: BLE001 - isolation rule
                 summary["steps"]["publish"] = {"status": "failed",
@@ -276,12 +346,15 @@ def run_full_cycle(db_path: Path, settings: Settings, *,
                         f"run_cycle: retire step failed: {exc!r}",
                         {"step": "retire", "error": repr(exc)})
 
-        # Step 3.6 — Mode R rewrite (2026-11-30). After publish/retire,
-        # before sitegen: fresh items are already live in excerpt form;
-        # this step only upgrades published Mode B big-four articles to
-        # their rewritten full form (fresh first, backfill after, capped
-        # per source, inside a wall-clock budget). A failure here is
-        # recorded, never fatal, and sitegen still runs after it.
+        # Step 3.6 — Mode R rewrite, backfill (2026-11-30, Phase 22).
+        # After publish/retire, before sitegen: upgrades already-live
+        # Mode B excerpts to their rewritten full form (fresh major
+        # first, backfill after, capped per source, inside a 120 s
+        # wall-clock budget — the fresh step took 180 s of the
+        # 300 s total). New articles no longer need this step: they
+        # were rewritten before publishing in Step 2.5. A failure
+        # here is recorded, never fatal, and sitegen still runs
+        # after it.
         if skip_publish or dry_run:
             summary["steps"]["rewrite"] = {
                 "status": "skipped",
@@ -291,7 +364,10 @@ def run_full_cycle(db_path: Path, settings: Settings, *,
             try:
                 from backend.app.services.rewrite_worker import (
                     run_rewrite_step)
-                rw = run_rewrite_step(engine, settings)
+                rw = run_rewrite_step(
+                    engine, settings,
+                    max_seconds=REWRITE_BACKFILL_MAX_SECONDS,
+                    state=rewrite_image_state)
                 summary["rewritten"] = rw["done"]
                 summary["rewrite_backfill_queued"] = rw["backfill_queued"]
                 summary["steps"]["rewrite"] = {
@@ -308,6 +384,7 @@ def run_full_cycle(db_path: Path, settings: Settings, *,
                     # Per-job wall time: the speed evidence for the
                     # owner's ~10-minute feed-to-live bar.
                     "max_job_s": rw.get("max_job_s"),
+                    "job_durations_s": rw.get("job_durations_s"),
                 }
             except Exception as exc:  # noqa: BLE001 - isolation rule
                 summary["rewritten"] = 0

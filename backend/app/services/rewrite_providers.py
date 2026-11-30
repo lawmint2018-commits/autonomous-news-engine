@@ -8,11 +8,26 @@ Fallback: Pollinations text (free, no key) — 100 replies/day per
 IP, 1 request at a time 45 s apart, replies capped at 1,500 tokens
 — so it is only ever a low-volume fallback, never the primary.
 
-Both providers are paced in-process (45 s minimum between calls)
-because the free tiers enforce it per IP. A provider that is
-rate-limited returns ``ProviderResult(ok=False, retryable=True)``
-with the retry-after delay, and the worker moves on to the next
-provider / next cycle instead of hammering it.
+Transport (2026-12-01, root cause of the 0% GitHub success rate):
+``urllib`` systematically gets a plain-text ``200 OK`` body from
+the models gateway (0 of 105+ rewrites ever succeeded through it),
+while the ``curl`` control in ``.github/workflows/probe-models.yml``
+returns a real 200 with JSON — bisected as "curl passes, urllib
+fails", transport/headers, not the prompt. So the GitHub provider
+calls the ``curl`` binary with exactly the probe's flags
+(Authorization, Content-Type, X-GitHub-Api-Version). A garbage
+(non-JSON) reply fails FAST — one attempt, no 3x retry burn — and
+a per-cycle circuit breaker stops calling GitHub after 3
+consecutive failures, so a broken-endpoint episode cannot eat the
+whole step budget. GitHub calls are paced (one start per 3 s
+across threads) so 50 parallel workers do not burst past the
+free-tier per-minute limit.
+
+Both providers are paced in-process (45 s minimum between
+Pollinations calls) because the free tiers enforce it per IP. A
+provider that is rate-limited returns ``ProviderResult(ok=False,
+retryable=True)`` with the retry-after delay, and the worker moves
+on to the next provider / next cycle instead of hammering it.
 
 No provider that needs an API key the owner must create is built
 on here: if both routes are down, the job stays pending and the
@@ -22,6 +37,7 @@ excerpt stays live — the failure is reported, never faked.
 from __future__ import annotations
 
 import json
+import subprocess
 import time
 import urllib.parse
 import urllib.request
@@ -37,6 +53,15 @@ PACE_SECONDS = 45.0
 #: Models failure (tests set this to 0).
 GITHUB_RETRY_DELAY_S = 5.0
 
+#: Minimum seconds between GitHub Models call starts, shared
+#: across threads (free-tier per-minute limit guard).
+GITHUB_PACE_SECONDS = 3.0
+
+#: Consecutive GitHub failures that open the per-cycle circuit
+#: breaker (no more GitHub calls this cycle; the fallback takes
+#: the jobs). Reset at the start of every rewrite step.
+GITHUB_CIRCUIT_TRIP_AFTER = 3
+
 #: Process-global Pollinations pace state. The free tier limits
 #: 1 request per 45 s PER IP, shared across every worker thread in
 #: the process — per-instance pacing would let parallel threads
@@ -46,6 +71,17 @@ import threading as _threading
 
 _POLLINATIONS_LOCK = _threading.Lock()
 _POLLINATIONS_LAST_CALLED: list[float] = [0.0]
+
+#: Process-global GitHub Models pace + circuit-breaker state,
+#: shared across every worker thread in the process (each job
+#: builds its own provider instances, so instance state would
+#: never trip). Reset per cycle by
+#: :meth:`GitHubModelsProvider.reset_circuit`.
+_GITHUB_PACE_LOCK = _threading.Lock()
+_GITHUB_PACE_LAST_CALLED: list[float] = [0.0]
+_GITHUB_CIRCUIT_LOCK = _threading.Lock()
+_GITHUB_CONSECUTIVE_FAILURES = 0
+_GITHUB_CIRCUIT_OPEN = False
 
 
 @dataclass
@@ -105,8 +141,54 @@ def _post_json(url: str, payload: dict, headers: dict,
         return 0, {"error": repr(exc)}
 
 
+def _curl_post_json(url: str, payload: dict, headers: dict,
+                     timeout_s: float = 60.0) -> tuple[int, str, str]:
+    """POST JSON with the ``curl`` binary; returns (status, body, error).
+
+    The ``curl`` binary is used (not ``urllib``) because the probe
+    workflow proved it returns a real 200 + JSON from the runner
+    while ``urllib`` systematically gets a plain-text ``200 OK``
+    body from the models gateway. The JSON body goes via stdin
+    (``-d @-``) so no prompt text lands in the process arguments.
+    ``-w`` appends the HTTP status on its own final line so the
+    caller can split it off the body. Returns status 0 with the
+    curl stderr text when curl itself fails.
+    """
+    try:
+        proc = subprocess.run(
+            ["curl", "-s", "-S", "--max-time", str(int(timeout_s)),
+             "-w", "\n%{http_code}", "-X", "POST", url,
+             *[arg for kv in headers.items()
+               for arg in ("-H", f"{kv[0]}: {kv[1]}")],
+             "-d", "@-"],
+            input=json.dumps(payload).encode("utf-8"),
+            capture_output=True, timeout=timeout_s + 15)
+    except Exception as exc:  # noqa: BLE001 - curl spawn/timeout is data
+        return 0, "", f"curl error: {exc!r}"
+    if proc.returncode != 0:
+        err = proc.stderr.decode("utf-8", "replace").strip()
+        return 0, "", f"curl exit {proc.returncode}: {err[:200]}"
+    out = proc.stdout.decode("utf-8", "replace")
+    if "\n" in out:
+        body, code_s = out.rsplit("\n", 1)
+    else:
+        body, code_s = out, ""
+    try:
+        return int(code_s.strip()), body, ""
+    except ValueError:
+        return 0, body, "curl: no HTTP status in output"
+
+
 class GitHubModelsProvider(TextProvider):
-    """GitHub Models (gpt-4o-mini) via the built-in GITHUB_TOKEN."""
+    """GitHub Models (gpt-4o-mini) via the built-in GITHUB_TOKEN.
+
+    Calls the ``curl`` binary with exactly the flags the probe
+    workflow proved return 200 + JSON from the runner (see
+    ``.github/workflows/probe-models.yml``): Authorization,
+    Content-Type and X-GitHub-Api-Version. ``urllib`` gets a
+    plain-text ``200 OK`` body from this gateway and must never
+    be used for it again.
+    """
 
     name = "github-models"
 
@@ -115,22 +197,61 @@ class GitHubModelsProvider(TextProvider):
         self.model = model
         self._last_called: list[float] = [0.0]
 
+    @classmethod
+    def reset_circuit(cls) -> None:
+        """Open the circuit breaker fresh (called once per cycle)."""
+        global _GITHUB_CONSECUTIVE_FAILURES, _GITHUB_CIRCUIT_OPEN
+        with _GITHUB_CIRCUIT_LOCK:
+            _GITHUB_CONSECUTIVE_FAILURES = 0
+            _GITHUB_CIRCUIT_OPEN = False
+
+    @classmethod
+    def _note_failure(cls) -> None:
+        global _GITHUB_CONSECUTIVE_FAILURES, _GITHUB_CIRCUIT_OPEN
+        with _GITHUB_CIRCUIT_LOCK:
+            _GITHUB_CONSECUTIVE_FAILURES += 1
+            if (_GITHUB_CONSECUTIVE_FAILURES
+                    >= GITHUB_CIRCUIT_TRIP_AFTER):
+                _GITHUB_CIRCUIT_OPEN = True
+
+    @classmethod
+    def _note_success(cls) -> None:
+        global _GITHUB_CONSECUTIVE_FAILURES
+        with _GITHUB_CIRCUIT_LOCK:
+            _GITHUB_CONSECUTIVE_FAILURES = 0
+
+    @classmethod
+    def _circuit_is_open(cls) -> bool:
+        with _GITHUB_CIRCUIT_LOCK:
+            return _GITHUB_CIRCUIT_OPEN
+
     def rewrite(self, prompt: str) -> ProviderResult:
         if not self.token:
             return ProviderResult(ok=False, model=self.name,
                                   error="no GITHUB_TOKEN available")
-        # No pacing here: GitHub Models carries no per-IP 45 s
-        # limit (that is the Pollinations free tier). Parallel
-        # workers may call it concurrently.
+        if self._circuit_is_open():
+            # A broken-endpoint episode must not eat the step budget
+            # job by job: fail fast and let the fallback take it.
+            return ProviderResult(
+                ok=False, model=self.name,
+                error="github-models circuit open "
+                      "(repeated failures this cycle)",
+                retryable=True, retry_after_s=30.0)
         # Retry transient failures in-provider (up to 3 POSTs):
-        # GitHub Models sometimes answers 200 with a garbage body
-        # (literally "OK") or an empty reply, and those used to
-        # fail the whole job at once even though the next call
-        # succeeds. Auth/validation errors (400/401/403/404) are
-        # NOT retried — they will not self-heal.
+        # 429 / 5xx / curl errors. A garbage (non-JSON) 200 body
+        # fails FAST on the first attempt — the old code burned 3
+        # attempts x 5 s on a systematically broken response shape,
+        # and the fallback never got its turn inside the budget.
+        # Auth/validation errors (400/401/403/404) are NOT retried.
         last_error = "no attempt made"
         for attempt in range(3):
-            status, payload = _post_json(
+            with _GITHUB_PACE_LOCK:
+                wait = (GITHUB_PACE_SECONDS
+                        - (time.monotonic() - _GITHUB_PACE_LAST_CALLED[0]))
+                if wait > 0:
+                    time.sleep(wait)
+                _GITHUB_PACE_LAST_CALLED[0] = time.monotonic()
+            status, body, curl_error = _curl_post_json(
                 GITHUB_MODELS_URL,
                 {"model": self.model,
                  "messages": [
@@ -140,27 +261,37 @@ class GitHubModelsProvider(TextProvider):
                                  "article body only."},
                      {"role": "user", "content": prompt}],
                  "max_tokens": 2500, "temperature": 0.7},
-                {"Authorization": f"Bearer {self.token}"})
+                {"Authorization": f"Bearer {self.token}",
+                 "Content-Type": "application/json",
+                 "X-GitHub-Api-Version": "2022-11-28"})
             if status == 0:
-                last_error = f"network error: {payload!r}"
+                last_error = f"network error: {curl_error or body[:200]}"
+                self._note_failure()
             elif status in (429, 402, 500, 502, 503):
                 last_error = (f"GitHub Models HTTP {status}: "
-                              f"{str(payload)[:200]}")
+                              f"{body[:200]}")
+                self._note_failure()
             elif status != 200:
                 return ProviderResult(
                     ok=False, model=self.name,
-                    error=f"GitHub Models HTTP {status}: {str(payload)[:200]}")
+                    error=f"GitHub Models HTTP {status}: {body[:200]}")
             else:
                 try:
-                    text = payload["choices"][0]["message"]["content"].strip()
-                except (KeyError, IndexError, TypeError):
-                    last_error = ("unexpected response shape: "
-                                  f"{str(payload)[:200]}")
-                else:
-                    if text:
-                        return ProviderResult(ok=True, text=text,
-                                              model=self.name)
-                    last_error = "empty reply"
+                    data = json.loads(body)
+                    text = data["choices"][0]["message"]["content"].strip()
+                except (ValueError, KeyError, IndexError, TypeError):
+                    self._note_failure()
+                    return ProviderResult(
+                        ok=False, model=self.name,
+                        error=("unexpected response shape: "
+                               f"{body[:200]}"),
+                        retryable=True, retry_after_s=30.0)
+                if text:
+                    self._note_success()
+                    return ProviderResult(ok=True, text=text,
+                                          model=self.name)
+                last_error = "empty reply"
+                self._note_failure()
             if attempt + 1 < 3:
                 time.sleep(GITHUB_RETRY_DELAY_S)
         return ProviderResult(ok=False, model=self.name,
