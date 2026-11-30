@@ -1,7 +1,7 @@
-import { useSyncExternalStore } from 'react';
+import { useState, useSyncExternalStore } from 'react';
 import Logo, { Mark } from './Logo.jsx';
-import { SearchIcon, BookmarkIcon, HomeIcon } from './Icons.jsx';
-import { SECTIONS } from '../data/sections.js';
+import { SearchIcon, BookmarkIcon, HomeIcon, GridIcon, CloseIcon } from './Icons.jsx';
+import { SECTIONS, TOPICS } from '../data/sections.js';
 import { to } from '../lib/router.js';
 import { useApp } from '../lib/store.jsx';
 import { longDate } from '../lib/format.js';
@@ -17,19 +17,32 @@ function useScrolledPast(px) {
   );
 }
 
+// The primary nav row: Home + the first five populated sections, in BBC
+// News menu order. The remaining populated sections live in the "More" row
+// below (Masthead) and in the Sections sheet (TabBar) — never hidden,
+// never in a dropdown that swallows them.
 function NavLinks({ route, sections }) {
   const active = route.name === 'section' ? route.id : route.name === 'story' ? route.section : null;
   // Only sections that actually have stories are linked; the rest stay
   // out of the navigation until the engine publishes into them.
   const shown = sections ? SECTIONS.filter((s) => sections.includes(s.id)) : SECTIONS;
+  const primary = shown.slice(0, 5);
   return (
     <>
       <a href={to.home} aria-current={route.name === 'home' ? 'page' : undefined}>Home</a>
-      {shown.map((s) => (
+      {primary.map((s) => (
         <a key={s.id} href={to.section(s.id)} aria-current={active === s.id ? 'page' : undefined}>{s.name}</a>
       ))}
     </>
   );
+}
+
+function shownSections(sections) {
+  return sections ? SECTIONS.filter((s) => sections.includes(s.id)) : SECTIONS;
+}
+
+function shownTopics(topics) {
+  return topics ? TOPICS.filter((t) => topics.includes(t.id)) : TOPICS;
 }
 
 function Tools({ liveId, compact }) {
@@ -54,7 +67,10 @@ function Tools({ liveId, compact }) {
 }
 
 /** The big editorial masthead at the top of the homepage. */
-export function Masthead({ route, liveId, liveTitle, sections }) {
+export function Masthead({ route, liveId, liveTitle, sections, topics }) {
+  const more = shownSections(sections).slice(5);
+  const war = shownTopics(topics);
+  const activeTopic = route.name === 'topic' ? route.id : null;
   return (
     <header className="masthead">
       <div className="utility wrap">
@@ -79,6 +95,22 @@ export function Masthead({ route, liveId, liveTitle, sections }) {
       <nav className="masthead-nav wrap" aria-label="Sections">
         <NavLinks route={route} sections={sections} />
       </nav>
+      {more.length > 0 && (
+        <nav className="nav-more wrap" aria-label="More sections">
+          <span className="nav-row-label">More</span>
+          {more.map((s) => (
+            <a key={s.id} href={to.section(s.id)} aria-current={route.name === 'section' && route.id === s.id ? 'page' : undefined}>{s.name}</a>
+          ))}
+        </nav>
+      )}
+      {war.length > 0 && (
+        <nav className="nav-war wrap" aria-label="War and conflicts">
+          <span className="nav-row-label">War &amp; Conflicts</span>
+          {war.map((t) => (
+            <a key={t.id} href={to.topic(t.id)} aria-current={activeTopic === t.id ? 'page' : undefined}>{t.name}</a>
+          ))}
+        </nav>
+      )}
     </header>
   );
 }
@@ -105,33 +137,71 @@ export function TopBar({ route, liveId, sections }) {
   );
 }
 
-/** App-style tab bar for phones. */
-export function TabBar({ route, liveId }) {
+/** App-style tab bar for phones. The fifth tab opens a sheet with every
+ * populated section and war/conflict topic — the full menu, reachable
+ * from any page. */
+export function TabBar({ route, liveId, sections, topics }) {
   const { saved, setSearchOpen } = useApp();
+  const [sheetOpen, setSheetOpen] = useState(false);
+  const shown = shownSections(sections);
+  const war = shownTopics(topics);
   return (
-    <nav className="tabbar" aria-label="Quick navigation">
-      <a href={to.home} aria-current={route.name === 'home' ? 'page' : undefined}>
-        <HomeIcon />
-        <span>Home</span>
-      </a>
-      {liveId && (
-        <a href={to.story(liveId)} aria-current={route.name === 'story' && route.id === liveId ? 'page' : undefined}>
-          <i className="pulse" aria-hidden="true" />
-          <span>Latest</span>
+    <>
+      <nav className="tabbar" aria-label="Quick navigation">
+        <a href={to.home} aria-current={route.name === 'home' ? 'page' : undefined}>
+          <HomeIcon />
+          <span>Home</span>
         </a>
+        {liveId && (
+          <a href={to.story(liveId)} aria-current={route.name === 'story' && route.id === liveId ? 'page' : undefined}>
+            <i className="pulse" aria-hidden="true" />
+            <span>Latest</span>
+          </a>
+        )}
+        <button type="button" onClick={() => setSearchOpen(true)}>
+          <SearchIcon />
+          <span>Search</span>
+        </button>
+        <a href={to.saved} aria-current={route.name === 'saved' ? 'page' : undefined}>
+          <span className="tab-icon">
+            <BookmarkIcon filled={saved.length > 0} />
+            {saved.length > 0 && <span className="dot-count">{saved.length}</span>}
+          </span>
+          <span>Saved</span>
+        </a>
+        <button type="button" onClick={() => setSheetOpen(true)} aria-expanded={sheetOpen} aria-controls="sections-sheet">
+          <GridIcon />
+          <span>Sections</span>
+        </button>
+      </nav>
+      {sheetOpen && (
+        <div className="sheet-backdrop" onClick={() => setSheetOpen(false)}>
+          <div className="sheet" id="sections-sheet" role="dialog" aria-label="Sections" onClick={(e) => e.stopPropagation()}>
+            <div className="sheet-head">
+              <h2>Sections</h2>
+              <button type="button" className="icon-btn" onClick={() => setSheetOpen(false)} aria-label="Close sections">
+                <CloseIcon />
+              </button>
+            </div>
+            <div className="sheet-list">
+              {shown.map((s) => (
+                <a key={s.id} href={to.section(s.id)} onClick={() => setSheetOpen(false)}>{s.name}</a>
+              ))}
+            </div>
+            {war.length > 0 && (
+              <>
+                <h3 className="sheet-sub">War &amp; Conflicts</h3>
+                <div className="sheet-list">
+                  {war.map((t) => (
+                    <a key={t.id} href={to.topic(t.id)} onClick={() => setSheetOpen(false)}>{t.name}</a>
+                  ))}
+                </div>
+              </>
+            )}
+          </div>
+        </div>
       )}
-      <button type="button" onClick={() => setSearchOpen(true)}>
-        <SearchIcon />
-        <span>Search</span>
-      </button>
-      <a href={to.saved} aria-current={route.name === 'saved' ? 'page' : undefined}>
-        <span className="tab-icon">
-          <BookmarkIcon filled={saved.length > 0} />
-          {saved.length > 0 && <span className="dot-count">{saved.length}</span>}
-        </span>
-        <span>Saved</span>
-      </a>
-    </nav>
+    </>
   );
 }
 
@@ -146,16 +216,17 @@ export function Toasts() {
   );
 }
 
-export function Footer({ sections }) {
+export function Footer({ sections, topics }) {
   const { setSearchOpen } = useApp();
-  const shown = sections ? SECTIONS.filter((s) => sections.includes(s.id)) : SECTIONS;
+  const shown = shownSections(sections);
+  const war = shownTopics(topics);
   return (
     <footer className="footer">
       <div className="wrap footer-grid">
         <div className="footer-about">
           <Mark size={44} />
           <p className="footer-tagline">America’s news, around the clock. Seven stories to know, every morning.</p>
-          <p className="footer-note">USNews7 is independent news aggregation. Stories are written in USNews7’s own words from the facts, or republished in full where the licence allows. Original publishers are credited on every story.</p>
+          <p className="footer-note">USNews7 republishes stories in full where the licence allows. Original publishers are credited on every story.</p>
         </div>
         <nav className="footer-col" aria-label="Sections">
           <h2>Sections</h2>
@@ -163,6 +234,14 @@ export function Footer({ sections }) {
             <a key={s.id} href={to.section(s.id)}>{s.name}</a>
           ))}
         </nav>
+        {war.length > 0 && (
+          <nav className="footer-col" aria-label="War and conflicts">
+            <h2>War &amp; Conflicts</h2>
+            {war.map((t) => (
+              <a key={t.id} href={to.topic(t.id)}>{t.name}</a>
+            ))}
+          </nav>
+        )}
         <div className="footer-col">
           <h2>Your news</h2>
           <a href={to.home}>Home</a>

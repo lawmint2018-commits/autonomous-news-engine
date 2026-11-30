@@ -133,6 +133,7 @@ def run_full_cycle(db_path: Path, settings: Settings, *,
         "discovered": 0,
         "extracted": 0,
         "published": 0,
+        "retired": 0,
         "refused": 0,
         "jobs_failed": 0,
         "duration_s": 0.0,
@@ -235,6 +236,43 @@ def run_full_cycle(db_path: Path, settings: Settings, *,
                 _log_db(engine, "ERROR",
                         f"run_cycle: publish step failed: {exc!r}",
                         {"step": "publish", "error": repr(exc)})
+
+        # Step 3.5 — retire summaries (owner decision 2026-11-30).
+        # After publishing, before sitegen: once the verbatim pool
+        # is verified publishing, published Mode C summaries leave
+        # the published set (back to review as extracted; the gate
+        # refuses Mode C, so they cannot be re-published). The
+        # records are kept, nothing is deleted. Runs in the same
+        # cycle as the new Mode A publishing, so the site never goes
+        # empty in a deployed state — sitegen runs after this step.
+        # Also a write: skipped in dry-run.
+        if skip_publish or dry_run:
+            summary["steps"]["retire"] = {
+                "status": "skipped",
+                "reason": "dry_run" if dry_run else "flag"}
+            summary["retired"] = 0
+        else:
+            try:
+                from backend.app.services.publishing_engine import (
+                    retire_summaries)
+                with get_session(engine) as session:
+                    ret = retire_summaries(session, settings)
+                    session.commit()
+                summary["retired"] = ret["retired"]
+                summary["steps"]["retire"] = {
+                    "status": "ok",
+                    "retired": ret["retired"],
+                    "gated": ret["gated"],
+                    "reason": ret.get("reason"),
+                }
+            except Exception as exc:  # noqa: BLE001 - isolation rule
+                summary["retired"] = 0
+                summary["steps"]["retire"] = {
+                    "status": "failed", "error": repr(exc)}
+                summary["errors"]["retire"] = repr(exc)
+                _log_db(engine, "ERROR",
+                        f"run_cycle: retire step failed: {exc!r}",
+                        {"step": "retire", "error": repr(exc)})
 
         # Step 4 — sitegen (Phase 8). Reads the DB, writes dist/ only;
         # safe to run even in dry-run mode.

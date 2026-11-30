@@ -75,7 +75,10 @@ def test_T21_config_defaults_and_env_overrides():
     defaults = load_settings(env={})
     assert defaults.collection_interval_minutes == 15
     assert defaults.max_feeds_per_run == 60
-    assert defaults.max_extractions_per_run == 8
+    assert defaults.max_new_articles_per_run == 24
+    assert defaults.max_new_articles_per_source_per_run == 3
+    assert defaults.max_extractions_per_run == 24
+    assert defaults.max_publish_per_run == 24
     assert defaults.max_jina_calls_per_run == 3
     assert defaults.hd_min_width == 1130
     assert defaults.min_word_count == 200

@@ -420,10 +420,10 @@ def test_T98_monitor_failure_does_not_stop_jobs(tmp_path, monkeypatch):
     (the pre-existing extract job completes), the publish step still
     runs, the cycle exits 0, and the failure is recorded in the
     summary and in system_logs. The extracted article is Mode B, so
-    the publish-time gate refuses it loudly (mode_b) instead of
-    publishing an excerpt — published 0, refused 1, article left in
-    review, and sitegen builds an honest empty site (no gate
-    failure, because nothing non-compliant was published)."""
+    candidate selection skips it (only Mode A can ever publish) —
+    published 0, refused 0, article left in review, and sitegen
+    builds an honest empty site (no gate failure, because nothing
+    non-compliant was published)."""
     db_path = _migrated_db(tmp_path)
     settings = _settings(tmp_path)
     engine = get_engine(settings, db_path=db_path)
@@ -449,10 +449,10 @@ def test_T98_monitor_failure_does_not_stop_jobs(tmp_path, monkeypatch):
     assert summary["steps"]["jobs"]["status"] == "ok"
     assert summary["extracted"] == 1
     assert summary["steps"]["publish"]["status"] == "ok"
-    # The Mode B article is refused by the publish gate, never
-    # published — so sitegen builds an empty site and succeeds.
+    # The Mode B article is skipped by candidate selection, never
+    # attempted — so sitegen builds an empty site and succeeds.
     assert summary["published"] == 0
-    assert summary["refused"] == 1
+    assert summary["refused"] == 0
     assert summary["steps"]["sitegen"]["status"] == "ok"
     assert "sitegen" not in summary["errors"]
     engine = get_engine(settings, db_path=db_path)
@@ -462,8 +462,9 @@ def test_T98_monitor_failure_does_not_stop_jobs(tmp_path, monkeypatch):
         # The article stays in review, never published.
         assert session.get(Article, article.id).processing_status == "extracted"
         assert session.get(Article, article.id).published_url is None
-        # One ERROR row for the monitor failure (run_cycle); the
-        # gate refusal is its own ERROR row (publish_ready).
+        # One ERROR row for the monitor failure (run_cycle); nothing
+        # from publish_ready — the Mode B article was skipped by
+        # candidate selection, not gate-refused.
         logs = (session.query(SystemLog)
                 .filter(SystemLog.level == "ERROR").all())
         assert any(row.component == "run_cycle"
@@ -471,9 +472,7 @@ def test_T98_monitor_failure_does_not_stop_jobs(tmp_path, monkeypatch):
                    for row in logs)
         gate_logs = [row for row in logs
                      if row.component == "publish_ready"]
-        assert len(gate_logs) == 1
-        assert "mode_b_excerpt_only_not_publishable" in (
-            gate_logs[0].message or "")
+        assert gate_logs == []
     engine.dispose()
 
 
@@ -613,17 +612,18 @@ def _steps_by_name(doc, job):
 def test_T913_collect_dispatches_deploy_when_published():
     """T9.13: collect.yml grants `actions: write` and ends with a
     dispatch step that runs `gh workflow run deploy.yml --ref main`
-    only when the cycle published >= 1 article (read from
-    data/last_cycle.json)."""
+    only when the cycle published >= 1 article or retired >= 1
+    summary (read from data/last_cycle.json)."""
     doc, _path = _load_workflow("collect.yml")
     assert doc["permissions"] == {"contents": "write",
                                   "actions": "write"}
     steps = _steps_by_name(doc, "collect")
-    step = steps["Dispatch deploy when this cycle published"]
+    step = steps["Dispatch deploy when this cycle published or retired"]
     run = step["run"]
     assert "gh workflow run deploy.yml --ref main" in run
     assert "data/last_cycle.json" in run
     assert "published" in run
+    assert "retired" in run
     assert step["env"]["GH_TOKEN"] == "${{ secrets.GITHUB_TOKEN }}"
 
 

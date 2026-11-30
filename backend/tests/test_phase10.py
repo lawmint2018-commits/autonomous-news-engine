@@ -301,10 +301,11 @@ def test_t10_3_thin_facts_refused_insufficient(tmp_path):
 
 
 # ---------------------------------------------------------------------------
-# T10.4 — success stores summary + ready + version row; publisher accepts
+# T10.4 — success stores summary + ready + version row; publisher refuses
+# (owner decision 2026-11-30: summaries are dropped, never published)
 # ---------------------------------------------------------------------------
 
-def test_t10_4_success_stores_summary_and_version_and_publishes(tmp_path):
+def test_t10_4_success_stores_summary_and_version_but_does_not_publish(tmp_path):
     db_path = _migrated_db(tmp_path)
     article_id, source_id = _rich_article(db_path, tmp_path)
     engine = get_engine(SETTINGS, db_path=db_path)
@@ -335,11 +336,14 @@ def test_t10_4_success_stores_summary_and_version_and_publishes(tmp_path):
                                  image_id=image.id, role="hero",
                                  position=0))
         session.flush()
-        # The publisher — which refused every Mode C article before
-        # this phase — now publishes it.
+        # The publisher refuses every Mode C article since the owner
+        # decision of 2026-11-30 (summaries dropped, never published):
+        # the writer still works, the summary is stored, but the
+        # article stays in review.
         published = publish_article(article, source, session)
-        assert published["status"] == "published", published
-        assert article.processing_status == "published"
+        assert published["status"] == "refused", published
+        assert published["reason"] == "mode_c_summary_not_publishable"
+        assert article.processing_status == "extracted"
     engine.dispose()
 
 

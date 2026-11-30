@@ -286,20 +286,20 @@ def _slug_for_host(host):
 def test_T12F21_one_unresolvable_host_does_not_abort_seed(
         tmp_path, monkeypatch):
     """T12F2.1: with www.france24.com failing DNS, seed(verify=False)
-    still completes all 55 sources — the bad host's row exists and
+    still completes all 63 sources — the bad host's row exists and
     the rest are inserted normally."""
     _mock_dns(monkeypatch, {"www.france24.com"})
     engine = get_engine(db_path=_migrated_db(tmp_path))
     try:
         with get_session(engine) as session:
             result = seed(session, verify=False)
-        assert result["total"] == len(SOURCES) == 55
-        assert result["inserted"] == 55
+        assert result["total"] == len(SOURCES) == 63
+        assert result["inserted"] == 63
         assert result["updated"] == 0
         assert len(result["verification"]) == 1
         assert result["verification"][0]["slug"] == "france-24"
         with get_session(engine) as session:
-            assert session.query(Source).count() == 55
+            assert session.query(Source).count() == 63
             france24 = session.query(Source).filter(
                 Source.slug == "france-24").first()
             assert france24 is not None
@@ -342,7 +342,7 @@ def test_T12F22_unresolvable_source_row_carries_unverified_vm(
 def test_T12F23_three_bad_hosts_seed_still_completes(
         tmp_path, monkeypatch):
     """T12F2.3: with 3 hosts failing DNS, the seed still inserts /
-    verifies the other 52 sources and records exactly the 3 bad
+    verifies the other 60 sources and records exactly the 3 bad
     ones as unverified_vm."""
     bad_hosts = {"www.france24.com", "www.euronews.com",
                  "www.politico.com"}
@@ -351,8 +351,8 @@ def test_T12F23_three_bad_hosts_seed_still_completes(
     try:
         with get_session(engine) as session:
             result = seed(session, verify=False)
-        assert result["total"] == 55
-        assert result["inserted"] == 55
+        assert result["total"] == 63
+        assert result["inserted"] == 63
         assert result["updated"] == 0
         assert len(result["verification"]) == 3
         bad_slugs = {_slug_for_host(h) for h in bad_hosts}
@@ -362,7 +362,7 @@ def test_T12F23_three_bad_hosts_seed_still_completes(
         assert all("DNS resolution failed" in (v["error"] or "")
                    for v in result["verification"])
         with get_session(engine) as session:
-            assert session.query(Source).count() == 55
+            assert session.query(Source).count() == 63
             for slug in bad_slugs:
                 row = session.query(Source).filter(
                     Source.slug == slug).first()
@@ -370,10 +370,10 @@ def test_T12F23_three_bad_hosts_seed_still_completes(
                 ver = (row.publication_rules or {}).get("verification")
                 assert ver is not None
                 assert ver["status"] == "unverified_vm"
-            # The other 52 rows were seeded normally (no DNS record).
+            # The other 60 rows were seeded normally (no DNS record).
             good = session.query(Source).filter(
                 Source.slug.notin_(bad_slugs)).all()
-            assert len(good) == 52
+            assert len(good) == 60
             assert all((s.publication_rules or {}).get("verification")
                        is None for s in good)
     finally:

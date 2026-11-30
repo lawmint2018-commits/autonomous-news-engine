@@ -40,25 +40,32 @@ import re
 from datetime import datetime, timezone
 from pathlib import Path
 
+from backend.app.services.classifier import TOPIC_IDS, classify
 from backend.app.services.slugify import slugify
 
 #: Engine category -> SPA section. The SPA's sections are
-#: us / world / business / tech / science / culture / opinion.
-#: Health stories are published under Science; technology maps to
-#: Tech. There are no opinion or culture stories in the engine, so
-#: those sections stay empty (and hidden) until one ever exists.
+#: world / us / politics / business / tech / science / health /
+#: sports / culture / opinion (BBC News order, adapted — see
+#: ``frontend/src/data/sections.js``). Politics is its own section
+#: and health is its own section: they are no longer folded into
+#: U.S. / Science. The per-article section itself is decided by
+#: :func:`backend.app.services.classifier.classify` (feed/category
+#: metadata first, then content signals); this map is only the
+#: metadata step for a bare engine category, used for the legacy
+#: ``/category/<slug>/`` redirects.
 SECTION_MAP = {
     "world": "world",
     "business": "business",
     "science": "science",
     "technology": "tech",
-    "politics": "us",
-    "health": "science",
+    "politics": "politics",
+    "health": "health",
+    "sports": "sports",
+    "sport": "sports",
+    "us": "us",
+    "culture": "culture",
+    "opinion": "opinion",
 }
-
-#: Politics sources that are not US politics: their stories belong
-#: in World, not U.S.
-_POLITICS_WORLD_SOURCES = frozenset({"European Parliament News"})
 
 #: Section headings the Mode C writer uses (with a trailing period in
 #: the stored text). A paragraph that is exactly one of these becomes
@@ -93,13 +100,12 @@ _WS_RE = re.compile(r"\s+")
 _SENT_RE = re.compile(r"(?<=[.!?])\s+(?=[A-Z0-9\"'“])")
 
 
-def map_section(category: str | None, source_name: str | None) -> str:
-    """Map an engine category (+ source, for the politics split) to
-    a SPA section id. Unknown categories fall back to World — the
-    story is still listed, never dropped."""
+def map_section(category: str | None, source_name: str | None = None) -> str:
+    """Map an engine category to a SPA section id. Unknown categories
+    fall back to World — the story is still listed, never dropped.
+    ``source_name`` is accepted for call compatibility and ignored:
+    politics is its own section now, so no source needs rerouting."""
     category = (category or "").strip().lower()
-    if category == "politics" and source_name in _POLITICS_WORLD_SOURCES:
-        return "world"
     return SECTION_MAP.get(category, "world")
 
 
@@ -315,9 +321,15 @@ def build_newsroom(articles: list[dict], copied: dict,
             # never empty for a shippable article.
             dek = _truncate(" ".join(b for b in blocks
                                      if isinstance(b, str)))
+        # The menu section and war/conflict topics come from the
+        # classifier (feed/category metadata first, then content
+        # signals; World when nothing fits; a topic only when both
+        # sides are named). See backend/app/services/classifier.py.
+        classified = classify(article)
         stories.append({
             "id": article.get("slug"),
-            "section": map_section(article.get("category"), source_name),
+            "section": classified["section"],
+            "topics": classified["topics"],
             "title": _plain(article.get("title")),
             "dek": dek,
             "author": key,
@@ -367,6 +379,8 @@ def verify_newsroom(newsroom: dict, articles: list[dict],
       dist/ and is HD (width >= ``hd_min_width``);
     * every story has a real title, dek and parsable publication
       date;
+    * every story's ``topics`` is a list of known war/conflict
+      topic ids (possibly empty);
     * no sample/fictional strings anywhere in the JSON, and no
       ``markets`` key or per-story ``reads`` key (invented data must
       never be reintroduced).
@@ -406,6 +420,10 @@ def verify_newsroom(newsroom: dict, articles: list[dict],
             missing.append("published (no parsable date)")
         if "reads" in story:
             missing.append("reads (invented readership data)")
+        topics = story.get("topics")
+        if not isinstance(topics, list) or any(
+                t not in TOPIC_IDS for t in topics):
+            missing.append("topics (not a list of known topic ids)")
         if missing:
             offenders.append({"slug": slug, "missing": missing})
     for story_id in sorted(by_id, key=str):

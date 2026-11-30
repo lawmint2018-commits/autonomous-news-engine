@@ -7,8 +7,9 @@ import CommandPalette from './components/CommandPalette.jsx';
 import Home from './pages/Home.jsx';
 import Article from './pages/Article.jsx';
 import SectionPage from './pages/Section.jsx';
+import TopicPage from './pages/Topic.jsx';
 import Saved from './pages/Saved.jsx';
-import { SECTIONS } from './data/sections.js';
+import { SECTIONS, TOPICS } from './data/sections.js';
 
 class ErrorBoundary extends Component {
   state = { error: null };
@@ -70,13 +71,16 @@ function Site() {
   const story = route.name === 'story' ? data.byId[route.id] : null;
   if (story) route.section = story.section;
 
-  // The "latest" story is the freshest real article; sections shown in
-  // navigation are only the ones that actually have stories.
+  // The "latest" story is the freshest real article; sections and
+  // war/conflict topics shown in navigation are only the ones that
+  // actually have stories.
   const lead = data.latest[0] || null;
   const leadId = lead ? lead.id : null;
   const liveTitle = lead ? lead.title : 'USNews7';
   const presentIds = new Set(data.latest.map((s) => s.section));
   const presentSections = SECTIONS.filter((s) => presentIds.has(s.id)).map((s) => s.id);
+  const presentTopicIds = new Set(data.latest.flatMap((s) => s.topics || []));
+  const presentTopics = TOPICS.filter((t) => presentTopicIds.has(t.id)).map((t) => t.id);
 
   useLayoutEffect(() => {
     window.scrollTo({ top: route.name === 'home' ? rememberedScroll('') : 0, behavior: 'instant' });
@@ -88,7 +92,7 @@ function Site() {
         Skip to content
       </a>
       <TopBar route={route} liveId={leadId} sections={presentSections} />
-      {route.name === 'home' && <Masthead route={route} liveId={leadId} liveTitle={liveTitle} sections={presentSections} />}
+      {route.name === 'home' && <Masthead route={route} liveId={leadId} liveTitle={liveTitle} sections={presentSections} topics={presentTopics} />}
       <main id="main" tabIndex={-1}>
         {/* React 19.2 Activity keeps the homepage mounted (live feed, filters, scroll) while you read. */}
         <Activity mode={route.name === 'home' ? 'visible' : 'hidden'}>
@@ -96,10 +100,11 @@ function Site() {
         </Activity>
         {route.name === 'story' && (story ? <Article key={story.id} story={story} data={data} /> : <NotFound />)}
         {route.name === 'section' && <SectionPage key={route.id} id={route.id} data={data} />}
+        {route.name === 'topic' && <TopicPage key={route.id} id={route.id} data={data} />}
         {route.name === 'saved' && <Saved data={data} />}
       </main>
-      <Footer sections={presentSections} />
-      <TabBar route={route} liveId={leadId} />
+      <Footer sections={presentSections} topics={presentTopics} />
+      <TabBar route={route} liveId={leadId} sections={presentSections} topics={presentTopics} />
       <CommandPalette data={data} />
       <Toasts />
     </>

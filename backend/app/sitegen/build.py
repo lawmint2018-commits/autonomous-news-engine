@@ -68,6 +68,7 @@ from backend.app.models import (
     StoryArticle,
     Tag,
 )
+from backend.app.services.classifier import TOPICS
 from backend.app.services.publishing_engine import featured_image
 from backend.app.services.slugify import slugify
 from backend.app.security.paths import UnsafePathError, safe_join
@@ -268,6 +269,9 @@ def _load_published(session: Session, settings: Settings) -> list[dict]:
             "published_url": article.published_url,
             "original_url": original_url,
             "category": (source.category or "general") if source else "general",
+            "feed_categories": (
+                (metadata.extra or {}).get("categories") or []
+                if metadata is not None else []),
             "source_name": source.name if source else "Unknown source",
             "source_site_url": source.site_url if source else None,
             "image": image,
@@ -578,9 +582,13 @@ def build_site(db_path: str | Path, out_dir: str | Path,
 
     # Redirect pages for the old static URLs (Phase 15). The SPA
     # serves every story at /#story-<slug>; the old
-    # /article/<slug>/ URLs keep working by redirecting there, and
-    # the old /category/<slug>/ URLs redirect to the matching SPA
-    # section (politics -> U.S., the majority of its sources).
+    # /article/<slug>/ URLs keep working by redirecting there.
+    # /category/<slug>/ URLs redirect to the matching SPA section:
+    # a legacy engine-category slug resolves through map_section
+    # (technology -> Tech, politics -> Politics) and a computed
+    # section slug resolves to itself (sports -> Sports), so no old
+    # category link breaks. /topic/<id>/ URLs redirect to the
+    # matching war/conflict topic page.
     pages = 0
     for article in articles:
         _write(out_dir / "article" / article["slug"] / "index.html",
@@ -589,13 +597,37 @@ def build_site(db_path: str | Path, out_dir: str | Path,
                    title=f"{article['title']} — {brand}",
                    note="This story has moved."))
         pages += 1
-    categories = sorted({article["category"] for article in articles})
-    for name in categories:
-        _write(out_dir / "category" / slugify(name) / "index.html",
+    by_slug = {story["id"]: story for story in newsroom["stories"]}
+    category_targets: dict[str, str] = {}
+    topic_targets: set[str] = set()
+    for article in articles:
+        story = by_slug.get(article["slug"])
+        if story is None:
+            continue
+        section = story["section"]
+        # A legacy engine-category slug redirects to the section that
+        # category MEANS (map_section) — not to one article's computed
+        # section. Articles sharing a legacy category can classify
+        # into different sections, so a per-article target would be
+        # arbitrary (last write wins); the category's own meaning is
+        # stable. A computed-section slug redirects to itself.
+        category_targets[slugify(article["category"])] = map_section(
+            article["category"])
+        category_targets[slugify(section)] = section
+        topic_targets.update(story.get("topics") or [])
+    for slug in sorted(category_targets):
+        _write(out_dir / "category" / slug / "index.html",
                _render_redirect(
-                   target=f"/#{map_section(name, '')}",
-                   title=f"{name.title()} — {brand}",
+                   target=f"/#{category_targets[slug]}",
+                   title=f"{slug.replace('-', ' ').title()} — {brand}",
                    note="This section has moved."))
+        pages += 1
+    for topic in sorted(topic_targets):
+        _write(out_dir / "topic" / topic / "index.html",
+               _render_redirect(
+                   target=f"/#topic-{topic}",
+                   title=f"{TOPICS[topic]['label']} — {brand}",
+                   note="This topic has moved."))
         pages += 1
 
     # sitemap.xml — homepage + articles. Article URLs are the
@@ -677,6 +709,11 @@ def build_site(db_path: str | Path, out_dir: str | Path,
         from backend.app.sitegen.dashboard import build_admin
         admin_stats = build_admin(db_path, out_dir, site_url=site_url,
                                   brand=brand, settings=settings)
+
+    # Categories present in the built site are the computed sections
+    # of the newsroom stories (the classifier's sections, not the
+    # legacy engine-category column, which the classifier replaced).
+    categories = {story["section"] for story in newsroom["stories"]}
 
     return {"articles": len(articles),
             "pages": pages,

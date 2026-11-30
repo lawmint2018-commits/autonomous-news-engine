@@ -132,10 +132,27 @@ class Settings:
     leaves headroom over the 55-source registry so no source is cut
     by the per-run bound (cycle 2026-11-29 14:46 UTC took 137s for
     50 feeds)."""
-    max_new_articles_per_run: int = 8
-    """Upper bound on new articles discovered per run (same budget)."""
-    max_extractions_per_run: int = 8
-    """Upper bound on full-text extractions per run."""
+    max_new_articles_per_run: int = 24
+    """Upper bound on new articles discovered per run (same budget).
+    Raised 2026-11-30 from 8: at 8/cycle the first sources in
+    staleness order consumed every slot and sources with id >= 9
+    never contributed a single article, so the published set was
+    BBC-only. 24 with the per-source cap below spreads the budget
+    across sources; cycles still run in ~1 minute, far under the
+    15-minute workflow timeout."""
+    max_new_articles_per_source_per_run: int = 3
+    """Per-source share of the per-run discovery budget. No single
+    source may contribute more than this many new articles in one
+    run, so a fast-publishing source cannot starve the rest of the
+    registry (the BBC-dominance root cause, 2026-11-30). With 24
+    total and 3 per source, at least 8 sources contribute per cycle
+    when they have new items."""
+    max_extractions_per_run: int = 24
+    """Upper bound on full-text extractions per run. Raised
+    2026-11-30 from 8 to match the discovery budget: extraction is
+    the step that turns a discovered item into a publishable
+    article, and 8 extractions/cycle was a second choke point on
+    source diversity."""
     max_jina_calls_per_run: int = 3
     """Hard cap on Jina Reader fallback calls per run. Jina is a free,
     rate-limited third party (per-domain abuse blocks observed); it is a
@@ -143,11 +160,12 @@ class Settings:
     max_deploys_per_day: int = 16
     """Cloudflare Pages free tier allows 500 deploys/month; batched deploys
     stay well under it at ~12-16/day."""
-    max_publish_per_run: int = 20
+    max_publish_per_run: int = 24
     """Upper bound on articles published in one publish_ready run
-    (Phase 8). Keeps a run inside the Actions budget; individual
-    refusals are recorded, not crashes, so the bound is a throughput
-    cap, not a correctness gate."""
+    (Phase 8). Raised 2026-11-30 from 20 to match the discovery /
+    extraction budgets. Keeps a run inside the Actions budget;
+    individual refusals are recorded, not crashes, so the bound is a
+    throughput cap, not a correctness gate."""
     site_url: str = "https://usnews7.com"
     # -- Phase 11: security / performance bounds (spec sections 23, 25) --
     max_requests_per_cycle: int = 500
@@ -237,6 +255,8 @@ class Settings:
             ("collection_interval_minutes", self.collection_interval_minutes, 1, None),
             ("max_feeds_per_run", self.max_feeds_per_run, 1, None),
             ("max_new_articles_per_run", self.max_new_articles_per_run, 0, None),
+            ("max_new_articles_per_source_per_run",
+             self.max_new_articles_per_source_per_run, 0, None),
             ("max_extractions_per_run", self.max_extractions_per_run, 0, None),
             ("max_jina_calls_per_run", self.max_jina_calls_per_run, 0, None),
             ("max_deploys_per_day", self.max_deploys_per_day, 0, 500),
@@ -291,11 +311,13 @@ def load_settings(env: Mapping[str, str] | None = None) -> Settings:
         dist_dir=_get_path(env, "DIST_DIR", PROJECT_ROOT / "dist"),
         collection_interval_minutes=_get_int(env, "COLLECTION_INTERVAL_MINUTES", 15),
         max_feeds_per_run=_get_int(env, "MAX_FEEDS_PER_RUN", 60),
-        max_new_articles_per_run=_get_int(env, "MAX_NEW_ARTICLES_PER_RUN", 8),
-        max_extractions_per_run=_get_int(env, "MAX_EXTRACTIONS_PER_RUN", 8),
+        max_new_articles_per_run=_get_int(env, "MAX_NEW_ARTICLES_PER_RUN", 24),
+        max_new_articles_per_source_per_run=_get_int(
+            env, "MAX_NEW_ARTICLES_PER_SOURCE_PER_RUN", 3),
+        max_extractions_per_run=_get_int(env, "MAX_EXTRACTIONS_PER_RUN", 24),
         max_jina_calls_per_run=_get_int(env, "MAX_JINA_CALLS_PER_RUN", 3),
         max_deploys_per_day=_get_int(env, "MAX_DEPLOYS_PER_DAY", 16),
-        max_publish_per_run=_get_int(env, "MAX_PUBLISH_PER_RUN", 20),
+        max_publish_per_run=_get_int(env, "MAX_PUBLISH_PER_RUN", 24),
         max_requests_per_cycle=_get_int(env, "MAX_REQUESTS_PER_CYCLE", 500),
         min_seconds_between_requests_per_domain=_get_float(
             env, "MIN_SECONDS_BETWEEN_REQUESTS_PER_DOMAIN", 2.0),

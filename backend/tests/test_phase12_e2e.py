@@ -114,7 +114,7 @@ def _settings(tmp_path):
 
 
 def _seeded_db(tmp_path, settings):
-    """Scratch DB: a consistent copy of the live registry (all 55
+    """Scratch DB: a consistent copy of the live registry (all 63
     sources + permission rows), with all article/job/check/log rows
     removed and source health fields reset — so the e2e run starts
     from the real registry but a clean slate.
@@ -162,7 +162,7 @@ def _seeded_db(tmp_path, settings):
                 rules.pop("etag", None)
                 rules.pop("last_modified", None)
                 src.extraction_rules = rules or None
-            assert session.query(Source).count() == 55
+            assert session.query(Source).count() == 63
             assert session.query(Article).count() == 0
             assert session.query(ProcessingJob).count() == 0
     finally:

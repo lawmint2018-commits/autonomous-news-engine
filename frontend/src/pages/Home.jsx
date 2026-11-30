@@ -1,13 +1,19 @@
 import { useMemo, useState, useTransition } from 'react';
 import { Briefing, OpinionBand } from '../components/Rail.jsx';
-import { TodaysSeven, Explainers, Newsletter } from '../components/Bands.jsx';
-import { StoryCard, RiverItem, SaveButton, SectionTag, StoryPhoto } from '../components/Stories.jsx';
+import { TodaysSeven, Explainers } from '../components/Bands.jsx';
+import { RiverItem, SaveButton, SectionTag, StoryPhoto } from '../components/Stories.jsx';
 import { SECTIONS } from '../data/sections.js';
 import { to } from '../lib/router.js';
 import { ago, clock } from '../lib/format.js';
 import { useNow } from '../lib/useNow.js';
 
-// The lead story is the freshest real article — never a fixed sample id.
+// The homepage is latest MAJOR news only — the strict law. "Major" is
+// decided from real data already in the newsroom: every story here
+// passed the engine's full-body (>= 200 words) + HD-image gate, so the
+// major stories are the freshest ones. Hero = the freshest story; the
+// short list = the next freshest seven. No section is excluded from
+// the pool and no minor story appears: everything else lives on the
+// section pages. No invented labels, no fake "breaking" badges.
 function useFrontPage(data) {
   return useMemo(() => {
     const lead = data.latest[0] || null;
@@ -22,17 +28,16 @@ function useFrontPage(data) {
       }
       return out;
     };
-    const news = data.latest.filter((s) => s.section !== 'opinion' && s.format !== 'explainer');
-    const seven = take(news, 7);
-    const top = take(news, 6);
-    const shown = new Set([...used, ...seven.map((x) => x.id), ...top.map((x) => x.id)]);
+    const seven = take(data.latest, 7);
+    const shown = new Set([...used, ...seven.map((x) => x.id)]);
     return {
       lead,
       seven,
-      top,
-      opinion: data.latest.filter((s) => s.section === 'opinion').slice(0, 3),
-      explainers: data.latest.filter((s) => s.format === 'explainer'),
-      feed: data.latest.filter((s) => s.section !== 'opinion' && (!lead || s.id !== lead.id)),
+      // Opinion and explainers get their own bands below, with only
+      // the stories not already on the page above.
+      opinion: data.latest.filter((s) => s.section === 'opinion' && !shown.has(s.id)).slice(0, 3),
+      explainers: data.latest.filter((s) => s.format === 'explainer' && !shown.has(s.id)),
+      feed: data.latest.filter((s) => !shown.has(s.id)),
       shown,
     };
   }, [data]);
@@ -89,40 +94,27 @@ function Cover({ lead, live }) {
   );
 }
 
-function TopStories({ stories }) {
-  if (!stories.length) return null;
-  const [feature, second, third, ...rest] = stories;
-  return (
-    <section className="top wrap" aria-labelledby="top-h">
-      <div className="band-head">
-        <h2 id="top-h">Top stories</h2>
-      </div>
-      <div className="top-grid">
-        <div className="top-feature">
-          <StoryCard story={feature} variant="feature" />
-        </div>
-        <div className="top-side">
-          {second && <StoryCard story={second} variant="card" showDek={false} />}
-          {third && <StoryCard story={third} variant="card" showDek={false} />}
-        </div>
-        <div className="top-row">
-          {rest.map((s) => (
-            <StoryCard key={s.id} story={s} variant="card" />
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
+/** Latest is fresh only, by the owner's rule: stories 1 minute to 5 hours
+ * old. Anything older is not "latest" — it lives on its section page.
+ * When nothing is that fresh, the empty state says so honestly instead
+ * of dressing up stale stories as the latest. */
+const FRESH_MIN_MS = 60 * 1000;
+const FRESH_MAX_MS = 5 * 60 * 60 * 1000;
 
-/** The chronological feed. Filters and "show more" render in a transition so taps stay instant. */
 function Latest({ stories, shown, sections }) {
   const [filter, setFilter] = useState('all');
   const [limit, setLimit] = useState(6);
   const [isPending, startTransition] = useTransition();
-  const filters = [{ id: 'all', name: 'All' }, ...sections];
+  const now = useNow();
+  const fresh = stories.filter((s) => {
+    const age = now - s.published;
+    return age >= FRESH_MIN_MS && age <= FRESH_MAX_MS;
+  });
+  // Only sections that actually have a fresh story get a filter.
+  const freshSectionIds = new Set(fresh.map((s) => s.section));
+  const filters = [{ id: 'all', name: 'All' }, ...sections.filter((s) => freshSectionIds.has(s.id))];
   // "All" skips what's already on the page above; a section filter shows everything in it.
-  const list = filter === 'all' ? stories.filter((s) => !shown.has(s.id)) : stories.filter((s) => s.section === filter);
+  const list = filter === 'all' ? fresh.filter((s) => !shown.has(s.id)) : fresh.filter((s) => s.section === filter);
   const visible = list.slice(0, limit);
 
   return (
@@ -130,35 +122,41 @@ function Latest({ stories, shown, sections }) {
       <div className="band-head">
         <h2 id="latest-h">Latest</h2>
       </div>
-      <div className="filters" role="group" aria-label="Filter the latest stories">
-        {filters.map((f) => (
-          <button
-            key={f.id}
-            type="button"
-            className="filter"
-            aria-pressed={filter === f.id}
-            onClick={() => startTransition(() => { setFilter(f.id); setLimit(6); })}
-          >
-            {f.name}
-          </button>
-        ))}
-      </div>
-      <div className={`river ${isPending ? 'is-pending' : ''}`}>
-        {visible.map((s) => (
-          <RiverItem key={s.id} story={s} />
-        ))}
-      </div>
-      {list.length > limit && (
-        <button type="button" className="btn-more" onClick={() => startTransition(() => setLimit((l) => l + 6))}>
-          Show {Math.min(6, list.length - limit)} more {list.length - limit === 1 ? 'story' : 'stories'}
-        </button>
+      {fresh.length === 0 ? (
+        <p className="empty-note">No stories published in the last 5 hours. The latest major news is above; fresh stories will appear here as soon as they are published.</p>
+      ) : (
+        <>
+          <div className="filters" role="group" aria-label="Filter the latest stories">
+            {filters.map((f) => (
+              <button
+                key={f.id}
+                type="button"
+                className="filter"
+                aria-pressed={filter === f.id}
+                onClick={() => startTransition(() => { setFilter(f.id); setLimit(6); })}
+              >
+                {f.name}
+              </button>
+            ))}
+          </div>
+          <div className={`river ${isPending ? 'is-pending' : ''}`}>
+            {visible.map((s) => (
+              <RiverItem key={s.id} story={s} />
+            ))}
+          </div>
+          {list.length > limit && (
+            <button type="button" className="btn-more" onClick={() => startTransition(() => setLimit((l) => l + 6))}>
+              Show {Math.min(6, list.length - limit)} more {list.length - limit === 1 ? 'story' : 'stories'}
+            </button>
+          )}
+        </>
       )}
     </section>
   );
 }
 
 export default function Home({ data }) {
-  const { lead, seven, top, opinion, explainers, feed, shown } = useFrontPage(data);
+  const { lead, seven, opinion, explainers, feed, shown } = useFrontPage(data);
 
   if (!lead) {
     return (
@@ -178,7 +176,6 @@ export default function Home({ data }) {
       <title>USNews7 — America’s news, around the clock</title>
       <Cover lead={lead} live={data.live} />
       <TodaysSeven stories={seven} />
-      <TopStories stories={top} />
       <div className="wrap split">
         <Latest stories={feed} shown={shown} sections={presentSections} />
         <aside className="rail">
@@ -187,7 +184,6 @@ export default function Home({ data }) {
       </div>
       {opinion.length > 0 && <OpinionBand stories={opinion} />}
       {explainers.length > 0 && <Explainers stories={explainers} />}
-      <Newsletter story={lead} />
     </>
   );
 }

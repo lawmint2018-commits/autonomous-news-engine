@@ -339,11 +339,12 @@ def test_t8_8_publish_mode_b_refused(tmp_path):
 
 
 def test_t8_9_publish_mode_c_gate(tmp_path):
-    """T8.9: the Mode C publish gate, in order — pending summary
-    refuses summary_pending; a ready summary under 200 words
-    refuses summary_too_short; a ready >= 200-word summary with no
-    stored HD image refuses missing_featured_image; ready + full
-    summary + HD image publishes."""
+    """T8.9: the Mode C publish gate — owner decision 2026-11-30:
+    summaries are dropped, so EVERY Mode C article is refused with
+    ``mode_c_summary_not_publishable``, whatever its summary status
+    (pending, short, ready, with or without a stored HD image). A
+    retired summary re-entering review as ``extracted`` can never be
+    re-published through this gate."""
     db_path = _migrated_db(tmp_path)
     images_dir = tmp_path / "images"
     images_dir.mkdir()
@@ -378,19 +379,14 @@ def test_t8_9_publish_mode_c_gate(tmp_path):
                     + _words(250))
         _make_image(session, ready, "https://example.com/wire/ready.jpg",
                     1200, 675, local_path=str(image_file))
-    assert _publish_committed(db_path, pending.id)["reason"] == "summary_pending"
-    result = _publish_committed(db_path, short.id)
-    assert result["status"] == "refused"
-    assert result["reason"] == "summary_too_short"
-    result = _publish_committed(db_path, no_image.id)
-    assert result["status"] == "refused"
-    assert result["reason"] == "missing_featured_image"
-    result = _publish_committed(db_path, ready.id)
-    assert result["status"] == "published"
+    for article_id in (pending.id, short.id, no_image.id, ready.id):
+        result = _publish_committed(db_path, article_id)
+        assert result["status"] == "refused"
+        assert result["reason"] == "mode_c_summary_not_publishable"
     engine = get_engine(SETTINGS, db_path=db_path)
     try:
         with get_session(engine) as session:
-            for article_id in (pending.id, short.id, no_image.id):
+            for article_id in (pending.id, short.id, no_image.id, ready.id):
                 assert session.get(Article, article_id).processing_status == "extracted"
     finally:
         engine.dispose()
@@ -802,6 +798,11 @@ def test_t8_20_xss_body_never_reaches_json_as_markup(tmp_path):
 
 
 def test_t8_21_mode_c_newsroom_carries_independent_summary(tmp_path):
+    """T8.21 (owner decision 2026-11-30): a Mode C summary article
+    can never publish, so it never reaches the newsroom — the
+    newsroom carries full exact articles only, and no story in it
+    has mode \"C\". The independent summary stays in the article
+    record (review), it is just never published or rendered."""
     db_path = _migrated_db(tmp_path)
     images_dir = tmp_path / "images"
     images_dir.mkdir()
@@ -812,26 +813,22 @@ def test_t8_21_mode_c_newsroom_carries_independent_summary(tmp_path):
             session, source, "Wire story with summary ready",
             "https://example.com/wire/ready", content_mode="C",
             summary="Feed description.")
-        # The gate needs a >= 200-word independent summary AND a
-        # stored HD image for a published Mode C article.
+        # Even a ready >= 200-word summary with a stored HD image
+        # is refused now: summaries are dropped, never published.
         _set_mode_c(session, article, "ready",
                     summary_text="Independent summary of the wire story. "
                     + _words(250))
         _make_image(session, article, "https://example.com/wire/ready.jpg",
                     1200, 675, local_path=str(image_file))
-    assert _publish_committed(db_path, article.id)["status"] == "published"
+    result = _publish_committed(db_path, article.id)
+    assert result["status"] == "refused"
+    assert result["reason"] == "mode_c_summary_not_publishable"
     out_dir = tmp_path / "dist"
     build_site(db_path, out_dir, site_url=SITE_URL, brand="USNews7",
                settings=SETTINGS)
     newsroom = json.loads(_read(out_dir, "data/newsroom.json"))
-    assert len(newsroom["stories"]) == 1
-    story = newsroom["stories"][0]
-    assert story["origin"]["mode"] == "C"
-    assert story["origin"]["source"] == "Source wire"
-    assert story["dek"] == "Feed description."
-    body_text = " ".join(b for b in story["body"] if isinstance(b, str))
-    assert "Independent summary of the wire story." in body_text
-    assert story["image"] == "/images/wire-hero.jpg"
+    assert newsroom["stories"] == []
+    assert "Independent summary of the wire story." not in json.dumps(newsroom)
 
 
 def test_t8_22_category_redirects_and_section_mapping(tmp_path):
@@ -865,17 +862,20 @@ def test_t8_22_category_redirects_and_section_mapping(tmp_path):
     out_dir = tmp_path / "dist"
     build_site(db_path, out_dir, site_url=SITE_URL, brand="USNews7",
                settings=SETTINGS)
-    # The old category page is a redirect to the SPA section
-    # (politics -> U.S., the majority of its sources); both stories
-    # are section "us" in the newsroom. (The old "Related coverage"
+    # The old category page is a redirect to the SPA section. The
+    # classifier files these stories under Politics (the word
+    # "politics" in the headline is a strong politics signal), so
+    # the legacy "politics" category slug redirects to #politics
+    # and both stories are section "politics" in the newsroom — the
+    # old politics->us mapping is gone. (The old "Related coverage"
     # block is gone: the SPA's article page shows "More in this
     # section" from the same section instead.)
     cat = _read(out_dir, "category/politics/index.html")
-    assert "url=/#us" in cat
-    assert 'href="/#us"' in cat
+    assert "url=/#politics" in cat
+    assert 'href="/#politics"' in cat
     newsroom = json.loads(_read(out_dir, "data/newsroom.json"))
     assert len(newsroom["stories"]) == 2
-    assert {s["section"] for s in newsroom["stories"]} == {"us"}
+    assert {s["section"] for s in newsroom["stories"]} == {"politics"}
     assert {s["id"] for s in newsroom["stories"]} == {
         "first-politics-story", "second-politics-story"}
 
@@ -985,20 +985,26 @@ def test_t8_26_publish_ready_worker_publishes_and_regenerates(tmp_path):
                               "https://example.com/gov/wshort",
                               content_mode="A", body=_words(100))
     out_dir = tmp_path / "dist"
-    code = pr_mod.main(["--db", str(db_path), "--out", str(out_dir),
-                        "--limit", "20", "--site-url", SITE_URL])
-    assert code == 0
+    summary = pr_mod.publish_ready(db_path, out_dir, limit=20,
+                                   site_url=SITE_URL, settings=SETTINGS)
+    assert summary["published"] == 1
+    assert summary["refused"] == 0
+    # The short-bodied article never reaches the gate: candidate
+    # selection skips it (skipped_short_body), so the run's limit is
+    # not spent on an article that cannot publish — the head-of-line
+    # block is gone.
+    assert summary["skipped_short_body"] == 1
+    stats = build_site(db_path, out_dir, site_url=SITE_URL, brand="USNews7",
+                       settings=SETTINGS)
+    assert stats["articles"] == 1
     newsroom = json.loads(_read(out_dir, "data/newsroom.json"))
     assert [s["title"] for s in newsroom["stories"]] == ["Worker good story"]
-    assert "Worker short story" not in json.dumps(newsroom)  # refused, not published
+    assert "Worker short story" not in json.dumps(newsroom)  # skipped, not published
     engine = get_engine(SETTINGS, db_path=db_path)
     try:
         with get_session(engine) as session:
             assert session.get(Article, good.id).processing_status == "published"
             assert session.get(Article, short.id).processing_status == "extracted"
-            logs = session.query(SystemLog).filter(
-                SystemLog.component == "publish_ready").all()
-            assert any("too_short" in (row.message or "") for row in logs)
     finally:
         engine.dispose()
 
@@ -1028,7 +1034,7 @@ def test_t8_27_publish_ready_limit_is_respected(tmp_path):
 def test_t8_28_config_defaults_and_migration_0004(tmp_path):
     settings = load_settings(env={})
     assert settings.site_url == "https://usnews7.com"
-    assert settings.max_publish_per_run == 20
+    assert settings.max_publish_per_run == 24
     assert load_settings(
         env={"ANE_SITE_URL": "https://example.org",
              "ANE_MAX_PUBLISH_PER_RUN": "5"}).site_url == "https://example.org"
@@ -1054,9 +1060,10 @@ def test_t8_28_config_defaults_and_migration_0004(tmp_path):
 # ---------------------------------------------------------------------------
 
 def _make_clean_db(tmp_path, name="test.db"):
-    """Scratch DB with one compliant Mode A + one compliant Mode C
-    published article (full body / >= 200-word independent summary +
-    stored HD image each). Returns the db path."""
+    """Scratch DB with two compliant Mode A published articles (full
+    body + stored HD image each). Mode C has no place in a clean DB
+    since the owner decision of 2026-11-30: summaries are dropped and
+    can never publish. Returns the db path."""
     db_path = _migrated_db(tmp_path, name=name)
     images_dir = tmp_path / "images"
     images_dir.mkdir()
@@ -1068,19 +1075,14 @@ def _make_clean_db(tmp_path, name="test.db"):
                                content_mode="A", body=_words(300))
         _make_image(session, mode_a, "https://example.com/gov/clean.jpg",
                     1200, 675, local_path=str(image_file))
-        wire = _make_source(session, "wire",
-                            publication_rules={"content_mode": "C"})
-        mode_c = _make_article(session, wire, "Clean wire story",
+        wire = _make_source(session, "wire", full_text=True, images=True)
+        second = _make_article(session, wire, "Clean wire story",
                                "https://example.com/wire/clean",
-                               content_mode="C",
-                               summary="Feed description.")
-        _set_mode_c(session, mode_c, "ready",
-                    summary_text="Independent summary of the clean wire "
-                    "story. " + _words(250))
-        _make_image(session, mode_c, "https://example.com/wire/clean.jpg",
+                               content_mode="A", body=_words(300))
+        _make_image(session, second, "https://example.com/wire/clean.jpg",
                     1200, 675, local_path=str(image_file))
     assert _publish_committed(db_path, mode_a.id)["status"] == "published"
-    assert _publish_committed(db_path, mode_c.id)["status"] == "published"
+    assert _publish_committed(db_path, second.id)["status"] == "published"
     return db_path
 
 

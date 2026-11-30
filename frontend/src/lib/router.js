@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react';
 import { flushSync } from 'react-dom';
-import { SECTION_IDS } from '../data/sections.js';
+import { SECTION_IDS, TOPIC_IDS } from '../data/sections.js';
 
 /*
  * A tiny hash router built on useSyncExternalStore.
@@ -52,6 +52,11 @@ export function parseRoute(hash) {
   if (!hash) return { name: 'home' };
   if (hash.startsWith('story-')) return { name: 'story', id: hash.slice(6) };
   if (hash === 'saved') return { name: 'saved' };
+  if (hash.startsWith('topic-')) {
+    const id = hash.slice(6);
+    if (TOPIC_IDS.includes(id)) return { name: 'topic', id };
+    return { name: 'home' };
+  }
   if (SECTION_IDS.includes(hash)) return { name: 'section', id: hash };
   return { name: 'home' };
 }
@@ -64,6 +69,7 @@ export const to = {
   home: '#',
   saved: '#saved',
   section: (id) => `#${id}`,
+  topic: (id) => `#topic-${id}`,
   story: (id) => `#story-${id}`,
 };
 

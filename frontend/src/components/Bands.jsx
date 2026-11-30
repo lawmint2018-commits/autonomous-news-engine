@@ -1,9 +1,8 @@
-import { useActionState, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { Mark } from './Logo.jsx';
 import { StoryPhoto, SectionTag } from './Stories.jsx';
 import { Chevron } from './Icons.jsx';
 import { to } from '../lib/router.js';
-import { subscribe } from '../lib/api.js';
 import { useNow } from '../lib/useNow.js';
 import { ago } from '../lib/format.js';
 
@@ -111,74 +110,6 @@ export function Explainers({ stories }) {
             <p>{s.dek}</p>
           </article>
         ))}
-      </div>
-    </section>
-  );
-}
-
-const CADENCES = [
-  { id: 'daily', label: 'Every morning' },
-  { id: 'weekdays', label: 'Weekdays' },
-  { id: 'weekly', label: 'Sundays only' },
-];
-
-async function signup(prev, formData) {
-  const email = String(formData.get('email') || '').trim();
-  const cadence = String(formData.get('cadence') || 'daily');
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
-    return { status: 'error', message: 'Enter an email address, like name@domain.com.', email, cadence };
-  }
-  // subscribe() reports honestly that signups aren't open yet; there
-  // is no fake success state — the notice below is the only outcome.
-  try {
-    await subscribe({ email, cadence });
-    return { status: 'error', message: 'Newsletter signups aren’t open yet — check back soon.', email, cadence };
-  } catch (err) {
-    return { status: 'error', message: err.message, email, cadence };
-  }
-}
-
-/** React 19 form actions: pending state and errors come from useActionState. */
-export function Newsletter({ story }) {
-  const [state, action, pending] = useActionState(signup, { status: 'idle', email: '', cadence: 'daily' });
-
-  return (
-    <section className="newsletter wrap" aria-labelledby="news-h" id="newsletter">
-      <div className="newsletter-inner">
-        <div className="newsletter-copy">
-          <p className="eyebrow">The 7am briefing</p>
-          <h2 id="news-h">Start every morning with the 7.</h2>
-          <p className="news-sub">Seven stories worth your morning, with the context to understand them. Picked by editors, not ranked by clicks.</p>
-          <form className="news-form" action={action} noValidate>
-            <fieldset className="cadence" disabled={pending}>
-              <legend className="sr-only">How often</legend>
-              {CADENCES.map((c) => (
-                <label key={c.id}>
-                  <input type="radio" name="cadence" value={c.id} defaultChecked={state.cadence === c.id} />
-                  <span>{c.label}</span>
-                </label>
-              ))}
-            </fieldset>
-            <div className="news-row">
-              <label className="sr-only" htmlFor="news-email">Email address</label>
-              <input
-                id="news-email"
-                name="email"
-                type="email"
-                inputMode="email"
-                autoComplete="email"
-                placeholder="you@domain.com"
-                defaultValue={state.email}
-                aria-invalid={state.status === 'error'}
-                aria-describedby={state.status === 'error' ? 'news-error' : undefined}
-                disabled={pending}
-              />
-              <button type="submit" disabled={pending}>{pending ? 'Signing up…' : 'Sign up free'}</button>
-            </div>
-            {state.status === 'error' && <p id="news-error" className="news-error" role="alert">{state.message}</p>}
-          </form>
-        </div>
-        {story && <StoryPhoto story={story} className="newsletter-art" sizes="(max-width: 900px) 100vw, 50vw" />}
       </div>
     </section>
   );

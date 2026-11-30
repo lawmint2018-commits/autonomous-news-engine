@@ -175,8 +175,13 @@ def run_cycle(engine: Engine | None = None,
     # Per-run new-article budget (Phase 1 minutes math): extraction is
     # the expensive step, so discovery stops inserting once the budget
     # is spent; later sources are still checked, their items counted
-    # as found but not inserted.
-    budget = {"new": 0, "skipped_cap": 0}
+    # as found but not inserted. The budget has two legs: the global
+    # cap (``max_new_articles_per_run``) and a per-source cap
+    # (``max_new_articles_per_source_per_run``) — the per-source leg
+    # is what keeps one fast source from eating the whole run (the
+    # BBC-dominance root cause, 2026-11-30). Per-source counts live
+    # in budget["per_source"], keyed by source id.
+    budget = {"new": 0, "skipped_cap": 0, "per_source": {}}
     try:
         with get_session(engine) as session:
             due = due_sources(session, now_naive)
@@ -330,11 +335,14 @@ def _insert_new_items(session, source: Source, items: list[FeedItem],
     jobs_count = 0
     skipped = 0
     cap = settings.max_new_articles_per_run if settings else None
+    per_source_cap = (settings.max_new_articles_per_source_per_run
+                      if settings else None)
     for item in items:
         if not item.link:
             continue  # an item without a link has no stable identity
         result = discover(item, source, session, now=now, dry_run=dry_run,
-                          budget=budget, cap=cap)
+                          budget=budget, cap=cap,
+                          per_source_cap=per_source_cap)
         if result["outcome"] == "new":
             new_count += 1
             jobs_count += 1  # real job, or counted in dry-run

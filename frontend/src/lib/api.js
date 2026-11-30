@@ -66,9 +66,3 @@ export function loadSaved() {
     return [];
   }
 }
-
-// Newsletter signups are not open yet: there is no mailing backend.
-// The form reports this honestly instead of pretending to subscribe.
-export async function subscribe() {
-  throw new Error('Newsletter signups aren’t open yet — check back soon.');
-}

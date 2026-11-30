@@ -141,22 +141,27 @@ jobs:
           git pull --rebase
           git push || (git pull --rebase && git push)
 
-      - name: Dispatch deploy when this cycle published
-        # Only when the cycle published >= 1 new article (top-level
-        # `published` in data/last_cycle.json, written by run_cycle
-        # every run — 0 on a quiet cycle or a dry run, so those never
-        # dispatch). The Deploy workflow's 90-minute throttle guard
-        # bounds the total rate, and its change detection still skips
-        # the upload when nothing changed. `gh` is preinstalled on
-        # ubuntu-latest; workflow_dispatch triggered by GITHUB_TOKEN
-        # is the documented exception that DOES start a workflow run.
+      - name: Dispatch deploy when this cycle published or retired
+        # When the cycle published >= 1 new article, or retired >= 1
+        # summary (top-level `published` / `retired` in
+        # data/last_cycle.json, written by run_cycle every run — 0 on
+        # a quiet cycle or a dry run, so those never dispatch). A
+        # retirement-only cycle still deploys: the retired summaries
+        # must leave the live site in the same cycle they leave the
+        # published set. The Deploy workflow's 90-minute throttle
+        # guard bounds the total rate, and its change detection still
+        # skips the upload when nothing changed. `gh` is preinstalled
+        # on ubuntu-latest; workflow_dispatch triggered by
+        # GITHUB_TOKEN is the documented exception that DOES start a
+        # workflow run.
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           PUBLISHED=$(python3 -c "import json; print(json.load(open('data/last_cycle.json')).get('published', 0))" 2>/dev/null || echo 0)
-          if [ "$PUBLISHED" -ge 1 ] 2>/dev/null; then
-            echo "cycle published $PUBLISHED article(s); dispatching deploy"
+          RETIRED=$(python3 -c "import json; print(json.load(open('data/last_cycle.json')).get('retired', 0))" 2>/dev/null || echo 0)
+          if [ "$PUBLISHED" -ge 1 ] 2>/dev/null || [ "$RETIRED" -ge 1 ] 2>/dev/null; then
+            echo "cycle published $PUBLISHED article(s), retired $RETIRED summar(ies); dispatching deploy"
             gh workflow run deploy.yml --ref main
           else
-            echo "cycle published ${PUBLISHED:-0} article(s); no deploy dispatch"
+            echo "cycle published ${PUBLISHED:-0} article(s), retired ${RETIRED:-0}; no deploy dispatch"
           fi

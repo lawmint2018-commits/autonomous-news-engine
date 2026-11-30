@@ -9,13 +9,23 @@ Usage::
 Run order:
 
 1. Find ``extracted`` articles (oldest discovered first), bounded
-   by ``--limit`` (default: ``settings.max_publish_per_run``, 20).
+   by ``--limit`` (default: ``settings.max_publish_per_run``, 24).
+   Candidate selection mirrors the publish gate: only Mode A
+   articles are selected (Mode C summaries were dropped by the
+   owner decision of 2026-11-30 and Mode B is excerpt-only, so
+   neither can ever publish) and a Mode A article whose body is
+   under ``min_word_count`` is skipped before the limit is spent —
+   the head-of-line block that left 33 ready summaries unpublished
+   for 7 cycles while the 20 oldest (pending / rejected) summaries
+   were refused again every cycle. The gate still runs per article
+   before publishing (defence in depth); this selection is only an
+   optimisation, never a bypass.
 2. Publish each one in its own session via
    :func:`publishing_engine.publish_article` — one article's failure
    (or refusal) never stops the run and never loses another
    article's result. Before each publish, the cycle-time check
    runs :func:`publishing_engine.publish_gate`: an article that
-   fails the gate (no full body, no stored HD image, or Mode B)
+   fails the gate (no full body, no stored HD image, or Mode B/C)
    is refused LOUDLY — an ERROR JSON line plus an ERROR
    ``system_logs`` row (component ``publish_ready``) — and left
    in review; ``publish_article`` is never called for it, and it
@@ -46,6 +56,7 @@ from backend.app.models import Article, Source, SystemLog
 from backend.app.services.publishing_engine import (
     publish_article, publish_gate)
 from backend.app.sitegen.build import build_site
+from backend.worker.extractor import word_count
 
 
 def _log(event: str, level: str = "INFO", **fields) -> None:
@@ -64,15 +75,29 @@ def publish_ready(db_path: Path, out_dir: Path, *,
     :func:`main`)."""
     engine = get_engine(settings, db_path=db_path)
     summary: dict = {"published": 0, "refused": 0, "failed": 0,
-                     "results": []}
+                     "skipped_short_body": 0, "results": []}
     try:
         with get_session(engine) as session:
-            rows = (session.query(Article.id)
-                    .filter(Article.processing_status == "extracted")
+            # Candidate selection (see the module docstring): only
+            # Mode A, oldest first, from a pool 3x the limit so a
+            # short-bodied Mode A article does not consume a slot.
+            # The word-count pre-check is the same floor the gate
+            # enforces; the gate still runs per article below.
+            rows = (session.query(Article.id, Article.body_text)
+                    .filter(Article.processing_status == "extracted",
+                            Article.content_mode == "A")
                     .order_by(Article.discovered_at.asc(),
                               Article.id.asc())
-                    .limit(limit).all())
-            article_ids = [row[0] for row in rows]
+                    .limit(limit * 3).all())
+            article_ids: list[int] = []
+            examined = 0
+            for row_id, body_text in rows:
+                examined += 1
+                if word_count(body_text or "") >= settings.min_word_count:
+                    article_ids.append(row_id)
+                if len(article_ids) >= limit:
+                    break
+            summary["skipped_short_body"] = examined - len(article_ids)
         # One session per article (same pattern as run_jobs): a
         # failure's rollback must never undo another article's
         # publish, and each publish commits on its own.
@@ -147,7 +172,7 @@ def main(argv: list[str] | None = None) -> int:
                         help="Site output directory (default: ANE_DIST_DIR / dist)")
     parser.add_argument("--limit", type=int, default=None,
                         help="Max articles to publish this run "
-                             "(default: ANE_MAX_PUBLISH_PER_RUN / 20)")
+                             "(default: ANE_MAX_PUBLISH_PER_RUN / 24)")
     parser.add_argument("--site-url", default=None,
                         help="Canonical site URL (default: ANE_SITE_URL / https://usnews7.com)")
     args = parser.parse_args(argv)
@@ -168,6 +193,7 @@ def main(argv: list[str] | None = None) -> int:
     summary["site"] = stats
     _log("run_complete", published=summary["published"],
          refused=summary["refused"], failed=summary["failed"],
+         skipped_short_body=summary["skipped_short_body"],
          site_articles=stats["articles"], site_pages=stats["pages"])
     print(json.dumps(summary, indent=2, sort_keys=True, default=str))
     return 0

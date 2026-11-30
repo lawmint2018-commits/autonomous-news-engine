@@ -188,7 +188,7 @@ def test_t15_1_newsroom_shape():
     assert "mostRead" not in newsroom
     assert len(newsroom["stories"]) == 1
     story = newsroom["stories"][0]
-    assert set(story) == {"id", "section", "title", "dek", "author",
+    assert set(story) == {"id", "section", "topics", "title", "dek", "author",
                           "published", "readMins", "summary", "body",
                           "image", "imageThumb", "imageWidth", "thumbWidth",
                           "imageAlt", "imageCredit", "origin", "live"}
@@ -207,14 +207,20 @@ def test_t15_1_newsroom_shape():
 # ---------------------------------------------------------------------------
 
 def test_t15_2_section_mapping():
+    # The legacy category -> section map (newsroom.map_section): the
+    # classifier's sections are the sections now, so politics, health
+    # and sports map to themselves — the old politics->us and
+    # health->science exceptions (and the European Parliament
+    # politics->world exception) are gone.
     assert map_section("world", "BBC News") == "world"
     assert map_section("business", "X") == "business"
     assert map_section("science", "X") == "science"
     assert map_section("technology", "X") == "tech"
-    assert map_section("health", "WHO") == "science"
-    assert map_section("politics", "White House") == "us"
-    assert map_section("politics", "Politico") == "us"
-    assert map_section("politics", "European Parliament News") == "world"
+    assert map_section("health", "WHO") == "health"
+    assert map_section("politics", "White House") == "politics"
+    assert map_section("politics", "Politico") == "politics"
+    assert map_section("politics", "European Parliament News") == "politics"
+    assert map_section("sports", "X") == "sports"
     assert map_section("general", "X") == "world"  # unknown -> world
     assert map_section(None, "X") == "world"
     assert map_section("", "X") == "world"
@@ -394,9 +400,11 @@ def test_t15_5d_verify_newsroom_extra_story_and_sample_strings():
 # ---------------------------------------------------------------------------
 
 def _publish_two_with_thumb(db_path, tmp_path):
-    """One Mode A + one Mode C article, both published, the Mode A
-    hero WITH a 400px thumbnail sibling on disk, the Mode C hero
-    WITHOUT one. Returns (stats, out_dir)."""
+    """Two Mode A articles, both published, the first hero WITH a
+    400px thumbnail sibling on disk, the second hero WITHOUT one.
+    Returns (stats, out_dir). (Mode C has no place here since the
+    owner decision of 2026-11-30: summaries are dropped and can
+    never publish.)"""
     images_dir = tmp_path / "images"
     images_dir.mkdir()
     hero_a = _make_jpeg(images_dir / "hero-a.jpg", 1200, 675)
@@ -416,16 +424,17 @@ def _publish_two_with_thumb(db_path, tmp_path):
                     credits="Government Photo Service")
         wire = _make_source(session, "wire",
                             category="world")
-        mode_c = _make_article(
+        second = _make_article(
             session, wire, "Wire story with summary ready",
-            "https://example.com/wire/ready", content_mode="C",
+            "https://example.com/wire/ready", content_mode="A",
+            body="First paragraph of the wire story. It sets the scene.\n"
+                 "Second paragraph with more detail. " + _words(250),
             summary="Feed description.",
             published_at=datetime(2026, 11, 29, 8, 0, 0))
-        _set_mode_c(session, mode_c, "ready", summary_text=_MODE_C_TEXT)
-        _make_image(session, mode_c, "https://example.com/wire/ready.jpg",
+        _make_image(session, second, "https://example.com/wire/ready.jpg",
                     1200, 675, local_path=str(hero_c))
     assert _publish_committed(db_path, mode_a.id)["status"] == "published"
-    assert _publish_committed(db_path, mode_c.id)["status"] == "published"
+    assert _publish_committed(db_path, second.id)["status"] == "published"
     out_dir = tmp_path / "dist"
     stats = build_site(db_path, out_dir, site_url=SITE_URL, brand="USNews7",
                        settings=SETTINGS)
@@ -442,16 +451,17 @@ def test_t15_6_build_writes_newsroom_redirects_and_thumbs(tmp_path):
     assert [s["id"] for s in newsroom["stories"]] == [
         "wire-story-with-summary-ready",  # 29 Nov: newest first
         "government-announces-new-climate-plan"]
-    # Mode A hero HAS a measured thumbnail; Mode C hero does not.
+    # First hero HAS a measured thumbnail; the second hero does not
+    # (no -thumb sibling on disk).
     mode_a = newsroom["stories"][1]
     assert mode_a["image"] == "/images/hero-a.jpg"
     assert mode_a["imageThumb"] == "/images/hero-a-thumb.jpg"
     assert mode_a["thumbWidth"] == 400  # measured, never guessed
     assert (out_dir / "images" / "hero-a-thumb.jpg").is_file()
-    mode_c = newsroom["stories"][0]
-    assert mode_c["image"] == "/images/hero-c.jpg"
-    assert mode_c["imageThumb"] is None
-    assert mode_c["thumbWidth"] is None
+    second = newsroom["stories"][0]
+    assert second["image"] == "/images/hero-c.jpg"
+    assert second["imageThumb"] is None
+    assert second["thumbWidth"] is None
     # Redirect pages for every published article + the category.
     for slug in ("government-announces-new-climate-plan",
                  "wire-story-with-summary-ready"):

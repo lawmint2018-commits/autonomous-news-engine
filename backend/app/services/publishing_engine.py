@@ -13,9 +13,10 @@ article. It is the only sanctioned path from ``extracted`` to
     enforcement half of the owner order of 2026-11-29: no article
     may reach ``published`` without a full on-site body AND a
     stored HD featured image. Mode A needs body >= 200 words and
-    a stored HD image; Mode C needs a ``ready`` independent
-    summary of >= 200 words and a stored HD image; Mode B — an
-    excerpt-only link-out — is refused outright, always, with
+    a stored HD image; Mode C — an independent summary — is refused
+    outright since the owner decision of 2026-11-30 (summaries are
+    dropped, never published); Mode B — an excerpt-only link-out —
+    is refused outright, always, with
     ``mode_b_excerpt_only_not_publishable``. The gate is the only
     sanctioned path: there is no bypass flag and no special case.
     The deploy-time half of the same bar lives in sitegen's
@@ -204,10 +205,12 @@ def publish_gate(article: Article, session: Session,
     * Mode A — body >= ``settings.min_word_count`` words, else
       ``too_short``; no stored HD featured image, else
       ``missing_featured_image``.
-    * Mode C — independent summary status must be ``ready``, else
-      ``summary_pending``; the summary must be >=
-      ``settings.min_word_count`` words, else ``summary_too_short``;
-      no stored HD featured image, else ``missing_featured_image``.
+    * Mode C — refused outright with
+      ``mode_c_summary_not_publishable`` (owner decision 2026-11-30:
+      the live site carries full exact articles only; summaries are
+      dropped, never published, and never converted to verbatim).
+      The Mode C writer stays in the codebase but no article can
+      reach ``published`` through it.
     * Mode B (or any mode that is not A or C) — refused outright
       with ``mode_b_excerpt_only_not_publishable``. A Mode B article
       has no full on-site body by construction, so there is nothing
@@ -232,21 +235,13 @@ def publish_gate(article: Article, session: Session,
                             article_id=article.id)
         return None
     if mode == "C":
-        if summary_status(article) != "ready":
-            return _refused("summary_pending", article_id=article.id,
-                            summary_status=summary_status(article))
-        summary_text = independent_summary(article)
-        if not summary_text:
-            return _refused("summary_missing", article_id=article.id)
-        words = word_count(summary_text)
-        if words < settings.min_word_count:
-            return _refused("summary_too_short", words=words,
-                            min_words=settings.min_word_count,
-                            article_id=article.id)
-        if featured_image(article, session, settings) is None:
-            return _refused("missing_featured_image",
-                            article_id=article.id)
-        return None
+        # Owner decision 2026-11-30: summaries are dropped. A Mode C
+        # article is never publishable, whatever its summary status
+        # — this is what makes the retirement of the published
+        # summaries stick (retired articles re-enter review as
+        # ``extracted`` and must not be re-published by publish_ready).
+        return _refused("mode_c_summary_not_publishable", mode=mode,
+                        article_id=article.id)
     # Mode B, or any mode that is not A/C: excerpt-only, never
     # publishable. Fail loudly — never publish, never invent a body.
     return _refused("mode_b_excerpt_only_not_publishable", mode=mode,
@@ -547,6 +542,70 @@ def unpublish_article(article: Article | None,
     session.flush()
     return {"status": "unpublished", "article_id": article.id,
             "slug": article.slug, "previous_url": old_url}
+
+
+#: Slug of the one verbatim source that published before the
+#: 2026-11-30 summaries decision (The Conversation, CC BY-ND).
+#: The retirement gate counts published Mode A articles from every
+#: OTHER verbatim source, so the gate proves the NEW pool is
+#: publishing rather than re-counting the pre-existing one.
+_PRE_EXISTING_VERBATIM_SLUG = "the-conversation"
+
+
+def retire_summaries(session: Session, settings: Settings | None = None,
+                     *, min_new_mode_a: int = 3) -> dict:
+    """Retire every published Mode C summary article (owner decision
+    2026-11-30: the live site carries full exact articles only).
+
+    Gated, so the site never collapses before the replacement pool
+    exists: retirement proceeds only once at least
+    ``min_new_mode_a`` Mode A articles from verbatim sources OTHER
+    than The Conversation are published — i.e. the new verbatim
+    pool (ProPublica, Texas Tribune, WikiNews, VOA, UK/EU
+    government, US agencies) is verified publishing. Until the gate
+    opens the summaries stay live and nothing is retired.
+
+    Each retired article goes back to ``extracted`` via
+    :func:`unpublish_article` (published URL cleared, a
+    ``publication_logs`` row records the retirement, slug kept).
+    Nothing is deleted: body, summary, images, versions and the
+    original publication date are preserved. The publish gate
+    refuses Mode C outright, so a retired summary cannot be
+    re-published by ``publish_ready``. Flushes; the caller commits.
+
+    Returns ``{"retired": n, "gated": bool, "reason": str | None,
+    "slugs": [...]}``.
+    """
+    settings = settings or load_settings()
+    published_c = (session.query(Article)
+                   .filter(Article.processing_status == "published",
+                           Article.content_mode == "C")
+                   .order_by(Article.discovered_at.asc(),
+                             Article.id.asc()).all())
+    if not published_c:
+        return {"retired": 0, "gated": False, "reason": None, "slugs": []}
+    new_mode_a = (session.query(Article)
+                  .join(Source, Source.id == Article.source_id)
+                  .filter(Article.processing_status == "published",
+                          Article.content_mode == "A",
+                          Source.slug != _PRE_EXISTING_VERBATIM_SLUG)
+                  .count())
+    if new_mode_a < min_new_mode_a:
+        return {"retired": 0, "gated": True,
+                "reason": (f"only {new_mode_a} published Mode A "
+                           f"article(s) from verbatim sources other "
+                           f"than The Conversation (need "
+                           f"{min_new_mode_a}); summaries stay until "
+                           f"the new pool is verified publishing"),
+                "slugs": []}
+    slugs: list[str] = []
+    for article in published_c:
+        result = unpublish_article(article, session)
+        if result.get("status") == "unpublished":
+            slugs.append(article.slug)
+    session.flush()
+    return {"retired": len(slugs), "gated": False, "reason": None,
+            "slugs": slugs}
 
 
 def main(argv: list[str] | None = None) -> int:

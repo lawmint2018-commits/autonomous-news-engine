@@ -150,7 +150,8 @@ def discover(item: FeedItem | dict, source: Source, session: Session, *,
              now: datetime | None = None,
              dry_run: bool = False,
              budget: dict | None = None,
-             cap: int | None = None) -> dict:
+             cap: int | None = None,
+             per_source_cap: int | None = None) -> dict:
     """Discover one feed item. Returns a result dict::
 
         {"outcome": "new" | "exact_duplicate" | "updated_headline"
@@ -182,7 +183,15 @@ def discover(item: FeedItem | dict, source: Source, session: Session, *,
       and no budget is consumed. In dry-run mode the outcome is
       reported but nothing is written.
     * ``skipped_cap`` — a genuinely new item, but the per-run budget
-      is spent; nothing is inserted.
+      is spent; nothing is inserted. Two budget legs, checked in
+      this order: the per-source cap (``per_source_cap`` — a single
+      source may not take more than its share of a run, so a
+      fast-publishing source cannot starve the rest of the
+      registry; the BBC-dominance root cause, 2026-11-30), then the
+      global cap (``cap``). The result carries ``cap_reason`` —
+      ``"per_source"`` or ``"global"`` — so the monitor can tell
+      which leg stopped the item. Exact duplicates never consume
+      either budget.
     * ``skipped_no_link`` — the item has no link, so it has no stable
       identity; nothing is inserted.
 
@@ -292,14 +301,30 @@ def discover(item: FeedItem | dict, source: Source, session: Session, *,
                 "near_duplicates": [], "public_id": existing.public_id,
                 "normalized_url": normalized}
 
+    # Per-source cap first: a source that already took its share of
+    # this run contributes nothing more, however much global budget
+    # is left. Per-source counts live in budget["per_source"],
+    # keyed by source id; the monitor owns the dict for the run.
+    if (budget is not None and per_source_cap is not None
+            and budget.get("per_source", {}).get(source.id, 0)
+            >= per_source_cap):
+        budget["skipped_cap"] = budget.get("skipped_cap", 0) + 1
+        return {"outcome": "skipped_cap", "article": None,
+                "is_new": False, "job": None, "story": None,
+                "near_duplicates": [], "public_id": None,
+                "normalized_url": normalized,
+                "cap_reason": "per_source"}
     if budget is not None and cap is not None and budget.get("new", 0) >= cap:
         budget["skipped_cap"] = budget.get("skipped_cap", 0) + 1
         return {"outcome": "skipped_cap", "article": None,
                 "is_new": False, "job": None, "story": None,
                 "near_duplicates": [], "public_id": None,
-                "normalized_url": normalized}
+                "normalized_url": normalized,
+                "cap_reason": "global"}
     if budget is not None:
         budget["new"] = budget.get("new", 0) + 1
+        per_source = budget.setdefault("per_source", {})
+        per_source[source.id] = per_source.get(source.id, 0) + 1
 
     if dry_run:
         return {"outcome": "new", "article": None, "is_new": True,
