@@ -1,21 +1,21 @@
 {
-  "discovered": 47,
+  "discovered": 0,
   "dry_run": false,
-  "duration_s": 131.206,
+  "duration_s": 1.292,
   "errors": {},
-  "extracted": 7,
-  "finished_at": "2026-11-30T10:11:11+00:00",
+  "extracted": 0,
+  "finished_at": "2026-11-30T10:16:39+00:00",
   "health": {
-    "checked_at": "2026-11-30T10:11:11Z",
+    "checked_at": "2026-11-30T10:16:39Z",
     "checks": {
       "database": {
         "integrity": "ok",
         "ok": true,
-        "size_bytes": 6610944,
+        "size_bytes": 6938624,
         "tables": 19
       },
       "disk": {
-        "free_mb": 88573.22,
+        "free_mb": 88576.34,
         "ok": true
       },
       "images": {
@@ -36,8 +36,8 @@
         "stuck": 0
       },
       "scheduler": {
-        "age_min": 0.0,
-        "last_cycle_at": "2026-11-30T10:11:11Z",
+        "age_min": 0.02,
+        "last_cycle_at": "2026-11-30T10:16:39Z",
         "ok": true
       },
       "sources": {
@@ -52,34 +52,34 @@
     "status": "degraded"
   },
   "health_path": "data/health.json",
-  "jobs_failed": 17,
+  "jobs_failed": 0,
   "migrations_applied": [],
-  "published": 27,
+  "published": 0,
   "refused": 15,
   "retired": 0,
-  "sources_checked": 33,
-  "sources_failed": 1,
-  "sources_ok": 32,
-  "started_at": "2026-11-30T10:08:59+00:00",
+  "sources_checked": 0,
+  "sources_failed": 0,
+  "sources_ok": 0,
+  "started_at": "2026-11-30T10:16:38+00:00",
   "steps": {
     "jobs": {
-      "claimed": 24,
-      "completed": 7,
-      "failed": 17,
+      "claimed": 0,
+      "completed": 0,
+      "failed": 0,
       "recovered": 0,
       "status": "ok"
     },
     "monitor": {
-      "discovered": 47,
-      "jobs_enqueued": 23,
-      "sources_checked": 33,
-      "sources_failed": 1,
-      "sources_ok": 32,
+      "discovered": 0,
+      "jobs_enqueued": 0,
+      "sources_checked": 0,
+      "sources_failed": 0,
+      "sources_ok": 0,
       "status": "ok"
     },
     "publish": {
       "failed": 0,
-      "published": 27,
+      "published": 0,
       "refused": 15,
       "status": "ok"
     },
@@ -97,10 +97,10 @@
   },
   "storage": {
     "db_path": "data/ane.db",
-    "db_size_bytes": 6610944,
-    "db_size_mb": 6.305,
-    "disk_free_bytes": 92875767808,
-    "disk_free_mb": 88573.23,
+    "db_size_bytes": 6938624,
+    "db_size_mb": 6.617,
+    "disk_free_bytes": 92879040512,
+    "disk_free_mb": 88576.36,
     "disk_free_warn_mb": 500,
     "disk_total_bytes": 154993672192,
     "images_count": 296,
