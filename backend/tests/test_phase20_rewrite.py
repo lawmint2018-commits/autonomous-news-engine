@@ -198,6 +198,22 @@ def test_split_rewrite_headings():
     assert any(isinstance(b, str) and "Voters in Spain" in b for b in blocks)
 
 
+def test_split_rewrite_drops_leading_title_echo():
+    """The LLM often echoes the title as its first line; the title
+    is rendered separately, so the echo must not also open the body
+    (live Mode R stories showed the title twice). The match ignores
+    curly vs straight apostrophes."""
+    title = "Why Senegal’s president is threatening to dissolve parliament"
+    text = ("Why Senegal's president is threatening to dissolve parliament\n\n"
+            "Senegal’s president, Bassirou Diomaye Faye, has warned that he may dissolve parliament.")
+    blocks = split_rewrite(text, title=title)
+    assert blocks and blocks[0].startswith("Senegal’s president, Bassirou")
+    assert not any(title in (b if isinstance(b, str) else b.get("text", ""))
+                   for b in blocks)
+    # Without a title argument the old behaviour stands.
+    assert split_rewrite(text)[0] == {"type": "h", "text": text.splitlines()[0]}
+
+
 def test_find_source_mentions():
     assert find_source_mentions("as reported by the BBC today") == ["bbc"]
     assert find_source_mentions("plain news text") == []

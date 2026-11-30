@@ -185,7 +185,15 @@ def build_retry_prompt(title: str, source_text: str,
     )
 
 
-def split_rewrite(text: str) -> list:
+def _norm_title_line(line: str) -> str:
+    """Title comparison, insensitive to case, quotes/apostrophes
+    and trailing punctuation (the LLM echoes the title with
+    straight quotes while the stored title uses curly ones)."""
+    return "".join(ch for ch in line.lower()
+                   if ch.isalnum() or ch.isspace()).strip()
+
+
+def split_rewrite(text: str, title: str | None = None) -> list:
     """Rewrite text -> body blocks: plain strings (paragraphs) and
     ``{\"type\": \"h\", \"text\": heading}`` subheads. A line that is
     short (<= 8 words), has no sentence-ending punctuation and is
@@ -193,6 +201,8 @@ def split_rewrite(text: str) -> list:
     repeats the title is dropped (the title is rendered separately)."""
     lines = [line.strip() for line in (text or "").splitlines()]
     lines = [line for line in lines if line]
+    if title and lines and _norm_title_line(lines[0]) == _norm_title_line(title):
+        lines = lines[1:]
     blocks: list = []
     for i, line in enumerate(lines):
         words = line.split()

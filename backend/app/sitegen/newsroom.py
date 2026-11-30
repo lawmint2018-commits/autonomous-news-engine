@@ -269,7 +269,8 @@ def _split_body(article: dict) -> tuple[list, list[tuple[str | None, list[str]]]
             return [], []
         return [excerpt], [(None, [excerpt])]
     if mode == "R":
-        blocks = split_rewrite(article.get("rewrite_text") or "")
+        blocks = split_rewrite(article.get("rewrite_text") or "",
+                               title=article.get("title"))
         paras = [b for b in blocks if isinstance(b, str)]
         return blocks, [(None, paras)]
     return [], []
