@@ -100,7 +100,11 @@ jobs:
               print('worker-shaped parses as JSON; choices =', len(d.get('choices') or []))
               if d.get('choices'):
                   print('worker-shaped reply chars:', len(d['choices'][0].get('message', {}).get('content', '') or ''))
+              else:
+                  print('worker-shaped: JSON but no choices'); raise SystemExit(1)
+          except SystemExit:
+              raise
           except Exception as exc:
-              print('worker-shaped UNPARSABLE:', repr(exc))
+              print('worker-shaped UNPARSABLE:', repr(exc)); raise SystemExit(1)
           "
           test "$CODE" = "200"
