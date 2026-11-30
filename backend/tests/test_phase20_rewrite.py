@@ -402,7 +402,7 @@ def test_worker_fresh_first_per_source_cap_and_backfill(tmp_path, monkeypatch):
     db, engine = _scratch_db(tmp_path)
     monkeypatch.setattr(
         "backend.app.services.rewrite_worker.extraction_mod.extract_url",
-        lambda url: {"text": SOURCE_TEXT, "words": _words(SOURCE_TEXT),
+        lambda url, **k: {"text": SOURCE_TEXT, "words": _words(SOURCE_TEXT),
                      "fetch_status": 200, "error": None, "html": ""})
     monkeypatch.setattr(
         "backend.app.services.rewrite_worker.fetch_rewrite_image",
@@ -445,7 +445,7 @@ def test_worker_extraction_failure_never_fails_step(tmp_path, monkeypatch):
     db, engine = _scratch_db(tmp_path)
     monkeypatch.setattr(
         "backend.app.services.rewrite_worker.extraction_mod.extract_url",
-        lambda url: (_ for _ in ()).throw(RuntimeError("boom")))
+        lambda url, **k: (_ for _ in ()).throw(RuntimeError("boom")))
     with get_session(engine) as session:
         src = Source(name="CNN Top Stories", slug="cnn",
                      feed_url="https://example.com/rss", is_active=True)
@@ -466,7 +466,7 @@ def test_worker_image_pending_keeps_text(tmp_path, monkeypatch):
     db, engine = _scratch_db(tmp_path)
     monkeypatch.setattr(
         "backend.app.services.rewrite_worker.extraction_mod.extract_url",
-        lambda url: {"text": SOURCE_TEXT, "words": _words(SOURCE_TEXT),
+        lambda url, **k: {"text": SOURCE_TEXT, "words": _words(SOURCE_TEXT),
                      "fetch_status": 200, "error": None, "html": ""})
     monkeypatch.setattr(
         "backend.app.services.rewrite_worker.fetch_rewrite_image",
@@ -613,3 +613,27 @@ def test_rewrite_text_keeps_all_provider_errors():
     assert text is None
     assert "github-models" in error and "no GITHUB_TOKEN" in error
     assert "pollinations-text" in error and "402" in error
+
+
+def test_extract_url_measure_images_false_skips_measuring(monkeypatch):
+    """The rewrite path extracts with measure_images=False: the
+    ladder must not spend up to 8 x 15 s measuring image candidates
+    it never uses (first live runs: ~135 s/job, 1 of 14 finishing
+    inside the 180 s step budget)."""
+    from backend.worker import extractor as worker_extractor
+
+    html = ('<html><head>'
+            '<meta property="og:image" content="https://example.com/og.jpg">'
+            '</head><body><p>' + 'word ' * 250 + '</p></body></html>')
+    measured: list = []
+    monkeypatch.setattr(worker_extractor, "fetch_html",
+                        lambda url, timeout=25: (200, html, None, url))
+    monkeypatch.setattr(worker_extractor, "measure_image",
+                        lambda url, timeout=15: measured.append(url) or (800, 450, None))
+    res = worker_extractor.extract_url(
+        "https://example.com/story", measure_images=False)
+    assert res["words"] >= 200 and measured == []
+    assert res["image"] is None and res["image_tried"] == []
+    # Default behaviour unchanged: images are measured.
+    res2 = worker_extractor.extract_url("https://example.com/story")
+    assert measured and res2["image"] is not None

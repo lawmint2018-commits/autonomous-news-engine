@@ -310,13 +310,20 @@ def pick_best_image(html, base_url, feed_image=None, max_tries=8):
 
 
 # ---------------------------------------------------------------- one URL
-def extract_url(url, feed_image=None, allow_jina=True):
+def extract_url(url, feed_image=None, allow_jina=True, measure_images=True):
     """Full ladder for one URL. Returns a result dict (measurement only).
 
     ``text`` / ``words`` are the stored-text values: trafilatura first,
     Readability fallback, Jina cleaned text last. ``trafilatura_words`` is
     kept separately so the Test 1 pass bar can be counted exactly the way
     Test 1 counted it.
+
+    ``measure_images``: when False, no image candidate is measured
+    (``pick_best_image`` measures up to 8 candidates at 15 s each).
+    The rewrite path sets it False — it never uses this image (its own
+    image chain runs separately), and the measuring was the dominant
+    cost of a rewrite job (first live runs: ~135 s/job, 1 of 14 jobs
+    finishing inside the 180 s step budget).
     """
     res = {"url": url, "text": "", "words": 0, "extractor": None,
            "trafilatura_words": 0, "readability_words": 0,
@@ -343,7 +350,7 @@ def extract_url(url, feed_image=None, allow_jina=True):
                 res["error"] += "; jina: %s" % jerr
             elif res["jina_cleaned_words"] >= 200:
                 res["text"], res["words"], res["extractor"] = jtext, res["jina_cleaned_words"], "jina"
-        if feed_image:
+        if feed_image and measure_images:
             w, h, ierr = measure_image(feed_image)
             if w:
                 res["image"] = {"url": feed_image, "width": w, "height": h, "kind": "feed-media"}
@@ -377,7 +384,8 @@ def extract_url(url, feed_image=None, allow_jina=True):
                     res.setdefault("error", jerr)
                 elif res["jina_cleaned_words"] >= 200:
                     res["text"], res["words"], res["extractor"] = jtext, res["jina_cleaned_words"], "jina"
-    best, tried = pick_best_image(html, final_url, feed_image)
-    res["image"] = best
-    res["image_tried"] = tried
+    if measure_images:
+        best, tried = pick_best_image(html, final_url, feed_image)
+        res["image"] = best
+        res["image_tried"] = tried
     return res

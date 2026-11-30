@@ -216,7 +216,11 @@ def _run_one_job(session: Session, article: Article, settings: Settings,
     else:
         try:
             extraction_mod.configure(settings)
-            result = extraction_mod.extract_url(url)
+            # No image measuring: the rewrite image chain runs
+            # separately (Commons / AI / feed image from the row),
+            # and pick_best_image (up to 8 x 15 s) was the dominant
+            # cost of a rewrite job on the runner.
+            result = extraction_mod.extract_url(url, measure_images=False)
         except Exception as exc:  # noqa: BLE001 - extraction is data
             article.rewrite_error = f"extraction error: {exc!r}"[:500]
             return _fail_or_requeue(article, settings)
