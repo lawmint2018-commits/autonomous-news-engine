@@ -308,6 +308,8 @@ def test_github_models_parses_200(monkeypatch):
 
 
 def test_github_models_429_retryable_and_no_token(monkeypatch):
+    import backend.app.services.rewrite_providers as rp
+    monkeypatch.setattr(rp, "GITHUB_RETRY_DELAY_S", 0)
     monkeypatch.setattr(
         "backend.app.services.rewrite_providers._post_json",
         lambda *a, **k: (429, {"error": {"message": "rate limited"}}))

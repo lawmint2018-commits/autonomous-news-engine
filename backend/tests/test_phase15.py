@@ -188,10 +188,10 @@ def test_t15_1_newsroom_shape():
     assert "mostRead" not in newsroom
     assert len(newsroom["stories"]) == 1
     story = newsroom["stories"][0]
-    assert set(story) == {"id", "section", "topics", "title", "dek", "author",
-                          "mode", "published", "readMins", "summary", "body",
-                          "image", "imageThumb", "imageWidth", "thumbWidth",
-                          "imageAlt", "imageCredit", "live"}
+    assert set(story) == {"id", "section", "topics", "major", "title", "dek",
+                          "author", "mode", "published", "readMins", "summary",
+                          "body", "image", "imageThumb", "imageWidth",
+                          "thumbWidth", "imageAlt", "imageCredit", "live"}
     assert "reads" not in story
     assert "minsAgo" not in story
     assert "minsAgo" not in json.dumps(newsroom)

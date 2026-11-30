@@ -1,24 +1,25 @@
 import { useMemo, useState, useTransition } from 'react';
 import { Briefing, OpinionBand } from '../components/Rail.jsx';
 import { TodaysSeven, Explainers } from '../components/Bands.jsx';
-import { RiverItem, SaveButton, SectionTag, StoryPhoto } from '../components/Stories.jsx';
-import { SECTIONS } from '../data/sections.js';
+import { RiverItem, SaveButton, SectionTag, StoryCard, StoryPhoto } from '../components/Stories.jsx';
+import { HOMEPAGE_BLOCKS, SECTIONS, topicById } from '../data/sections.js';
 import { to } from '../lib/router.js';
 import { ago, clock } from '../lib/format.js';
 import { useNow } from '../lib/useNow.js';
 
-// The homepage is latest MAJOR news only — the strict law. "Major" is
-// decided from real data already in the newsroom: every story here
-// passed its mode's gate — Mode A the full-body (>= 200 words) +
-// HD-image gate, Mode B headline + feed excerpt + link-out (with the
-// feed's image where the feed supplied one, or none) — so the major
-// stories are the freshest ones. Hero = the freshest story; the
-// short list = the next freshest seven. No section is excluded from
-// the pool and no minor story appears: everything else lives on the
-// section pages. No invented labels, no fake "breaking" badges.
+// The homepage is latest MAJOR news only — the owner's strict law
+// (2026-11-30). "Major" is decided by the engine, not the frontend:
+// each story in newsroom.json carries a `major` flag (a news section
+// and not commerce — no deals/shopping/gift-guide pieces), and every
+// homepage slot — Top story, Today's 7, Latest, and the section
+// blocks — shows major stories only. Anything minor lives on its
+// section page. A story from an older JSON without the flag counts
+// as major, so a stale cache never empties the page. No invented
+// labels, no fake "breaking" badges.
 function useFrontPage(data) {
   return useMemo(() => {
-    const lead = data.latest[0] || null;
+    const major = data.latest.filter((s) => s.major !== false);
+    const lead = major[0] || null;
     const used = new Set(lead ? [lead.id] : []);
     const take = (list, n) => {
       const out = [];
@@ -30,19 +31,62 @@ function useFrontPage(data) {
       }
       return out;
     };
-    const seven = take(data.latest, 7);
-    const shown = new Set([...used, ...seven.map((x) => x.id)]);
+    const seven = take(major, 7);
+    // Section blocks: the freshest major stories in each block's
+    // section (or, for War, in any war topic) not already on the
+    // page above. Blocks share the exclusion set, so no story
+    // appears twice on the homepage.
+    const blocks = HOMEPAGE_BLOCKS.map((block) => {
+      const pool = block.kind === 'war'
+        ? major.filter((s) => (s.topics || []).some((t) => block.topics.includes(t)))
+        : major.filter((s) => s.section === block.id);
+      return { ...block, stories: take(pool, 4) };
+    });
+    const shown = new Set([...used, ...seven.map((x) => x.id),
+      ...blocks.flatMap((b) => b.stories.map((x) => x.id))]);
     return {
       lead,
       seven,
-      // Opinion and explainers get their own bands below, with only
-      // the stories not already on the page above.
+      blocks,
+      // Opinion and explainers are their own labelled bands, not
+      // news slots, so they draw from the full flow (opinion is
+      // not a news section and never carries the major flag).
       opinion: data.latest.filter((s) => s.section === 'opinion' && !shown.has(s.id)).slice(0, 3),
       explainers: data.latest.filter((s) => s.format === 'explainer' && !shown.has(s.id)),
-      feed: data.latest.filter((s) => !shown.has(s.id)),
+      feed: major.filter((s) => !shown.has(s.id)),
       shown,
     };
   }, [data]);
+}
+
+// One homepage section block: up to four major stories in a grid,
+// with a "See all" link to the section page (or, for War, chips
+// linking to each war topic page). A block with no major stories
+// stays hidden — never an empty block on the page.
+function SectionBlock({ block }) {
+  if (block.stories.length === 0) return null;
+  return (
+    <section className="more wrap" aria-label={block.name}>
+      <div className="band-head">
+        <h2>{block.name}</h2>
+        {block.kind === 'section' && (
+          <a className="link-arrow" href={to.section(block.id)}>See all {block.name}</a>
+        )}
+      </div>
+      {block.kind === 'war' && (
+        <div className="filters" role="group" aria-label="War topics">
+          {block.topics.map((id) => (
+            <a key={id} className="filter" href={to.topic(id)}>{topicById[id].name}</a>
+          ))}
+        </div>
+      )}
+      <div className="more-grid">
+        {block.stories.map((s) => (
+          <StoryCard key={s.id} story={s} variant="card" />
+        ))}
+      </div>
+    </section>
+  );
 }
 
 function Cover({ lead, live }) {
@@ -158,7 +202,7 @@ function Latest({ stories, shown, sections }) {
 }
 
 export default function Home({ data }) {
-  const { lead, seven, opinion, explainers, feed, shown } = useFrontPage(data);
+  const { lead, seven, blocks, opinion, explainers, feed, shown } = useFrontPage(data);
 
   if (!lead) {
     return (
@@ -184,6 +228,9 @@ export default function Home({ data }) {
           <Briefing stories={[lead, ...seven].slice(0, 7)} />
         </aside>
       </div>
+      {blocks.map((block) => (
+        <SectionBlock key={block.id} block={block} />
+      ))}
       {opinion.length > 0 && <OpinionBand stories={opinion} />}
       {explainers.length > 0 && <Explainers stories={explainers} />}
     </>

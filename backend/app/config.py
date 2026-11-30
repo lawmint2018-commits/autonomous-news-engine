@@ -265,12 +265,18 @@ class Settings:
     # -- Mode R rewrite (2026-11-30) ---------------------------------------
     # Per-cycle caps keep the rewrite step inside the collect chain's
     # time budget and never delay fresh items going live in excerpt
-    # form first. Fresh rewrites are tried first, backfill after.
+    # form first. Fresh MAJOR rewrites are tried first, backfill
+    # after (see rewrite_worker). Budget 300 s: with 6 workers and
+    # ~100 s/job the 12-job cap (3/source) fits inside it; the
+    # collect workflow timeout is 20 min, so the whole cycle stays
+    # ~15-17 min. The AI-image cap stays at 2: the image-rescue
+    # step has its own 2-per-cycle, and both share the Pollinations
+    # 1-image-per-45-s free tier per runner IP.
     rewrite_enabled: bool = True
     """Master switch for the rewrite step (ANE_REWRITE_ENABLED)."""
-    rewrite_max_seconds: float = 180.0
+    rewrite_max_seconds: float = 300.0
     """Wall-clock budget for the rewrite step in one cycle."""
-    rewrite_per_source_per_cycle: int = 2
+    rewrite_per_source_per_cycle: int = 3
     """Max rewrite jobs finished per source per cycle (backfill cap)."""
     rewrite_max_images_per_cycle: int = 2
     """Max AI-generated images per cycle (Pollinations pacing)."""
@@ -377,9 +383,9 @@ def load_settings(env: Mapping[str, str] | None = None) -> Settings:
         feed_user_agent=_get_str(env, "FEED_USER_AGENT", DEFAULT_FEED_UA),
         jina_user_agent=_get_str(env, "JINA_USER_AGENT", DEFAULT_JINA_UA),
         rewrite_enabled=_get_bool(env, "REWRITE_ENABLED", True),
-        rewrite_max_seconds=_get_float(env, "REWRITE_MAX_SECONDS", 180.0),
+        rewrite_max_seconds=_get_float(env, "REWRITE_MAX_SECONDS", 300.0),
         rewrite_per_source_per_cycle=_get_int(
-            env, "REWRITE_PER_SOURCE_PER_CYCLE", 2),
+            env, "REWRITE_PER_SOURCE_PER_CYCLE", 3),
         rewrite_max_images_per_cycle=_get_int(
             env, "REWRITE_MAX_IMAGES_PER_CYCLE", 2),
         rewrite_max_attempts=_get_int(env, "REWRITE_MAX_ATTEMPTS", 3),

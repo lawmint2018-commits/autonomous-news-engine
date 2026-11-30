@@ -38,3 +38,23 @@ export const TOPICS = [
 
 export const TOPIC_IDS = TOPICS.map((t) => t.id);
 export const topicById = Object.fromEntries(TOPICS.map((t) => [t.id, t]));
+
+/*
+ * Homepage section blocks (owner order 2026-11-30): the homepage
+ * carries major news only, in blocks for Politics, U.S. and War
+ * first, then World, Business, Tech and Sports. A block shows the
+ * freshest major stories in its section (or, for War, in any of
+ * the war topics) that are not already on the page above it. A
+ * block with no major stories stays hidden — never an empty block.
+ * Opinion and Culture are not news blocks (opinion has its own
+ * band below; culture lives on its section page).
+ */
+export const HOMEPAGE_BLOCKS = [
+  { id: 'politics', name: 'Politics', kind: 'section' },
+  { id: 'us', name: 'U.S.', kind: 'section' },
+  { id: 'war', name: 'War', kind: 'war', topics: TOPIC_IDS },
+  { id: 'world', name: 'World', kind: 'section' },
+  { id: 'business', name: 'Business', kind: 'section' },
+  { id: 'tech', name: 'Tech', kind: 'section' },
+  { id: 'sports', name: 'Sports', kind: 'section' },
+];

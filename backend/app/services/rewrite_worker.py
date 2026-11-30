@@ -6,16 +6,34 @@ only). Each cycle the worker runs AFTER publish and BEFORE
 sitegen, inside a wall-clock budget, so a rewrite can never delay
 a fresh item going live in excerpt form first.
 
-Queue (per cycle, fresh first, backfill after):
-* fresh — published Mode B articles from the big four whose
+Queue (per cycle, fresh first, backfill after), priority-ordered:
+* fresh major — published Mode B articles from the big four whose
   rewrite is pending and that were published in the last 2 hours,
-  newest first;
-* backfill — all other pending rewrites, oldest first.
-At most ``settings.rewrite_per_source_per_cycle`` (default 2)
-jobs finish per source per cycle, so ~8 rewrites/cycle across the
+  newest first; "major" is the homepage rule (news section, not
+  commerce — see backend/app/services/major.py);
+* fresh mention-carrying — a visible source name in a live excerpt
+  is cleared soonest by rewriting it;
+* fresh minor (commerce/deals) after those;
+* backfill — all other pending rewrites, oldest first within the
+  same major/mention rank.
+At most ``settings.rewrite_per_source_per_cycle`` (default 3)
+jobs finish per source per cycle, so ~12 rewrites/cycle across the
 four sources. Failed jobs retry with backoff up to
 ``settings.rewrite_max_attempts`` attempts, then park as failed
 with the excerpt still live — a failure never unpublishes a story.
+Non-major articles are never newly queued (they stay excerpts on
+their section pages — rewriting a deals list would spend a scarce
+rewrite call on a story the homepage never shows); stories already
+pending before that rule landed rank last instead, so no DB edit
+is needed for them.
+
+Up to 6 worker threads run jobs in parallel (the per-source caps
+still apply, and the round-robin submission order means the first
+wave is every source's freshest job). Workers share one AI-image
+pace clock and one lock, so parallel workers never fire two
+Pollinations image calls at once (1 per 45 s per IP on the free
+tier); Pollinations text calls share one module-level pace lock
+too.
 
 One job:
 1. fetch the full article with the trafilatura ladder
@@ -45,6 +63,8 @@ from sqlalchemy.orm import Session
 from backend.app.config import Settings
 from backend.app.models import Article, ArticleMetadata, Source
 from backend.app.services import extraction as extraction_mod
+from backend.app.services.classifier import classify
+from backend.app.services.major import is_major
 from backend.app.services.rewrite import (
     BIG4_SOURCE_NAMES,
     build_prompt,
@@ -77,28 +97,60 @@ def big4_source_ids(session: Session) -> set[int]:
     return {row[0] for row in rows}
 
 
+def _is_major_article(article: Article, source: Source | None) -> bool:
+    """The homepage major rule for one article, from its title,
+    summary and source category (no feed categories here — this is
+    a ranking signal for the queue; the authoritative ``major``
+    flag is computed in the sitegen with the full article dict)."""
+    classified = classify({
+        "title": article.title or "",
+        "summary": article.summary,
+        "body_text": article.body_text,
+        "category": (source.category or "general") if source else "general",
+        "feed_categories": [],
+        "source_name": source.name if source else "Unknown source",
+    })
+    return is_major(article.title, classified["section"],
+                    classified["topics"],
+                    article.original_url or article.canonical_url)
+
+
 def enqueue_backfill(session: Session) -> int:
-    """Queue every published Mode B big-four article that has never
-    been queued for a rewrite. Idempotent: only ``rewrite_status``
-    ``'none'`` rows move to ``'pending'``. Returns the count queued."""
+    """Queue every published MAJOR Mode B big-four article that has
+    never been queued for a rewrite. Idempotent: only
+    ``rewrite_status`` ``'none'`` rows move to ``'pending'``.
+    Minor (commerce/deals) articles are never queued — rewriting
+    a deals list would spend a scarce rewrite call on a story the
+    homepage never shows; they stay excerpts on their section
+    pages. Returns the count queued."""
     ids = big4_source_ids(session)
     if not ids:
         return 0
-    count = (session.query(Article)
-             .filter(Article.processing_status == "published",
-                     Article.content_mode == "B",
-                     Article.rewrite_status == "none",
-                     Article.source_id.in_(ids))
-             .update({"rewrite_status": PENDING},
-                     synchronize_session=False))
-    return count
+    sources = {s.id: s for s in session.query(Source)
+               .filter(Source.id.in_(ids)).all()}
+    candidates = (session.query(Article)
+                  .filter(Article.processing_status == "published",
+                          Article.content_mode == "B",
+                          Article.rewrite_status == "none",
+                          Article.source_id.in_(ids)).all())
+    major_ids = [a.id for a in candidates
+                 if _is_major_article(a, sources.get(a.source_id))]
+    if not major_ids:
+        return 0
+    return (session.query(Article)
+            .filter(Article.id.in_(major_ids))
+            .update({"rewrite_status": PENDING},
+                    synchronize_session=False))
 
 
 def enqueue_on_publish(article: Article, source: Source | None) -> bool:
-    """Mark a just-published Mode B big-four article for rewrite.
-    Called by the publisher; returns True when queued."""
+    """Mark a just-published MAJOR Mode B big-four article for
+    rewrite. Called by the publisher; returns True when queued.
+    Minor articles are not queued (see :func:`enqueue_backfill`)."""
     if (article.content_mode != "B" or source is None
             or source.name not in BIG4_SOURCE_NAMES):
+        return False
+    if not _is_major_article(article, source):
         return False
     if article.rewrite_status == "none":
         article.rewrite_status = PENDING
@@ -116,10 +168,14 @@ def _feed_image_url(session: Session, article: Article) -> str | None:
 
 def _select_jobs(session: Session, per_source_cap: int) -> list[Article]:
     """Pending rewrite jobs in priority order, capped per source:
-    fresh (last 2 h, newest first), then backfill (oldest first)."""
+    fresh major (last 2 h, newest first), then fresh mention-
+    carrying, then fresh minor, then backfill in the same
+    major-first order (oldest first within a rank)."""
     ids = big4_source_ids(session)
     if not ids:
         return []
+    sources = {s.id: s for s in session.query(Source)
+               .filter(Source.id.in_(ids)).all()}
     cutoff = _utcnow_naive() - FRESH_WINDOW
     fresh = (session.query(Article)
              .filter(Article.processing_status == "published",
@@ -137,13 +193,18 @@ def _select_jobs(session: Session, per_source_cap: int) -> list[Article]:
                 .order_by(Article.published_at.asc()).all())
     jobs: list[Article] = []
     per_source: dict[int, int] = {}
-    # Mention-carrying stories jump their group: a visible source
-    # name in a live excerpt is cleared soonest by rewriting it.
-    def _mention_rank(article: Article) -> int:
-        return 0 if find_source_mentions(
+    # Major first: a fresh major story is what the homepage shows,
+    # so it is rewritten first. Mention-carrying stories jump
+    # within their major rank: a visible source name in a live
+    # excerpt is cleared soonest by rewriting it. (sort is stable,
+    # so the time order above survives within an equal rank.)
+    def _rank(article: Article) -> tuple[int, int]:
+        major = 0 if _is_major_article(
+            article, sources.get(article.source_id)) else 1
+        mention = 0 if find_source_mentions(
             f"{article.title or ''} {article.summary or ''}") else 1
-    ordered = sorted(fresh, key=_mention_rank) + sorted(
-        backfill, key=_mention_rank)
+        return (major, mention)
+    ordered = sorted(fresh, key=_rank) + sorted(backfill, key=_rank)
     for article in ordered:
         used = per_source.get(article.source_id, 0)
         if used >= per_source_cap:
@@ -306,11 +367,11 @@ def run_rewrite_step(engine, settings: Settings,
     SPEED (owner bar: a story live within ~10 minutes of feed
     publication): the step never delays fresh items — they go live
     in excerpt form in the publish step BEFORE this one — and the
-    rewrite itself runs in parallel: one worker thread per source
-    (max 4), each with its own session and provider chain, so the
-    four sources never wait on each other. Within a source, jobs
-    run in queue order (fresh first, then backfill), so backfill
-    never competes with fresh news from the same source. Image
+    rewrite itself runs in parallel: up to 6 worker threads, each
+    with its own session and provider chain, so the four sources
+    never wait on each other. Within a source, jobs run in queue
+    order (fresh major first, then backfill), so backfill never
+    competes with fresh news from the same source. Image
     generation is serialised behind one lock (the Pollinations
     free tier allows 1 image per 45 s per IP). Per-job wall time
     is recorded; a job still running when the budget expires is
@@ -396,8 +457,10 @@ def run_rewrite_step(engine, settings: Settings,
         if not job_rows:
             stats["duration_s"] = round(time.monotonic() - started, 2)
             return stats
-        # One worker per source (max 4): sources run in parallel,
-        # jobs within a source run in queue order (fresh first).
+        # Up to 6 workers: sources run in parallel, and with a cap
+        # of 3 per source two jobs from one source may run together
+        # (each on its own session; image and Pollinations-text
+        # calls stay serialised behind their shared pace locks).
         # Submission round-robins across sources, so the first wave
         # is every source's freshest job — a backfill job only
         # starts once a worker frees up.
@@ -411,7 +474,7 @@ def run_rewrite_step(engine, settings: Settings,
                 if queue:
                     ordered.append(queue.pop(0))
         stats["attempted"] = len(ordered)
-        executor = ThreadPoolExecutor(max_workers=min(4, len(by_source)))
+        executor = ThreadPoolExecutor(max_workers=min(6, len(ordered)))
         try:
             futures = {executor.submit(_run_job_thread, article_id, name):
                        (article_id, name)

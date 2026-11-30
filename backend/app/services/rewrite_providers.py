@@ -33,6 +33,10 @@ POLLINATIONS_TEXT_URL = "https://text.pollinations.ai/"
 #: Minimum seconds between two calls to the same free provider.
 PACE_SECONDS = 45.0
 
+#: Seconds between in-provider retries of a transient GitHub
+#: Models failure (tests set this to 0).
+GITHUB_RETRY_DELAY_S = 5.0
+
 #: Process-global Pollinations pace state. The free tier limits
 #: 1 request per 45 s PER IP, shared across every worker thread in
 #: the process — per-instance pacing would let parallel threads
@@ -118,41 +122,50 @@ class GitHubModelsProvider(TextProvider):
         # No pacing here: GitHub Models carries no per-IP 45 s
         # limit (that is the Pollinations free tier). Parallel
         # workers may call it concurrently.
-        status, payload = _post_json(
-            GITHUB_MODELS_URL,
-            {"model": self.model,
-             "messages": [
-                 {"role": "system",
-                  "content": "You are a staff journalist rewriting "
-                             "news in original words. Reply with the "
-                             "article body only."},
-                 {"role": "user", "content": prompt}],
-             "max_tokens": 2500, "temperature": 0.7},
-            {"Authorization": f"Bearer {self.token}"})
-        if status == 0:
-            return ProviderResult(ok=False, model=self.name,
-                                  error=f"network error: {payload!r}",
-                                  retryable=True, retry_after_s=60.0)
-        if status in (429, 402):
-            return ProviderResult(
-                ok=False, model=self.name,
-                error=f"GitHub Models HTTP {status}: {str(payload)[:200]}",
-                retryable=True, retry_after_s=60.0)
-        if status != 200:
-            return ProviderResult(
-                ok=False, model=self.name,
-                error=f"GitHub Models HTTP {status}: {str(payload)[:200]}")
-        try:
-            text = payload["choices"][0]["message"]["content"].strip()
-        except (KeyError, IndexError, TypeError):
-            return ProviderResult(
-                ok=False, model=self.name,
-                error=f"unexpected response shape: {str(payload)[:200]}")
-        if not text:
-            return ProviderResult(ok=False, model=self.name,
-                                  error="empty reply", retryable=True,
-                                  retry_after_s=30.0)
-        return ProviderResult(ok=True, text=text, model=self.name)
+        # Retry transient failures in-provider (up to 3 POSTs):
+        # GitHub Models sometimes answers 200 with a garbage body
+        # (literally "OK") or an empty reply, and those used to
+        # fail the whole job at once even though the next call
+        # succeeds. Auth/validation errors (400/401/403/404) are
+        # NOT retried — they will not self-heal.
+        last_error = "no attempt made"
+        for attempt in range(3):
+            status, payload = _post_json(
+                GITHUB_MODELS_URL,
+                {"model": self.model,
+                 "messages": [
+                     {"role": "system",
+                      "content": "You are a staff journalist rewriting "
+                                 "news in original words. Reply with the "
+                                 "article body only."},
+                     {"role": "user", "content": prompt}],
+                 "max_tokens": 2500, "temperature": 0.7},
+                {"Authorization": f"Bearer {self.token}"})
+            if status == 0:
+                last_error = f"network error: {payload!r}"
+            elif status in (429, 402, 500, 502, 503):
+                last_error = (f"GitHub Models HTTP {status}: "
+                              f"{str(payload)[:200]}")
+            elif status != 200:
+                return ProviderResult(
+                    ok=False, model=self.name,
+                    error=f"GitHub Models HTTP {status}: {str(payload)[:200]}")
+            else:
+                try:
+                    text = payload["choices"][0]["message"]["content"].strip()
+                except (KeyError, IndexError, TypeError):
+                    last_error = ("unexpected response shape: "
+                                  f"{str(payload)[:200]}")
+                else:
+                    if text:
+                        return ProviderResult(ok=True, text=text,
+                                              model=self.name)
+                    last_error = "empty reply"
+            if attempt + 1 < 3:
+                time.sleep(GITHUB_RETRY_DELAY_S)
+        return ProviderResult(ok=False, model=self.name,
+                              error=last_error, retryable=True,
+                              retry_after_s=30.0)
 
 
 class PollinationsTextProvider(TextProvider):

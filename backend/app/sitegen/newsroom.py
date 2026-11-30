@@ -54,6 +54,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from backend.app.services.classifier import TOPIC_IDS, classify
+from backend.app.services.major import is_major
 from backend.app.services.rewrite import (
     SOURCE_MENTION_PATTERNS,
     split_rewrite,
@@ -76,11 +77,28 @@ NEWSROOM_AUTHOR = {
 
 #: Source-mention scan (word-boundary, case-insensitive) for the
 #: public-JSON gate. Mode A bodies are verbatim public-domain text
-#: and are exempt; every other shipped field is scanned.
+#: and are exempt; every other shipped field is scanned. The list
+#: mirrors ``SOURCE_MENTION_PATTERNS`` (see
+#: ``backend/app/services/source_scrub.py``) — deliberately no
+#: bare "guardian" (common noun), "fox", "sky", "ap", "dw", "the
+#: independent" or "the conversation"; a capital-G "Guardian" is
+#: caught by the case-sensitive ``_SOURCE_SCAN_GUARDIAN_RE`` below.
 _SOURCE_SCAN_RE = re.compile(
-    r"\b(?:bbc|cnn|al jazeera|aljazeera|the guardian|guardian news)\b"
+    r"\b(?:bbc|cnn|al jazeera|aljazeera|the guardian|guardian news"
+    r"|guardian us|guardian view|guardian australia|guardian uk"
+    r"|associated press|ap news|ap archive|reuters|fox news"
+    r"|al jazeera english|dw news|new york times|washington post"
+    r"|nbc|cbs|abc news|sky news|france 24|euronews|npr|bloomberg"
+    r"|politico|axios|huffpost|usa today|financial times"
+    r"|wall street journal|wsj|the hill|channel 4|cnbc"
+    r"|the conversation weekly|the conversation uk)\b"
     r"|originally published|read the full story",
     re.IGNORECASE)
+
+#: Case-sensitive "Guardian" (the newspaper). Lowercase
+#: "guardian" is a common noun ("their parent or guardian would
+#: refuse") and must not exclude a story.
+_SOURCE_SCAN_GUARDIAN_RE = re.compile(r"\bGuardian\b")
 
 #: Engine category -> SPA section. The SPA's sections are
 #: world / us / politics / business / tech / science / health /
@@ -420,10 +438,18 @@ def build_newsroom(articles: list[dict], copied: dict,
         # signals; World when nothing fits; a topic only when both
         # sides are named). See backend/app/services/classifier.py.
         classified = classify(article)
+        # "Major" is the homepage rule (owner order 2026-11-30):
+        # a news section and not commerce. The frontend shows only
+        # major stories in every homepage slot; section pages keep
+        # the full flow (major and minor alike).
+        major = is_major(article.get("title"), classified["section"],
+                         classified["topics"],
+                         article.get("original_url"))
         stories.append({
             "id": article.get("slug"),
             "section": classified["section"],
             "topics": classified["topics"],
+            "major": major,
             "title": _plain(article.get("title")),
             "dek": dek,
             "author": NEWSROOM_AUTHOR_KEY,
@@ -443,11 +469,16 @@ def build_newsroom(articles: list[dict], copied: dict,
             "imageCredit": image_credits,
             "live": False,
         })
+    # Live updates and the ticker are homepage slots too, so they
+    # carry major stories only (owner order 2026-11-30). The
+    # fallback to all stories only fires if a cycle somehow shipped
+    # zero major stories at all.
+    major_stories = [s for s in stories if s["major"]] or stories
     live = [{"text": story["title"], "at": story["published"],
              "story": story["id"], "key": i == 0}
-            for i, story in enumerate(stories[:_LIVE_UPDATES_MAX])]
+            for i, story in enumerate(major_stories[:_LIVE_UPDATES_MAX])]
     ticker = [{"text": story["title"], "story": story["id"]}
-              for story in stories[:_TICKER_MAX]]
+              for story in major_stories[:_TICKER_MAX]]
     return {
         "authors": authors,
         "stories": stories,
@@ -557,10 +588,12 @@ def verify_newsroom(newsroom: dict, articles: list[dict],
         # key points and dek (our own words). Mode B excerpts and
         # kept titles are the publisher's own words: they are NOT
         # hard-failed here (failing the build would halt the live
-        # sync), they are cleared by the rewrite backfill, which
-        # prioritises mention-carrying stories (see
-        # rewrite_worker._select_jobs). Mode A bodies are verbatim
-        # public-domain text and are exempt from the body scan.
+        # sync), they are cleared by the source-name scrub at
+        # publish (see ``source_scrub``) and replaced by the
+        # rewrite backfill, which prioritises mention-carrying
+        # stories (see rewrite_worker._select_jobs). Mode A bodies
+        # are verbatim public-domain text and are exempt from the
+        # body scan.
         scanned_parts = [story.get("imageCredit") or ""]
         if mode == "R":
             scanned_parts += [
@@ -570,7 +603,9 @@ def verify_newsroom(newsroom: dict, articles: list[dict],
                 *[b for b in (story.get("body") or [])
                   if isinstance(b, str)],
             ]
-        hit = _SOURCE_SCAN_RE.search(" ".join(scanned_parts))
+        hit = (_SOURCE_SCAN_RE.search(" ".join(scanned_parts))
+               or _SOURCE_SCAN_GUARDIAN_RE.search(
+                   " ".join(scanned_parts)))
         if hit:
             missing.append(
                 f"source mention in shipped JSON: {hit.group(0)!r}")
@@ -593,7 +628,9 @@ def verify_newsroom(newsroom: dict, articles: list[dict],
     # Authors: scan for a publisher name re-entering through the
     # authors map (the map itself is the single newsroom author).
     authors = newsroom.get("authors") or {}
-    if _SOURCE_SCAN_RE.search(json.dumps(authors, ensure_ascii=False)):
+    authors_dump = json.dumps(authors, ensure_ascii=False)
+    if (_SOURCE_SCAN_RE.search(authors_dump)
+            or _SOURCE_SCAN_GUARDIAN_RE.search(authors_dump)):
         offenders.append(
             {"slug": "(newsroom)",
              "missing": ["source mention in authors map"]})
@@ -667,11 +704,17 @@ def build_live_newsroom(newsroom: dict,
                     kept.append(story)
     authors = newsroom.get("authors") or {}
     used_keys = {story.get("author") for story in kept}
+    # Live updates and the ticker are homepage slots too, so they
+    # carry major stories only (owner order 2026-11-30) — same rule
+    # as build_newsroom; this fast path recomputes them, so the
+    # filter has to live here as well. A story from an older JSON
+    # without the flag counts as major.
+    major_kept = [s for s in kept if s.get("major", True)] or kept
     live = [{"text": story["title"], "at": story["published"],
              "story": story["id"], "key": i == 0}
-            for i, story in enumerate(kept[:_LIVE_UPDATES_MAX])]
+            for i, story in enumerate(major_kept[:_LIVE_UPDATES_MAX])]
     ticker = [{"text": story["title"], "story": story["id"]}
-              for story in kept[:_TICKER_MAX]]
+              for story in major_kept[:_TICKER_MAX]]
     return {
         "authors": {k: v for k, v in authors.items() if k in used_keys},
         "stories": kept,
