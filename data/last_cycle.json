@@ -1,45 +1,45 @@
 {
-  "discovered": 0,
+  "discovered": 48,
   "dry_run": false,
-  "duration_s": 226.319,
+  "duration_s": 290.219,
   "errors": {
     "sitegen": "SiteGateError('NEWSROOM GATE FAILED: the generated newsroom.json does not cover every published article with a full body and a stored HD image:\\n - the-princess-of-wales-explores-life-in-the-face-of-serious-illness: body (184 words, need 200)\\n - jennings-says-trump-officials-should-resign-if-theyre-running-in-2028: body (191 words, need 200)\\n - brazil-legend-neymar-passes-500-career-goals: body (196 words, need 200)\\nRefusing to build: the frontend data file must never ship an excerpt-only, imageless or invented story.')"
   },
-  "extracted": 3,
-  "finished_at": "2026-11-30T14:15:17+00:00",
+  "extracted": 7,
+  "finished_at": "2026-11-30T14:29:24+00:00",
   "health": {
-    "checked_at": "2026-11-30T14:15:17Z",
+    "checked_at": "2026-11-30T14:29:24Z",
     "checks": {
       "database": {
         "integrity": "ok",
         "ok": true,
-        "size_bytes": 10563584,
+        "size_bytes": 10620928,
         "tables": 19
       },
       "disk": {
-        "free_mb": 88561.7,
+        "free_mb": 88559.52,
         "ok": true
       },
       "images": {
-        "count": 210,
+        "count": 216,
         "dir_size_mb": 20.591,
         "ok": true
       },
       "publishing": {
         "last_deploy_at": "2026-11-30T12:34:17.820113+00:00",
         "ok": true,
-        "published_total": 381
+        "published_total": 382
       },
       "queue": {
-        "failed": 177,
+        "failed": 193,
         "ok": true,
         "pending": 0,
         "processing": 0,
         "stuck": 0
       },
       "scheduler": {
-        "age_min": 0.0,
-        "last_cycle_at": "2026-11-30T14:15:17Z",
+        "age_min": 0.01,
+        "last_cycle_at": "2026-11-30T14:29:24Z",
         "ok": true
       },
       "sources": {
@@ -54,32 +54,32 @@
     "status": "degraded"
   },
   "health_path": "data/health.json",
-  "jobs_failed": 3,
+  "jobs_failed": 16,
   "migrations_applied": [],
-  "newest_story_latency_s": 5974.8,
+  "newest_story_latency_s": 6822.4,
   "published": 1,
   "refused": 47,
   "retired": 0,
   "rewrite_backfill_queued": 0,
-  "rewritten": 1,
-  "sources_checked": 0,
-  "sources_failed": 0,
-  "sources_ok": 0,
-  "started_at": "2026-11-30T14:11:30+00:00",
+  "rewritten": 2,
+  "sources_checked": 33,
+  "sources_failed": 1,
+  "sources_ok": 32,
+  "started_at": "2026-11-30T14:24:34+00:00",
   "steps": {
     "jobs": {
-      "claimed": 6,
-      "completed": 3,
-      "failed": 3,
+      "claimed": 23,
+      "completed": 7,
+      "failed": 16,
       "recovered": 0,
       "status": "ok"
     },
     "monitor": {
-      "discovered": 0,
-      "jobs_enqueued": 0,
-      "sources_checked": 0,
-      "sources_failed": 0,
-      "sources_ok": 0,
+      "discovered": 48,
+      "jobs_enqueued": 23,
+      "sources_checked": 33,
+      "sources_failed": 1,
+      "sources_ok": 32,
       "status": "ok"
     },
     "publish": {
@@ -98,24 +98,26 @@
       "attempted": 12,
       "backfill_queued": 0,
       "by_kind": {
-        "ai": 1,
+        "ai": 0,
         "commons": 0,
-        "feed": 0
+        "feed": 2
       },
       "by_source": {
         "Al Jazeera": 1,
-        "BBC News": 1,
-        "The Guardian US": 1
+        "CNN Top Stories": 1,
+        "The Guardian US": 2,
+        "The Guardian World": 1
       },
-      "done": 1,
+      "done": 2,
       "duration_s": 180.0,
       "errors": [
-        "635: source text too short (124 words)",
-        "632: source text too short (93 words)"
+        "632: source text too short (93 words)",
+        "222: source text too short (64 words)",
+        "631: source text too short (83 words)"
       ],
-      "failed": 2,
+      "failed": 3,
       "image_pending": 0,
-      "max_job_s": 61.4,
+      "max_job_s": 101.97,
       "status": "ok"
     },
     "sitegen": {
@@ -125,10 +127,10 @@
   },
   "storage": {
     "db_path": "data/ane.db",
-    "db_size_bytes": 10563584,
-    "db_size_mb": 10.074,
-    "disk_free_bytes": 92863700992,
-    "disk_free_mb": 88561.73,
+    "db_size_bytes": 10620928,
+    "db_size_mb": 10.129,
+    "disk_free_bytes": 92861403136,
+    "disk_free_mb": 88559.54,
     "disk_free_warn_mb": 500,
     "disk_total_bytes": 154993672192,
     "images_count": 361,
