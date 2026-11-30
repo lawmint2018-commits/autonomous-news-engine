@@ -158,6 +158,11 @@ def _rewrite_text(article: Article, source_text: str,
     """Run the provider chain with validation + one stricter retry
     per provider. Returns (rewrite_text, model_name, error)."""
     keywords = title_keywords(article.title)
+    # Keep every provider's failure reason: otherwise the fallback's
+    # error overwrites the primary's and hides the real cause (e.g.
+    # "no GITHUB_TOKEN available" was invisible behind a Pollinations
+    # 402 in the first live run).
+    errors: list[str] = []
     for provider in providers:
         for attempt in (0, 1):
             prompt = (build_prompt(article.title, source_text, keywords)
@@ -173,6 +178,7 @@ def _rewrite_text(article: Article, source_text: str,
             result = provider.rewrite(prompt)
             if not result.ok:
                 error = f"{provider.name}: {result.error}"
+                errors.append(error)
                 if not result.retryable:
                     break
                 last_text = ""
@@ -186,10 +192,11 @@ def _rewrite_text(article: Article, source_text: str,
             if not problems:
                 return result.text, result.model, ""
             error = f"{provider.name} validation: {'; '.join(problems)}"
+            errors.append(error)
             if attempt == 0:
                 continue
             break
-    return None, "", error
+    return None, "", " | ".join(errors)
 
 
 def _run_one_job(session: Session, article: Article, settings: Settings,

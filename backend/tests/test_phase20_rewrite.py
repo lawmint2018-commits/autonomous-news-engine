@@ -575,3 +575,41 @@ def test_collect_workflow_models_permission_and_rewrite_dispatch():
     run_cycle = (PROJECT_ROOT / "backend" / "app" / "run_cycle.py").read_text()
     assert "run_rewrite_step" in run_cycle
     assert "rewritten" in run_cycle
+
+
+def test_collect_workflow_passes_github_token_to_cycle():
+    """The worker reads GITHUB_TOKEN from the process env; the cycle
+    step must export it, or every job silently falls back to the
+    slow Pollinations text (first live run: 0 done, 180s burned)."""
+    text = (PROJECT_ROOT / ".github" / "workflows" / "collect.yml").read_text()
+    data = yaml.safe_load(text)
+    jobs = data["jobs"]["collect"]["steps"]
+    cycle = next(s for s in jobs
+                 if s.get("name") == "Run one full collection cycle")
+    assert cycle["env"]["GITHUB_TOKEN"] == "${{ secrets.GITHUB_TOKEN }}"
+
+
+class _FailProvider:
+    def __init__(self, name, error):
+        self.name = name
+        self._error = error
+
+    def rewrite(self, prompt):
+        return ProviderResult(ok=False, model=self.name,
+                              error=self._error, retryable=True)
+
+
+def test_rewrite_text_keeps_all_provider_errors():
+    """When the primary fails and the fallback fails too, the stored
+    error must name both — the primary's cause must not be hidden
+    behind the fallback's."""
+    article = type("A", (), {"title": TITLE})()
+    settings = load_settings(env={"ANE_DB_PATH": ":memory:"})
+    text, model, error = worker_mod._rewrite_text(
+        article, SOURCE_TEXT,
+        [_FailProvider("github-models", "no GITHUB_TOKEN available"),
+         _FailProvider("pollinations-text", "HTTP 402 free limit")],
+        settings)
+    assert text is None
+    assert "github-models" in error and "no GITHUB_TOKEN" in error
+    assert "pollinations-text" in error and "402" in error
