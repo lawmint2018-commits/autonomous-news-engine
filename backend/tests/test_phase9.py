@@ -620,7 +620,8 @@ def test_T913_collect_dispatches_deploy_when_published():
     summary (read from data/last_cycle.json)."""
     doc, _path = _load_workflow("collect.yml")
     assert doc["permissions"] == {"contents": "write",
-                                  "actions": "write"}
+                                  "actions": "write",
+                                  "models": "read"}
     steps = _steps_by_name(doc, "collect")
     step = steps["Dispatch deploy when this cycle published or retired"]
     run = step["run"]
@@ -628,6 +629,7 @@ def test_T913_collect_dispatches_deploy_when_published():
     assert "data/last_cycle.json" in run
     assert "published" in run
     assert "retired" in run
+    assert "rewritten" in run
     assert step["env"]["GH_TOKEN"] == "${{ secrets.GITHUB_TOKEN }}"
 
 

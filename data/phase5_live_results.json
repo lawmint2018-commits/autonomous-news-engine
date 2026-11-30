@@ -1,0 +1,154 @@
+{
+  "started_utc": "2026-11-29T10:52:18+00:00",
+  "finished_utc": "2026-11-29T10:54:14+00:00",
+  "db": "/tmp/ane-phase5-live.db",
+  "jina_budget_used": 3,
+  "checks": {
+    "bbc_articles_seen": 2,
+    "bbc_body_stored_any": false,
+    "mode_a_extracted": 3,
+    "mode_a_total": 3
+  },
+  "results": [
+    {
+      "source": "white-house-live",
+      "mode": "A",
+      "title": "President Trump Unleashes Whole-of-Government Effort to Protect America\u2019s Critical Infrastructure",
+      "url": "https://www.whitehouse.gov/releases/2026/11/president-trump-unleashes-whole-of-government-effort-to-protect-americas-critical-infrastructure",
+      "status": "extracted",
+      "words": 893,
+      "extractor": "trafilatura",
+      "image": {
+        "url": "https://www.whitehouse.gov/wp-content/uploads/2025/03/WH47-Social-Share-Card.jpg",
+        "width": 1200,
+        "height": 628,
+        "kind": "og:image"
+      },
+      "image_stored": {
+        "url": "https://www.whitehouse.gov/wp-content/uploads/2025/03/WH47-Social-Share-Card.jpg",
+        "width": 1200,
+        "height": 628,
+        "id": 1
+      },
+      "stored": "full_text",
+      "blocked": false,
+      "evidence": [],
+      "error": null,
+      "fetch_status": 200,
+      "body_stored": true,
+      "body_words": 893,
+      "version_rows": 1,
+      "article_status": "extracted"
+    },
+    {
+      "source": "white-house-live",
+      "mode": "A",
+      "title": "Trump Administration Leads Whole-of-Government Effort to Safely Neutralize Obama-Era Explosives Threat in Iowa",
+      "url": "https://www.whitehouse.gov/releases/2026/11/trump-administrations-whole-of-government-effort-safely-neutralizes-obama-era-explosives-threat-in-iowa",
+      "status": "extracted",
+      "words": 2028,
+      "extractor": "trafilatura",
+      "image": {
+        "url": "https://www.whitehouse.gov/wp-content/uploads/2025/03/WH47-Social-Share-Card.jpg",
+        "width": 1200,
+        "height": 628,
+        "kind": "og:image"
+      },
+      "image_stored": {
+        "url": "https://www.whitehouse.gov/wp-content/uploads/2025/03/WH47-Social-Share-Card.jpg",
+        "width": 1200,
+        "height": 628,
+        "id": 1
+      },
+      "stored": "full_text",
+      "blocked": false,
+      "evidence": [],
+      "error": null,
+      "fetch_status": 200,
+      "body_stored": true,
+      "body_words": 2028,
+      "version_rows": 1,
+      "article_status": "extracted"
+    },
+    {
+      "source": "nasa-breaking-live",
+      "mode": "A",
+      "title": "APOD: 2026 November 29 \u2013 Barnard 68: Dark Molecular Cloud",
+      "url": "https://science.nasa.gov/image-article/apod-2026-november-29-barnard-68-dark-molecular-cloud",
+      "status": "extracted",
+      "words": 215,
+      "extractor": "trafilatura",
+      "image": {
+        "url": "https://science.nasa.gov/wp-content/uploads/2023/07/moonrise-at-vasquez-rocks-credit-nasa-preston-dyches-cc-by-nc-2.0.jpg",
+        "width": 6016,
+        "height": 4016,
+        "kind": "img-src"
+      },
+      "image_stored": {
+        "url": "https://science.nasa.gov/wp-content/uploads/2023/07/moonrise-at-vasquez-rocks-credit-nasa-preston-dyches-cc-by-nc-2.0.jpg",
+        "width": 6016,
+        "height": 4016,
+        "id": 2
+      },
+      "stored": "full_text",
+      "blocked": false,
+      "evidence": [],
+      "error": null,
+      "fetch_status": 200,
+      "body_stored": true,
+      "body_words": 215,
+      "version_rows": 1,
+      "article_status": "extracted"
+    },
+    {
+      "source": "bbc-news-live",
+      "mode": "B",
+      "title": "Israeli leadership rivals hold talks to break election deadlock",
+      "url": "https://www.bbc.co.uk/news/articles/c862pnqlx73wo",
+      "status": "extracted",
+      "words": 487,
+      "extractor": "trafilatura",
+      "image": {
+        "url": "https://ichef.bbci.co.uk/ace/standard/1920/cpsprodpb/dc51/live/4104b7f0-d869-11f1-93e1-3b657b665bcf.jpg",
+        "width": 1920,
+        "height": 1080,
+        "kind": "img-src"
+      },
+      "image_stored": null,
+      "stored": "excerpt",
+      "blocked": false,
+      "evidence": [],
+      "error": null,
+      "fetch_status": 200,
+      "body_stored": false,
+      "body_words": 0,
+      "version_rows": 0,
+      "article_status": "extracted"
+    },
+    {
+      "source": "bbc-news-live",
+      "mode": "B",
+      "title": "Spaniards vote in general election with PM Sanchez in tight race",
+      "url": "https://www.bbc.co.uk/news/articles/cxvg29m9393do",
+      "status": "extracted",
+      "words": 387,
+      "extractor": "trafilatura",
+      "image": {
+        "url": "https://ichef.bbci.co.uk/ace/branded_news/1200/cpsprodpb/23db/live/6b57bb80-ebd1-11f1-b921-a7cc20e8a9fa.jpg",
+        "width": 1200,
+        "height": 675,
+        "kind": "og:image"
+      },
+      "image_stored": null,
+      "stored": "excerpt",
+      "blocked": false,
+      "evidence": [],
+      "error": null,
+      "fetch_status": 200,
+      "body_stored": false,
+      "body_words": 0,
+      "version_rows": 0,
+      "article_status": "extracted"
+    }
+  ]
+}

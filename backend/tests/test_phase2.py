@@ -168,18 +168,18 @@ def test_T24_migration_runner_is_idempotent(tmp_path):
     db_path = tmp_path / "idem.db"
     first = migrate_mod.migrate(db_path)
     assert first == ["0001", "0002", "0003", "0004", "0005", "0006",
-                     "0007", "0008"]  # source repair added 0005-0007, Mode C flip added 0008; update if a new migration lands
+                     "0007", "0008", "0009"]  # source repair added 0005-0007, Mode C flip added 0008, Mode R added 0009; update if a new migration lands
     second = migrate_mod.migrate(db_path)
     assert second == []
     info = migrate_mod.status(db_path)
-    assert info["current_version"] == "0008"
+    assert info["current_version"] == "0009"
     assert info["pending"] == []
     conn = sqlite3.connect(str(db_path))
     try:
         rows = conn.execute("SELECT COUNT(*) FROM schema_migrations").fetchone()[0]
     finally:
         conn.close()
-    assert rows == 8
+    assert rows == 9
 
 
 def test_T24b_migration_0005_fixes_source_urls(tmp_path):
@@ -203,7 +203,7 @@ def test_T24b_migration_0005_fixes_source_urls(tmp_path):
                                site_url="https://www.bbc.com/news"))
             session.commit()
         applied = migrate_mod.migrate(db_path)
-        assert applied == ["0005", "0006", "0007", "0008"]
+        assert applied == ["0005", "0006", "0007", "0008", "0009"]
         with get_session(engine) as session:
             fbi = session.query(Source).filter(
                 Source.slug == "fbi-news").one()
@@ -269,7 +269,7 @@ def test_T24c_migration_0008_flips_active_commercial_sources(tmp_path):
                 permission_full_text=False, is_active=False))
             session.commit()
         applied = migrate_mod.migrate(db_path)
-        assert applied == ["0008"]
+        assert applied == ["0008", "0009"]
         with get_session(engine) as session:
             bbc = session.query(Source).filter(
                 Source.slug == "bbc-news").one()

@@ -414,7 +414,7 @@ def test_t18_7_newsroom_mode_b_story(tmp_path):
         (out_dir / "data" / "newsroom.json").read_text(encoding="utf-8"))
     assert len(newsroom["stories"]) == 2, newsroom
     story_b = next(s for s in newsroom["stories"]
-                   if s["origin"]["mode"] == "B")
+                   if s["mode"] == "B")
     assert story_b["title"] == "Energy framework reshapes security"
     # The body IS the excerpt — and nothing else.
     assert story_b["body"] == ["Ministers say the new framework will "
@@ -422,8 +422,8 @@ def test_t18_7_newsroom_mode_b_story(tmp_path):
     assert story_b["dek"] == story_b["body"][0]
     assert story_b["summary"] == []
     assert story_b["image"] == FEED_IMAGE
-    assert story_b["origin"]["source"] == "Source bbc-news"
-    assert story_b["origin"]["url"] == "https://example.com/bbc/energy"
+    assert "origin" not in story_b
+    assert story_b["author"] == "usnews7-newsroom"
     assert story_b["readMins"] == 1
     # build_site already ran verify_newsroom on the generated file
     # (it raises SiteGateError on any offender) — a successful
@@ -440,9 +440,8 @@ def _mode_b_story(slug, body, image):
                "energy security.",
         "body": body, "summary": [], "image": image,
         "published": "2026-11-30T05:00:00+00:00", "topics": [],
-        "origin": {"mode": "B", "source": "Source bbc-news",
-                   "url": "https://example.com/bbc/energy"},
-        "author": "bbc-news", "readMins": 1,
+        "mode": "B",
+        "author": "usnews7-newsroom", "readMins": 1,
     }
 
 

@@ -1,0 +1,1400 @@
+{
+  "started_utc": "2026-11-29T11:03:16+00:00",
+  "finished_utc": "2026-11-29T11:05:01+00:00",
+  "db": "/tmp/ane-phase6-live.db",
+  "images_dir": "/tmp/ane-phase6-live-images",
+  "jina_budget_used": 3,
+  "checks": {
+    "articles_processed": 5,
+    "extracted": 5,
+    "images_validated_ok": 5,
+    "mode_a_stored": 3,
+    "mode_b_not_stored": true,
+    "nasa_pick_is_apod_figure": true,
+    "nasa_pick_url": "https://assets.science.nasa.gov/content/dam/science/cds/apod/apod/2026/november/barnard68v2_vlt_4000.jpg/jcr:content/renditions/cq5dam.web.1280.1280.jpeg",
+    "nasa_moonrise_was_considered": true
+  },
+  "results": [
+    {
+      "source": "white-house-live",
+      "mode": "A",
+      "title": "President Trump Unleashes Whole-of-Government Effort to Protect America\u2019s Critical Infrastructure",
+      "url": "https://www.whitehouse.gov/releases/2026/11/president-trump-unleashes-whole-of-government-effort-to-protect-americas-critical-infrastructure",
+      "status": "extracted",
+      "words": 893,
+      "extractor": "trafilatura",
+      "image": {
+        "url": "https://www.whitehouse.gov/wp-content/uploads/2025/03/WH47-Social-Share-Card.jpg",
+        "width": 1200,
+        "height": 628,
+        "kind": "og:image",
+        "source": "declared",
+        "tried": [
+          {
+            "kind": "og:image",
+            "url": "https://www.whitehouse.gov/wp-content/uploads/2025/03/WH47-Social-Share-Card.jpg",
+            "width": 1200,
+            "height": 628
+          },
+          {
+            "kind": "srcset-1022w",
+            "url": "https://www.whitehouse.gov/wp-content/uploads/2026/04/WH-Mobile-App.png",
+            "width": 1022,
+            "height": 1146
+          },
+          {
+            "kind": "srcset-756w",
+            "url": "https://www.whitehouse.gov/wp-content/uploads/2026/01/President-Donald-Trump-Official-Presidential-Portrait.png-1-1.jpg",
+            "width": 756,
+            "height": 839
+          },
+          {
+            "kind": "srcset-580w",
+            "url": "https://www.whitehouse.gov/wp-content/uploads/2026/01/Vice-President-J.D.-Vance.jpg-1.jpg",
+            "width": 580,
+            "height": 644
+          },
+          {
+            "kind": "srcset-580w",
+            "url": "https://www.whitehouse.gov/wp-content/uploads/2026/01/54986761568_b5b3e6aa96_o-1.jpg",
+            "width": 580,
+            "height": 644
+          },
+          {
+            "kind": "srcset-580w",
+            "url": "https://www.whitehouse.gov/wp-content/uploads/2026/01/Screenshot-2026-01-21-at-10.13.23-AM-3.jpg",
+            "width": 580,
+            "height": 644
+          },
+          {
+            "kind": "srcset-580w",
+            "url": "https://www.whitehouse.gov/wp-content/uploads/2026/01/Screenshot-2026-01-21-at-10.36.30-AM-2.jpg",
+            "width": 580,
+            "height": 644
+          },
+          {
+            "kind": "srcset-580w",
+            "url": "https://www.whitehouse.gov/wp-content/uploads/2026/01/Group-633658.jpg",
+            "width": 580,
+            "height": 644
+          },
+          {
+            "kind": "srcset-580w",
+            "url": "https://www.whitehouse.gov/wp-content/uploads/2026/01/Screenshot-2026-01-21-at-10.39.15-AM-1.jpg",
+            "error": "not measured by ladder"
+          },
+          {
+            "kind": "srcset-797w",
+            "url": "https://www.whitehouse.gov/wp-content/uploads/2026/01/Screenshot-2025-04-10-at-11.52.53-AM-7-1.jpg",
+            "error": "not measured by ladder"
+          },
+          {
+            "kind": "srcset-580w",
+            "url": "https://www.whitehouse.gov/wp-content/uploads/2026/01/White-House-State-Ballroom-Interior-View-Looking-South-Up.jpeg-1.jpg",
+            "error": "not measured by ladder"
+          },
+          {
+            "kind": "srcset-2880w",
+            "url": "https://www.whitehouse.gov/wp-content/uploads/2025/02/Wire-Banner.jpg",
+            "error": "not measured by ladder"
+          },
+          {
+            "kind": "srcset-2160w",
+            "url": "https://www.whitehouse.gov/wp-content/uploads/2025/09/wire-banner-mobile.jpg",
+            "error": "not measured by ladder"
+          },
+          {
+            "kind": "img-src",
+            "url": "https://www.whitehouse.gov/wp-content/uploads/2026/04/WH-Mobile-App.png?w=1022",
+            "error": "not measured by ladder"
+          },
+          {
+            "kind": "img-src",
+            "url": "https://www.whitehouse.gov/wp-content/uploads/2026/01/54986761298_15680bb214_o.jpg?w=419",
+            "error": "not measured by ladder"
+          },
+          {
+            "kind": "img-src",
+            "url": "https://www.whitehouse.gov/wp-content/uploads/2026/01/President-Donald-Trump-Official-Presidential-Portrait.png-1-1.jpg?w=756",
+            "error": "not measured by ladder"
+          },
+          {
+            "kind": "img-src",
+            "url": "https://www.whitehouse.gov/wp-content/uploads/2026/01/Vice-President-J.D.-Vance.jpg-1.jpg?w=580",
+            "error": "not measured by ladder"
+          },
+          {
+            "kind": "img-src",
+            "url": "https://www.whitehouse.gov/wp-content/uploads/2026/01/54986761568_b5b3e6aa96_o-1.jpg?w=580",
+            "error": "not measured by ladder"
+          },
+          {
+            "kind": "img-src",
+            "url": "https://www.whitehouse.gov/wp-content/uploads/2026/01/Screenshot-2026-01-21-at-10.13.23-AM-3.jpg?w=580",
+            "error": "not measured by ladder"
+          },
+          {
+            "kind": "img-src",
+            "url": "https://www.whitehouse.gov/wp-content/uploads/2026/01/Screenshot-2026-01-21-at-10.36.30-AM-2.jpg?w=580",
+            "error": "not measured by ladder"
+          },
+          {
+            "kind": "img-src",
+            "url": "https://www.whitehouse.gov/wp-content/uploads/2026/01/Group-633658.jpg?w=580",
+            "error": "not measured by ladder"
+          },
+          {
+            "kind": "img-src",
+            "url": "https://www.whitehouse.gov/wp-content/uploads/2026/01/Screenshot-2026-01-21-at-10.39.15-AM-1.jpg?w=580",
+            "error": "not measured by ladder"
+          },
+          {
+            "kind": "img-src",
+            "url": "https://www.whitehouse.gov/wp-content/uploads/2026/01/Screenshot-2025-04-10-at-11.52.53-AM-7-1.jpg?w=797",
+            "error": "not measured by ladder"
+          },
+          {
+            "kind": "img-src",
+            "url": "https://www.whitehouse.gov/wp-content/uploads/2026/01/White-House-State-Ballroom-Interior-View-Looking-South-Up.jpeg-1.jpg?w=580",
+            "error": "not measured by ladder"
+          },
+          {
+            "kind": "img-src",
+            "url": "https://www.whitehouse.gov/wp-content/uploads/2026/08/apple.png",
+            "error": "not measured by ladder"
+          },
+          {
+            "kind": "img-src",
+            "url": "https://www.whitehouse.gov/wp-content/uploads/2026/08/play.png",
+            "error": "not measured by ladder"
+          },
+          {
+            "kind": "img-src",
+            "url": "https://www.whitehouse.gov/wp-content/uploads/2026/08/chrome.png",
+            "error": "not measured by ladder"
+          },
+          {
+            "kind": "img-src",
+            "url": "https://www.whitehouse.gov/wp-content/uploads/2026/08/safari.png",
+            "error": "not measured by ladder"
+          },
+          {
+            "kind": "img-src",
+            "url": "https://www.whitehouse.gov/wp-content/uploads/2026/08/firefox.png",
+            "error": "not measured by ladder"
+          },
+          {
+            "kind": "img-src",
+            "url": "https://www.whitehouse.gov/wp-content/uploads/2026/08/exten.png",
+            "error": "not measured by ladder"
+          }
+        ]
+      },
+      "image_stored_by_extractor": {
+        "url": "https://www.whitehouse.gov/wp-content/uploads/2025/03/WH47-Social-Share-Card.jpg",
+        "width": 1200,
+        "height": 628,
+        "id": 1
+      },
+      "error": null,
+      "validation": {
+        "ok": true,
+        "width": 1200,
+        "height": 628,
+        "format": "jpeg",
+        "bytes": 111433,
+        "sha256": "42331c75fca940b9566c28aaa7b8a1d2085e8b7c7a24ee7aeda4781131aa029b",
+        "error": null
+      },
+      "tried_urls": [
+        "https://www.whitehouse.gov/wp-content/uploads/2025/03/WH47-Social-Share-Card.jpg",
+        "https://www.whitehouse.gov/wp-content/uploads/2026/04/WH-Mobile-App.png",
+        "https://www.whitehouse.gov/wp-content/uploads/2026/01/President-Donald-Trump-Official-Presidential-Portrait.png-1-1.jpg",
+        "https://www.whitehouse.gov/wp-content/uploads/2026/01/Vice-President-J.D.-Vance.jpg-1.jpg",
+        "https://www.whitehouse.gov/wp-content/uploads/2026/01/54986761568_b5b3e6aa96_o-1.jpg",
+        "https://www.whitehouse.gov/wp-content/uploads/2026/01/Screenshot-2026-01-21-at-10.13.23-AM-3.jpg",
+        "https://www.whitehouse.gov/wp-content/uploads/2026/01/Screenshot-2026-01-21-at-10.36.30-AM-2.jpg",
+        "https://www.whitehouse.gov/wp-content/uploads/2026/01/Group-633658.jpg",
+        "https://www.whitehouse.gov/wp-content/uploads/2026/01/Screenshot-2026-01-21-at-10.39.15-AM-1.jpg",
+        "https://www.whitehouse.gov/wp-content/uploads/2026/01/Screenshot-2025-04-10-at-11.52.53-AM-7-1.jpg",
+        "https://www.whitehouse.gov/wp-content/uploads/2026/01/White-House-State-Ballroom-Interior-View-Looking-South-Up.jpeg-1.jpg",
+        "https://www.whitehouse.gov/wp-content/uploads/2025/02/Wire-Banner.jpg",
+        "https://www.whitehouse.gov/wp-content/uploads/2025/09/wire-banner-mobile.jpg",
+        "https://www.whitehouse.gov/wp-content/uploads/2026/04/WH-Mobile-App.png?w=1022",
+        "https://www.whitehouse.gov/wp-content/uploads/2026/01/54986761298_15680bb214_o.jpg?w=419",
+        "https://www.whitehouse.gov/wp-content/uploads/2026/01/President-Donald-Trump-Official-Presidential-Portrait.png-1-1.jpg?w=756",
+        "https://www.whitehouse.gov/wp-content/uploads/2026/01/Vice-President-J.D.-Vance.jpg-1.jpg?w=580",
+        "https://www.whitehouse.gov/wp-content/uploads/2026/01/54986761568_b5b3e6aa96_o-1.jpg?w=580",
+        "https://www.whitehouse.gov/wp-content/uploads/2026/01/Screenshot-2026-01-21-at-10.13.23-AM-3.jpg?w=580",
+        "https://www.whitehouse.gov/wp-content/uploads/2026/01/Screenshot-2026-01-21-at-10.36.30-AM-2.jpg?w=580",
+        "https://www.whitehouse.gov/wp-content/uploads/2026/01/Group-633658.jpg?w=580",
+        "https://www.whitehouse.gov/wp-content/uploads/2026/01/Screenshot-2026-01-21-at-10.39.15-AM-1.jpg?w=580",
+        "https://www.whitehouse.gov/wp-content/uploads/2026/01/Screenshot-2025-04-10-at-11.52.53-AM-7-1.jpg?w=797",
+        "https://www.whitehouse.gov/wp-content/uploads/2026/01/White-House-State-Ballroom-Interior-View-Looking-South-Up.jpeg-1.jpg?w=580",
+        "https://www.whitehouse.gov/wp-content/uploads/2026/08/apple.png",
+        "https://www.whitehouse.gov/wp-content/uploads/2026/08/play.png",
+        "https://www.whitehouse.gov/wp-content/uploads/2026/08/chrome.png",
+        "https://www.whitehouse.gov/wp-content/uploads/2026/08/safari.png",
+        "https://www.whitehouse.gov/wp-content/uploads/2026/08/firefox.png",
+        "https://www.whitehouse.gov/wp-content/uploads/2026/08/exten.png"
+      ],
+      "derivatives": {
+        "original_sha256": "42331c75fca940b9566c28aaa7b8a1d2085e8b7c7a24ee7aeda4781131aa029b",
+        "original_size_bytes": 111433,
+        "original_format": "jpeg",
+        "original_dims": [
+          1200,
+          628
+        ],
+        "standard": {
+          "width": 1200,
+          "height": 628,
+          "size_bytes": 29243
+        },
+        "thumbnail": {
+          "width": 400,
+          "height": 209,
+          "size_bytes": 5061
+        }
+      },
+      "store": {
+        "stored": true,
+        "image_id": 1,
+        "local_path": "/tmp/ane-phase6-live-images/42331c75fca940b9.jpg",
+        "standard_path": "/tmp/ane-phase6-live-images/42331c75fca940b9.jpg",
+        "thumbnail_path": "/tmp/ane-phase6-live-images/42331c75fca940b9-thumb.jpg",
+        "sha256": "42331c75fca940b9566c28aaa7b8a1d2085e8b7c7a24ee7aeda4781131aa029b",
+        "reason": "stored"
+      },
+      "image_row": {
+        "id": 1,
+        "width": 1200,
+        "height": 628,
+        "local_path": "/tmp/ane-phase6-live-images/42331c75fca940b9.jpg",
+        "permission_status": "public_domain"
+      }
+    },
+    {
+      "source": "white-house-live",
+      "mode": "A",
+      "title": "Trump Administration Leads Whole-of-Government Effort to Safely Neutralize Obama-Era Explosives Threat in Iowa",
+      "url": "https://www.whitehouse.gov/releases/2026/11/trump-administrations-whole-of-government-effort-safely-neutralizes-obama-era-explosives-threat-in-iowa",
+      "status": "extracted",
+      "words": 2028,
+      "extractor": "trafilatura",
+      "image": {
+        "url": "https://www.whitehouse.gov/wp-content/uploads/2025/03/WH47-Social-Share-Card.jpg",
+        "width": 1200,
+        "height": 628,
+        "kind": "og:image",
+        "source": "declared",
+        "tried": [
+          {
+            "kind": "og:image",
+            "url": "https://www.whitehouse.gov/wp-content/uploads/2025/03/WH47-Social-Share-Card.jpg",
+            "width": 1200,
+            "height": 628
+          },
+          {
+            "kind": "srcset-1022w",
+            "url": "https://www.whitehouse.gov/wp-content/uploads/2026/04/WH-Mobile-App.png",
+            "width": 1022,
+            "height": 1146
+          },
+          {
+            "kind": "srcset-756w",
+            "url": "https://www.whitehouse.gov/wp-content/uploads/2026/01/President-Donald-Trump-Official-Presidential-Portrait.png-1-1.jpg",
+            "width": 756,
+            "height": 839
+          },
+          {
+            "kind": "srcset-580w",
+            "url": "https://www.whitehouse.gov/wp-content/uploads/2026/01/Vice-President-J.D.-Vance.jpg-1.jpg",
+            "width": 580,
+            "height": 644
+          },
+          {
+            "kind": "srcset-580w",
+            "url": "https://www.whitehouse.gov/wp-content/uploads/2026/01/54986761568_b5b3e6aa96_o-1.jpg",
+            "width": 580,
+            "height": 644
+          },
+          {
+            "kind": "srcset-580w",
+            "url": "https://www.whitehouse.gov/wp-content/uploads/2026/01/Screenshot-2026-01-21-at-10.13.23-AM-3.jpg",
+            "width": 580,
+            "height": 644
+          },
+          {
+            "kind": "srcset-580w",
+            "url": "https://www.whitehouse.gov/wp-content/uploads/2026/01/Screenshot-2026-01-21-at-10.36.30-AM-2.jpg",
+            "width": 580,
+            "height": 644
+          },
+          {
+            "kind": "srcset-580w",
+            "url": "https://www.whitehouse.gov/wp-content/uploads/2026/01/Group-633658.jpg",
+            "width": 580,
+            "height": 644
+          },
+          {
+            "kind": "srcset-580w",
+            "url": "https://www.whitehouse.gov/wp-content/uploads/2026/01/Screenshot-2026-01-21-at-10.39.15-AM-1.jpg",
+            "error": "not measured by ladder"
+          },
+          {
+            "kind": "srcset-797w",
+            "url": "https://www.whitehouse.gov/wp-content/uploads/2026/01/Screenshot-2025-04-10-at-11.52.53-AM-7-1.jpg",
+            "error": "not measured by ladder"
+          },
+          {
+            "kind": "srcset-580w",
+            "url": "https://www.whitehouse.gov/wp-content/uploads/2026/01/White-House-State-Ballroom-Interior-View-Looking-South-Up.jpeg-1.jpg",
+            "error": "not measured by ladder"
+          },
+          {
+            "kind": "srcset-2880w",
+            "url": "https://www.whitehouse.gov/wp-content/uploads/2025/02/Wire-Banner.jpg",
+            "error": "not measured by ladder"
+          },
+          {
+            "kind": "srcset-2160w",
+            "url": "https://www.whitehouse.gov/wp-content/uploads/2025/09/wire-banner-mobile.jpg",
+            "error": "not measured by ladder"
+          },
+          {
+            "kind": "img-src",
+            "url": "https://www.whitehouse.gov/wp-content/uploads/2026/04/WH-Mobile-App.png?w=1022",
+            "error": "not measured by ladder"
+          },
+          {
+            "kind": "img-src",
+            "url": "https://www.whitehouse.gov/wp-content/uploads/2026/01/54986761298_15680bb214_o.jpg?w=419",
+            "error": "not measured by ladder"
+          },
+          {
+            "kind": "img-src",
+            "url": "https://www.whitehouse.gov/wp-content/uploads/2026/01/President-Donald-Trump-Official-Presidential-Portrait.png-1-1.jpg?w=756",
+            "error": "not measured by ladder"
+          },
+          {
+            "kind": "img-src",
+            "url": "https://www.whitehouse.gov/wp-content/uploads/2026/01/Vice-President-J.D.-Vance.jpg-1.jpg?w=580",
+            "error": "not measured by ladder"
+          },
+          {
+            "kind": "img-src",
+            "url": "https://www.whitehouse.gov/wp-content/uploads/2026/01/54986761568_b5b3e6aa96_o-1.jpg?w=580",
+            "error": "not measured by ladder"
+          },
+          {
+            "kind": "img-src",
+            "url": "https://www.whitehouse.gov/wp-content/uploads/2026/01/Screenshot-2026-01-21-at-10.13.23-AM-3.jpg?w=580",
+            "error": "not measured by ladder"
+          },
+          {
+            "kind": "img-src",
+            "url": "https://www.whitehouse.gov/wp-content/uploads/2026/01/Screenshot-2026-01-21-at-10.36.30-AM-2.jpg?w=580",
+            "error": "not measured by ladder"
+          },
+          {
+            "kind": "img-src",
+            "url": "https://www.whitehouse.gov/wp-content/uploads/2026/01/Group-633658.jpg?w=580",
+            "error": "not measured by ladder"
+          },
+          {
+            "kind": "img-src",
+            "url": "https://www.whitehouse.gov/wp-content/uploads/2026/01/Screenshot-2026-01-21-at-10.39.15-AM-1.jpg?w=580",
+            "error": "not measured by ladder"
+          },
+          {
+            "kind": "img-src",
+            "url": "https://www.whitehouse.gov/wp-content/uploads/2026/01/Screenshot-2025-04-10-at-11.52.53-AM-7-1.jpg?w=797",
+            "error": "not measured by ladder"
+          },
+          {
+            "kind": "img-src",
+            "url": "https://www.whitehouse.gov/wp-content/uploads/2026/01/White-House-State-Ballroom-Interior-View-Looking-South-Up.jpeg-1.jpg?w=580",
+            "error": "not measured by ladder"
+          },
+          {
+            "kind": "img-src",
+            "url": "https://www.whitehouse.gov/wp-content/uploads/2026/08/apple.png",
+            "error": "not measured by ladder"
+          },
+          {
+            "kind": "img-src",
+            "url": "https://www.whitehouse.gov/wp-content/uploads/2026/08/play.png",
+            "error": "not measured by ladder"
+          },
+          {
+            "kind": "img-src",
+            "url": "https://www.whitehouse.gov/wp-content/uploads/2026/08/chrome.png",
+            "error": "not measured by ladder"
+          },
+          {
+            "kind": "img-src",
+            "url": "https://www.whitehouse.gov/wp-content/uploads/2026/08/safari.png",
+            "error": "not measured by ladder"
+          },
+          {
+            "kind": "img-src",
+            "url": "https://www.whitehouse.gov/wp-content/uploads/2026/08/firefox.png",
+            "error": "not measured by ladder"
+          },
+          {
+            "kind": "img-src",
+            "url": "https://www.whitehouse.gov/wp-content/uploads/2026/08/exten.png",
+            "error": "not measured by ladder"
+          }
+        ]
+      },
+      "image_stored_by_extractor": {
+        "url": "https://www.whitehouse.gov/wp-content/uploads/2025/03/WH47-Social-Share-Card.jpg",
+        "width": 1200,
+        "height": 628,
+        "id": 1
+      },
+      "error": null,
+      "validation": {
+        "ok": true,
+        "width": 1200,
+        "height": 628,
+        "format": "jpeg",
+        "bytes": 111433,
+        "sha256": "42331c75fca940b9566c28aaa7b8a1d2085e8b7c7a24ee7aeda4781131aa029b",
+        "error": null
+      },
+      "tried_urls": [
+        "https://www.whitehouse.gov/wp-content/uploads/2025/03/WH47-Social-Share-Card.jpg",
+        "https://www.whitehouse.gov/wp-content/uploads/2026/04/WH-Mobile-App.png",
+        "https://www.whitehouse.gov/wp-content/uploads/2026/01/President-Donald-Trump-Official-Presidential-Portrait.png-1-1.jpg",
+        "https://www.whitehouse.gov/wp-content/uploads/2026/01/Vice-President-J.D.-Vance.jpg-1.jpg",
+        "https://www.whitehouse.gov/wp-content/uploads/2026/01/54986761568_b5b3e6aa96_o-1.jpg",
+        "https://www.whitehouse.gov/wp-content/uploads/2026/01/Screenshot-2026-01-21-at-10.13.23-AM-3.jpg",
+        "https://www.whitehouse.gov/wp-content/uploads/2026/01/Screenshot-2026-01-21-at-10.36.30-AM-2.jpg",
+        "https://www.whitehouse.gov/wp-content/uploads/2026/01/Group-633658.jpg",
+        "https://www.whitehouse.gov/wp-content/uploads/2026/01/Screenshot-2026-01-21-at-10.39.15-AM-1.jpg",
+        "https://www.whitehouse.gov/wp-content/uploads/2026/01/Screenshot-2025-04-10-at-11.52.53-AM-7-1.jpg",
+        "https://www.whitehouse.gov/wp-content/uploads/2026/01/White-House-State-Ballroom-Interior-View-Looking-South-Up.jpeg-1.jpg",
+        "https://www.whitehouse.gov/wp-content/uploads/2025/02/Wire-Banner.jpg",
+        "https://www.whitehouse.gov/wp-content/uploads/2025/09/wire-banner-mobile.jpg",
+        "https://www.whitehouse.gov/wp-content/uploads/2026/04/WH-Mobile-App.png?w=1022",
+        "https://www.whitehouse.gov/wp-content/uploads/2026/01/54986761298_15680bb214_o.jpg?w=419",
+        "https://www.whitehouse.gov/wp-content/uploads/2026/01/President-Donald-Trump-Official-Presidential-Portrait.png-1-1.jpg?w=756",
+        "https://www.whitehouse.gov/wp-content/uploads/2026/01/Vice-President-J.D.-Vance.jpg-1.jpg?w=580",
+        "https://www.whitehouse.gov/wp-content/uploads/2026/01/54986761568_b5b3e6aa96_o-1.jpg?w=580",
+        "https://www.whitehouse.gov/wp-content/uploads/2026/01/Screenshot-2026-01-21-at-10.13.23-AM-3.jpg?w=580",
+        "https://www.whitehouse.gov/wp-content/uploads/2026/01/Screenshot-2026-01-21-at-10.36.30-AM-2.jpg?w=580",
+        "https://www.whitehouse.gov/wp-content/uploads/2026/01/Group-633658.jpg?w=580",
+        "https://www.whitehouse.gov/wp-content/uploads/2026/01/Screenshot-2026-01-21-at-10.39.15-AM-1.jpg?w=580",
+        "https://www.whitehouse.gov/wp-content/uploads/2026/01/Screenshot-2025-04-10-at-11.52.53-AM-7-1.jpg?w=797",
+        "https://www.whitehouse.gov/wp-content/uploads/2026/01/White-House-State-Ballroom-Interior-View-Looking-South-Up.jpeg-1.jpg?w=580",
+        "https://www.whitehouse.gov/wp-content/uploads/2026/08/apple.png",
+        "https://www.whitehouse.gov/wp-content/uploads/2026/08/play.png",
+        "https://www.whitehouse.gov/wp-content/uploads/2026/08/chrome.png",
+        "https://www.whitehouse.gov/wp-content/uploads/2026/08/safari.png",
+        "https://www.whitehouse.gov/wp-content/uploads/2026/08/firefox.png",
+        "https://www.whitehouse.gov/wp-content/uploads/2026/08/exten.png"
+      ],
+      "derivatives": {
+        "original_sha256": "42331c75fca940b9566c28aaa7b8a1d2085e8b7c7a24ee7aeda4781131aa029b",
+        "original_size_bytes": 111433,
+        "original_format": "jpeg",
+        "original_dims": [
+          1200,
+          628
+        ],
+        "standard": {
+          "width": 1200,
+          "height": 628,
+          "size_bytes": 29243
+        },
+        "thumbnail": {
+          "width": 400,
+          "height": 209,
+          "size_bytes": 5061
+        }
+      },
+      "store": {
+        "stored": true,
+        "image_id": 1,
+        "local_path": "/tmp/ane-phase6-live-images/42331c75fca940b9.jpg",
+        "standard_path": "/tmp/ane-phase6-live-images/42331c75fca940b9.jpg",
+        "thumbnail_path": "/tmp/ane-phase6-live-images/42331c75fca940b9-thumb.jpg",
+        "sha256": "42331c75fca940b9566c28aaa7b8a1d2085e8b7c7a24ee7aeda4781131aa029b",
+        "reason": "stored"
+      },
+      "image_row": {
+        "id": 1,
+        "width": 1200,
+        "height": 628,
+        "local_path": "/tmp/ane-phase6-live-images/42331c75fca940b9.jpg",
+        "permission_status": "public_domain"
+      }
+    },
+    {
+      "source": "nasa-breaking-live",
+      "mode": "A",
+      "title": "APOD: 2026 November 29 \u2013 Barnard 68: Dark Molecular Cloud",
+      "url": "https://science.nasa.gov/image-article/apod-2026-november-29-barnard-68-dark-molecular-cloud",
+      "status": "extracted",
+      "words": 215,
+      "extractor": "trafilatura",
+      "image": {
+        "url": "https://assets.science.nasa.gov/content/dam/science/cds/apod/apod/2026/november/barnard68v2_vlt_4000.jpg/jcr:content/renditions/cq5dam.web.1280.1280.jpeg",
+        "width": 1280,
+        "height": 1280,
+        "kind": "og:image",
+        "source": "declared",
+        "tried": [
+          {
+            "kind": "og:image",
+            "url": "https://assets.science.nasa.gov/content/dam/science/cds/apod/apod/2026/november/barnard68v2_vlt_4000.jpg/jcr:content/renditions/cq5dam.web.1280.1280.jpeg",
+            "width": 1280,
+            "height": 1280
+          },
+          {
+            "kind": "srcset-2048w",
+            "url": "https://assets.science.nasa.gov/dynamicimage/assets/science/cds/apod/apod/2026/november/barnard68v2_vlt_4000.jpg?w=2048&amp;h=2048&amp;fit=clip",
+            "width": 2048,
+            "height": 2048
+          },
+          {
+            "kind": "img-src",
+            "url": "https://assets.science.nasa.gov/dynamicimage/assets/science/missions/dragonfly/WACmosiac.jpg?w=1024",
+            "width": 1024,
+            "height": 447
+          },
+          {
+            "kind": "img-src",
+            "url": "https://www.nasa.gov/wp-content/uploads/2026/11/ksc-20260411-ph-nrg01-0009large.jpg?w=150&#038;h=150&#038;crop=1",
+            "width": 150,
+            "height": 99
+          },
+          {
+            "kind": "img-src",
+            "url": "https://science.nasa.gov/wp-content/uploads/2023/07/moonrise-at-vasquez-rocks-credit-nasa-preston-dyches-cc-by-nc-2.0.jpg",
+            "width": 6016,
+            "height": 4016
+          },
+          {
+            "kind": "img-src",
+            "url": "https://assets.science.nasa.gov/dynamicimage/assets/science/missions/hubble/galaxies/spiral/Hubble_NGC4394_potm2611a.jpg?w=1024",
+            "width": 1024,
+            "height": 1059
+          },
+          {
+            "kind": "img-src",
+            "url": "https://assets.science.nasa.gov/dynamicimage/assets/science/missions/escapade/ESCAPADE-Earth-vis-color.jpg?w=1024",
+            "width": 1024,
+            "height": 1023
+          },
+          {
+            "kind": "img-src",
+            "url": "https://assets.science.nasa.gov/dynamicimage/assets/science/missions/webb/science/2026/11/STScI-01M6PRXJ9A7S81CH1C9SJP1MB0.jpg?w=1024",
+            "width": 1024,
+            "height": 934
+          },
+          {
+            "kind": "img-src",
+            "url": "https://www.nasa.gov/wp-content/uploads/2018/01/randy_bresnick_0.jpg?w=150&#038;h=150&#038;crop=1",
+            "error": "not measured by ladder"
+          },
+          {
+            "kind": "img-src",
+            "url": "https://www.nasa.gov/wp-content/uploads/2022/08/jsc2020e000649_web.jpg?w=150&#038;h=150&#038;crop=1",
+            "error": "not measured by ladder"
+          },
+          {
+            "kind": "img-src",
+            "url": "https://www.nasa.gov/wp-content/uploads/2026/11/freedom-crossing-downlink-nov-5.jpg?w=150&#038;h=150&#038;crop=1",
+            "error": "not measured by ladder"
+          },
+          {
+            "kind": "img-src",
+            "url": "https://assets.science.nasa.gov/dynamicimage/assets/science/esd/eo/images/iotd/2026/shivelyuch-socked-in/shivelyuchcloud_oli2_20261108_th.jpg?w=1024",
+            "error": "not measured by ladder"
+          },
+          {
+            "kind": "img-src",
+            "url": "https://assets.science.nasa.gov/dynamicimage/assets/science/esd/eo/images/iotd/2026/seeking-refuge-on-resolution-island/nzresolution_oli2_20251212_th.jpg?w=1024",
+            "error": "not measured by ladder"
+          },
+          {
+            "kind": "img-src",
+            "url": "https://assets.science.nasa.gov/dynamicimage/assets/science/esd/eo/images/iotd/2026/georgia\u2019s-pecan-belt/georgiapecans_oli_20261023_th.jpg?w=1024",
+            "error": "not measured by ladder"
+          },
+          {
+            "kind": "img-src",
+            "url": "https://www.nasa.gov/wp-content/uploads/2026/11/theeuropaconceptposter-digitalassets-keyart-1-1-notitle-fnl-option1-centered.jpg?w=150&#038;h=150&#038;crop=1",
+            "error": "not measured by ladder"
+          },
+          {
+            "kind": "img-src",
+            "url": "https://assets.science.nasa.gov/dynamicimage/assets/science/missions/hubble/galaxies/milky-way/Hubble_GalacticBulge_HD70_1_FINAL.jpg?w=1024",
+            "error": "not measured by ladder"
+          },
+          {
+            "kind": "img-src",
+            "url": "https://assets.science.nasa.gov/dynamicimage/assets/science/cds/citizen-science/highlights/2026/NGC_4993.jpg?w=1024",
+            "error": "not measured by ladder"
+          },
+          {
+            "kind": "img-src",
+            "url": "https://images-assets.nasa.gov/image/jsc2026e415098/jsc2026e415098~large.jpg",
+            "error": "not measured by ladder"
+          },
+          {
+            "kind": "img-src",
+            "url": "https://assets.science.nasa.gov/dynamicimage/assets/science/bps/space-crops/SpaceCrops_thanksgiving.jpg?w=1024",
+            "error": "not measured by ladder"
+          },
+          {
+            "kind": "img-src",
+            "url": "https://www.nasa.gov/wp-content/uploads/2026/09/a200-king-air-da.jpg?w=150&#038;h=150&#038;crop=1",
+            "error": "not measured by ladder"
+          },
+          {
+            "kind": "img-src",
+            "url": "https://www.nasa.gov/wp-content/uploads/2023/03/690852main_ED12-0317-012_full.jpg?w=150&#038;h=150&#038;crop=1",
+            "error": "not measured by ladder"
+          },
+          {
+            "kind": "img-src",
+            "url": "https://www.nasa.gov/wp-content/uploads/2026/11/55641408105-cd488491d8-k.jpg?w=150&#038;h=150&#038;crop=1",
+            "error": "not measured by ladder"
+          },
+          {
+            "kind": "img-src",
+            "url": "https://www.nasa.gov/wp-content/uploads/2026/11/srd-fsp-isru02b.jpg?w=150&#038;h=150&#038;crop=1",
+            "error": "not measured by ladder"
+          },
+          {
+            "kind": "img-src",
+            "url": "https://www.nasa.gov/wp-content/uploads/2026/11/joins-at-voyager-02.jpg?w=150&#038;h=150&#038;crop=1",
+            "error": "not measured by ladder"
+          },
+          {
+            "kind": "img-src",
+            "url": "https://assets.science.nasa.gov/dynamicimage/assets/science/esd/eo/images/iotd/2026/the-stormy-southwest-pacific--/cyclonexavier_amo_20261116_th.jpg?w=1024",
+            "error": "not measured by ladder"
+          },
+          {
+            "kind": "img-src",
+            "url": "https://www.nasa.gov/wp-content/uploads/2026/11/stmd-exteriorlunarbase-hdlandscapeversion-2026-0521.png?w=150&#038;h=150&#038;crop=1",
+            "error": "not measured by ladder"
+          },
+          {
+            "kind": "img-src",
+            "url": "https://www.nasa.gov/wp-content/uploads/2024/12/sun-helio-small.gif?w=150&#038;h=150&#038;crop=1",
+            "error": "not measured by ladder"
+          },
+          {
+            "kind": "img-src",
+            "url": "https://www.nasa.gov/wp-content/uploads/2026/11/voyager-1-light-day-horizontal.png?w=150&#038;h=150&#038;crop=1",
+            "error": "not measured by ladder"
+          },
+          {
+            "kind": "img-src",
+            "url": "https://assets.science.nasa.gov/dynamicimage/assets/science/missions/rst/spacecraft-illustrations/Roman_BeautyPass2026-large.jpg?w=1024",
+            "error": "not measured by ladder"
+          },
+          {
+            "kind": "img-src",
+            "url": "https://www.nasa.gov/wp-content/uploads/2026/03/a2crew-7ff19d.jpg?w=150&#038;h=150&#038;crop=1",
+            "error": "not measured by ladder"
+          },
+          {
+            "kind": "img-src",
+            "url": "https://www.nasa.gov/wp-content/uploads/2026/03/suit-patch.jpg?w=150&#038;h=150&#038;crop=1",
+            "error": "not measured by ladder"
+          },
+          {
+            "kind": "img-src",
+            "url": "https://images-assets.nasa.gov/image/iss074e0325229/iss074e0325229~large.jpg?w=1920&#038;h=1280&#038;fit=clip&#038;crop=faces%2Cfocalpoint",
+            "error": "not measured by ladder"
+          }
+        ]
+      },
+      "image_stored_by_extractor": {
+        "url": "https://assets.science.nasa.gov/content/dam/science/cds/apod/apod/2026/november/barnard68v2_vlt_4000.jpg/jcr:content/renditions/cq5dam.web.1280.1280.jpeg",
+        "width": 1280,
+        "height": 1280,
+        "id": 2
+      },
+      "error": null,
+      "validation": {
+        "ok": true,
+        "width": 1280,
+        "height": 1280,
+        "format": "jpeg",
+        "bytes": 777547,
+        "sha256": "ede92134b1378bbc72bd892d1dc8b44db1348447eb6df4360ace0600141a9738",
+        "error": null
+      },
+      "tried_urls": [
+        "https://assets.science.nasa.gov/content/dam/science/cds/apod/apod/2026/november/barnard68v2_vlt_4000.jpg/jcr:content/renditions/cq5dam.web.1280.1280.jpeg",
+        "https://assets.science.nasa.gov/dynamicimage/assets/science/cds/apod/apod/2026/november/barnard68v2_vlt_4000.jpg?w=2048&amp;h=2048&amp;fit=clip",
+        "https://assets.science.nasa.gov/dynamicimage/assets/science/missions/dragonfly/WACmosiac.jpg?w=1024",
+        "https://www.nasa.gov/wp-content/uploads/2026/11/ksc-20260411-ph-nrg01-0009large.jpg?w=150&#038;h=150&#038;crop=1",
+        "https://science.nasa.gov/wp-content/uploads/2023/07/moonrise-at-vasquez-rocks-credit-nasa-preston-dyches-cc-by-nc-2.0.jpg",
+        "https://assets.science.nasa.gov/dynamicimage/assets/science/missions/hubble/galaxies/spiral/Hubble_NGC4394_potm2611a.jpg?w=1024",
+        "https://assets.science.nasa.gov/dynamicimage/assets/science/missions/escapade/ESCAPADE-Earth-vis-color.jpg?w=1024",
+        "https://assets.science.nasa.gov/dynamicimage/assets/science/missions/webb/science/2026/11/STScI-01M6PRXJ9A7S81CH1C9SJP1MB0.jpg?w=1024",
+        "https://www.nasa.gov/wp-content/uploads/2018/01/randy_bresnick_0.jpg?w=150&#038;h=150&#038;crop=1",
+        "https://www.nasa.gov/wp-content/uploads/2022/08/jsc2020e000649_web.jpg?w=150&#038;h=150&#038;crop=1",
+        "https://www.nasa.gov/wp-content/uploads/2026/11/freedom-crossing-downlink-nov-5.jpg?w=150&#038;h=150&#038;crop=1",
+        "https://assets.science.nasa.gov/dynamicimage/assets/science/esd/eo/images/iotd/2026/shivelyuch-socked-in/shivelyuchcloud_oli2_20261108_th.jpg?w=1024",
+        "https://assets.science.nasa.gov/dynamicimage/assets/science/esd/eo/images/iotd/2026/seeking-refuge-on-resolution-island/nzresolution_oli2_20251212_th.jpg?w=1024",
+        "https://assets.science.nasa.gov/dynamicimage/assets/science/esd/eo/images/iotd/2026/georgia\u2019s-pecan-belt/georgiapecans_oli_20261023_th.jpg?w=1024",
+        "https://www.nasa.gov/wp-content/uploads/2026/11/theeuropaconceptposter-digitalassets-keyart-1-1-notitle-fnl-option1-centered.jpg?w=150&#038;h=150&#038;crop=1",
+        "https://assets.science.nasa.gov/dynamicimage/assets/science/missions/hubble/galaxies/milky-way/Hubble_GalacticBulge_HD70_1_FINAL.jpg?w=1024",
+        "https://assets.science.nasa.gov/dynamicimage/assets/science/cds/citizen-science/highlights/2026/NGC_4993.jpg?w=1024",
+        "https://images-assets.nasa.gov/image/jsc2026e415098/jsc2026e415098~large.jpg",
+        "https://assets.science.nasa.gov/dynamicimage/assets/science/bps/space-crops/SpaceCrops_thanksgiving.jpg?w=1024",
+        "https://www.nasa.gov/wp-content/uploads/2026/09/a200-king-air-da.jpg?w=150&#038;h=150&#038;crop=1",
+        "https://www.nasa.gov/wp-content/uploads/2023/03/690852main_ED12-0317-012_full.jpg?w=150&#038;h=150&#038;crop=1",
+        "https://www.nasa.gov/wp-content/uploads/2026/11/55641408105-cd488491d8-k.jpg?w=150&#038;h=150&#038;crop=1",
+        "https://www.nasa.gov/wp-content/uploads/2026/11/srd-fsp-isru02b.jpg?w=150&#038;h=150&#038;crop=1",
+        "https://www.nasa.gov/wp-content/uploads/2026/11/joins-at-voyager-02.jpg?w=150&#038;h=150&#038;crop=1",
+        "https://assets.science.nasa.gov/dynamicimage/assets/science/esd/eo/images/iotd/2026/the-stormy-southwest-pacific--/cyclonexavier_amo_20261116_th.jpg?w=1024",
+        "https://www.nasa.gov/wp-content/uploads/2026/11/stmd-exteriorlunarbase-hdlandscapeversion-2026-0521.png?w=150&#038;h=150&#038;crop=1",
+        "https://www.nasa.gov/wp-content/uploads/2024/12/sun-helio-small.gif?w=150&#038;h=150&#038;crop=1",
+        "https://www.nasa.gov/wp-content/uploads/2026/11/voyager-1-light-day-horizontal.png?w=150&#038;h=150&#038;crop=1",
+        "https://assets.science.nasa.gov/dynamicimage/assets/science/missions/rst/spacecraft-illustrations/Roman_BeautyPass2026-large.jpg?w=1024",
+        "https://www.nasa.gov/wp-content/uploads/2026/03/a2crew-7ff19d.jpg?w=150&#038;h=150&#038;crop=1",
+        "https://www.nasa.gov/wp-content/uploads/2026/03/suit-patch.jpg?w=150&#038;h=150&#038;crop=1",
+        "https://images-assets.nasa.gov/image/iss074e0325229/iss074e0325229~large.jpg?w=1920&#038;h=1280&#038;fit=clip&#038;crop=faces%2Cfocalpoint"
+      ],
+      "derivatives": {
+        "original_sha256": "ede92134b1378bbc72bd892d1dc8b44db1348447eb6df4360ace0600141a9738",
+        "original_size_bytes": 777547,
+        "original_format": "jpeg",
+        "original_dims": [
+          1280,
+          1280
+        ],
+        "standard": {
+          "width": 1200,
+          "height": 1200,
+          "size_bytes": 442413
+        },
+        "thumbnail": {
+          "width": 400,
+          "height": 400,
+          "size_bytes": 61531
+        }
+      },
+      "store": {
+        "stored": true,
+        "image_id": 2,
+        "local_path": "/tmp/ane-phase6-live-images/ede92134b1378bbc.jpg",
+        "standard_path": "/tmp/ane-phase6-live-images/ede92134b1378bbc.jpg",
+        "thumbnail_path": "/tmp/ane-phase6-live-images/ede92134b1378bbc-thumb.jpg",
+        "sha256": "ede92134b1378bbc72bd892d1dc8b44db1348447eb6df4360ace0600141a9738",
+        "reason": "stored"
+      },
+      "image_row": {
+        "id": 2,
+        "width": 1280,
+        "height": 1280,
+        "local_path": "/tmp/ane-phase6-live-images/ede92134b1378bbc.jpg",
+        "permission_status": "public_domain"
+      }
+    },
+    {
+      "source": "bbc-news-live",
+      "mode": "B",
+      "title": "Israeli leadership rivals hold talks to break election deadlock",
+      "url": "https://www.bbc.co.uk/news/articles/c862pnqlx73wo",
+      "status": "extracted",
+      "words": 487,
+      "extractor": "trafilatura",
+      "image": {
+        "url": "https://ichef.bbci.co.uk/ace/branded_news/1200/cpsprodpb/7477/live/bada5500-eb5e-11f1-9cf7-135cfa88f02c.png",
+        "width": 1200,
+        "height": 675,
+        "kind": "og:image",
+        "source": "declared",
+        "tried": [
+          {
+            "kind": "og:image",
+            "url": "https://ichef.bbci.co.uk/ace/branded_news/1200/cpsprodpb/7477/live/bada5500-eb5e-11f1-9cf7-135cfa88f02c.png",
+            "width": 1200,
+            "height": 675
+          },
+          {
+            "kind": "img-src",
+            "url": "https://ichef.bbci.co.uk/ace/standard/975/cpsprodpb/7477/live/bada5500-eb5e-11f1-9cf7-135cfa88f02c.png",
+            "width": 975,
+            "height": 548
+          },
+          {
+            "kind": "img-src",
+            "url": "https://ichef.bbci.co.uk/ace/standard/1600/cpsprodpb/20f3/live/868e76e0-eb5f-11f1-a094-5fdc692f3e33.png",
+            "width": 1600,
+            "height": 1789
+          },
+          {
+            "kind": "img-src",
+            "url": "https://ichef.bbci.co.uk/ace/standard/999/cpsprodpb/36f9/live/603c9f80-dcf5-11f1-93e1-3b657b665bcf.jpg",
+            "width": 999,
+            "height": 562
+          },
+          {
+            "kind": "img-src",
+            "url": "https://ichef.bbci.co.uk/ace/standard/1920/cpsprodpb/dc51/live/4104b7f0-d869-11f1-93e1-3b657b665bcf.jpg",
+            "width": 1920,
+            "height": 1080
+          },
+          {
+            "kind": "img-src",
+            "url": "https://ichef.bbci.co.uk/ace/standard/400/cpsprodpb/d6d1/live/a4d9ca90-ebc4-11f1-a094-5fdc692f3e33.jpg",
+            "width": 400,
+            "height": 711
+          },
+          {
+            "kind": "img-src",
+            "url": "https://ichef.bbci.co.uk/ace/standard/400/cpsprodpb/384b/live/44bfaed0-ebca-11f1-a094-5fdc692f3e33.jpg",
+            "width": 400,
+            "height": 711
+          },
+          {
+            "kind": "img-src",
+            "url": "https://ichef.bbci.co.uk/ace/standard/400/cpsprodpb/a777/live/eb846af0-ebc3-11f1-99b6-a35a62fa4264.jpg",
+            "width": 400,
+            "height": 711
+          },
+          {
+            "kind": "img-src",
+            "url": "https://ichef.bbci.co.uk/ace/standard/400/cpsprodpb/a8b9/live/619ad350-ebc4-11f1-99b6-a35a62fa4264.jpg",
+            "error": "not measured by ladder"
+          },
+          {
+            "kind": "img-src",
+            "url": "https://ichef.bbci.co.uk/ace/standard/400/cpsprodpb/1902/live/de1575b0-eb52-11f1-99b6-a35a62fa4264.jpg",
+            "error": "not measured by ladder"
+          },
+          {
+            "kind": "img-src",
+            "url": "https://ichef.bbci.co.uk/ace/standard/400/cpsprodpb/0e3b/live/1e0e7e70-eb0b-11f1-a094-5fdc692f3e33.jpg",
+            "error": "not measured by ladder"
+          },
+          {
+            "kind": "img-src",
+            "url": "https://ichef.bbci.co.uk/ace/standard/400/cpsprodpb/d357/live/c5787dd0-eb5d-11f1-a094-5fdc692f3e33.jpg",
+            "error": "not measured by ladder"
+          },
+          {
+            "kind": "img-src",
+            "url": "https://ichef.bbci.co.uk/ace/standard/400/cpsprodpb/fe79/live/f71b1760-e9bb-11f1-99a1-253766e7ad8b.jpg",
+            "error": "not measured by ladder"
+          },
+          {
+            "kind": "img-src",
+            "url": "https://ichef.bbci.co.uk/ace/standard/400/cpsprodpb/c0a0/live/1d9463e0-eaf4-11f1-99a1-253766e7ad8b.jpg",
+            "error": "not measured by ladder"
+          },
+          {
+            "kind": "img-src",
+            "url": "https://ichef.bbci.co.uk/ace/standard/400/cpsprodpb/afe1/live/1d053480-eafa-11f1-99a1-253766e7ad8b.jpg",
+            "error": "not measured by ladder"
+          },
+          {
+            "kind": "img-src",
+            "url": "https://ichef.bbci.co.uk/ace/standard/400/cpsprodpb/036b/live/552a4a40-eaae-11f1-a094-5fdc692f3e33.jpg",
+            "error": "not measured by ladder"
+          },
+          {
+            "kind": "img-src",
+            "url": "https://ichef.bbci.co.uk/ace/standard/400/cpsprodpb/5b15/live/0a703790-ea6c-11f1-99a1-253766e7ad8b.jpg",
+            "error": "not measured by ladder"
+          },
+          {
+            "kind": "img-src",
+            "url": "https://ichef.bbci.co.uk/ace/standard/400/cpsprodpb/15e6/live/a30f9730-ea2a-11f1-99b6-a35a62fa4264.jpg",
+            "error": "not measured by ladder"
+          },
+          {
+            "kind": "img-src",
+            "url": "https://ichef.bbci.co.uk/ace/standard/400/cpsprodpb/0300/live/e52cfef0-ea84-11f1-99b6-a35a62fa4264.jpg",
+            "error": "not measured by ladder"
+          },
+          {
+            "kind": "img-src",
+            "url": "https://ichef.bbci.co.uk/ace/standard/400/cpsprodpb/fd27/live/6028cf70-ea95-11f1-99b6-a35a62fa4264.jpg",
+            "error": "not measured by ladder"
+          },
+          {
+            "kind": "img-src",
+            "url": "https://ichef.bbci.co.uk/ace/standard/400/cpsprodpb/1002/live/22523880-ea90-11f1-a094-5fdc692f3e33.jpg",
+            "error": "not measured by ladder"
+          },
+          {
+            "kind": "img-src",
+            "url": "https://ichef.bbci.co.uk/ace/standard/400/cpsprodpb/b6cd/live/e185bf50-ea78-11f1-99a1-253766e7ad8b.jpg",
+            "error": "not measured by ladder"
+          },
+          {
+            "kind": "img-src",
+            "url": "https://ichef.bbci.co.uk/ace/standard/400/cpsprodpb/95ac/live/b3e7f5d0-ea51-11f1-99b6-a35a62fa4264.jpg",
+            "error": "not measured by ladder"
+          },
+          {
+            "kind": "img-src",
+            "url": "https://ichef.bbci.co.uk/ace/standard/400/cpsprodpb/2246/live/ceb75680-ea24-11f1-99b6-a35a62fa4264.jpg",
+            "error": "not measured by ladder"
+          },
+          {
+            "kind": "img-src",
+            "url": "https://ichef.bbci.co.uk/ace/standard/400/cpsprodpb/7f0f/live/260e2bb0-ea67-11f1-99b6-a35a62fa4264.jpg",
+            "error": "not measured by ladder"
+          },
+          {
+            "kind": "img-src",
+            "url": "https://ichef.bbci.co.uk/ace/standard/480/cpsprodpb/2f9c/live/e8884040-ea76-11f1-99b6-a35a62fa4264.jpg",
+            "error": "not measured by ladder"
+          },
+          {
+            "kind": "img-src",
+            "url": "https://ichef.bbci.co.uk/ace/standard/480/cpsprodpb/9987/live/5a161540-ea61-11f1-a094-5fdc692f3e33.jpg",
+            "error": "not measured by ladder"
+          },
+          {
+            "kind": "img-src",
+            "url": "https://ichef.bbci.co.uk/ace/standard/480/cpsprodpb/267a/live/e3b37190-ea74-11f1-a828-d384c0290f6b.jpg",
+            "error": "not measured by ladder"
+          },
+          {
+            "kind": "img-src",
+            "url": "https://ichef.bbci.co.uk/ace/standard/480/cpsprodpb/ca5f/live/58932bf0-ddc2-11f1-a50f-85eebf9e50e5.jpg",
+            "error": "not measured by ladder"
+          },
+          {
+            "kind": "img-src",
+            "url": "https://ichef.bbci.co.uk/ace/standard/480/cpsprodpb/3fe8/live/da107360-eafe-11f1-a90a-03b538d47b30.jpg",
+            "error": "not measured by ladder"
+          },
+          {
+            "kind": "img-src",
+            "url": "https://ichef.bbci.co.uk/ace/standard/480/cpsprodpb/f840/live/b254cec0-e9b9-11f1-8d2a-f5d2aabc11cb.jpg",
+            "error": "not measured by ladder"
+          },
+          {
+            "kind": "img-src",
+            "url": "https://ichef.bbci.co.uk/ace/standard/480/cpsprodpb/6add/live/9161e4a0-e9aa-11f1-859a-37130cd3a1d7.jpg",
+            "error": "not measured by ladder"
+          },
+          {
+            "kind": "img-src",
+            "url": "https://ichef.bbci.co.uk/ace/standard/480/cpsprodpb/daa6/live/05399b00-ea84-11f1-99a1-253766e7ad8b.jpg",
+            "error": "not measured by ladder"
+          },
+          {
+            "kind": "img-src",
+            "url": "https://ichef.bbci.co.uk/ace/standard/480/cpsprodpb/5faf/live/ab5d43b0-e24d-11ef-bd1b-d536627785f2.png",
+            "error": "not measured by ladder"
+          },
+          {
+            "kind": "img-src",
+            "url": "https://ichef.bbci.co.uk/ace/standard/480/cpsprodpb/42e1/live/08bab820-e8e7-11f1-99b6-a35a62fa4264.jpg",
+            "error": "not measured by ladder"
+          },
+          {
+            "kind": "img-src",
+            "url": "https://ichef.bbci.co.uk/ace/standard/480/cpsprodpb/ddab/live/7a59f440-e8bb-11f1-99b6-a35a62fa4264.jpg",
+            "error": "not measured by ladder"
+          },
+          {
+            "kind": "img-src",
+            "url": "https://ichef.bbci.co.uk/ace/standard/480/cpsprodpb/1b74/live/f762b550-e8d7-11f1-99a1-253766e7ad8b.jpg",
+            "error": "not measured by ladder"
+          },
+          {
+            "kind": "img-src",
+            "url": "https://ichef.bbci.co.uk/ace/standard/480/cpsprodpb/2348/live/4888fde0-9956-11f0-858a-a904eacbef23.jpg",
+            "error": "not measured by ladder"
+          },
+          {
+            "kind": "img-src",
+            "url": "https://sb.scorecardresearch.com/p?c1=2&amp;c2=17986528&amp;cs_ucfr=0&amp;cv=2.0&amp;cj=1",
+            "error": "not measured by ladder"
+          }
+        ]
+      },
+      "image_stored_by_extractor": null,
+      "error": null,
+      "validation": {
+        "ok": true,
+        "width": 1200,
+        "height": 675,
+        "format": "png",
+        "bytes": 1431615,
+        "sha256": "fbfb005b423ddae0953bd749df851a3589ecf8d44c063a64b0489dffda8119af",
+        "error": null
+      },
+      "tried_urls": [
+        "https://ichef.bbci.co.uk/ace/branded_news/1200/cpsprodpb/7477/live/bada5500-eb5e-11f1-9cf7-135cfa88f02c.png",
+        "https://ichef.bbci.co.uk/ace/standard/975/cpsprodpb/7477/live/bada5500-eb5e-11f1-9cf7-135cfa88f02c.png",
+        "https://ichef.bbci.co.uk/ace/standard/1600/cpsprodpb/20f3/live/868e76e0-eb5f-11f1-a094-5fdc692f3e33.png",
+        "https://ichef.bbci.co.uk/ace/standard/999/cpsprodpb/36f9/live/603c9f80-dcf5-11f1-93e1-3b657b665bcf.jpg",
+        "https://ichef.bbci.co.uk/ace/standard/1920/cpsprodpb/dc51/live/4104b7f0-d869-11f1-93e1-3b657b665bcf.jpg",
+        "https://ichef.bbci.co.uk/ace/standard/400/cpsprodpb/d6d1/live/a4d9ca90-ebc4-11f1-a094-5fdc692f3e33.jpg",
+        "https://ichef.bbci.co.uk/ace/standard/400/cpsprodpb/384b/live/44bfaed0-ebca-11f1-a094-5fdc692f3e33.jpg",
+        "https://ichef.bbci.co.uk/ace/standard/400/cpsprodpb/a777/live/eb846af0-ebc3-11f1-99b6-a35a62fa4264.jpg",
+        "https://ichef.bbci.co.uk/ace/standard/400/cpsprodpb/a8b9/live/619ad350-ebc4-11f1-99b6-a35a62fa4264.jpg",
+        "https://ichef.bbci.co.uk/ace/standard/400/cpsprodpb/1902/live/de1575b0-eb52-11f1-99b6-a35a62fa4264.jpg",
+        "https://ichef.bbci.co.uk/ace/standard/400/cpsprodpb/0e3b/live/1e0e7e70-eb0b-11f1-a094-5fdc692f3e33.jpg",
+        "https://ichef.bbci.co.uk/ace/standard/400/cpsprodpb/d357/live/c5787dd0-eb5d-11f1-a094-5fdc692f3e33.jpg",
+        "https://ichef.bbci.co.uk/ace/standard/400/cpsprodpb/fe79/live/f71b1760-e9bb-11f1-99a1-253766e7ad8b.jpg",
+        "https://ichef.bbci.co.uk/ace/standard/400/cpsprodpb/c0a0/live/1d9463e0-eaf4-11f1-99a1-253766e7ad8b.jpg",
+        "https://ichef.bbci.co.uk/ace/standard/400/cpsprodpb/afe1/live/1d053480-eafa-11f1-99a1-253766e7ad8b.jpg",
+        "https://ichef.bbci.co.uk/ace/standard/400/cpsprodpb/036b/live/552a4a40-eaae-11f1-a094-5fdc692f3e33.jpg",
+        "https://ichef.bbci.co.uk/ace/standard/400/cpsprodpb/5b15/live/0a703790-ea6c-11f1-99a1-253766e7ad8b.jpg",
+        "https://ichef.bbci.co.uk/ace/standard/400/cpsprodpb/15e6/live/a30f9730-ea2a-11f1-99b6-a35a62fa4264.jpg",
+        "https://ichef.bbci.co.uk/ace/standard/400/cpsprodpb/0300/live/e52cfef0-ea84-11f1-99b6-a35a62fa4264.jpg",
+        "https://ichef.bbci.co.uk/ace/standard/400/cpsprodpb/fd27/live/6028cf70-ea95-11f1-99b6-a35a62fa4264.jpg",
+        "https://ichef.bbci.co.uk/ace/standard/400/cpsprodpb/1002/live/22523880-ea90-11f1-a094-5fdc692f3e33.jpg",
+        "https://ichef.bbci.co.uk/ace/standard/400/cpsprodpb/b6cd/live/e185bf50-ea78-11f1-99a1-253766e7ad8b.jpg",
+        "https://ichef.bbci.co.uk/ace/standard/400/cpsprodpb/95ac/live/b3e7f5d0-ea51-11f1-99b6-a35a62fa4264.jpg",
+        "https://ichef.bbci.co.uk/ace/standard/400/cpsprodpb/2246/live/ceb75680-ea24-11f1-99b6-a35a62fa4264.jpg",
+        "https://ichef.bbci.co.uk/ace/standard/400/cpsprodpb/7f0f/live/260e2bb0-ea67-11f1-99b6-a35a62fa4264.jpg",
+        "https://ichef.bbci.co.uk/ace/standard/480/cpsprodpb/2f9c/live/e8884040-ea76-11f1-99b6-a35a62fa4264.jpg",
+        "https://ichef.bbci.co.uk/ace/standard/480/cpsprodpb/9987/live/5a161540-ea61-11f1-a094-5fdc692f3e33.jpg",
+        "https://ichef.bbci.co.uk/ace/standard/480/cpsprodpb/267a/live/e3b37190-ea74-11f1-a828-d384c0290f6b.jpg",
+        "https://ichef.bbci.co.uk/ace/standard/480/cpsprodpb/ca5f/live/58932bf0-ddc2-11f1-a50f-85eebf9e50e5.jpg",
+        "https://ichef.bbci.co.uk/ace/standard/480/cpsprodpb/3fe8/live/da107360-eafe-11f1-a90a-03b538d47b30.jpg",
+        "https://ichef.bbci.co.uk/ace/standard/480/cpsprodpb/f840/live/b254cec0-e9b9-11f1-8d2a-f5d2aabc11cb.jpg",
+        "https://ichef.bbci.co.uk/ace/standard/480/cpsprodpb/6add/live/9161e4a0-e9aa-11f1-859a-37130cd3a1d7.jpg",
+        "https://ichef.bbci.co.uk/ace/standard/480/cpsprodpb/daa6/live/05399b00-ea84-11f1-99a1-253766e7ad8b.jpg",
+        "https://ichef.bbci.co.uk/ace/standard/480/cpsprodpb/5faf/live/ab5d43b0-e24d-11ef-bd1b-d536627785f2.png",
+        "https://ichef.bbci.co.uk/ace/standard/480/cpsprodpb/42e1/live/08bab820-e8e7-11f1-99b6-a35a62fa4264.jpg",
+        "https://ichef.bbci.co.uk/ace/standard/480/cpsprodpb/ddab/live/7a59f440-e8bb-11f1-99b6-a35a62fa4264.jpg",
+        "https://ichef.bbci.co.uk/ace/standard/480/cpsprodpb/1b74/live/f762b550-e8d7-11f1-99a1-253766e7ad8b.jpg",
+        "https://ichef.bbci.co.uk/ace/standard/480/cpsprodpb/2348/live/4888fde0-9956-11f0-858a-a904eacbef23.jpg",
+        "https://sb.scorecardresearch.com/p?c1=2&amp;c2=17986528&amp;cs_ucfr=0&amp;cv=2.0&amp;cj=1"
+      ],
+      "derivatives": {
+        "original_sha256": "fbfb005b423ddae0953bd749df851a3589ecf8d44c063a64b0489dffda8119af",
+        "original_size_bytes": 1431615,
+        "original_format": "png",
+        "original_dims": [
+          1200,
+          675
+        ],
+        "standard": {
+          "width": 1200,
+          "height": 675,
+          "size_bytes": 111287
+        },
+        "thumbnail": {
+          "width": 400,
+          "height": 225,
+          "size_bytes": 18287
+        }
+      },
+      "store": {
+        "stored": false,
+        "image_id": 3,
+        "local_path": null,
+        "standard_path": null,
+        "thumbnail_path": null,
+        "sha256": "fbfb005b423ddae0953bd749df851a3589ecf8d44c063a64b0489dffda8119af",
+        "reason": "measure_only_permission"
+      },
+      "image_row": {
+        "id": 3,
+        "width": 1200,
+        "height": 675,
+        "local_path": null,
+        "permission_status": "unknown"
+      }
+    },
+    {
+      "source": "bbc-news-live",
+      "mode": "B",
+      "title": "Spaniards vote in general election with PM Sanchez in tight race",
+      "url": "https://www.bbc.co.uk/news/articles/cxvg29m9393do",
+      "status": "extracted",
+      "words": 387,
+      "extractor": "trafilatura",
+      "image": {
+        "url": "https://ichef.bbci.co.uk/ace/branded_news/1200/cpsprodpb/23db/live/6b57bb80-ebd1-11f1-b921-a7cc20e8a9fa.jpg",
+        "width": 1200,
+        "height": 675,
+        "kind": "og:image",
+        "source": "declared",
+        "tried": [
+          {
+            "kind": "og:image",
+            "url": "https://ichef.bbci.co.uk/ace/branded_news/1200/cpsprodpb/23db/live/6b57bb80-ebd1-11f1-b921-a7cc20e8a9fa.jpg",
+            "width": 1200,
+            "height": 675
+          },
+          {
+            "kind": "img-src",
+            "url": "https://ichef.bbci.co.uk/ace/standard/400/cpsprodpb/d6d1/live/a4d9ca90-ebc4-11f1-a094-5fdc692f3e33.jpg",
+            "width": 400,
+            "height": 711
+          },
+          {
+            "kind": "img-src",
+            "url": "https://ichef.bbci.co.uk/ace/standard/400/cpsprodpb/384b/live/44bfaed0-ebca-11f1-a094-5fdc692f3e33.jpg",
+            "width": 400,
+            "height": 711
+          },
+          {
+            "kind": "img-src",
+            "url": "https://ichef.bbci.co.uk/ace/standard/400/cpsprodpb/a777/live/eb846af0-ebc3-11f1-99b6-a35a62fa4264.jpg",
+            "width": 400,
+            "height": 711
+          },
+          {
+            "kind": "img-src",
+            "url": "https://ichef.bbci.co.uk/ace/standard/400/cpsprodpb/a8b9/live/619ad350-ebc4-11f1-99b6-a35a62fa4264.jpg",
+            "width": 400,
+            "height": 711
+          },
+          {
+            "kind": "img-src",
+            "url": "https://ichef.bbci.co.uk/ace/standard/400/cpsprodpb/1902/live/de1575b0-eb52-11f1-99b6-a35a62fa4264.jpg",
+            "width": 400,
+            "height": 711
+          },
+          {
+            "kind": "img-src",
+            "url": "https://ichef.bbci.co.uk/ace/standard/400/cpsprodpb/0e3b/live/1e0e7e70-eb0b-11f1-a094-5fdc692f3e33.jpg",
+            "width": 400,
+            "height": 711
+          },
+          {
+            "kind": "img-src",
+            "url": "https://ichef.bbci.co.uk/ace/standard/400/cpsprodpb/d357/live/c5787dd0-eb5d-11f1-a094-5fdc692f3e33.jpg",
+            "width": 400,
+            "height": 711
+          },
+          {
+            "kind": "img-src",
+            "url": "https://ichef.bbci.co.uk/ace/standard/400/cpsprodpb/fe79/live/f71b1760-e9bb-11f1-99a1-253766e7ad8b.jpg",
+            "error": "not measured by ladder"
+          },
+          {
+            "kind": "img-src",
+            "url": "https://ichef.bbci.co.uk/ace/standard/400/cpsprodpb/c0a0/live/1d9463e0-eaf4-11f1-99a1-253766e7ad8b.jpg",
+            "error": "not measured by ladder"
+          },
+          {
+            "kind": "img-src",
+            "url": "https://ichef.bbci.co.uk/ace/standard/400/cpsprodpb/afe1/live/1d053480-eafa-11f1-99a1-253766e7ad8b.jpg",
+            "error": "not measured by ladder"
+          },
+          {
+            "kind": "img-src",
+            "url": "https://ichef.bbci.co.uk/ace/standard/400/cpsprodpb/036b/live/552a4a40-eaae-11f1-a094-5fdc692f3e33.jpg",
+            "error": "not measured by ladder"
+          },
+          {
+            "kind": "img-src",
+            "url": "https://ichef.bbci.co.uk/ace/standard/400/cpsprodpb/5b15/live/0a703790-ea6c-11f1-99a1-253766e7ad8b.jpg",
+            "error": "not measured by ladder"
+          },
+          {
+            "kind": "img-src",
+            "url": "https://ichef.bbci.co.uk/ace/standard/400/cpsprodpb/15e6/live/a30f9730-ea2a-11f1-99b6-a35a62fa4264.jpg",
+            "error": "not measured by ladder"
+          },
+          {
+            "kind": "img-src",
+            "url": "https://ichef.bbci.co.uk/ace/standard/400/cpsprodpb/0300/live/e52cfef0-ea84-11f1-99b6-a35a62fa4264.jpg",
+            "error": "not measured by ladder"
+          },
+          {
+            "kind": "img-src",
+            "url": "https://ichef.bbci.co.uk/ace/standard/400/cpsprodpb/fd27/live/6028cf70-ea95-11f1-99b6-a35a62fa4264.jpg",
+            "error": "not measured by ladder"
+          },
+          {
+            "kind": "img-src",
+            "url": "https://ichef.bbci.co.uk/ace/standard/400/cpsprodpb/1002/live/22523880-ea90-11f1-a094-5fdc692f3e33.jpg",
+            "error": "not measured by ladder"
+          },
+          {
+            "kind": "img-src",
+            "url": "https://ichef.bbci.co.uk/ace/standard/400/cpsprodpb/b6cd/live/e185bf50-ea78-11f1-99a1-253766e7ad8b.jpg",
+            "error": "not measured by ladder"
+          },
+          {
+            "kind": "img-src",
+            "url": "https://ichef.bbci.co.uk/ace/standard/400/cpsprodpb/95ac/live/b3e7f5d0-ea51-11f1-99b6-a35a62fa4264.jpg",
+            "error": "not measured by ladder"
+          },
+          {
+            "kind": "img-src",
+            "url": "https://ichef.bbci.co.uk/ace/standard/400/cpsprodpb/2246/live/ceb75680-ea24-11f1-99b6-a35a62fa4264.jpg",
+            "error": "not measured by ladder"
+          },
+          {
+            "kind": "img-src",
+            "url": "https://ichef.bbci.co.uk/ace/standard/400/cpsprodpb/7f0f/live/260e2bb0-ea67-11f1-99b6-a35a62fa4264.jpg",
+            "error": "not measured by ladder"
+          },
+          {
+            "kind": "img-src",
+            "url": "https://ichef.bbci.co.uk/ace/standard/480/cpsprodpb/2f9c/live/e8884040-ea76-11f1-99b6-a35a62fa4264.jpg",
+            "error": "not measured by ladder"
+          },
+          {
+            "kind": "img-src",
+            "url": "https://ichef.bbci.co.uk/ace/standard/480/cpsprodpb/9987/live/5a161540-ea61-11f1-a094-5fdc692f3e33.jpg",
+            "error": "not measured by ladder"
+          },
+          {
+            "kind": "img-src",
+            "url": "https://ichef.bbci.co.uk/ace/standard/480/cpsprodpb/267a/live/e3b37190-ea74-11f1-a828-d384c0290f6b.jpg",
+            "error": "not measured by ladder"
+          },
+          {
+            "kind": "img-src",
+            "url": "https://ichef.bbci.co.uk/ace/standard/480/cpsprodpb/ca5f/live/58932bf0-ddc2-11f1-a50f-85eebf9e50e5.jpg",
+            "error": "not measured by ladder"
+          },
+          {
+            "kind": "img-src",
+            "url": "https://ichef.bbci.co.uk/ace/standard/480/cpsprodpb/3fe8/live/da107360-eafe-11f1-a90a-03b538d47b30.jpg",
+            "error": "not measured by ladder"
+          },
+          {
+            "kind": "img-src",
+            "url": "https://ichef.bbci.co.uk/ace/standard/480/cpsprodpb/f840/live/b254cec0-e9b9-11f1-8d2a-f5d2aabc11cb.jpg",
+            "error": "not measured by ladder"
+          },
+          {
+            "kind": "img-src",
+            "url": "https://ichef.bbci.co.uk/ace/standard/480/cpsprodpb/6add/live/9161e4a0-e9aa-11f1-859a-37130cd3a1d7.jpg",
+            "error": "not measured by ladder"
+          },
+          {
+            "kind": "img-src",
+            "url": "https://ichef.bbci.co.uk/ace/standard/480/cpsprodpb/daa6/live/05399b00-ea84-11f1-99a1-253766e7ad8b.jpg",
+            "error": "not measured by ladder"
+          },
+          {
+            "kind": "img-src",
+            "url": "https://ichef.bbci.co.uk/ace/standard/480/cpsprodpb/5faf/live/ab5d43b0-e24d-11ef-bd1b-d536627785f2.png",
+            "error": "not measured by ladder"
+          },
+          {
+            "kind": "img-src",
+            "url": "https://ichef.bbci.co.uk/ace/standard/480/cpsprodpb/42e1/live/08bab820-e8e7-11f1-99b6-a35a62fa4264.jpg",
+            "error": "not measured by ladder"
+          },
+          {
+            "kind": "img-src",
+            "url": "https://ichef.bbci.co.uk/ace/standard/480/cpsprodpb/ddab/live/7a59f440-e8bb-11f1-99b6-a35a62fa4264.jpg",
+            "error": "not measured by ladder"
+          },
+          {
+            "kind": "img-src",
+            "url": "https://ichef.bbci.co.uk/ace/standard/480/cpsprodpb/1b74/live/f762b550-e8d7-11f1-99a1-253766e7ad8b.jpg",
+            "error": "not measured by ladder"
+          },
+          {
+            "kind": "img-src",
+            "url": "https://ichef.bbci.co.uk/ace/standard/480/cpsprodpb/2348/live/4888fde0-9956-11f0-858a-a904eacbef23.jpg",
+            "error": "not measured by ladder"
+          },
+          {
+            "kind": "img-src",
+            "url": "https://sb.scorecardresearch.com/p?c1=2&amp;c2=17986528&amp;cs_ucfr=0&amp;cv=2.0&amp;cj=1",
+            "error": "not measured by ladder"
+          }
+        ]
+      },
+      "image_stored_by_extractor": null,
+      "error": null,
+      "validation": {
+        "ok": true,
+        "width": 1200,
+        "height": 675,
+        "format": "jpeg",
+        "bytes": 62309,
+        "sha256": "483a8c46190bfcb8bdee5793f7c2c1ee03d9e18cb6d6713dc576925f6bf28f5f",
+        "error": null
+      },
+      "tried_urls": [
+        "https://ichef.bbci.co.uk/ace/branded_news/1200/cpsprodpb/23db/live/6b57bb80-ebd1-11f1-b921-a7cc20e8a9fa.jpg",
+        "https://ichef.bbci.co.uk/ace/standard/400/cpsprodpb/d6d1/live/a4d9ca90-ebc4-11f1-a094-5fdc692f3e33.jpg",
+        "https://ichef.bbci.co.uk/ace/standard/400/cpsprodpb/384b/live/44bfaed0-ebca-11f1-a094-5fdc692f3e33.jpg",
+        "https://ichef.bbci.co.uk/ace/standard/400/cpsprodpb/a777/live/eb846af0-ebc3-11f1-99b6-a35a62fa4264.jpg",
+        "https://ichef.bbci.co.uk/ace/standard/400/cpsprodpb/a8b9/live/619ad350-ebc4-11f1-99b6-a35a62fa4264.jpg",
+        "https://ichef.bbci.co.uk/ace/standard/400/cpsprodpb/1902/live/de1575b0-eb52-11f1-99b6-a35a62fa4264.jpg",
+        "https://ichef.bbci.co.uk/ace/standard/400/cpsprodpb/0e3b/live/1e0e7e70-eb0b-11f1-a094-5fdc692f3e33.jpg",
+        "https://ichef.bbci.co.uk/ace/standard/400/cpsprodpb/d357/live/c5787dd0-eb5d-11f1-a094-5fdc692f3e33.jpg",
+        "https://ichef.bbci.co.uk/ace/standard/400/cpsprodpb/fe79/live/f71b1760-e9bb-11f1-99a1-253766e7ad8b.jpg",
+        "https://ichef.bbci.co.uk/ace/standard/400/cpsprodpb/c0a0/live/1d9463e0-eaf4-11f1-99a1-253766e7ad8b.jpg",
+        "https://ichef.bbci.co.uk/ace/standard/400/cpsprodpb/afe1/live/1d053480-eafa-11f1-99a1-253766e7ad8b.jpg",
+        "https://ichef.bbci.co.uk/ace/standard/400/cpsprodpb/036b/live/552a4a40-eaae-11f1-a094-5fdc692f3e33.jpg",
+        "https://ichef.bbci.co.uk/ace/standard/400/cpsprodpb/5b15/live/0a703790-ea6c-11f1-99a1-253766e7ad8b.jpg",
+        "https://ichef.bbci.co.uk/ace/standard/400/cpsprodpb/15e6/live/a30f9730-ea2a-11f1-99b6-a35a62fa4264.jpg",
+        "https://ichef.bbci.co.uk/ace/standard/400/cpsprodpb/0300/live/e52cfef0-ea84-11f1-99b6-a35a62fa4264.jpg",
+        "https://ichef.bbci.co.uk/ace/standard/400/cpsprodpb/fd27/live/6028cf70-ea95-11f1-99b6-a35a62fa4264.jpg",
+        "https://ichef.bbci.co.uk/ace/standard/400/cpsprodpb/1002/live/22523880-ea90-11f1-a094-5fdc692f3e33.jpg",
+        "https://ichef.bbci.co.uk/ace/standard/400/cpsprodpb/b6cd/live/e185bf50-ea78-11f1-99a1-253766e7ad8b.jpg",
+        "https://ichef.bbci.co.uk/ace/standard/400/cpsprodpb/95ac/live/b3e7f5d0-ea51-11f1-99b6-a35a62fa4264.jpg",
+        "https://ichef.bbci.co.uk/ace/standard/400/cpsprodpb/2246/live/ceb75680-ea24-11f1-99b6-a35a62fa4264.jpg",
+        "https://ichef.bbci.co.uk/ace/standard/400/cpsprodpb/7f0f/live/260e2bb0-ea67-11f1-99b6-a35a62fa4264.jpg",
+        "https://ichef.bbci.co.uk/ace/standard/480/cpsprodpb/2f9c/live/e8884040-ea76-11f1-99b6-a35a62fa4264.jpg",
+        "https://ichef.bbci.co.uk/ace/standard/480/cpsprodpb/9987/live/5a161540-ea61-11f1-a094-5fdc692f3e33.jpg",
+        "https://ichef.bbci.co.uk/ace/standard/480/cpsprodpb/267a/live/e3b37190-ea74-11f1-a828-d384c0290f6b.jpg",
+        "https://ichef.bbci.co.uk/ace/standard/480/cpsprodpb/ca5f/live/58932bf0-ddc2-11f1-a50f-85eebf9e50e5.jpg",
+        "https://ichef.bbci.co.uk/ace/standard/480/cpsprodpb/3fe8/live/da107360-eafe-11f1-a90a-03b538d47b30.jpg",
+        "https://ichef.bbci.co.uk/ace/standard/480/cpsprodpb/f840/live/b254cec0-e9b9-11f1-8d2a-f5d2aabc11cb.jpg",
+        "https://ichef.bbci.co.uk/ace/standard/480/cpsprodpb/6add/live/9161e4a0-e9aa-11f1-859a-37130cd3a1d7.jpg",
+        "https://ichef.bbci.co.uk/ace/standard/480/cpsprodpb/daa6/live/05399b00-ea84-11f1-99a1-253766e7ad8b.jpg",
+        "https://ichef.bbci.co.uk/ace/standard/480/cpsprodpb/5faf/live/ab5d43b0-e24d-11ef-bd1b-d536627785f2.png",
+        "https://ichef.bbci.co.uk/ace/standard/480/cpsprodpb/42e1/live/08bab820-e8e7-11f1-99b6-a35a62fa4264.jpg",
+        "https://ichef.bbci.co.uk/ace/standard/480/cpsprodpb/ddab/live/7a59f440-e8bb-11f1-99b6-a35a62fa4264.jpg",
+        "https://ichef.bbci.co.uk/ace/standard/480/cpsprodpb/1b74/live/f762b550-e8d7-11f1-99a1-253766e7ad8b.jpg",
+        "https://ichef.bbci.co.uk/ace/standard/480/cpsprodpb/2348/live/4888fde0-9956-11f0-858a-a904eacbef23.jpg",
+        "https://sb.scorecardresearch.com/p?c1=2&amp;c2=17986528&amp;cs_ucfr=0&amp;cv=2.0&amp;cj=1"
+      ],
+      "derivatives": {
+        "original_sha256": "483a8c46190bfcb8bdee5793f7c2c1ee03d9e18cb6d6713dc576925f6bf28f5f",
+        "original_size_bytes": 62309,
+        "original_format": "jpeg",
+        "original_dims": [
+          1200,
+          675
+        ],
+        "standard": {
+          "width": 1200,
+          "height": 675,
+          "size_bytes": 65744
+        },
+        "thumbnail": {
+          "width": 400,
+          "height": 225,
+          "size_bytes": 12152
+        }
+      },
+      "store": {
+        "stored": false,
+        "image_id": 4,
+        "local_path": null,
+        "standard_path": null,
+        "thumbnail_path": null,
+        "sha256": "483a8c46190bfcb8bdee5793f7c2c1ee03d9e18cb6d6713dc576925f6bf28f5f",
+        "reason": "measure_only_permission"
+      },
+      "image_row": {
+        "id": 4,
+        "width": 1200,
+        "height": 675,
+        "local_path": null,
+        "permission_status": "unknown"
+      }
+    }
+  ]
+}

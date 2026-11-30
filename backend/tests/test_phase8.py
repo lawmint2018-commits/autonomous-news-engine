@@ -617,12 +617,17 @@ def test_t8_15_newsroom_attribution_origin_and_redirect(tmp_path):
     story = next(s for s in newsroom["stories"]
                  if s["id"] == "government-announces-new-climate-plan")
     assert story["title"] == "Government announces new climate plan"
-    # Attribution is the real original publisher, not the feed byline.
-    assert story["origin"]["source"] == "Source gov"
-    assert story["origin"]["url"] == "https://example.com/gov/climate"
-    assert story["origin"]["mode"] == "A"
-    assert newsroom["authors"]["source-gov"]["name"] == "Source gov"
-    assert newsroom["authors"]["source-gov"]["role"] == "Original publisher"
+    # No-source-mention rule (owner, 2026-11-30): no publisher name,
+    # link or byline anywhere in the shipped JSON; every story is by
+    # the USNews7 newsroom.
+    assert "origin" not in story
+    assert story["mode"] == "A"
+    assert story["author"] == "usnews7-newsroom"
+    assert newsroom["authors"] == {
+        "usnews7-newsroom": {"name": "USNews7 Newsroom",
+                             "role": "Newsroom",
+                             "bio": "Written by the USNews7 newsroom."}}
+    assert "Source gov" not in json.dumps(newsroom)
     assert "Jane Reporter" not in json.dumps(newsroom)
     assert story["published"] == "2026-11-28T09:00:00Z"
     assert story["image"] == "/images/hero1234.jpg"
@@ -674,7 +679,8 @@ def test_t8_16_mode_b_has_newsroom_story(tmp_path):
     assert story["body"] == ["Stocks rose sharply after the central "
                              "bank held rates."]
     assert story["image"] is None
-    assert story["origin"]["mode"] == "B"
+    assert story["mode"] == "B"
+    assert "origin" not in story
     assert (out_dir / "article").exists()
 
 
@@ -756,7 +762,7 @@ def test_t8_19_empty_db_honest_empty_newsroom(tmp_path):
     assert newsroom["stories"] == []
     assert newsroom["live"] == []
     assert newsroom["ticker"] == []
-    assert newsroom["authors"] == {}
+    assert set(newsroom["authors"]) == {"usnews7-newsroom"}
     assert not (out_dir / "index.html").is_file()
     assert not (out_dir / "article").exists()
     assert "<article" not in json.dumps(newsroom)
@@ -1053,7 +1059,7 @@ def test_t8_28_config_defaults_and_migration_0004(tmp_path):
     assert load_settings(
         env={"ANE_MAX_PUBLISH_PER_RUN": "5"}).max_publish_per_run == 5
     db_path = _migrated_db(tmp_path)
-    assert migrate_mod.status(db_path)["current_version"] == "0008"  # source repair added 0005-0007; Mode C flip added 0008
+    assert migrate_mod.status(db_path)["current_version"] == "0009"  # source repair added 0005-0007; Mode C flip added 0008; Mode R added 0009
     assert migrate_mod.status(db_path)["pending"] == []
     import sqlite3
     conn = sqlite3.connect(str(db_path))

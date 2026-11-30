@@ -1,0 +1,55 @@
+# Probe: GitHub Models via the built-in GITHUB_TOKEN (Mode R primary
+# text route). Runs on push of this file and on manual dispatch.
+# It POSTs one tiny chat completion to models.github.ai/inference
+# with model openai/gpt-4o-mini and prints only the HTTP status and
+# whether a choices[0] reply came back — no token, no prompt text
+# beyond a fixed "Reply with the word OK." probe. If this job goes
+# green, the rewrite worker's primary provider works from a runner;
+# if it fails, the worker falls back to Pollinations text and the
+# probe result is the evidence.
+name: Probe GitHub Models
+
+on:
+  push:
+    paths:
+      - .github/workflows/probe-models.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  models: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Probe models.github.ai with GITHUB_TOKEN
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          CODE=$(curl -s -o /tmp/probe-body.json -w "%{http_code}" \
+            -X POST https://models.github.ai/inference/chat/completions \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Content-Type: application/json" \
+            -H "X-GitHub-Api-Version: 2022-11-28" \
+            -d '{"model":"openai/gpt-4o-mini","messages":[{"role":"user","content":"Reply with the word OK."}],"max_tokens":20}')
+          echo "github_models_http_status=$CODE"
+          python3 -c "
+          import json
+          try:
+              d = json.load(open('/tmp/probe-body.json'))
+          except Exception as exc:
+              print('probe: unparsable body:', repr(exc)); raise SystemExit(0)
+          choices = d.get('choices') or []
+          print('probe: choices =', len(choices))
+          if choices:
+              print('probe: reply =', repr(choices[0].get('message', {}).get('content', ''))[:100])
+          else:
+              print('probe: no choices; body =', json.dumps(d)[:500])
+          "
+          if [ "$CODE" != "200" ]; then
+            echo "probe: GitHub Models NOT usable from this runner (HTTP $CODE)"
+            exit 1
+          fi
+          echo "probe: GitHub Models usable from this runner"

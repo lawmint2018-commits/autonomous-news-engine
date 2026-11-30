@@ -247,11 +247,42 @@ def _load_published(session: Session, settings: Settings) -> list[dict]:
                                         or f"/article/{peer.slug}/")})
         related.sort(key=lambda r: r["slug"])
         original_url = article.original_url or article.canonical_url
+        # Mode R: a published Mode B article whose rewrite + image are
+        # ready ships as its rewritten full form (effective mode "R").
+        # Until then it stays Mode B in excerpt form — the rewrite
+        # never delays or replaces a live excerpt prematurely.
+        effective_mode = article.content_mode
+        rewrite_image = None
+        if (article.content_mode == "B"
+                and (article.rewrite_status or "none") == "done"
+                and (article.rewrite_text or "").strip()):
+            effective_mode = "R"
+            if article.rewrite_image_local_path:
+                rewrite_image = {
+                    "local_path": article.rewrite_image_local_path,
+                    "width": None, "height": None,
+                    "credits": article.rewrite_image_credit,
+                }
+                # Measured width is filled in below from the file.
+                try:
+                    from PIL import Image as _PILImage
+                    _path = _resolve_image_path(
+                        article.rewrite_image_local_path)
+                    if _path.is_file():
+                        with _PILImage.open(_path) as _im:
+                            rewrite_image["width"] = _im.width
+                            rewrite_image["height"] = _im.height
+                except Exception:
+                    pass
         articles.append({
             "id": article.id,
             "title": article.title or "",
             "slug": article.slug,
-            "mode": article.content_mode,
+            "mode": effective_mode,
+            "rewrite_text": article.rewrite_text,
+            "rewrite_image_kind": article.rewrite_image_kind,
+            "rewrite_image_url": article.rewrite_image_url,
+            "rewrite_image_credit": article.rewrite_image_credit,
             "summary": article.summary,
             "body_text": article.body_text,
             "summary_status": (metadata.extra or {}).get("summary_status")
@@ -275,7 +306,10 @@ def _load_published(session: Session, settings: Settings) -> list[dict]:
                 if metadata is not None else []),
             "source_name": source.name if source else "Unknown source",
             "source_site_url": source.site_url if source else None,
-            "image": image,
+            # Mode R ships its own image (Commons photo / AI
+            # illustration); the featured-image copy loop below
+            # copies it into dist/ like any stored hero image.
+            "image": rewrite_image if rewrite_image is not None else image,
             # The feed-provided image URL (media:content /
             # media:thumbnail / enclosure), captured into
             # metadata.extra at discovery. Only Mode B uses it (the
@@ -330,11 +364,16 @@ def verify_published_articles(articles: list[dict], settings: Settings,
       non-empty with at least ``min_word_count`` words. Mode B: the
       feed excerpt (``summary``) non-empty — an excerpt is the
       lawful shipped text for these sources, not a body substitute.
+      Mode R: ``rewrite_text`` with at least ``min_word_count`` words
+      (our own original wording — never the source's text).
       Any other mode fails by definition.
     * **Image** — Mode A/C: a featured image with ``local_path``
       set, measured width >= ``settings.hd_min_width`` (1130), and
-      actually copied into dist/. Mode B: no image requirement —
-      the feed supplies a remote image or it does not.
+      actually copied into dist/. Mode R: a stored rewrite image
+      (measured width >= ``settings.rewrite_min_width_px``, default
+      1000) actually copied into dist/, or a remote feed-image URL.
+      Mode B: no image requirement — the feed supplies a remote
+      image or it does not.
 
     Each offender is ``{"slug", "mode", "missing"}`` where
     ``missing`` names what is absent (``"body"`` / ``"image"``,
@@ -361,10 +400,29 @@ def verify_published_articles(articles: list[dict], settings: Settings,
                 missing.append(
                     f"body (independent summary {words} words, "
                     f"need {min_words})")
+        elif mode == "R":
+            rewrite = article.get("rewrite_text")
+            words = _word_count(rewrite)
+            if not rewrite or words < min_words:
+                missing.append(
+                    f"body (rewrite {words} words, need {min_words})")
         else:
             missing.append(
                 f"body (mode {mode or '?'}: excerpt-only, no full body)")
-        if mode != "B":
+        if mode == "R":
+            # Stored rewrite image (copied into dist/) or a remote
+            # feed-image fallback URL; never an unmeasured file.
+            image = article.get("image")
+            remote = article.get("rewrite_image_url")
+            if remote:
+                pass  # remote feed image: no stored-file bar
+            elif (image is None or not image.get("local_path")
+                    or (image.get("width") or 0) < settings.rewrite_min_width_px
+                    or copied.get(image.get("local_path")) is None):
+                missing.append(
+                    f"image (no stored rewrite image, need width "
+                    f">= {settings.rewrite_min_width_px})")
+        elif mode != "B":
             image = article.get("image")
             if (image is None or not image.get("local_path")
                     or (image.get("width") or 0) < hd_min

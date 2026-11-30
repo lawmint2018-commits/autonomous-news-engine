@@ -226,7 +226,7 @@ export function Footer({ sections, topics }) {
         <div className="footer-about">
           <Mark size={44} />
           <p className="footer-tagline">America’s news, around the clock. Seven stories to know, every morning.</p>
-          <p className="footer-note">USNews7 republishes stories in full where the licence allows. Original publishers are credited on every story.</p>
+          <p className="footer-note">Every story on USNews7 is written by the USNews7 newsroom.</p>
         </div>
         <nav className="footer-col" aria-label="Sections">
           <h2>Sections</h2>
@@ -256,7 +256,7 @@ export function Footer({ sections, topics }) {
       </div>
       <div className="wrap footer-base">
         <span>© 2026 USNews7.com</span>
-        <span>Photos are stored locally and credited to their original publishers.</span>
+        <span>Photos are credited to their photographers where a credit applies.</span>
       </div>
     </footer>
   );

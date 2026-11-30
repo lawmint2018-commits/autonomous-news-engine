@@ -195,28 +195,6 @@ export default function Article({ story, data }) {
             <Block key={i} block={b} />
           ))}
           {story.live && <LivePanel data={data} storyId={story.id} title={story.title} variant="inline" />}
-          <footer className="author-card">
-            <Monogram name={story.author.name} />
-            <div>
-              <p className="byline-name">{story.author.name}</p>
-              <p>{story.author.bio}</p>
-            </div>
-          </footer>
-          {story.origin && (
-            <p className="origin-note">
-              {story.origin.mode === 'B'
-                ? `Originally published by ${story.origin.source}.`
-                : story.origin.mode === 'C'
-                  ? `Independent summary — written by USNews7 from the facts of the story. It is not the publisher's text. Originally published by ${story.origin.source}.`
-                  : `Originally published by ${story.origin.source}. Full text on USNews7.`}
-              {story.origin.mode === 'B' && (
-                <>
-                  {' '}
-                  <a className="btn-primary" href={story.origin.url} target="_blank" rel="noopener noreferrer">Read the full story at {story.origin.source}</a>
-                </>
-              )}
-            </p>
-          )}
         </div>
       </div>
 

@@ -54,6 +54,7 @@ from sqlalchemy import (
     String,
     Text,
     UniqueConstraint,
+    text,
 )
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
@@ -222,6 +223,7 @@ class Article(Base):
         UniqueConstraint("source_id", "canonical_url",
                          name="uq_articles_source_canonical_url"),
         Index("ix_articles_processing_status", "processing_status"),
+        Index("ix_articles_rewrite_status", "rewrite_status"),
         Index("ix_articles_published_at", "published_at"),
         Index("ix_articles_source_id", "source_id"),
         Index("ix_articles_slug", "slug"),
@@ -291,6 +293,35 @@ class Article(Base):
     publisher overwrites ``published_at`` with the time the article
     went live on this site (Phase 8, migration 0004). The site
     generator shows this as the original publication date."""
+    # -- Mode R (rewritten) fields (migration 0009) -------------------
+    # Declared last so the model column order matches the migration,
+    # which appends these columns (T2.8 schema-equality check).
+    # A published Mode B article keeps its excerpt live, then upgrades
+    # to its rewritten full form once rewrite + image are ready.
+    # rewrite_status: none | pending | image_pending | done | failed.
+    # The source text is never stored here; only our own rewrite.
+    rewrite_status: Mapped[str] = mapped_column(
+        String(20), nullable=False, default="none", server_default="none")
+    rewrite_text: Mapped[str | None] = mapped_column(Text, nullable=True)
+    rewrite_attempts: Mapped[int] = mapped_column(
+        Integer, nullable=False, default=0, server_default=text("0"))
+    rewrite_model: Mapped[str | None] = mapped_column(
+        String(100), nullable=True)
+    # rewrite_image_kind: commons | ai | feed (remote feed image).
+    rewrite_image_kind: Mapped[str | None] = mapped_column(
+        String(20), nullable=True)
+    rewrite_image_local_path: Mapped[str | None] = mapped_column(
+        String(512), nullable=True)
+    rewrite_image_url: Mapped[str | None] = mapped_column(
+        String(2048), nullable=True)
+    # Minimal photo credit (Commons author/licence) or None for an
+    # AI illustration. Never a news-source name.
+    rewrite_image_credit: Mapped[str | None] = mapped_column(
+        String(512), nullable=True)
+    rewrite_error: Mapped[str | None] = mapped_column(
+        String(512), nullable=True)
+    rewrite_updated_at: Mapped[datetime | None] = mapped_column(
+        DateTime, nullable=True)
 
     source: Mapped["Source"] = relationship("Source", back_populates="articles")
     versions: Mapped[list["ArticleVersion"]] = relationship(

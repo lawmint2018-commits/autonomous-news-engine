@@ -762,7 +762,7 @@ def test_T711_migration_0003_lease_columns_and_statuses(tmp_path):
     # Source repair added 0005-0007 and the Mode C flip added 0008;
     # the version is the latest migration, the 0003 columns are what
     # this test proves (same update pattern as T2.4 in Phase 4).
-    assert info["current_version"] == "0008"
+    assert info["current_version"] == "0009"
     assert info["pending"] == []
     engine = _engine(db_path)
     try:

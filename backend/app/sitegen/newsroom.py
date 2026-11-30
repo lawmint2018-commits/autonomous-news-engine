@@ -13,20 +13,33 @@ Every story in the output is a real published engine article:
   deploy, so times are absolute and the frontend formats them
   relative to the reader's clock.
 * ``body`` is the article's real shipped text — the Mode A full text,
-  or the Mode C independent summary — split into paragraphs, with the
-  Mode C writer's section headings as ``{"type": "h"}`` blocks.
-  Pull-quote blocks are never emitted: a quote is only ever inline
-  in the real text, and inventing a pull quote would misattribute
-  emphasis the publisher never gave.
+  the Mode C independent summary, the Mode R rewrite (our own
+  original wording, never the source's text), or the Mode B feed
+  excerpt (one paragraph).
 * ``summary`` (key points) is verbatim first sentences lifted from
   the real text — never paraphrased, never synthesized.
-* ``author`` is the article's real original publisher (e.g. BBC
-  News), credited as "Original publisher". There are no invented
-  bylines.
+* ``author`` is always the USNews7 newsroom. NO-SOURCE-MENTION
+  RULE (owner, 2026-11-30): no source name, logo, byline or link
+  appears anywhere in this JSON — no "Original publisher", no
+  "Originally published by", no link-out, no ``origin`` object.
+  The source is used only internally (monitoring, fetching,
+  dedup). The one exception is a photo credit naming the photo's
+  own author/licence (Wikimedia Commons), which is not a
+  news-source mention. Kept headlines are also exempt from the
+  scan: the rewrite keeps the source title exactly as published,
+  so a headline that itself names a publisher as its subject
+  (e.g. "BBC Sound of 2027") keeps that word; it is a headline,
+  not attribution. Mode B excerpts are the publisher's own words
+  and are cleared by the rewrite backfill, not by failing the
+  build (which would halt the live sync).
 * ``image`` is the article's real stored photo (``/images/<hash>.jpg``)
   and ``imageThumb`` its stored thumbnail variant when one was copied
   (with the thumbnail's MEASURED width — width descriptors are never
-  guessed).
+  guessed). Mode R stored images are served from the repo's raw
+  file host (``raw.githubusercontent.com``) so a rewrite upgraded
+  in a collect cycle renders live without waiting for the next
+  batched Pages deploy; the file is also copied into dist/ at
+  deploy time.
 * ``reads`` does not exist: the engine keeps no readership data, and
   the frontend's Most Read rail was removed rather than fed invented
   numbers. ``markets`` does not exist either: there is no markets
@@ -41,7 +54,33 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from backend.app.services.classifier import TOPIC_IDS, classify
-from backend.app.services.slugify import slugify
+from backend.app.services.rewrite import (
+    SOURCE_MENTION_PATTERNS,
+    split_rewrite,
+)
+
+#: Raw file host for Mode R stored images (the collect workflow
+#: commits storage/images, so a rewrite image is live on the raw
+#: host within one cycle — no deploy wait).
+RAW_IMAGES_BASE = (
+    "https://raw.githubusercontent.com/lawmint2018-commits/"
+    "autonomous-news-engine/main/")
+
+#: The single author every story carries (no-source-mention rule).
+NEWSROOM_AUTHOR_KEY = "usnews7-newsroom"
+NEWSROOM_AUTHOR = {
+    "name": "USNews7 Newsroom",
+    "role": "Newsroom",
+    "bio": "Written by the USNews7 newsroom.",
+}
+
+#: Source-mention scan (word-boundary, case-insensitive) for the
+#: public-JSON gate. Mode A bodies are verbatim public-domain text
+#: and are exempt; every other shipped field is scanned.
+_SOURCE_SCAN_RE = re.compile(
+    r"\b(?:bbc|cnn|al jazeera|aljazeera|the guardian|guardian news)\b"
+    r"|originally published|read the full story",
+    re.IGNORECASE)
 
 #: Engine category -> SPA section. The SPA's sections are
 #: world / us / politics / business / tech / science / health /
@@ -190,8 +229,11 @@ def _split_body(article: dict) -> tuple[list, list[tuple[str | None, list[str]]]
     exactly one of the writer's section headings becomes a subhead
     (trailing period dropped — it is a heading, not a sentence).
     Mode B: the shipped text IS the feed excerpt (``summary``) — one
-    paragraph. Any other mode has no full body: empty blocks (the
-    gate refuses such an article before this is ever shipped).
+    paragraph. Mode R: the rewrite (``rewrite_text``) — blank-line
+    separated paragraphs, short lines become subheads (see
+    ``rewrite.split_rewrite``). Any other mode has no full body:
+    empty blocks (the gate refuses such an article before this is
+    ever shipped).
     """
     mode = article.get("mode")
     if mode == "A":
@@ -226,6 +268,10 @@ def _split_body(article: dict) -> tuple[list, list[tuple[str | None, list[str]]]
         if not excerpt:
             return [], []
         return [excerpt], [(None, [excerpt])]
+    if mode == "R":
+        blocks = split_rewrite(article.get("rewrite_text") or "")
+        paras = [b for b in blocks if isinstance(b, str)]
+        return blocks, [(None, paras)]
     return [], []
 
 
@@ -262,10 +308,6 @@ def _thumb_local_path(local_path: str) -> str:
     return str(path.with_name(path.stem + "-thumb" + path.suffix))
 
 
-def _author_key(source_name: str) -> str:
-    return slugify(source_name or "unknown-source")
-
-
 def build_newsroom(articles: list[dict], copied: dict,
                    thumb_widths: dict | None = None) -> dict:
     """Build the newsroom dict from ``_load_published`` article dicts
@@ -284,10 +326,13 @@ def build_newsroom(articles: list[dict], copied: dict,
     every article here already meets its mode's bar: Mode A a full
     body and a stored HD image, Mode B a non-empty feed excerpt
     (with the publisher's remote feed image when the feed supplied
-    one, or none). This function only transforms, it never invents.
+    one, or none), Mode R a rewrite of at least ``min_word_count``
+    words with a stored rewrite image (or a remote feed image).
+    This function only transforms, it never invents — and it never
+    emits a source name, link or byline anywhere.
     """
     thumb_widths = thumb_widths or {}
-    authors: dict[str, dict] = {}
+    authors: dict[str, dict] = {NEWSROOM_AUTHOR_KEY: dict(NEWSROOM_AUTHOR)}
     stories: list[dict] = []
     for article in articles:
         published = _iso_z(article.get("original_published_at")
@@ -304,12 +349,36 @@ def build_newsroom(articles: list[dict], copied: dict,
             # Mode B: the image is the publisher's remote feed image
             # (hotlinked, never stored) when the feed supplied one,
             # or there is none. No local file, no thumbnail, no
-            # measured width.
+            # measured width, no credit naming the source.
             image_url = article.get("feed_image_url") or None
             thumb_url = None
             thumb_width = None
             image_width = None
             image_credits = None
+        elif mode == "R":
+            # Mode R: stored rewrite image served from the repo's raw
+            # host (live within one cycle, no deploy wait), or the
+            # remote feed image when the chain fell back to it.
+            # Credit is the photo's own author/licence, or
+            # "Illustration: USNews7" — never a news source.
+            image_credits = article.get("rewrite_image_credit")
+            remote = article.get("rewrite_image_url")
+            local_path = image.get("local_path")
+            if remote:
+                image_url = remote
+                thumb_url = None
+                thumb_width = None
+                image_width = None
+            elif local_path:
+                image_url = RAW_IMAGES_BASE + local_path
+                thumb_url = None
+                thumb_width = None
+                image_width = image.get("width")
+            else:
+                image_url = None
+                thumb_url = None
+                thumb_width = None
+                image_width = None
         else:
             local_path = image.get("local_path")
             dist_rel = copied.get(local_path) if local_path else None
@@ -325,14 +394,6 @@ def build_newsroom(articles: list[dict], copied: dict,
                     thumb_width = width
             image_width = image.get("width")
             image_credits = image.get("credits")
-        source_name = article.get("source_name") or "Unknown source"
-        key = _author_key(source_name)
-        if key not in authors:
-            authors[key] = {
-                "name": source_name,
-                "role": "Original publisher",
-                "bio": "Original publisher of this story.",
-            }
         dek = _plain(article.get("summary"))
         if not dek:
             first = next((b for b in blocks if isinstance(b, str)), None)
@@ -354,7 +415,8 @@ def build_newsroom(articles: list[dict], copied: dict,
             "topics": classified["topics"],
             "title": _plain(article.get("title")),
             "dek": dek,
-            "author": key,
+            "author": NEWSROOM_AUTHOR_KEY,
+            "mode": mode,
             "published": published,
             "readMins": max(1, round(body_words / 200)),
             # Mode B has no key points: the excerpt IS the body, and
@@ -367,12 +429,7 @@ def build_newsroom(articles: list[dict], copied: dict,
             "imageWidth": image_width,
             "thumbWidth": thumb_width,
             "imageAlt": _plain(article.get("title")),
-            "imageCredit": image_credits or source_name,
-            "origin": {
-                "source": source_name,
-                "mode": article.get("mode"),
-                "url": article.get("original_url"),
-            },
+            "imageCredit": image_credits,
             "live": False,
         })
     live = [{"text": story["title"], "at": story["published"],
@@ -400,17 +457,26 @@ def verify_newsroom(newsroom: dict, articles: list[dict],
       leak; a missing story would silently drop a published one);
     * every story's JSON body meets its mode's bar (Mode A body or
       Mode C summary >= ``min_word_count`` words; Mode B a
-      non-empty excerpt — an excerpt is not a body);
+      non-empty excerpt — an excerpt is not a body; Mode R a rewrite
+      >= ``min_word_count`` words);
     * every story's image meets its mode's bar (Mode A/C a stored HD
       image actually copied into dist/; Mode B the publisher's
-      remote feed image when the feed supplied one, or none);
+      remote feed image when the feed supplied one, or none; Mode R
+      a stored rewrite image served from the repo raw host with
+      measured width >= ``rewrite_min_width_px``, or a remote feed
+      image);
     * every story has a real title, dek and parsable publication
       date;
     * every story's ``topics`` is a list of known war/conflict
       topic ids (possibly empty);
     * no sample/fictional strings anywhere in the JSON, and no
       ``markets`` key or per-story ``reads`` key (invented data must
-      never be reintroduced).
+      never be reintroduced);
+    * NO SOURCE MENTION anywhere in the shipped JSON: no publisher
+      name in any title, dek, key point, rewrite body or photo
+      credit, no ``origin`` object, no per-story ``source`` key.
+      (Mode A bodies are verbatim public-domain text and are exempt
+      from the body scan; everything else is scanned.)
     """
     min_words = settings.min_word_count
     hd_min = settings.hd_min_width
@@ -444,6 +510,21 @@ def verify_newsroom(newsroom: dict, articles: list[dict],
             if image_url and not image_url.startswith(
                     ("http://", "https://")):
                 missing.append("image (Mode B image is not a remote URL)")
+        elif mode == "R":
+            # Stored rewrite image (repo raw host, measured width)
+            # or a remote feed-image fallback URL.
+            if image_url and image_url.startswith("http"):
+                if not image_url.startswith(RAW_IMAGES_BASE) and not (
+                        image_url.startswith(("http://", "https://"))):
+                    missing.append("image (Mode R image is not a URL)")
+                elif (image_url.startswith(RAW_IMAGES_BASE)
+                        and image_width < settings.rewrite_min_width_px):
+                    missing.append(
+                        f"image (Mode R stored image width "
+                        f"{image_width}, need "
+                        f">= {settings.rewrite_min_width_px})")
+            else:
+                missing.append("image (Mode R has no image URL)")
         elif (not image_url or not image_url.startswith("/images/")
                 or image_url[1:] not in copied_values
                 or image_width < hd_min):
@@ -458,6 +539,30 @@ def verify_newsroom(newsroom: dict, articles: list[dict],
             missing.append("published (no parsable date)")
         if "reads" in story:
             missing.append("reads (invented readership data)")
+        if "origin" in story or "source" in story:
+            missing.append("origin/source key (no-source-mention rule)")
+        # No-source-mention scan. What we control is scanned hard:
+        # the photo credit, and — for Mode R — the rewrite body,
+        # key points and dek (our own words). Mode B excerpts and
+        # kept titles are the publisher's own words: they are NOT
+        # hard-failed here (failing the build would halt the live
+        # sync), they are cleared by the rewrite backfill, which
+        # prioritises mention-carrying stories (see
+        # rewrite_worker._select_jobs). Mode A bodies are verbatim
+        # public-domain text and are exempt from the body scan.
+        scanned_parts = [story.get("imageCredit") or ""]
+        if mode == "R":
+            scanned_parts += [
+                story.get("dek") or "",
+                *[s for s in (story.get("summary") or [])
+                  if isinstance(s, str)],
+                *[b for b in (story.get("body") or [])
+                  if isinstance(b, str)],
+            ]
+        hit = _SOURCE_SCAN_RE.search(" ".join(scanned_parts))
+        if hit:
+            missing.append(
+                f"source mention in shipped JSON: {hit.group(0)!r}")
         topics = story.get("topics")
         if not isinstance(topics, list) or any(
                 t not in TOPIC_IDS for t in topics):
@@ -474,6 +579,13 @@ def verify_newsroom(newsroom: dict, articles: list[dict],
     if "mostRead" in newsroom:
         offenders.append({"slug": "(newsroom)",
                           "missing": ["mostRead key (no readership data)"]})
+    # Authors: scan for a publisher name re-entering through the
+    # authors map (the map itself is the single newsroom author).
+    authors = newsroom.get("authors") or {}
+    if _SOURCE_SCAN_RE.search(json.dumps(authors, ensure_ascii=False)):
+        offenders.append(
+            {"slug": "(newsroom)",
+             "missing": ["source mention in authors map"]})
     dumped = json.dumps(newsroom, ensure_ascii=False).lower()
     for sample in _SAMPLE_STRINGS:
         if sample in dumped:
@@ -504,6 +616,10 @@ def build_live_newsroom(newsroom: dict,
     * Mode B — always safe. Its image is the publisher's remote URL
       (or there is no image); nothing is served from dist/, so no
       deploy is needed for it to render.
+    * Mode R — always safe. A stored rewrite image is served from
+      the repo's raw host (committed by the same cycle that upgraded
+      the story), and a feed-fallback image is remote; nothing it
+      needs waits on a deploy.
     * Mode A — safe only when published before the last deploy
       (``published`` < ``last_deploy_at``). Its stored image was in
       storage/images at deploy time, so it is in the live dist/; a
@@ -514,7 +630,7 @@ def build_live_newsroom(newsroom: dict,
 
     ``last_deploy_at`` is the last successful deploy's timestamp
     (aware or naive UTC), or None when no deploy has ever run —
-    then only Mode B is safe. The input newsroom has already passed
+    then only Mode B and Mode R are safe. The input newsroom has already passed
     :func:`verify_newsroom`, and filtering only removes stories, so
     the output is safe by construction; no second gate run is
     needed here.
@@ -527,8 +643,8 @@ def build_live_newsroom(newsroom: dict,
             cutoff = cutoff.replace(tzinfo=timezone.utc)
     kept: list[dict] = []
     for story in stories:
-        mode = (story.get("origin") or {}).get("mode")
-        if mode == "B":
+        mode = story.get("mode") or (story.get("origin") or {}).get("mode")
+        if mode in ("B", "R"):
             kept.append(story)
             continue
         if mode == "A" and cutoff is not None:

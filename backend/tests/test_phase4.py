@@ -815,7 +815,7 @@ def test_T417_migration_0002_columns_and_legacy_nulls(tmp_path):
     # Source repair added 0005-0007 and the Mode C flip added 0008;
     # the version is the latest migration, the 0002 columns are what
     # this test proves (same update pattern as T2.4 in Phase 4).
-    assert migrate_mod.status(db_path)["current_version"] == "0008"
+    assert migrate_mod.status(db_path)["current_version"] == "0009"
     engine = get_engine(db_path=db_path)
     try:
         with get_session(engine) as session:

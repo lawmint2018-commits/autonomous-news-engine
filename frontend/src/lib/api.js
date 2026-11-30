@@ -47,10 +47,18 @@ async function loadRaw() {
 let newsroomPromise;
 
 function hydrate(raw) {
+  // No-source-mention rule: every story is by the USNews7 newsroom.
+  // Older cached JSON may still carry per-publisher authors; fall
+  // back to the newsroom author when the key is unknown.
+  const fallbackAuthor = {
+    name: 'USNews7 Newsroom',
+    role: 'Newsroom',
+    bio: 'Written by the USNews7 newsroom.',
+  };
   const stories = raw.stories.map((s) => ({
     ...s,
     published: new Date(s.published),
-    author: raw.authors[s.author],
+    author: raw.authors[s.author] || fallbackAuthor,
   }));
   const byId = Object.fromEntries(stories.map((s) => [s.id, s]));
   const latest = [...stories].sort((a, b) => b.published - a.published);

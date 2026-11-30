@@ -262,6 +262,25 @@ class Settings:
     jina_user_agent: str = DEFAULT_JINA_UA
     """Neutral agent for Jina Reader calls (matches the worker: curl)."""
 
+    # -- Mode R rewrite (2026-11-30) ---------------------------------------
+    # Per-cycle caps keep the rewrite step inside the collect chain's
+    # time budget and never delay fresh items going live in excerpt
+    # form first. Fresh rewrites are tried first, backfill after.
+    rewrite_enabled: bool = True
+    """Master switch for the rewrite step (ANE_REWRITE_ENABLED)."""
+    rewrite_max_seconds: float = 180.0
+    """Wall-clock budget for the rewrite step in one cycle."""
+    rewrite_per_source_per_cycle: int = 2
+    """Max rewrite jobs finished per source per cycle (backfill cap)."""
+    rewrite_max_images_per_cycle: int = 2
+    """Max AI-generated images per cycle (Pollinations pacing)."""
+    rewrite_max_attempts: int = 3
+    """Failed rewrite attempts before a job is parked as failed."""
+    rewrite_min_width_px: int = 1000
+    """Minimum measured width for a rewrite image to ship."""
+    rewrite_model: str = "openai/gpt-4o-mini"
+    """GitHub Models model id for rewrites."""
+
     def validate(self) -> None:
         """Raise ValueError on any setting that cannot work. Called by
         load_settings(); also callable directly in tests."""
@@ -357,6 +376,15 @@ def load_settings(env: Mapping[str, str] | None = None) -> Settings:
         browser_user_agent=_get_str(env, "BROWSER_USER_AGENT", DEFAULT_BROWSER_UA),
         feed_user_agent=_get_str(env, "FEED_USER_AGENT", DEFAULT_FEED_UA),
         jina_user_agent=_get_str(env, "JINA_USER_AGENT", DEFAULT_JINA_UA),
+        rewrite_enabled=_get_bool(env, "REWRITE_ENABLED", True),
+        rewrite_max_seconds=_get_float(env, "REWRITE_MAX_SECONDS", 180.0),
+        rewrite_per_source_per_cycle=_get_int(
+            env, "REWRITE_PER_SOURCE_PER_CYCLE", 2),
+        rewrite_max_images_per_cycle=_get_int(
+            env, "REWRITE_MAX_IMAGES_PER_CYCLE", 2),
+        rewrite_max_attempts=_get_int(env, "REWRITE_MAX_ATTEMPTS", 3),
+        rewrite_min_width_px=_get_int(env, "REWRITE_MIN_WIDTH_PX", 1000),
+        rewrite_model=_get_str(env, "REWRITE_MODEL", "openai/gpt-4o-mini"),
     )
     settings.validate()
     return settings

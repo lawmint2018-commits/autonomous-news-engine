@@ -1,0 +1,212 @@
+[
+  {
+    "mode": "Mode A (white-house)",
+    "source_slug": "white-house",
+    "target_url": "https://www.whitehouse.gov/releases/2026/11/president-trump-unleashes-whole-of-government-effort-to-protect-americas-critical-infrastructure/",
+    "steps": [
+      {
+        "step": 1,
+        "name": "connect to real publisher feed",
+        "ok": true,
+        "evidence": "GET https://www.whitehouse.gov/news/feed/ -> HTTP 200, 481578 bytes"
+      },
+      {
+        "step": 2,
+        "name": "retrieve latest entries",
+        "ok": true,
+        "evidence": "30 items; target found: 'President Trump Unleashes Whole-of-Government Effort to Protect America’s Critical Infrastructure'"
+      },
+      {
+        "step": 3,
+        "name": "discover an eligible new article",
+        "ok": true,
+        "evidence": "cycle: 1 source(s), 30 items, 30 new article(s)"
+      },
+      {
+        "step": 4,
+        "name": "save the article record",
+        "ok": true,
+        "evidence": "article id=1 mode=A slug='president-trump-unleashes-whole-of-government-effort-to-protect-america-s-critical-infrastructure' title='President Trump Unleashes Whole-of-Government Effort to Protect America’s Critical Infrastructure'"
+      },
+      {
+        "step": 5,
+        "name": "add a processing job",
+        "ok": true,
+        "evidence": "extract job id=1 pending for article 1 (29 other cycle job(s) cancelled)"
+      },
+      {
+        "step": 6,
+        "name": "extract permitted metadata and content",
+        "ok": true,
+        "evidence": "extracted: 893 words via trafilatura, mode=A, versions=1, stored=full_text"
+      },
+      {
+        "step": 7,
+        "name": "discover an authorized image",
+        "ok": true,
+        "evidence": "https://www.whitehouse.gov/wp-content/uploads/2025/03/WH47-Social-Share-Card.jpg 1200x628 jpeg, stored at /tmp/pytest-of-root/pytest-21/test_e2e_mode_a0/images/42331c75fca940b9.jpg"
+      },
+      {
+        "step": 8,
+        "name": "check duplicates",
+        "ok": true,
+        "evidence": "find_exact -> article 1; re-discover -> exact_duplicate, article count unchanged at 30"
+      },
+      {
+        "step": 9,
+        "name": "validate publication eligibility",
+        "ok": true,
+        "evidence": "Mode A, 893 words (min 200), HD featured image=yes; status in ('extracted', 'ready'), headline + attribution present, no published duplicate"
+      },
+      {
+        "step": 10,
+        "name": "publish to the website (generate the page)",
+        "ok": true,
+        "evidence": "publish_ready published 1 (https://usnews7.com/article/president-trump-unleashes-whole-of-government-effort-to-protect-americas/); sitegen: 1 article, 3 pages, 1 image(s) copied -> /tmp/pytest-of-root/pytest-21/test_e2e_mode_a0/dist/article/president-trump-unleashes-whole-of-government-effort-to-protect-americas/index.html"
+      },
+      {
+        "step": 11,
+        "name": "verify the generated article page",
+        "ok": true,
+        "evidence": "headline + body present (first 60 chars of body found)"
+      },
+      {
+        "step": 12,
+        "name": "verify its image",
+        "ok": true,
+        "evidence": "page <img src=/images/42331c75fca940b9.jpg> exists in dist, Pillow-verified 1200x628"
+      },
+      {
+        "step": 13,
+        "name": "verify source attribution",
+        "ok": true,
+        "evidence": "page names 'White House' and links the original at https://www.whitehouse.gov/releases/2026/11/president-trump-unleashes-whole-of-government-effort-to-protect-americas-critical-infrastructure/"
+      },
+      {
+        "step": 14,
+        "name": "verify the database record",
+        "ok": true,
+        "evidence": "article 1 published, published_url=https://usnews7.com/article/president-trump-unleashes-whole-of-government-effort-to-protect-americas/, original_published_at kept"
+      },
+      {
+        "step": 15,
+        "name": "verify the publication log",
+        "ok": true,
+        "evidence": "publication_logs id=1 action=published destination=https://usnews7.com/article/president-trump-unleashes-whole-of-government-effort-to-protect-americas/"
+      }
+    ],
+    "headline": "President Trump Unleashes Whole-of-Government Effort to Protect America’s Critical Infrastructure",
+    "article_id": 1,
+    "job_id": 1,
+    "published_url": "https://usnews7.com/article/president-trump-unleashes-whole-of-government-effort-to-protect-americas/",
+    "published_slug": "president-trump-unleashes-whole-of-government-effort-to-protect-americas",
+    "image_url": "https://www.whitehouse.gov/wp-content/uploads/2025/03/WH47-Social-Share-Card.jpg",
+    "steps_passed": 15,
+    "finished_utc": "2026-11-29T13:07:51+00:00"
+  },
+  {
+    "mode": "Mode B (bbc-news)",
+    "source_slug": "bbc-news",
+    "target_url": "https://www.bbc.co.uk/news/articles/ckp80j72nry5o",
+    "steps": [
+      {
+        "step": 1,
+        "name": "connect to real publisher feed",
+        "ok": true,
+        "evidence": "GET https://feeds.bbci.co.uk/news/rss.xml -> HTTP 200, 23654 bytes"
+      },
+      {
+        "step": 2,
+        "name": "retrieve latest entries",
+        "ok": true,
+        "evidence": "30 items; target found: 'Education secretary says curriculum changes will widen routes to success'"
+      },
+      {
+        "step": 3,
+        "name": "discover an eligible new article",
+        "ok": true,
+        "evidence": "cycle: 1 source(s), 30 items, 28 new article(s)"
+      },
+      {
+        "step": 4,
+        "name": "save the article record",
+        "ok": true,
+        "evidence": "article id=2 mode=B slug='education-secretary-says-curriculum-changes-will-widen-routes-to-success' title='Education secretary says curriculum changes will widen routes to success'"
+      },
+      {
+        "step": 5,
+        "name": "add a processing job",
+        "ok": true,
+        "evidence": "extract job id=2 pending for article 2 (27 other cycle job(s) cancelled)"
+      },
+      {
+        "step": 6,
+        "name": "extract permitted metadata and content",
+        "ok": true,
+        "evidence": "extracted: 598 words via trafilatura, mode=B, versions=0, stored=excerpt"
+      },
+      {
+        "step": 7,
+        "name": "discover an authorized image",
+        "ok": true,
+        "evidence": "feed image https://ichef.bbci.co.uk/ace/standard/240/cpsprodpb/5225/live/e1674410-ebe7-11f1-8b3e-2f7fe53d3e04.png measured 240x134 png; NOT stored/republished (images not allowed for Mode B)"
+      },
+      {
+        "step": 8,
+        "name": "check duplicates",
+        "ok": true,
+        "evidence": "find_exact -> article 2; re-discover -> exact_duplicate, article count unchanged at 28"
+      },
+      {
+        "step": 9,
+        "name": "validate publication eligibility",
+        "ok": true,
+        "evidence": "Mode B, excerpt present (102 chars), body absent; status in ('extracted', 'ready'), headline + attribution present, no published duplicate"
+      },
+      {
+        "step": 10,
+        "name": "publish to the website (generate the page)",
+        "ok": true,
+        "evidence": "publish_ready published 1 (https://usnews7.com/article/education-secretary-says-curriculum-changes-will-widen-routes-to-success/); sitegen: 1 article, 3 pages, 0 image(s) copied -> /tmp/pytest-of-root/pytest-21/test_e2e_mode_b0/dist/article/education-secretary-says-curriculum-changes-will-widen-routes-to-success/index.html"
+      },
+      {
+        "step": 11,
+        "name": "verify the generated article page",
+        "ok": true,
+        "evidence": "excerpt + publisher-link notice present; body-only phrase 'science given a bigger place, under plans to be pu' absent"
+      },
+      {
+        "step": 12,
+        "name": "verify its image",
+        "ok": true,
+        "evidence": "no <img> on the page (correct: Mode B image is measured only, never republished)"
+      },
+      {
+        "step": 13,
+        "name": "verify source attribution",
+        "ok": true,
+        "evidence": "page names 'BBC News' and links the original at https://www.bbc.co.uk/news/articles/ckp80j72nry5o"
+      },
+      {
+        "step": 14,
+        "name": "verify the database record",
+        "ok": true,
+        "evidence": "article 2 published, published_url=https://usnews7.com/article/education-secretary-says-curriculum-changes-will-widen-routes-to-success/, original_published_at kept"
+      },
+      {
+        "step": 15,
+        "name": "verify the publication log",
+        "ok": true,
+        "evidence": "publication_logs id=1 action=published destination=https://usnews7.com/article/education-secretary-says-curriculum-changes-will-widen-routes-to-success/"
+      }
+    ],
+    "headline": "Education secretary says curriculum changes will widen routes to success",
+    "article_id": 2,
+    "job_id": 2,
+    "published_url": "https://usnews7.com/article/education-secretary-says-curriculum-changes-will-widen-routes-to-success/",
+    "published_slug": "education-secretary-says-curriculum-changes-will-widen-routes-to-success",
+    "image_url": "https://ichef.bbci.co.uk/ace/standard/240/cpsprodpb/5225/live/e1674410-ebe7-11f1-8b3e-2f7fe53d3e04.png",
+    "steps_passed": 15,
+    "finished_utc": "2026-11-29T13:08:22+00:00"
+  }
+]

@@ -144,6 +144,9 @@ concurrency:
 permissions:
   contents: write
   actions: write
+  # GitHub Models (Mode R rewrites): the built-in GITHUB_TOKEN needs
+  # `models: read` to call models.github.ai/inference. No secret.
+  models: read
 
 jobs:
   collect:
@@ -260,11 +263,12 @@ jobs:
         run: |
           PUBLISHED=$(python3 -c "import json; print(json.load(open('data/last_cycle.json')).get('published', 0))" 2>/dev/null || echo 0)
           RETIRED=$(python3 -c "import json; print(json.load(open('data/last_cycle.json')).get('retired', 0))" 2>/dev/null || echo 0)
-          if [ "$PUBLISHED" -ge 1 ] 2>/dev/null || [ "$RETIRED" -ge 1 ] 2>/dev/null; then
-            echo "cycle published $PUBLISHED article(s), retired $RETIRED summar(ies); dispatching deploy"
+          REWRITTEN=$(python3 -c "import json; print(json.load(open('data/last_cycle.json')).get('rewritten', 0))" 2>/dev/null || echo 0)
+          if [ "$PUBLISHED" -ge 1 ] 2>/dev/null || [ "$RETIRED" -ge 1 ] 2>/dev/null || [ "$REWRITTEN" -ge 1 ] 2>/dev/null; then
+            echo "cycle published $PUBLISHED article(s), retired $RETIRED summar(ies), rewrote $REWRITTEN; dispatching deploy"
             gh workflow run deploy.yml --ref main
           else
-            echo "cycle published ${PUBLISHED:-0} article(s), retired ${RETIRED:-0}; no deploy dispatch"
+            echo "cycle published ${PUBLISHED:-0} article(s), retired ${RETIRED:-0}, rewrote ${REWRITTEN:-0}; no deploy dispatch"
           fi
 
       - name: Dispatch the next chained collect run

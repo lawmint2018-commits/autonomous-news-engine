@@ -514,6 +514,11 @@ def _publish(article: Article, source: Source | None, session: Session,
     article.processing_status = "published"
     article.published_at = now
     article.published_url = url
+    # Mode R: a just-published Mode B big-four article is queued for
+    # rewrite. It is already live in excerpt form; the rewrite only
+    # ever upgrades it, never delays it.
+    from backend.app.services.rewrite_worker import enqueue_on_publish
+    enqueue_on_publish(article, source)
     metadata = _ensure_metadata(article, session)
     metadata.seo_title = seo["seo_title"]
     metadata.seo_description = seo["seo_description"]

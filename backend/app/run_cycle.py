@@ -70,7 +70,7 @@ from pathlib import Path
 from backend.app.config import Settings, load_settings
 from backend.app.database import get_engine, get_session
 from backend.app.migrate import migrate as run_migrations
-from backend.app.models import SystemLog
+from backend.app.models import Article, SystemLog
 from backend.app.services import feed_monitor as feed_monitor_mod
 from backend.app.services.monitoring import health_check
 from backend.app.services.perf import cleanup_temp, storage_status
@@ -134,6 +134,7 @@ def run_full_cycle(db_path: Path, settings: Settings, *,
         "extracted": 0,
         "published": 0,
         "retired": 0,
+        "rewritten": 0,
         "refused": 0,
         "jobs_failed": 0,
         "duration_s": 0.0,
@@ -274,6 +275,48 @@ def run_full_cycle(db_path: Path, settings: Settings, *,
                         f"run_cycle: retire step failed: {exc!r}",
                         {"step": "retire", "error": repr(exc)})
 
+        # Step 3.6 — Mode R rewrite (2026-11-30). After publish/retire,
+        # before sitegen: fresh items are already live in excerpt form;
+        # this step only upgrades published Mode B big-four articles to
+        # their rewritten full form (fresh first, backfill after, capped
+        # per source, inside a wall-clock budget). A failure here is
+        # recorded, never fatal, and sitegen still runs after it.
+        if skip_publish or dry_run:
+            summary["steps"]["rewrite"] = {
+                "status": "skipped",
+                "reason": "dry_run" if dry_run else "flag"}
+            summary["rewritten"] = 0
+        else:
+            try:
+                from backend.app.services.rewrite_worker import (
+                    run_rewrite_step)
+                rw = run_rewrite_step(engine, settings)
+                summary["rewritten"] = rw["done"]
+                summary["rewrite_backfill_queued"] = rw["backfill_queued"]
+                summary["steps"]["rewrite"] = {
+                    "status": "ok",
+                    "attempted": rw["attempted"],
+                    "done": rw["done"],
+                    "failed": rw["failed"],
+                    "image_pending": rw["image_pending"],
+                    "backfill_queued": rw["backfill_queued"],
+                    "by_kind": rw["by_kind"],
+                    "by_source": rw["by_source"],
+                    "errors": rw["errors"][:5],
+                    "duration_s": rw.get("duration_s"),
+                    # Per-job wall time: the speed evidence for the
+                    # owner's ~10-minute feed-to-live bar.
+                    "max_job_s": rw.get("max_job_s"),
+                }
+            except Exception as exc:  # noqa: BLE001 - isolation rule
+                summary["rewritten"] = 0
+                summary["steps"]["rewrite"] = {
+                    "status": "failed", "error": repr(exc)}
+                summary["errors"]["rewrite"] = repr(exc)
+                _log_db(engine, "ERROR",
+                        f"run_cycle: rewrite step failed: {exc!r}",
+                        {"step": "rewrite", "error": repr(exc)})
+
         # Step 4 — sitegen (Phase 8). Reads the DB, writes dist/ only;
         # safe to run even in dry-run mode. Also writes the live
         # (fast-path) newsroom to data/newsroom.json next to the DB,
@@ -301,6 +344,28 @@ def run_full_cycle(db_path: Path, settings: Settings, *,
                 _log_db(engine, "ERROR",
                         f"run_cycle: sitegen step failed: {exc!r}",
                         {"step": "sitegen", "error": repr(exc)})
+
+        # Latency evidence (owner bar: a story live within ~10 min
+        # of feed publication): age of the newest published story
+        # at the end of this cycle, measured from its source-stated
+        # publication time. Best-effort; a failure here never fails
+        # the cycle.
+        try:
+            with get_session(engine) as session:
+                newest = (session.query(Article.original_published_at)
+                          .filter(
+                              Article.processing_status == "published",
+                              Article.original_published_at.is_not(None))
+                          .order_by(Article.original_published_at.desc())
+                          .first())
+            if newest and newest[0]:
+                pub = newest[0]
+                if pub.tzinfo is None:
+                    pub = pub.replace(tzinfo=timezone.utc)
+                summary["newest_story_latency_s"] = round(
+                    (datetime.now(timezone.utc) - pub).total_seconds(), 1)
+        except Exception:
+            pass
 
         # Step 5 — Phase 11: storage + health + temp cleanup. This
         # block is best-effort and never fails the cycle: a failure

@@ -160,7 +160,7 @@ def _mode_a_dict(slug="story-one", **overrides):
         "source_site_url": "https://www.bbc.com",
         "image": {"local_path": "storage/images/aaa.jpg",
                   "width": 1200, "height": 675,
-                  "credits": "BBC Photo"},
+                  "credits": "Photo: Staff photographer"},
     }
     article.update(overrides)
     return article
@@ -189,17 +189,17 @@ def test_t15_1_newsroom_shape():
     assert len(newsroom["stories"]) == 1
     story = newsroom["stories"][0]
     assert set(story) == {"id", "section", "topics", "title", "dek", "author",
-                          "published", "readMins", "summary", "body",
+                          "mode", "published", "readMins", "summary", "body",
                           "image", "imageThumb", "imageWidth", "thumbWidth",
-                          "imageAlt", "imageCredit", "origin", "live"}
+                          "imageAlt", "imageCredit", "live"}
     assert "reads" not in story
     assert "minsAgo" not in story
     assert "minsAgo" not in json.dumps(newsroom)
     assert story["live"] is False  # no live-blog concept in the engine
     assert newsroom["liveQueued"] == []
     assert newsroom["authors"] == {
-        "bbc-news": {"name": "BBC News", "role": "Original publisher",
-                     "bio": "Original publisher of this story."}}
+        "usnews7-newsroom": {"name": "USNews7 Newsroom", "role": "Newsroom",
+                             "bio": "Written by the USNews7 newsroom."}}
 
 
 # ---------------------------------------------------------------------------
@@ -252,9 +252,10 @@ def test_t15_3_mode_a_body_key_points_read_mins():
     assert story["imageThumb"] is None  # no thumbnail in the copied map
     assert story["thumbWidth"] is None
     assert story["imageAlt"] == "Story one"
-    assert story["imageCredit"] == "BBC Photo"
-    assert story["origin"] == {"source": "BBC News", "mode": "A",
-                               "url": "https://example.com/story-one"}
+    assert story["imageCredit"] == "Photo: Staff photographer"
+    assert story["mode"] == "A"
+    assert "origin" not in story
+    assert story["author"] == "usnews7-newsroom"
 
 
 def test_t15_3b_read_mins_scales_with_real_word_count():
@@ -321,7 +322,8 @@ def test_t15_4_mode_c_headings_key_points():
         "after a three-hour debate.",
         "The plan funds 40 new buses and a tram extension.",
         "The city has debated transit funding for a decade."]
-    assert story["origin"]["mode"] == "C"
+    assert story["mode"] == "C"
+    assert "origin" not in story
     assert story["dek"] == "Feed description."
 
 

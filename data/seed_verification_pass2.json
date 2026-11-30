@@ -1,0 +1,236 @@
+{
+  "pass": 2,
+  "started_utc": "2026-11-29T12:24:09+00:00",
+  "finished_utc": "2026-11-29T12:26:15+00:00",
+  "environment": "vm-only",
+  "note": "Definitive re-check from a GitHub Actions runner is still blocked on repo creation (Phase 13). This pass ran live from this VM only; a VM failure is recorded as unverified_vm, never as failed.",
+  "sources_checked": 20,
+  "verified_now": 0,
+  "still_unverified_vm": 20,
+  "results": [
+    {
+      "slug": "reuters-world",
+      "name": "Reuters World",
+      "feed_url": "https://www.reuters.com/world/rss",
+      "checked_at": "2026-11-29T12:24:10+00:00",
+      "http_status": 401,
+      "items_found": 0,
+      "feed_format": "",
+      "status": "unverified_vm",
+      "error": "HTTP 401 (client error, not retried)"
+    },
+    {
+      "slug": "ap-top-news",
+      "name": "AP Top News",
+      "feed_url": "https://apnews.com/hub/ap-top-news?output=1",
+      "checked_at": "2026-11-29T12:24:12+00:00",
+      "http_status": null,
+      "items_found": 0,
+      "feed_format": "",
+      "status": "unverified_vm",
+      "error": "transport error: peer closed connection without sending complete message body (incomplete chunked read)"
+    },
+    {
+      "slug": "cnn-top-stories",
+      "name": "CNN Top Stories",
+      "feed_url": "https://rss.cnn.com/rss/edition.rss",
+      "checked_at": "2026-11-29T12:24:14+00:00",
+      "http_status": null,
+      "items_found": 0,
+      "feed_format": "",
+      "status": "unverified_vm",
+      "error": "transport error: Server disconnected without sending a response."
+    },
+    {
+      "slug": "france-24",
+      "name": "France 24",
+      "feed_url": "https://www.france24.com/en/rss",
+      "checked_at": "2026-11-29T12:24:16+00:00",
+      "http_status": null,
+      "items_found": 0,
+      "feed_format": "",
+      "status": "unverified_vm",
+      "error": "transport error: 403 Forbidden"
+    },
+    {
+      "slug": "euronews",
+      "name": "Euronews",
+      "feed_url": "https://www.euronews.com/rss?format=mrss",
+      "checked_at": "2026-11-29T12:24:18+00:00",
+      "http_status": null,
+      "items_found": 0,
+      "feed_format": "",
+      "status": "unverified_vm",
+      "error": "transport error: 403 Forbidden"
+    },
+    {
+      "slug": "politico",
+      "name": "Politico",
+      "feed_url": "https://www.politico.com/rss/politicopicks.xml",
+      "checked_at": "2026-11-29T12:24:19+00:00",
+      "http_status": 403,
+      "items_found": 0,
+      "feed_format": "",
+      "status": "unverified_vm",
+      "error": "HTTP 403 (forbidden — see Phase 1 §5.6: VM "
+    },
+    {
+      "slug": "usa-today",
+      "name": "USA Today",
+      "feed_url": "https://rssfeeds.usatoday.com/usatoday-NewsTopStories",
+      "checked_at": "2026-11-29T12:24:22+00:00",
+      "http_status": 200,
+      "items_found": 0,
+      "feed_format": "unknown",
+      "status": "unverified_vm",
+      "error": "feed returned no items: feedparser: malformed feed (<unknown>:2:0: syntax error); native-XML fallback failed: ParseError('syntax error: line 1, column 0')",
+      "warnings": [
+        "feedparser: malformed feed (<unknown>:2:0: syntax error)",
+        "native-XML fallback failed: ParseError('syntax error: line 1, column 0')"
+      ]
+    },
+    {
+      "slug": "us-state-dept",
+      "name": "US State Department",
+      "feed_url": "https://www.state.gov/feed/",
+      "checked_at": "2026-11-29T12:24:26+00:00",
+      "http_status": 403,
+      "items_found": 0,
+      "feed_format": "",
+      "status": "unverified_vm",
+      "error": "HTTP 403 (forbidden — see Phase 1 §5.6: VM "
+    },
+    {
+      "slug": "nih-news",
+      "name": "NIH News Releases",
+      "feed_url": "https://www.nih.gov/news-events/news-releases/feed",
+      "checked_at": "2026-11-29T12:24:29+00:00",
+      "http_status": 403,
+      "items_found": 0,
+      "feed_format": "",
+      "status": "unverified_vm",
+      "error": "HTTP 403 (forbidden — see Phase 1 §5.6: VM "
+    },
+    {
+      "slug": "usgs-news",
+      "name": "USGS News",
+      "feed_url": "https://www.usgs.gov/news/rss.xml",
+      "checked_at": "2026-11-29T12:24:31+00:00",
+      "http_status": 404,
+      "items_found": 0,
+      "feed_format": "",
+      "status": "unverified_vm",
+      "error": "HTTP 404 (feed not found)"
+    },
+    {
+      "slug": "dol-news",
+      "name": "US Department of Labor",
+      "feed_url": "https://www.dol.gov/newsroom/releases/rss",
+      "checked_at": "2026-11-29T12:24:34+00:00",
+      "http_status": 403,
+      "items_found": 0,
+      "feed_format": "",
+      "status": "unverified_vm",
+      "error": "HTTP 403 (forbidden — see Phase 1 §5.6: VM "
+    },
+    {
+      "slug": "treasury-news",
+      "name": "US Treasury",
+      "feed_url": "https://home.treasury.gov/news/press-releases/rss",
+      "checked_at": "2026-11-29T12:24:36+00:00",
+      "http_status": null,
+      "items_found": 0,
+      "feed_format": "",
+      "status": "unverified_vm",
+      "error": "timeout after 3 attempt(s): The read operation timed out"
+    },
+    {
+      "slug": "hhs-news",
+      "name": "HHS News",
+      "feed_url": "https://www.hhs.gov/rss/news.xml",
+      "checked_at": "2026-11-29T12:25:55+00:00",
+      "http_status": 403,
+      "items_found": 0,
+      "feed_format": "",
+      "status": "unverified_vm",
+      "error": "HTTP 403 (forbidden — see Phase 1 §5.6: VM "
+    },
+    {
+      "slug": "usda-news",
+      "name": "USDA News",
+      "feed_url": "https://www.usda.gov/rss/news.xml",
+      "checked_at": "2026-11-29T12:25:57+00:00",
+      "http_status": 403,
+      "items_found": 0,
+      "feed_format": "",
+      "status": "unverified_vm",
+      "error": "HTTP 403 (forbidden — see Phase 1 §5.6: VM "
+    },
+    {
+      "slug": "hud-news",
+      "name": "HUD Press Releases",
+      "feed_url": "https://www.hud.gov/rss/press_releases",
+      "checked_at": "2026-11-29T12:25:59+00:00",
+      "http_status": 404,
+      "items_found": 0,
+      "feed_format": "",
+      "status": "unverified_vm",
+      "error": "HTTP 404 (feed not found)"
+    },
+    {
+      "slug": "epa-news",
+      "name": "EPA News Releases",
+      "feed_url": "https://www.epa.gov/newsreleases/rss.xml",
+      "checked_at": "2026-11-29T12:26:02+00:00",
+      "http_status": 404,
+      "items_found": 0,
+      "feed_format": "",
+      "status": "unverified_vm",
+      "error": "HTTP 404 (feed not found)"
+    },
+    {
+      "slug": "ftc-news",
+      "name": "FTC News",
+      "feed_url": "https://www.ftc.gov/news-events/news/rss",
+      "checked_at": "2026-11-29T12:26:04+00:00",
+      "http_status": 404,
+      "items_found": 0,
+      "feed_format": "",
+      "status": "unverified_vm",
+      "error": "HTTP 404 (feed not found)"
+    },
+    {
+      "slug": "fbi-news",
+      "name": "FBI News",
+      "feed_url": "https://www.fbi.gov/feeds/fbi-news",
+      "checked_at": "2026-11-29T12:26:08+00:00",
+      "http_status": 404,
+      "items_found": 0,
+      "feed_format": "",
+      "status": "unverified_vm",
+      "error": "HTTP 404 (feed not found)"
+    },
+    {
+      "slug": "europarl-news",
+      "name": "European Parliament News",
+      "feed_url": "https://www.europarl.europa.eu/rss/doc/en.xml",
+      "checked_at": "2026-11-29T12:26:10+00:00",
+      "http_status": 404,
+      "items_found": 0,
+      "feed_format": "",
+      "status": "unverified_vm",
+      "error": "HTTP 404 (feed not found)"
+    },
+    {
+      "slug": "wikinews",
+      "name": "Wikinews",
+      "feed_url": "https://en.wikinews.org/w/index.php?title=Special:NewsFeed&feed=atom",
+      "checked_at": "2026-11-29T12:26:12+00:00",
+      "http_status": 404,
+      "items_found": 0,
+      "feed_format": "",
+      "status": "unverified_vm",
+      "error": "HTTP 404 (feed not found)"
+    }
+  ]
+}
