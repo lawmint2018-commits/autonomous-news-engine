@@ -53,3 +53,54 @@ jobs:
             exit 1
           fi
           echo "probe: GitHub Models usable from this runner"
+
+      - name: Probe with the worker-shaped request (long prompt, 2500 tokens)
+        # The worker's real call differs from the tiny probe: a system
+        # prompt, a ~6,000-char user prompt, max_tokens 2500,
+        # temperature 0.7. Live cycles showed the worker's GitHub
+        # Models calls failing to parse (JSONDecodeError) while this
+        # tiny probe passed — this step reproduces the worker's exact
+        # request shape and dumps the raw response diagnostics.
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python3 - <<'EOF'
+          import json, subprocess
+          fact = ("More than 100 aftershocks have been recorded since a "
+                  "magnitude 5.0 earthquake struck off the California coast "
+                  "near Los Angeles on Saturday morning. ")
+          user_prompt = ("Rewrite the following news story in your own words, "
+                         "250 to 400 words, in 4 to 6 paragraphs with 2 subheads. "
+                         "Use only the facts below; do not invent anything. "
+                         "Title: More than 100 aftershocks so far recorded after "
+                         "Los Angeles earthquake. Story: " + fact * 40)
+          payload = {"model": "openai/gpt-4o-mini",
+                     "messages": [
+                         {"role": "system", "content": "You are a staff journalist rewriting news in original words. Reply with the article body only."},
+                         {"role": "user", "content": user_prompt}],
+                     "max_tokens": 2500, "temperature": 0.7}
+          print("worker-shaped prompt chars:", len(user_prompt))
+          open("/tmp/worker-payload.json", "w").write(json.dumps(payload))
+          EOF
+          CODE=$(curl -s -o /tmp/worker-body.txt -w "%{http_code}" \
+            --max-time 120 \
+            -X POST https://models.github.ai/inference/chat/completions \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Content-Type: application/json" \
+            -H "X-GitHub-Api-Version: 2022-11-28" \
+            -d @/tmp/worker-payload.json)
+          echo "worker_shaped_http_status=$CODE"
+          python3 -c "
+          import json
+          raw = open('/tmp/worker-body.txt', encoding='utf-8', errors='replace').read()
+          print('worker-shaped body bytes:', len(raw))
+          print('worker-shaped body head:', repr(raw[:300]))
+          try:
+              d = json.loads(raw)
+              print('worker-shaped parses as JSON; choices =', len(d.get('choices') or []))
+              if d.get('choices'):
+                  print('worker-shaped reply chars:', len(d['choices'][0].get('message', {}).get('content', '') or ''))
+          except Exception as exc:
+              print('worker-shaped UNPARSABLE:', repr(exc))
+          "
+          test "$CODE" = "200"
