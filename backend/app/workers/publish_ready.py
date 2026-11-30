@@ -9,17 +9,17 @@ Usage::
 Run order:
 
 1. Find ``extracted`` articles (oldest discovered first), bounded
-   by ``--limit`` (default: ``settings.max_publish_per_run``, 24).
-   Candidate selection mirrors the publish gate: only Mode A
+   by ``--limit`` (default: ``settings.max_publish_per_run``, 48).
+   Candidate selection mirrors the publish gate: Mode A and Mode B
    articles are selected (Mode C summaries were dropped by the
-   owner decision of 2026-11-30 and Mode B is excerpt-only, so
-   neither can ever publish) and a Mode A article whose body is
-   under ``min_word_count`` is skipped before the limit is spent —
-   the head-of-line block that left 33 ready summaries unpublished
-   for 7 cycles while the 20 oldest (pending / rejected) summaries
-   were refused again every cycle. The gate still runs per article
-   before publishing (defence in depth); this selection is only an
-   optimisation, never a bypass.
+   owner decision of 2026-11-30 and can never publish) and a Mode A
+   article whose body is under ``min_word_count`` — or a Mode B
+   article with no feed excerpt — is skipped before the limit is
+   spent — the head-of-line block that left 33 ready summaries
+   unpublished for 7 cycles while the 20 oldest (pending /
+   rejected) summaries were refused again every cycle. The gate
+   still runs per article before publishing (defence in depth);
+   this selection is only an optimisation, never a bypass.
 2. Publish each one in its own session via
    :func:`publishing_engine.publish_article` — one article's failure
    (or refusal) never stops the run and never loses another
@@ -75,29 +75,38 @@ def publish_ready(db_path: Path, out_dir: Path, *,
     :func:`main`)."""
     engine = get_engine(settings, db_path=db_path)
     summary: dict = {"published": 0, "refused": 0, "failed": 0,
-                     "skipped_short_body": 0, "results": []}
+                     "skipped_short_body": 0, "skipped_no_excerpt": 0,
+                     "results": []}
     try:
         with get_session(engine) as session:
-            # Candidate selection (see the module docstring): only
-            # Mode A, oldest first, from a pool 3x the limit so a
-            # short-bodied Mode A article does not consume a slot.
-            # The word-count pre-check is the same floor the gate
-            # enforces; the gate still runs per article below.
-            rows = (session.query(Article.id, Article.body_text)
+            # Candidate selection (see the module docstring): Mode A
+            # and Mode B, oldest first, from a pool 3x the limit so
+            # a short-bodied Mode A article (or an excerpt-less
+            # Mode B article) does not consume a slot. The readiness
+            # pre-check mirrors the gate per mode; the gate still
+            # runs per article below.
+            rows = (session.query(Article.id, Article.body_text,
+                                  Article.summary,
+                                  Article.content_mode)
                     .filter(Article.processing_status == "extracted",
-                            Article.content_mode == "A")
+                            Article.content_mode.in_(("A", "B")))
                     .order_by(Article.discovered_at.asc(),
                               Article.id.asc())
                     .limit(limit * 3).all())
             article_ids: list[int] = []
-            examined = 0
-            for row_id, body_text in rows:
-                examined += 1
-                if word_count(body_text or "") >= settings.min_word_count:
-                    article_ids.append(row_id)
+            for row_id, body_text, excerpt, mode in rows:
+                if mode == "A":
+                    if word_count(body_text or "") >= settings.min_word_count:
+                        article_ids.append(row_id)
+                    else:
+                        summary["skipped_short_body"] += 1
+                elif mode == "B":
+                    if (excerpt or "").strip():
+                        article_ids.append(row_id)
+                    else:
+                        summary["skipped_no_excerpt"] += 1
                 if len(article_ids) >= limit:
                     break
-            summary["skipped_short_body"] = examined - len(article_ids)
         # One session per article (same pattern as run_jobs): a
         # failure's rollback must never undo another article's
         # publish, and each publish commits on its own.
@@ -194,6 +203,7 @@ def main(argv: list[str] | None = None) -> int:
     _log("run_complete", published=summary["published"],
          refused=summary["refused"], failed=summary["failed"],
          skipped_short_body=summary["skipped_short_body"],
+         skipped_no_excerpt=summary["skipped_no_excerpt"],
          site_articles=stats["articles"], site_pages=stats["pages"])
     print(json.dumps(summary, indent=2, sort_keys=True, default=str))
     return 0

@@ -74,6 +74,7 @@ from backend.app.services.slugify import slugify
 from backend.app.security.paths import UnsafePathError, safe_join
 from backend.app.security.sanitize import sanitize_html
 from backend.app.sitegen.newsroom import (
+    build_live_newsroom,
     build_newsroom,
     map_section,
     verify_newsroom,
@@ -275,6 +276,14 @@ def _load_published(session: Session, settings: Settings) -> list[dict]:
             "source_name": source.name if source else "Unknown source",
             "source_site_url": source.site_url if source else None,
             "image": image,
+            # The feed-provided image URL (media:content /
+            # media:thumbnail / enclosure), captured into
+            # metadata.extra at discovery. Only Mode B uses it (the
+            # publisher's remote image, hotlinked); Mode A uses the
+            # stored image above.
+            "feed_image_url": (
+                (metadata.extra or {}).get("image_url")
+                if metadata is not None else None),
             "tags": [{"name": t.name, "slug": t.slug} for t in tag_rows],
             "related": related,
         })
@@ -318,13 +327,14 @@ def verify_published_articles(articles: list[dict], settings: Settings,
 
     * **Body** — Mode A: ``body_text`` with at least
       ``settings.min_word_count`` words. Mode C: ``independent_summary``
-      non-empty with at least ``min_word_count`` words. Mode B (or any
-      other mode): fails by definition — an excerpt-only article has
-      no full body, and the excerpt branch is NOT rendered as a
-      fallback; the build fails instead.
-    * **Image** — a featured image with ``local_path`` set, measured
-      width >= ``settings.hd_min_width`` (1130), and actually copied
-      into dist/.
+      non-empty with at least ``min_word_count`` words. Mode B: the
+      feed excerpt (``summary``) non-empty — an excerpt is the
+      lawful shipped text for these sources, not a body substitute.
+      Any other mode fails by definition.
+    * **Image** — Mode A/C: a featured image with ``local_path``
+      set, measured width >= ``settings.hd_min_width`` (1130), and
+      actually copied into dist/. Mode B: no image requirement —
+      the feed supplies a remote image or it does not.
 
     Each offender is ``{"slug", "mode", "missing"}`` where
     ``missing`` names what is absent (``"body"`` / ``"image"``,
@@ -341,6 +351,9 @@ def verify_published_articles(articles: list[dict], settings: Settings,
             if words < min_words:
                 missing.append(
                     f"body ({words} words, need {min_words})")
+        elif mode == "B":
+            if not (article.get("summary") or "").strip():
+                missing.append("body (Mode B excerpt missing)")
         elif mode == "C":
             summary = article.get("independent_summary")
             words = _word_count(summary)
@@ -351,13 +364,14 @@ def verify_published_articles(articles: list[dict], settings: Settings,
         else:
             missing.append(
                 f"body (mode {mode or '?'}: excerpt-only, no full body)")
-        image = article.get("image")
-        if (image is None or not image.get("local_path")
-                or (image.get("width") or 0) < hd_min
-                or copied.get(image.get("local_path")) is None):
-            missing.append(
-                f"image (no stored HD featured image, need width "
-                f">= {hd_min})")
+        if mode != "B":
+            image = article.get("image")
+            if (image is None or not image.get("local_path")
+                    or (image.get("width") or 0) < hd_min
+                    or copied.get(image.get("local_path")) is None):
+                missing.append(
+                    f"image (no stored HD featured image, need width "
+                    f">= {hd_min})")
         if missing:
             offenders.append({"slug": article.get("slug"),
                               "mode": mode, "missing": missing})
@@ -375,13 +389,14 @@ def _gate_or_raise(articles: list[dict], settings: Settings,
     if not offenders:
         return
     lines = [f"SITE GATE FAILED: {len(offenders)} published article(s) "
-             "lack a full on-site body and/or a stored HD image:"]
+             "lack the shipped text and/or image their mode requires:"]
     for offender in offenders:
         lines.append(f" - {offender['slug']} (mode {offender['mode']}): "
                      + "; ".join(offender["missing"]))
     lines.append("Refusing to build: fix or unpublish the article(s) "
-                 "above — excerpt-only and imageless articles must "
-                 "never reach the live site.")
+                 "above — a Mode A article without a full body or a "
+                 "stored HD image, and a Mode B article without its "
+                 "feed excerpt, must never reach the live site.")
     raise SiteGateError("\n".join(lines))
 
 
@@ -470,12 +485,32 @@ def _resolve_image_path(local_path: str,
     return safe_join(PROJECT_ROOT, path)
 
 
+def _read_last_deploy_at(db_path: Path) -> datetime | None:
+    """Last successful deploy timestamp from ``data/last_deploy.json``
+    (next to the DB), or None when no deploy has run or the file is
+    unreadable. Best-effort: the live-JSON filter treats a missing
+    value as "no deploy yet" (only Mode B is live-safe)."""
+    try:
+        record = json.loads(
+            (Path(db_path).parent / "last_deploy.json").read_text(
+                encoding="utf-8"))
+        value = record.get("deployed_at")
+        if not value:
+            return None
+        dt = datetime.fromisoformat(str(value).replace("Z", "+00:00"))
+        return dt if dt.tzinfo is not None else dt.replace(
+            tzinfo=timezone.utc)
+    except Exception:  # noqa: BLE001 - missing/corrupt record: no deploy
+        return None
+
+
 def build_site(db_path: str | Path, out_dir: str | Path,
                site_url: str = "https://usnews7.com",
                brand: str = "USNews7",
                images_dir: str | Path | None = None,
                settings: Settings | None = None,
-               with_admin: bool = False) -> dict:
+               with_admin: bool = False,
+               live_json_path: str | Path | None = None) -> dict:
     """Generate the whole site from ``db_path`` into ``out_dir``.
 
     Returns a stats dict (article/page/sitemap/feed counts). The
@@ -484,7 +519,10 @@ def build_site(db_path: str | Path, out_dir: str | Path,
     output. With ``with_admin=True`` the Phase 10 admin dashboard
     is also generated into ``out_dir/admin/`` (its pages carry
     generation times, so they are not part of the byte-identical
-    guarantee).
+    guarantee). With ``live_json_path`` set, the live (fast-path)
+    newsroom — the subset of stories safe to serve before the next
+    deploy — is also written there (the collect cycle asks for it;
+    the deploy does not).
     """
     settings = settings or load_settings()
     site_url = (site_url or settings.site_url).rstrip("/")
@@ -579,6 +617,20 @@ def build_site(db_path: str | Path, out_dir: str | Path,
         raise SiteGateError("\n".join(lines))
     _write(out_dir / "data" / "newsroom.json",
            json.dumps(newsroom, ensure_ascii=False, indent=2) + "\n")
+
+    # Live (fast-path) newsroom — see newsroom.build_live_newsroom.
+    # Written next to the DB (data/newsroom.json) only when the
+    # caller asks (the collect cycle does; the deploy does not — its
+    # dist/data/newsroom.json above is the full file). The collect
+    # workflow commits data/, so the live file reaches the repo in
+    # the same cycle that published the stories, and the frontend
+    # fetches it from the repo instead of waiting for the next
+    # batched Pages deploy.
+    if live_json_path is not None:
+        live = build_live_newsroom(
+            newsroom, _read_last_deploy_at(db_path))
+        _write(Path(live_json_path),
+               json.dumps(live, ensure_ascii=False, indent=2) + "\n")
 
     # Redirect pages for the old static URLs (Phase 15). The SPA
     # serves every story at /#story-<slug>; the old

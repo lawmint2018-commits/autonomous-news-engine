@@ -105,7 +105,7 @@ def test_T12F11_headline_change_updates_and_versions(tmp_path):
             assert stored.title == "Updated Headline Here"
             assert stored.updated_at == now2
             assert session.query(Article).count() == 1
-            assert session.query(ProcessingJob).count() == 1
+            assert session.query(ProcessingJob).count() == 0  # Mode B: no extract job
             versions = _versions(session, article_id)
             assert len(versions) == 1
             assert versions[0].version_number == 1
@@ -153,7 +153,7 @@ def test_T12F12_identical_headline_is_exact_duplicate(tmp_path):
             stored = session.get(Article, article_id)
             assert stored.title == "Same Headline"
             assert session.query(Article).count() == 1
-            assert session.query(ProcessingJob).count() == 1
+            assert session.query(ProcessingJob).count() == 0  # Mode B: no extract job
     finally:
         engine.dispose()
 
@@ -190,7 +190,7 @@ def test_T12F13_headline_change_on_published_keeps_slug_and_url(tmp_path):
                 f"https://usnews7.com/article/{slug}/")
             assert stored.processing_status == "published"
             assert len(_versions(session, article.id)) == 1
-            assert session.query(ProcessingJob).count() == 1
+            assert session.query(ProcessingJob).count() == 0  # Mode B: no extract job
     finally:
         engine.dispose()
 
@@ -227,7 +227,7 @@ def test_T12F14_second_identical_rediscover_after_update(tmp_path):
             assert fourth["outcome"] == "exact_duplicate"
             assert len(_versions(session, article_id)) == 1
             assert session.query(Article).count() == 1
-            assert session.query(ProcessingJob).count() == 1
+            assert session.query(ProcessingJob).count() == 0  # Mode B: no extract job
     finally:
         engine.dispose()
 

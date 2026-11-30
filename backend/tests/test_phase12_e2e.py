@@ -259,7 +259,11 @@ def _run_e2e(tmp_path, slug, target_url, mode):
     per = [p for p in summary["per_source"] if p["slug"] == slug]
     assert len(per) == 1 and per[0]["status"] == "ok", summary
     assert summary["articles_new"] >= 1, summary
-    assert summary["jobs_enqueued"] >= 1, summary
+    if mode == "A":
+        assert summary["jobs_enqueued"] >= 1, summary
+    else:
+        # Mode B enqueues no extract job (complete from the feed).
+        assert summary["jobs_enqueued"] == 0, summary
     steps.log(3, "discover an eligible new article",
               f"cycle: {summary['sources_checked']} source(s), "
               f"{summary['items_found']} items, "
@@ -271,7 +275,12 @@ def _run_e2e(tmp_path, slug, target_url, mode):
                 Article.canonical_url == target_canonical).one_or_none()
             assert article is not None, "target article not in DB"
             assert article.content_mode == mode, article.content_mode
-            assert article.processing_status == "discovered"
+            if mode == "A":
+                assert article.processing_status == "discovered"
+            else:
+                # Mode B is marked "extracted" at discovery (the
+                # excerpt is already complete from the feed).
+                assert article.processing_status == "extracted"
             article_id = article.id
             article_title = article.title
             article_slug = article.slug
@@ -280,13 +289,19 @@ def _run_e2e(tmp_path, slug, target_url, mode):
                 ProcessingJob.status == "pending").all()
             target_jobs = [j for j in job
                            if (j.payload or {}).get("article_id") == article_id]
-            assert len(target_jobs) == 1, (
-                f"expected exactly 1 extract job for article "
-                f"{article_id}, got {len(target_jobs)}")
-            target_job_id = target_jobs[0].id
+            if mode == "A":
+                assert len(target_jobs) == 1, (
+                    f"expected exactly 1 extract job for article "
+                    f"{article_id}, got {len(target_jobs)}")
+                target_job_id = target_jobs[0].id
+            else:
+                assert target_jobs == [], target_jobs
+                target_job_id = None
             # Keep the run small and deterministic: cancel the other
             # (real, pending) extract jobs for this cycle's other
             # articles. They are scratch-DB jobs, not live data.
+            # (Mode B: target_job_id is None, so every pending job
+            # is cancelled — there should be none.)
             cancelled = 0
             for other in job:
                 if other.id != target_job_id:
@@ -297,44 +312,57 @@ def _run_e2e(tmp_path, slug, target_url, mode):
     steps.log(4, "save the article record",
               f"article id={article_id} mode={mode} slug={article_slug!r} "
               f"title={article_title!r}")
-    steps.log(5, "add a processing job",
-              f"extract job id={target_job_id} pending for article "
-              f"{article_id} ({cancelled} other cycle job(s) cancelled)")
+    if mode == "A":
+        steps.log(5, "add a processing job",
+                  f"extract job id={target_job_id} pending for article "
+                  f"{article_id} ({cancelled} other cycle job(s) cancelled)")
+    else:
+        steps.log(5, "add a processing job",
+                  "no extract job for a Mode B article (complete from "
+                  f"the feed); {cancelled} other cycle job(s) cancelled")
 
     # -- Step 6: real extraction via the worker -------------------------
-    engine = get_engine(settings, db_path=db_path)
-    try:
-        worker_summary = rj_mod.run_worker(
-            engine, settings, worker_id="phase12-e2e",
-            max_jobs=5, max_seconds=300)
-    finally:
-        engine.dispose()
-    assert worker_summary["completed"] == 1, worker_summary
-    assert worker_summary["failed"] == 0, worker_summary
+    # Mode A only: the worker runs the extract job and stores the full
+    # body. Mode B has no job (complete from the feed at discovery),
+    # so there is no worker run — the article state is asserted
+    # directly instead.
+    if mode == "A":
+        engine = get_engine(settings, db_path=db_path)
+        try:
+            worker_summary = rj_mod.run_worker(
+                engine, settings, worker_id="phase12-e2e",
+                max_jobs=5, max_seconds=300)
+        finally:
+            engine.dispose()
+        assert worker_summary["completed"] == 1, worker_summary
+        assert worker_summary["failed"] == 0, worker_summary
     engine = get_engine(settings, db_path=db_path)
     try:
         with get_session(engine) as session:
             article = session.get(Article, article_id)
             assert article.processing_status == "extracted", (
                 article.processing_status)
-            job = session.get(ProcessingJob, target_job_id)
-            assert job.status == "completed", job.status
-            job_result = dict(job.result or {})
             versions = session.query(ArticleVersion).filter(
                 ArticleVersion.article_id == article_id).count()
             if mode == "A":
+                job = session.get(ProcessingJob, target_job_id)
+                assert job.status == "completed", job.status
+                job_result = dict(job.result or {})
                 assert article.body_text, "Mode A body not stored"
                 assert article.word_count >= settings.min_word_count, (
                     article.word_count)
                 assert versions == 1, versions
                 assert job_result.get("stored") == "full_text", job_result
             else:
+                job_result = {"stored": "excerpt", "words": 0,
+                              "extractor": None, "mode": "B",
+                              "image": None, "image_stored": None}
                 assert article.body_text is None, (
                     "Mode B must not store a body")
                 assert article.word_count == 0
                 assert article.summary, "Mode B excerpt missing"
                 assert len(article.summary) <= 200, len(article.summary)
-                assert job_result.get("stored") == "excerpt", job_result
+                assert versions == 0, versions
             extraction = {"words": job_result.get("words"),
                           "extractor": job_result.get("extractor"),
                           "mode": job_result.get("mode"),
@@ -450,40 +478,26 @@ def _run_e2e(tmp_path, slug, target_url, mode):
     # -- Step 10: publish to the website ---------------------------------
     # Phase 15: the site's frontend is the React app; sitegen writes
     # data/newsroom.json + a redirect page per published article (no
-    # full HTML article page anymore). Mode B is refused outright by
-    # the publish gate (excerpt-only can never publish), so for Mode B
-    # the honest outcome is: refused, nothing on the site.
+    # full HTML article page anymore). Mode B (2026-11-30 real-time
+    # sync) publishes headline + feed excerpt + link-out through the
+    # same publish_ready path as Mode A.
     summary_pub = pr_mod.publish_ready(db_path, out_dir, limit=20,
                                        site_url=SITE_URL, settings=settings)
     stats = build_site(db_path, out_dir, site_url=SITE_URL,
                        brand="USNews7", settings=settings)
-    if mode == "A":
-        assert summary_pub["published"] == 1, summary_pub
-        assert summary_pub["failed"] == 0, summary_pub
-        pub_result = summary_pub["results"][0]
-        assert pub_result["status"] == "published", pub_result
-        published_url = pub_result["url"]
-        published_slug = pub_result["slug"]
-        assert stats["articles"] == 1, stats
-        page_path = out_dir / "article" / published_slug / "index.html"
-        assert page_path.is_file(), f"no redirect page at {page_path}"
-        steps.log(10, "publish to the website (generate the page)",
-                  f"publish_ready published 1 ({published_url}); sitegen: "
-                  f"{stats['articles']} article, {stats['pages']} pages, "
-                  f"{stats['images_copied']} image(s) copied -> {page_path}")
-    else:
-        assert summary_pub["published"] == 0, summary_pub
-        assert summary_pub["refused"] == 1, summary_pub
-        published_url = None
-        published_slug = article_slug
-        assert stats["articles"] == 0, stats
-        page_path = out_dir / "article" / published_slug / "index.html"
-        assert not page_path.exists(), (
-            "Mode B must not get a redirect page")
-        steps.log(10, "publish to the website (refused, as it must be)",
-                  "publish_ready refused the excerpt-only article "
-                  "(mode_b_excerpt_only_not_publishable); sitegen built "
-                  "0 articles, no page, no newsroom story")
+    assert summary_pub["published"] == 1, summary_pub
+    assert summary_pub["failed"] == 0, summary_pub
+    pub_result = summary_pub["results"][0]
+    assert pub_result["status"] == "published", pub_result
+    published_url = pub_result["url"]
+    published_slug = pub_result["slug"]
+    assert stats["articles"] == 1, stats
+    page_path = out_dir / "article" / published_slug / "index.html"
+    assert page_path.is_file(), f"no redirect page at {page_path}"
+    steps.log(10, "publish to the website (generate the page)",
+              f"publish_ready published 1 ({published_url}); sitegen: "
+              f"{stats['articles']} article, {stats['pages']} pages, "
+              f"{stats['images_copied']} image(s) copied -> {page_path}")
 
     # -- Step 11: verify the generated newsroom story --------------------
     newsroom = json.loads(
@@ -509,18 +523,32 @@ def _run_e2e(tmp_path, slug, target_url, mode):
                          f"(first 60 chars of body found); redirect page "
                          f"points at /#story-{published_slug}")
     else:
-        assert newsroom["stories"] == [], "Mode B must have no story"
-        # A distinctive body-only phrase must NOT appear anywhere on
-        # the site: re-extract live (no Jina) and take a mid-body
-        # slice that is not part of the stored excerpt.
-        live = extract_url(target_url, allow_jina=False)
-        live_text = " ".join((live.get("text") or "").split())
+        # Mode B: exactly one story — headline + the feed excerpt as
+        # the body, the publisher's remote feed image (or none), no
+        # key points, origin mode B with the link-out URL.
+        assert len(newsroom["stories"]) == 1, newsroom
+        story = newsroom["stories"][0]
+        assert story["title"] == article_title, "headline missing"
+        assert story["id"] == published_slug
+        assert story["origin"]["mode"] == "B"
+        assert story["origin"]["url"] in (target_url, target_canonical)
+        assert story["summary"] == [], "Mode B has no key points"
         engine = get_engine(settings, db_path=db_path)
         try:
             with get_session(engine) as session:
                 excerpt = session.get(Article, article_id).summary or ""
         finally:
             engine.dispose()
+        assert story["body"] == [excerpt], "story body is not the excerpt"
+        assert story["dek"] == excerpt, "dek is not the excerpt"
+        img = story.get("image")
+        assert img is None or img.startswith(("http://", "https://")), (
+            f"Mode B image must be a remote feed URL or none, got {img!r}")
+        # The full live body must NOT be on the site: re-extract live
+        # (no Jina) and take a mid-body slice that is not part of the
+        # stored excerpt — it must appear nowhere in the newsroom.
+        live = extract_url(target_url, allow_jina=False)
+        live_text = " ".join((live.get("text") or "").split())
         assert live_text, "live re-extraction returned no text"
         dumped = json.dumps(newsroom)
         body_only = None
@@ -532,8 +560,9 @@ def _run_e2e(tmp_path, slug, target_url, mode):
         assert body_only is not None, (
             "could not find a body-only phrase to check")
         assert body_only not in dumped
-        page_evidence = (f"no story in newsroom.json; body-only phrase "
-                         f"{body_only[:50]!r} absent from the whole site")
+        page_evidence = (f"Mode B story in newsroom.json (headline + "
+                         f"excerpt body, remote image {img!r}); body-only "
+                         f"phrase {body_only[:50]!r} absent from the site")
     steps.log(11, "verify the generated newsroom story", page_evidence)
 
     # -- Step 12: verify its image ----------------------------------------
@@ -553,9 +582,10 @@ def _run_e2e(tmp_path, slug, target_url, mode):
         images_dir = out_dir / "images"
         assert not images_dir.exists() or not any(images_dir.iterdir()), (
             "Mode B must not republish an image")
+        img_src = newsroom["stories"][0].get("image")
         steps.log(12, "verify its image",
-                  "no image in dist (correct: Mode B image is measured "
-                  "only, never republished)")
+                  "no image in dist (correct: Mode B image is the "
+                  f"publisher's remote URL {img_src!r}, never stored)")
 
     # -- Step 13: verify source attribution --------------------------------
     if mode == "A":
@@ -569,9 +599,16 @@ def _run_e2e(tmp_path, slug, target_url, mode):
                   f"story origin names {source_info['name']!r} and links "
                   f"the original at {target_url}")
     else:
+        story = newsroom["stories"][0]
+        assert story["origin"]["source"] == source_info["name"], (
+            "source name missing from story origin")
+        assert story["origin"]["url"] in (target_url, target_canonical), (
+            "original URL missing from story origin")
+        assert story["origin"]["mode"] == "B"
+        assert newsroom["authors"], "no author (original publisher) entry"
         steps.log(13, "verify source attribution",
-                  "nothing on the site to attribute (correct: the "
-                  "excerpt-only article never published)")
+                  f"Mode B story origin names {source_info['name']!r} "
+                  f"and links the original at {target_url}")
 
     # -- Step 14: verify the database record ------------------------------
     # Re-open with a FRESH engine (also proves the record survived a
@@ -587,10 +624,13 @@ def _run_e2e(tmp_path, slug, target_url, mode):
                 assert article.original_published_at is not None, (
                     "original publication date must be preserved")
             else:
-                # Mode B is refused: the record stays extracted and
-                # unpublished, and the excerpt never reaches the site.
-                assert article.processing_status == "extracted"
-                assert article.published_url is None
+                # Mode B publishes like Mode A (headline + excerpt +
+                # link-out); the record is published with its URL and
+                # the original publication date preserved.
+                assert article.processing_status == "published"
+                assert article.published_url == published_url
+                assert article.original_published_at is not None, (
+                    "original publication date must be preserved")
     finally:
         fresh_engine.dispose()
     if mode == "A":
@@ -599,7 +639,8 @@ def _run_e2e(tmp_path, slug, target_url, mode):
                   f"published_url={published_url}, original_published_at kept")
     else:
         steps.log(14, "verify the database record",
-                  f"article {article_id} stays extracted, unpublished")
+                  f"Mode B article {article_id} published, "
+                  f"published_url={published_url}, original_published_at kept")
 
     # -- Step 15: verify the publication log ------------------------------
     engine = get_engine(settings, db_path=db_path)
@@ -608,24 +649,15 @@ def _run_e2e(tmp_path, slug, target_url, mode):
             logs = session.query(PublicationLog).filter(
                 PublicationLog.article_id == article_id,
                 PublicationLog.action == "published").all()
-            if mode == "A":
-                assert len(logs) == 1, (
-                    f"expected 1 publish log, got {len(logs)}")
-                assert logs[0].destination == published_url
-                log_id = logs[0].id
-            else:
-                assert logs == [], (
-                    "Mode B must have no 'published' log entry")
-                log_id = None
+            assert len(logs) == 1, (
+                f"expected 1 publish log, got {len(logs)}")
+            assert logs[0].destination == published_url
+            log_id = logs[0].id
     finally:
         engine.dispose()
-    if mode == "A":
-        steps.log(15, "verify the publication log",
-                  f"publication_logs id={log_id} action=published "
-                  f"destination={published_url}")
-    else:
-        steps.log(15, "verify the publication log",
-                  "no 'published' log entry (correct: never published)")
+    steps.log(15, "verify the publication log",
+              f"publication_logs id={log_id} action=published "
+              f"destination={published_url}")
     assert all(e["ok"] for e in steps.entries)
     result.update({
         "headline": article_title,

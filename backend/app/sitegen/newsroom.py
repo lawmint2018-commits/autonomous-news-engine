@@ -189,8 +189,9 @@ def _split_body(article: dict) -> tuple[list, list[tuple[str | None, list[str]]]
     independent summary is blank-line separated; a paragraph that is
     exactly one of the writer's section headings becomes a subhead
     (trailing period dropped — it is a heading, not a sentence).
-    Any other mode has no full body: empty blocks (the gate refuses
-    such an article before this is ever shipped).
+    Mode B: the shipped text IS the feed excerpt (``summary``) — one
+    paragraph. Any other mode has no full body: empty blocks (the
+    gate refuses such an article before this is ever shipped).
     """
     mode = article.get("mode")
     if mode == "A":
@@ -220,6 +221,11 @@ def _split_body(article: dict) -> tuple[list, list[tuple[str | None, list[str]]]
                 blocks.append(para)
                 current[1].append(para)
         return blocks, sections
+    if mode == "B":
+        excerpt = _plain(article.get("summary"))
+        if not excerpt:
+            return [], []
+        return [excerpt], [(None, [excerpt])]
     return [], []
 
 
@@ -275,8 +281,10 @@ def build_newsroom(articles: list[dict], copied: dict,
     invented date).
 
     Callers run the deploy-time gate on the articles BEFORE this, so
-    every article here already has a full body and a stored HD image;
-    this function only transforms, it never invents.
+    every article here already meets its mode's bar: Mode A a full
+    body and a stored HD image, Mode B a non-empty feed excerpt
+    (with the publisher's remote feed image when the feed supplied
+    one, or none). This function only transforms, it never invents.
     """
     thumb_widths = thumb_widths or {}
     authors: dict[str, dict] = {}
@@ -287,22 +295,36 @@ def build_newsroom(articles: list[dict], copied: dict,
                            or article.get("discovered_at"))
         if published is None:
             continue
+        mode = article.get("mode")
         blocks, sections = _split_body(article)
         body_words = sum(_words(block) for block in blocks
                          if isinstance(block, str))
         image = article.get("image") or {}
-        local_path = image.get("local_path")
-        dist_rel = copied.get(local_path) if local_path else None
-        image_url = f"/{dist_rel}" if dist_rel else None
-        thumb_url = None
-        thumb_width = None
-        if local_path:
-            thumb_lp = _thumb_local_path(local_path)
-            thumb_rel = copied.get(thumb_lp)
-            width = thumb_widths.get(thumb_lp)
-            if thumb_rel and width:
-                thumb_url = f"/{thumb_rel}"
-                thumb_width = width
+        if mode == "B":
+            # Mode B: the image is the publisher's remote feed image
+            # (hotlinked, never stored) when the feed supplied one,
+            # or there is none. No local file, no thumbnail, no
+            # measured width.
+            image_url = article.get("feed_image_url") or None
+            thumb_url = None
+            thumb_width = None
+            image_width = None
+            image_credits = None
+        else:
+            local_path = image.get("local_path")
+            dist_rel = copied.get(local_path) if local_path else None
+            image_url = f"/{dist_rel}" if dist_rel else None
+            thumb_url = None
+            thumb_width = None
+            if local_path:
+                thumb_lp = _thumb_local_path(local_path)
+                thumb_rel = copied.get(thumb_lp)
+                width = thumb_widths.get(thumb_lp)
+                if thumb_rel and width:
+                    thumb_url = f"/{thumb_rel}"
+                    thumb_width = width
+            image_width = image.get("width")
+            image_credits = image.get("credits")
         source_name = article.get("source_name") or "Unknown source"
         key = _author_key(source_name)
         if key not in authors:
@@ -335,14 +357,17 @@ def build_newsroom(articles: list[dict], copied: dict,
             "author": key,
             "published": published,
             "readMins": max(1, round(body_words / 200)),
-            "summary": _key_points(article, sections),
+            # Mode B has no key points: the excerpt IS the body, and
+            # lifting its first sentence as a "key point" would just
+            # repeat it above the body.
+            "summary": [] if mode == "B" else _key_points(article, sections),
             "body": blocks,
             "image": image_url,
             "imageThumb": thumb_url,
-            "imageWidth": image.get("width"),
+            "imageWidth": image_width,
             "thumbWidth": thumb_width,
             "imageAlt": _plain(article.get("title")),
-            "imageCredit": image.get("credits") or source_name,
+            "imageCredit": image_credits or source_name,
             "origin": {
                 "source": source_name,
                 "mode": article.get("mode"),
@@ -373,10 +398,12 @@ def verify_newsroom(newsroom: dict, articles: list[dict],
     * every published article is present as a story, and no extra
       stories exist (a story for an unpublished article would be a
       leak; a missing story would silently drop a published one);
-    * every story's JSON body has at least ``min_word_count`` words
-      (the shipped text itself — Mode A body or Mode C summary);
-    * every story's image resolves to a file actually copied into
-      dist/ and is HD (width >= ``hd_min_width``);
+    * every story's JSON body meets its mode's bar (Mode A body or
+      Mode C summary >= ``min_word_count`` words; Mode B a
+      non-empty excerpt — an excerpt is not a body);
+    * every story's image meets its mode's bar (Mode A/C a stored HD
+      image actually copied into dist/; Mode B the publisher's
+      remote feed image when the feed supplied one, or none);
     * every story has a real title, dek and parsable publication
       date;
     * every story's ``topics`` is a list of known war/conflict
@@ -400,13 +427,24 @@ def verify_newsroom(newsroom: dict, articles: list[dict],
             offenders.append({"slug": slug,
                               "missing": ["not in newsroom.json"]})
             continue
+        mode = article.get("mode")
         body_words = sum(_words(block) for block in story.get("body") or []
                          if isinstance(block, str))
-        if body_words < min_words:
+        if mode == "B":
+            if body_words < 1:
+                missing.append("body (Mode B excerpt missing)")
+        elif body_words < min_words:
             missing.append(f"body ({body_words} words, need {min_words})")
         image_url = story.get("image")
         image_width = story.get("imageWidth") or 0
-        if (not image_url or not image_url.startswith("/images/")
+        if mode == "B":
+            # Remote feed image or none; when present it must be a
+            # remote http(s) URL (never a local /images/ path, which
+            # would mean a Mode B story is borrowing a stored file).
+            if image_url and not image_url.startswith(
+                    ("http://", "https://")):
+                missing.append("image (Mode B image is not a remote URL)")
+        elif (not image_url or not image_url.startswith("/images/")
                 or image_url[1:] not in copied_values
                 or image_width < hd_min):
             missing.append(
@@ -443,3 +481,74 @@ def verify_newsroom(newsroom: dict, articles: list[dict],
                 {"slug": "(newsroom)",
                  "missing": [f"sample content string {sample!r} present"]})
     return offenders
+
+
+def build_live_newsroom(newsroom: dict,
+                        last_deploy_at: datetime | None) -> dict:
+    """The live (fast-path) newsroom: the subset of stories safe to
+    serve from the repo before the next Cloudflare Pages deploy.
+
+    The frontend fetches this file from the repo (raw.githubusercontent,
+    5-minute CDN cache) instead of waiting for the next batched
+    deploy — the deploy leg is what keeps a fresh story off the site
+    for up to 90 minutes (the 500-builds/month Pages cap), so the
+    live file is how a Mode B story reaches readers within one or
+    two collect cycles. Same shape as :func:`build_newsroom`'s
+    output (``authors``, ``stories``, ``live``, ``liveQueued``,
+    ``ticker``), with ``live``/``ticker`` recomputed from the
+    filtered stories and ``authors`` trimmed to those referenced.
+
+    A story is live-safe when nothing it needs is missing from the
+    current live deployment:
+
+    * Mode B — always safe. Its image is the publisher's remote URL
+      (or there is no image); nothing is served from dist/, so no
+      deploy is needed for it to render.
+    * Mode A — safe only when published before the last deploy
+      (``published`` < ``last_deploy_at``). Its stored image was in
+      storage/images at deploy time, so it is in the live dist/; a
+      Mode A story published after the last deploy is held back
+      until the next deploy puts its image on the live site —
+      otherwise the live file would point at an image that 404s.
+    * Mode C never publishes, so it never appears here.
+
+    ``last_deploy_at`` is the last successful deploy's timestamp
+    (aware or naive UTC), or None when no deploy has ever run —
+    then only Mode B is safe. The input newsroom has already passed
+    :func:`verify_newsroom`, and filtering only removes stories, so
+    the output is safe by construction; no second gate run is
+    needed here.
+    """
+    stories = newsroom.get("stories") or []
+    cutoff = None
+    if last_deploy_at is not None:
+        cutoff = last_deploy_at
+        if cutoff.tzinfo is None:
+            cutoff = cutoff.replace(tzinfo=timezone.utc)
+    kept: list[dict] = []
+    for story in stories:
+        mode = (story.get("origin") or {}).get("mode")
+        if mode == "B":
+            kept.append(story)
+            continue
+        if mode == "A" and cutoff is not None:
+            published = _parse_dt(story.get("published"))
+            if published is not None:
+                if published.tzinfo is None:
+                    published = published.replace(tzinfo=timezone.utc)
+                if published < cutoff:
+                    kept.append(story)
+    authors = newsroom.get("authors") or {}
+    used_keys = {story.get("author") for story in kept}
+    live = [{"text": story["title"], "at": story["published"],
+             "key": i == 0}
+            for i, story in enumerate(kept[:_LIVE_UPDATES_MAX])]
+    ticker = [{"text": story["title"], "story": story["id"]}
+              for story in kept[:_TICKER_MAX]]
+    return {
+        "authors": {k: v for k, v in authors.items() if k in used_keys},
+        "stories": kept,
+        "live": live,
+        "liveQueued": [],
+        "ticker": ticker,
+    }

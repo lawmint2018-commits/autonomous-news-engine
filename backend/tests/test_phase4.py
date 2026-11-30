@@ -20,6 +20,7 @@ from backend.app.models import (
     ArticleVersion,
     ProcessingJob,
     Source,
+    SourcePermission,
     Story,
     StoryArticle,
 )
@@ -63,6 +64,16 @@ def _make_source(session, slug="src-a", feed_url="https://example.com/a.xml",
                     country="US", language="en", category="world",
                     permission_full_text=full_text)
     session.add(source)
+    session.flush()
+    # The permission rows, as add_source creates them in production:
+    # mode_for needs the full_text row AND the flag to agree for
+    # Mode A (a bare flag alone discovers as Mode B).
+    session.add(SourcePermission(
+        source_id=source.id, permission_kind="full_text",
+        allowed=full_text, basis="public_domain" if full_text else "terms"))
+    session.add(SourcePermission(
+        source_id=source.id, permission_kind="images",
+        allowed=False, basis="terms"))
     session.flush()
     return source
 
@@ -283,7 +294,9 @@ def test_T46_exact_duplicate_same_url_tracking(tmp_path):
                       published_at=now), src, session, now=now)
             assert third["outcome"] == "new"
             assert session.query(Article).count() == 2
-            assert session.query(ProcessingJob).count() == 2
+            # Mode B source: no extract job is ever enqueued (the
+            # articles are complete from the feed at discovery).
+            assert session.query(ProcessingJob).count() == 0
     finally:
         engine.dispose()
 
@@ -595,11 +608,12 @@ def test_T412_unrelated_similar_headlines_no_group(tmp_path):
 def test_T413_discover_idempotent(tmp_path):
     """T4.13: discovering the same item twice (second time as a dict,
     with different tracking params) inserts ONE article and enqueues
-    ONE extract job."""
+    ONE extract job. The source is Mode A so the job assertion is
+    meaningful (Mode B enqueues no job at all)."""
     engine = get_engine(db_path=_migrated_db(tmp_path))
     try:
         with get_session(engine) as session:
-            src = _make_source(session)
+            src = _make_source(session, full_text=True)
             now = _now_naive()
             item = _item("https://example.com/idem?utm_source=rss",
                          "Idempotent Story", published_at=now)
@@ -667,11 +681,14 @@ RSS_TWO = """<?xml version="1.0" encoding="UTF-8"?>
 def test_T414_monitor_cycle_uses_discovery(tmp_path):
     """T4.14: a monitor cycle discovers via the discovery service —
     rows carry public_id, jobs carry it in the payload, a second cycle
-    discovers nothing new, and a dry run writes nothing."""
+    discovers nothing new, and a dry run writes nothing. The source
+    is Mode A so the job assertions are meaningful (Mode B enqueues
+    no job at all)."""
     engine = get_engine(db_path=_migrated_db(tmp_path))
     try:
         with get_session(engine) as session:
-            _make_source(session, "stub-src", "https://stub.example/feed.xml")
+            _make_source(session, "stub-src", "https://stub.example/feed.xml",
+                         full_text=True)
         stub = _StubFetcher({
             "https://stub.example/feed.xml": (200, RSS_TWO.encode(), {}),
         })

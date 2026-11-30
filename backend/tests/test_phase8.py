@@ -315,27 +315,34 @@ def test_t8_7_publish_mode_a_no_hd_image_refused(tmp_path):
         engine.dispose()
 
 
-def test_t8_8_publish_mode_b_refused(tmp_path):
-    """T8.8: Mode B is refused outright with
-    mode_b_excerpt_only_not_publishable — excerpt-only publishing
-    is impossible (publish gate, owner order 2026-11-29). Whether
-    the article carries a body or not, it never publishes; it must
-    be converted to Mode C first."""
+def test_t8_8_publish_mode_b(tmp_path):
+    """T8.8: Mode B publishes headline + feed excerpt + link-out
+    (2026-11-30 real-time sync). The gate requires a non-empty
+    excerpt; the image is optional and there is no word floor. A
+    Mode B article without an excerpt is refused with
+    ``mode_b_missing_excerpt`` — it never publishes excerpt-less."""
     db_path = _migrated_db(tmp_path)
     with _session(db_path) as session:
         source = _make_source(session, "bbc")
-        bad = _make_article(
+        with_body = _make_article(
             session, source, "Commercial story with a body",
             "https://example.com/bbc/bad", content_mode="B",
             body=_words(300), summary="Feed excerpt here.")
-        good = _make_article(
+        excerpt_only = _make_article(
             session, source, "Commercial story excerpt only",
             "https://example.com/bbc/good", content_mode="B",
             summary="Feed excerpt here.")
-    for article_id in (bad.id, good.id):
+        no_excerpt = _make_article(
+            session, source, "Commercial story no excerpt",
+            "https://example.com/bbc/none", content_mode="B",
+            summary=None)
+    for article_id in (with_body.id, excerpt_only.id):
         result = _publish_committed(db_path, article_id)
-        assert result["status"] == "refused", result
-        assert result["reason"] == "mode_b_excerpt_only_not_publishable"
+        assert result["status"] == "published", result
+        assert result["mode"] == "B", result
+    result = _publish_committed(db_path, no_excerpt.id)
+    assert result["status"] == "refused", result
+    assert result["reason"] == "mode_b_missing_excerpt"
 
 
 def test_t8_9_publish_mode_c_gate(tmp_path):
@@ -519,11 +526,9 @@ def test_t8_13_validation_refusals(tmp_path):
             summary=None)
     assert _publish_committed(db_path, discovered.id)["reason"] == "wrong_status"
     assert _publish_committed(db_path, no_headline.id)["reason"] == "missing_headline"
-    # Mode B is refused by the publish gate
-    # (mode_b_excerpt_only_not_publishable) regardless of whether
-    # it carries an excerpt — the old missing_excerpt refusal is
-    # gone with the excerpt-only path.
-    assert _publish_committed(db_path, no_excerpt.id)["reason"] == "mode_b_excerpt_only_not_publishable"
+    # Mode B without an excerpt is refused by the publish gate
+    # (mode_b_missing_excerpt); with an excerpt it publishes (T8.8).
+    assert _publish_committed(db_path, no_excerpt.id)["reason"] == "mode_b_missing_excerpt"
     # None article: failed, not a crash.
     assert pub.publish_article(None, None, session=None)["status"] == "failed"
 
@@ -631,10 +636,12 @@ def test_t8_15_newsroom_attribution_origin_and_redirect(tmp_path):
     assert 'href="/#story-government-announces-new-climate-plan"' in page
 
 
-def test_t8_16_mode_b_has_no_newsroom_story(tmp_path):
-    # Mode B is excerpt-only: it has no full body, so it must never
-    # appear in newsroom.json. The newsroom gate flags it when the
-    # story is missing...
+def test_t8_16_mode_b_has_newsroom_story(tmp_path):
+    """T8.16 (rewritten 2026-11-30): Mode B publishes headline +
+    feed excerpt + link-out, so a published Mode B article DOES
+    appear in newsroom.json — its body is the excerpt, its image
+    the publisher's remote feed image (or none). A published
+    article missing from the newsroom is still an offender."""
     offenders = verify_newsroom(
         {"authors": {}, "stories": [], "live": [], "liveQueued": [],
          "ticker": []},
@@ -644,9 +651,8 @@ def test_t8_16_mode_b_has_no_newsroom_story(tmp_path):
     assert offenders[0]["slug"] == "excerpt-only-story"
     assert any("not in newsroom.json" in m
                for m in offenders[0]["missing"])
-    # ...and a real build containing a legacy published Mode B row
-    # (the live DB still holds 24 such rows) fails before writing
-    # any newsroom data. The build failure itself is pinned by T8.30.
+    # A real build containing a published Mode B article with an
+    # excerpt succeeds and writes its story.
     db_path = _migrated_db(tmp_path)
     with _session(db_path) as session:
         source = _make_source(session, "bbc", category="world")
@@ -659,11 +665,17 @@ def test_t8_16_mode_b_has_no_newsroom_story(tmp_path):
                                 "markets-rally-after-rate-decision/")
         session.flush()
     out_dir = tmp_path / "dist"
-    with pytest.raises(SiteGateError):
-        build_site(db_path, out_dir, site_url=SITE_URL, brand="USNews7",
-                   settings=SETTINGS)
-    assert not (out_dir / "data" / "newsroom.json").is_file()
-    assert not (out_dir / "article").exists()
+    build_site(db_path, out_dir, site_url=SITE_URL, brand="USNews7",
+               settings=SETTINGS)
+    newsroom = json.loads(
+        (out_dir / "data" / "newsroom.json").read_text(encoding="utf-8"))
+    assert len(newsroom["stories"]) == 1
+    story = newsroom["stories"][0]
+    assert story["body"] == ["Stocks rose sharply after the central "
+                             "bank held rates."]
+    assert story["image"] is None
+    assert story["origin"]["mode"] == "B"
+    assert (out_dir / "article").exists()
 
 
 def test_t8_17_sitemap_feed_robots_status(tmp_path):
@@ -1034,7 +1046,7 @@ def test_t8_27_publish_ready_limit_is_respected(tmp_path):
 def test_t8_28_config_defaults_and_migration_0004(tmp_path):
     settings = load_settings(env={})
     assert settings.site_url == "https://usnews7.com"
-    assert settings.max_publish_per_run == 24
+    assert settings.max_publish_per_run == 48
     assert load_settings(
         env={"ANE_SITE_URL": "https://example.org",
              "ANE_MAX_PUBLISH_PER_RUN": "5"}).site_url == "https://example.org"
@@ -1124,27 +1136,26 @@ def test_t8_29_gate_fails_on_body_less_article(tmp_path):
 
 
 def test_t8_30_gate_fails_on_mode_b_published_article(tmp_path):
-    # Legacy published Mode B row, inserted directly (publish
-    # refuses Mode B now) — the deploy-time gate must still catch
-    # it, and the excerpt branch is never rendered as a fallback.
+    """T8.30 (rewritten 2026-11-30): a published Mode B row WITHOUT
+    an excerpt is still caught by the deploy-time gate (the excerpt
+    IS the shipped text for Mode B) — the build fails before writing
+    anything. A Mode B row with an excerpt builds fine (T8.16)."""
     db_path = _migrated_db(tmp_path)
     with _session(db_path) as session:
         source = _make_source(session, "bbc", category="world")
         mode_b = _make_article(
             session, source, "Excerpt-only story",
             "https://example.com/bbc/excerpt", content_mode="B",
-            status="published", summary="Feed excerpt here.")
+            status="published", summary=None)
         mode_b.published_url = f"{SITE_URL}/article/excerpt-only-story/"
         session.flush()
     out_dir = tmp_path / "dist"
     with pytest.raises(SiteGateError) as excinfo:
         build_site(db_path, out_dir, site_url=SITE_URL, brand="USNews7",
                    settings=SETTINGS)
-    # Mode B fails on body by definition AND on image (none stored);
-    # the excerpt branch is never rendered as a fallback.
     assert "excerpt-only-story" in str(excinfo.value)
     assert "body" in str(excinfo.value)
-    assert "image" in str(excinfo.value)
+    assert "excerpt missing" in str(excinfo.value)
     assert not (out_dir / "article").exists()
 
 
@@ -1194,16 +1205,17 @@ def test_t8_32_clean_db_builds_and_writes_404(tmp_path):
 
 
 def test_t8_33_sitegen_cli_exit_code_on_gate_failure(tmp_path):
-    # Bad DB: legacy published Mode B row, inserted directly
-    # (publish refuses Mode B now) — the CLI exits 2 (not 0, not a
-    # silent skip) and names the offender on stderr.
+    # Bad DB: published Mode B row without an excerpt — the gate
+    # must still catch it (the excerpt IS the shipped text for
+    # Mode B). The CLI exits 2 (not 0, not a silent skip) and names
+    # the offender on stderr.
     db_path = _migrated_db(tmp_path)
     with _session(db_path) as session:
         source = _make_source(session, "bbc", category="world")
         mode_b = _make_article(
             session, source, "Excerpt-only story",
             "https://example.com/bbc/excerpt", content_mode="B",
-            status="published", summary="Feed excerpt here.")
+            status="published", summary=None)
         mode_b.published_url = f"{SITE_URL}/article/excerpt-only-story/"
         session.flush()
     proc = subprocess.run(

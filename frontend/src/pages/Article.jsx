@@ -172,10 +172,12 @@ export default function Article({ story, data }) {
         </div>
       </header>
 
-      <figure className="wrap story-figure">
-        <StoryPhoto story={story} className="story-photo" priority sizes="(max-width: 760px) 100vw, 1320px" />
-        {story.imageCredit && <figcaption>{story.imageCredit}</figcaption>}
-      </figure>
+      {story.image && (
+        <figure className="wrap story-figure">
+          <StoryPhoto story={story} className="story-photo" priority sizes="(max-width: 760px) 100vw, 1320px" />
+          {story.imageCredit && <figcaption>{story.imageCredit}</figcaption>}
+        </figure>
+      )}
 
       <div className="story-layout wrap">
         <div className="story-body" style={{ '--read-size': `${px}px` }}>
@@ -202,11 +204,17 @@ export default function Article({ story, data }) {
           </footer>
           {story.origin && (
             <p className="origin-note">
-              {story.origin.mode === 'C'
-                ? `Independent summary — written by USNews7 from the facts of the story. It is not the publisher's text. Originally published by ${story.origin.source}.`
-                : `Originally published by ${story.origin.source}. Full text on USNews7.`}
-              {' '}
-              <a href={story.origin.url}>Read the original</a>
+              {story.origin.mode === 'B'
+                ? `Originally published by ${story.origin.source}.`
+                : story.origin.mode === 'C'
+                  ? `Independent summary — written by USNews7 from the facts of the story. It is not the publisher's text. Originally published by ${story.origin.source}.`
+                  : `Originally published by ${story.origin.source}. Full text on USNews7.`}
+              {story.origin.mode === 'B' && (
+                <>
+                  {' '}
+                  <a className="btn-primary" href={story.origin.url} target="_blank" rel="noopener noreferrer">Read the full story at {story.origin.source}</a>
+                </>
+              )}
             </p>
           )}
         </div>
@@ -224,7 +232,7 @@ export default function Article({ story, data }) {
         </div>
       </section>
 
-      <a className="next wrap" href={to.story(next.id)}>
+      <a className={`next wrap${next.image ? '' : ' is-no-media'}`} href={to.story(next.id)}>
         <div className="next-text">
           <p className="next-label">Up next</p>
           <p className="next-title">{next.title}</p>

@@ -29,6 +29,11 @@ export function Meta({ story, author = true }) {
 }
 
 export function StoryPhoto({ story, className, priority, sizes }) {
+  // Mode B stories whose feed supplied no image have no photo at
+  // all — render nothing rather than a broken <img>. Callers that
+  // lay out around the photo add `is-no-media` (see StoryCard /
+  // RiverItem) so the empty slot collapses.
+  if (!story.image) return null;
   return <Photo src={story.image} thumb={story.imageThumb} srcWidth={story.imageWidth} thumbWidth={story.thumbWidth} alt={story.imageAlt} className={className} priority={priority} sizes={sizes} />;
 }
 
@@ -69,8 +74,9 @@ export function SaveButton({ story, compact = false }) {
  *  - "card": artwork on top
  */
 export function StoryCard({ story, variant = 'card', showDek = true, priority }) {
+  const noMedia = !story.image;
   return (
-    <article className={`story-card is-${variant} s-${story.section}`}>
+    <article className={`story-card is-${variant} s-${story.section}${noMedia ? ' is-no-media' : ''}`}>
       <a className="card-link" href={to.story(story.id)} aria-label={story.title} />
       <div className="card-media">
         <StoryPhoto story={story} className="card-art" priority={priority} sizes={variant === 'feature' ? '(max-width: 760px) 100vw, 60vw' : '(max-width: 760px) 100vw, 30vw'} />
@@ -91,8 +97,9 @@ export function StoryCard({ story, variant = 'card', showDek = true, priority })
 /** Feed row: time in the margin, thumbnail at the end. */
 export function RiverItem({ story }) {
   const now = useNow();
+  const noMedia = !story.image;
   return (
-    <article className={`river-item s-${story.section}`}>
+    <article className={`river-item s-${story.section}${noMedia ? ' is-no-media' : ''}`}>
       <a className="card-link" href={to.story(story.id)} aria-label={story.title} />
       <div className="river-time">
         <time dateTime={story.published.toISOString()}>{clock(story.published)}</time>

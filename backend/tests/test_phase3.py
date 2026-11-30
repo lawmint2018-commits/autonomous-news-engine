@@ -12,6 +12,7 @@ or by httpx.MockTransport.
 
 import hashlib
 import json
+import socket
 import threading
 import time
 from datetime import datetime, timedelta, timezone
@@ -336,7 +337,15 @@ def test_T38_ssrf_rejected(url):
 
 
 def test_T38b_ssrf_public_host_passes():
-    """T3.8b: a public hostname passes the SSRF check (no fetch made)."""
+    """T3.8b: a public hostname passes the SSRF check (no fetch made).
+    The check does a live DNS lookup, so when the VM's resolver
+    cannot resolve the host the test is skipped, not failed — a down
+    resolver proves nothing about the check itself (the BBC host's
+    DNS is intermittent from this VM)."""
+    try:
+        socket.getaddrinfo("feeds.bbci.co.uk", 443)
+    except socket.gaierror:
+        pytest.skip("VM DNS cannot resolve feeds.bbci.co.uk")
     check_url_safe("https://feeds.bbci.co.uk/news/rss.xml")
     check_url_safe("https://www.example.com/feed")
 
@@ -535,9 +544,12 @@ def test_T312_test_feed_no_insert(tmp_path):
 # ---------------------------------------------------------------------------
 
 def test_T313_monitor_cycle_discovers_and_dedups(tmp_path):
-    """T3.13: first cycle discovers 2 new articles (1 per feed) and
-    enqueues 2 extract jobs; the second cycle discovers nothing new
-    (dedup by (source_id, canonical_url) + fingerprint)."""
+    """T3.13: first cycle discovers 3 new articles (2 RSS from the
+    Mode B stub + 1 Atom from the Mode A stub) and enqueues 1
+    extract job — only the Mode A article gets one (Mode B is
+    complete from the feed, 2026-11-30); the second cycle discovers
+    nothing new (dedup by (source_id, canonical_url) +
+    fingerprint)."""
     engine = get_engine(db_path=_migrated_db(tmp_path))
     try:
         with get_session(engine) as session:
@@ -554,10 +566,10 @@ def test_T313_monitor_cycle_discovers_and_dedups(tmp_path):
         assert summary["sources_checked"] == 2
         assert summary["sources_ok"] == 2
         assert summary["articles_new"] == 3  # 2 RSS (dup dropped) + 1 Atom
-        assert summary["jobs_enqueued"] == 3
+        assert summary["jobs_enqueued"] == 1  # Mode A only; Mode B: none
         with get_session(engine) as session:
             assert session.query(Article).count() == 3
-            assert session.query(ProcessingJob).count() == 3
+            assert session.query(ProcessingJob).count() == 1
             jobs = session.query(ProcessingJob).all()
             assert all(j.job_type == "extract" for j in jobs)
             assert all(j.status == "pending" for j in jobs)
@@ -568,6 +580,7 @@ def test_T313_monitor_cycle_discovers_and_dedups(tmp_path):
                 Article.source_id == s2_id).first()
             assert a1.content_mode == "B"
             assert a2.content_mode == "A"
+            assert a1.processing_status == "extracted"  # Mode B: done
             assert a2.processing_status == "discovered"
             assert session.query(SourceCheck).count() == 2
             assert session.query(SystemLog).filter(
@@ -584,7 +597,7 @@ def test_T313_monitor_cycle_discovers_and_dedups(tmp_path):
         assert summary2["jobs_enqueued"] == 0
         with get_session(engine) as session:
             assert session.query(Article).count() == 3
-            assert session.query(ProcessingJob).count() == 3
+            assert session.query(ProcessingJob).count() == 1
     finally:
         engine.dispose()
 
@@ -659,7 +672,8 @@ def test_T315_dry_run_writes_nothing(tmp_path):
 def test_T318_new_article_budget_cap(tmp_path):
     """T3.18: with max_new_articles_per_run=2, one cycle over two stub
     feeds holding 3 new items inserts only 2 and counts the third as
-    skipped-by-cap; a later cycle (fresh budget) picks it up."""
+    skipped-by-cap; a later cycle (fresh budget) picks it up. Both
+    stubs are Mode B, so no extract jobs are enqueued (2026-11-30)."""
     engine = get_engine(db_path=_migrated_db(tmp_path))
     try:
         with get_session(engine) as session:
@@ -674,7 +688,7 @@ def test_T318_new_article_budget_cap(tmp_path):
                                          fetcher=stub)
         assert summary["articles_new"] == 2
         assert summary["articles_skipped_cap"] == 1
-        assert summary["jobs_enqueued"] == 2
+        assert summary["jobs_enqueued"] == 0  # Mode B: no extract jobs
         with get_session(engine) as session:
             assert session.query(Article).count() == 2
             for src in session.query(Source).all():
@@ -729,7 +743,7 @@ def test_T316_seed_idempotent(tmp_path):
 def test_T316b_seed_applies_disabled_flag_and_fixed_urls(tmp_path):
     """T3.16b: the seed carries the source repair plus the Phase 17
     (2026-11-30) verbatim-only policy — the 7 no-feed / persistently-
-    blocked full-text sources seed as inactive, ALL 31 commercial /
+    blocked full-text sources seed as inactive, 24 commercial /
     unverified-licence sources seed as inactive (they contribute
     nothing), the 7 replaced feed URLs land, and a second seed keeps
     the disabled rows inactive (the flag must not flip back on
@@ -737,16 +751,20 @@ def test_T316b_seed_applies_disabled_flag_and_fixed_urls(tmp_path):
     Mode C config is gone, so mode_for() falls through to "B" for
     every non-full-text source. (The Independent was re-enabled by
     migration 0006: runner cycle 15:12 UTC fetched it fine — it was
-    re-disabled by Phase 17 with the other commercial publishers.)"""
+    re-disabled by Phase 17 with the other commercial publishers.)
+    The 7 Mode B feeds (BBC News/World/Technology, Guardian
+    World/US/Technology, Al Jazeera) were REACTIVATED 2026-11-30 for
+    real-time sync — they seed as ACTIVE, headline + feed excerpt +
+    link-out, never verbatim — so they are NOT in `disabled`."""
     disabled = {"epa-news", "hud-news", "us-state-dept", "treasury-news",
                 "reuters-world", "ap-top-news", "cnn-top-stories",
                 "usa-today", "un-news", "hhs-news", "politico",
                 "usda-news", "wikinews",
-                # Phase 17: every commercial / unverified-licence source.
-                "bbc-news", "bbc-world", "bbc-technology", "npr-news",
+                # Phase 17: every commercial / unverified-licence source
+                # except the 7 reactivated as Mode B (2026-11-30).
+                "npr-news",
                 "npr-world", "cbs-news", "nbc-news", "abc-news",
-                "fox-news", "guardian-world", "guardian-us",
-                "guardian-technology", "al-jazeera", "sky-news",
+                "fox-news", "sky-news",
                 "dw-top-stories", "dw-world", "france-24", "euronews",
                 "abc-australia", "the-hindu", "the-independent",
                 "sciencedaily", "phys-org", "mit-news", "who-news"}
@@ -778,13 +796,17 @@ def test_T316b_seed_applies_disabled_flag_and_fixed_urls(tmp_path):
             assert len(active) == len(SOURCES) - len(disabled)
             # Phase 17 (verbatim-only policy): NO source seeds with an
             # explicit content_mode — the old Mode C config is gone.
-            # Non-full-text sources are inactive and fall through to
-            # "B" in mode_for(); full-text sources carry no
-            # content_mode key at all.
+            # Non-full-text sources fall through to "B" in mode_for();
+            # full-text sources carry no content_mode key at all.
+            # The 7 Mode B feeds seed as ACTIVE (2026-11-30).
             for slug, row in rows.items():
                 assert "content_mode" not in (row.publication_rules or {}), slug
             assert "content_mode" not in (rows["bbc-news"].publication_rules or {})
-            assert rows["bbc-news"].is_active is False
+            assert rows["bbc-news"].is_active is True
+            for slug in ("bbc-world", "bbc-technology", "guardian-world",
+                         "guardian-us", "guardian-technology",
+                         "al-jazeera"):
+                assert rows[slug].is_active is True, slug
             assert rows["white-house"].publication_rules is None or \
                 "content_mode" not in rows["white-house"].publication_rules
         # Second seed: flags and URLs survive the round trip.

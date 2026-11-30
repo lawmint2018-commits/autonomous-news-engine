@@ -129,14 +129,21 @@ def test_T172_mode_for_A_for_verbatim_B_for_commercial(tmp_path):
 # ---------------------------------------------------------------------------
 
 def test_T173_no_commercial_source_active_or_mode_C(tmp_path):
-    """T17.3: after seeding, every non-full-text source is inactive
-    AND carries no content_mode key at all; the seed also strips a
-    stale content_mode 'C' left on a row by the old policy."""
+    """T17.3 (updated 2026-11-30): after seeding, every non-full-text
+    source carries no content_mode key at all; the seed also strips
+    a stale content_mode 'C' left on a row by the old policy. The
+    ONLY active non-full-text sources are the 7 Mode B feeds
+    reactivated 2026-11-30 for real-time sync (BBC News/World/
+    Technology, Guardian World/US/Technology, Al Jazeera) — every
+    other commercial / unverified-licence source stays inactive."""
     engine = get_engine(SETTINGS, db_path=_migrated_db(tmp_path))
     try:
         with get_session(engine) as session:
             # A stale Mode C row, as the old seed / migration 0008 left
-            # on the live DB: the new seed must strip it.
+            # on the live DB: the new seed must strip it. dns_check is
+            # off here on purpose — the row is a fixture for the
+            # content_mode stripping, not a URL-validation case, and
+            # the VM's DNS for the BBC host is intermittent.
             stale = add_source(
                 session, name="BBC News", slug="bbc-news",
                 feed_url="https://feeds.bbci.co.uk/news/rss.xml",
@@ -145,7 +152,8 @@ def test_T173_no_commercial_source_active_or_mode_C(tmp_path):
                 permission_basis="terms",
                 permission_notes="Commercial publisher.",
                 publication_rules={"content_mode": "C",
-                                   "verification": {"status": "verified"}})
+                                   "verification": {"status": "verified"}},
+                dns_check=False)
             assert stale.publication_rules["content_mode"] == "C"
         with get_session(engine) as session:
             result = seed(session, verify=False)
@@ -153,21 +161,30 @@ def test_T173_no_commercial_source_active_or_mode_C(tmp_path):
         with get_session(engine) as session:
             rows = session.query(Source).all()
             assert len(rows) == len(SOURCES)
+            mode_b_slugs = {"bbc-news", "bbc-world", "bbc-technology",
+                            "guardian-world", "guardian-us",
+                            "guardian-technology", "al-jazeera"}
             for row in rows:
                 rules = row.publication_rules or {}
                 if not row.permission_full_text:
-                    assert row.is_active is False, row.slug
                     assert "content_mode" not in rules, row.slug
                     assert pm.mode_for(row, session) in ("A", "B"), row.slug
                     assert pm.mode_for(row, session) != "C", row.slug
-            # The stale row was deactivated, stripped of Mode C, and
-            # kept its unrelated verification record.
+                    assert row.is_active is (row.slug in mode_b_slugs), (
+                        row.slug)
+            # The stale row was reactivated as Mode B, stripped of
+            # Mode C, and kept a verification record. Which record
+            # depends on the VM's DNS for the BBC host: when it
+            # resolves, the original {"status": "verified"} survives
+            # untouched; when it does not, the Phase 12 F2 fallback
+            # records the DNS failure as "unverified_vm" (the seed
+            # still converges — the row is active Mode B either way).
             bbc = session.query(Source).filter(
                 Source.slug == "bbc-news").one()
-            assert bbc.is_active is False
+            assert bbc.is_active is True
             assert "content_mode" not in (bbc.publication_rules or {})
-            assert bbc.publication_rules["verification"] == {
-                "status": "verified"}
+            assert bbc.publication_rules["verification"]["status"] in (
+                "verified", "unverified_vm")
             assert pm.mode_for(bbc, session) == "B"
             # Full-text sources carry no content_mode key either.
             for row in rows:

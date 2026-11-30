@@ -11,13 +11,14 @@ article. It is the only sanctioned path from ``extracted`` to
 2.  dedup re-check against already-published articles;
 3.  the publish gate (:func:`publish_gate` — the permanent
     enforcement half of the owner order of 2026-11-29: no article
-    may reach ``published`` without a full on-site body AND a
-    stored HD featured image. Mode A needs body >= 200 words and
-    a stored HD image; Mode C — an independent summary — is refused
-    outright since the owner decision of 2026-11-30 (summaries are
-    dropped, never published); Mode B — an excerpt-only link-out —
-    is refused outright, always, with
-    ``mode_b_excerpt_only_not_publishable``. The gate is the only
+    may reach ``published`` without meeting its mode's bar. Mode A
+    needs body >= 200 words and a stored HD image; Mode B (2026-11-30
+    real-time sync: headline + the feed's own excerpt + link-out)
+    needs a non-empty feed excerpt — the image is optional (the feed
+    supplies one or it does not) and there is no word floor, because
+    an excerpt is not a body; Mode C — an independent summary — is
+    refused outright since the owner decision of 2026-11-30
+    (summaries are dropped, never published). The gate is the only
     sanctioned path: there is no bypass flag and no special case.
     The deploy-time half of the same bar lives in sitegen's
     ``verify_published_articles``);
@@ -193,32 +194,54 @@ def featured_image(article: Article, session: Session,
 # Publish gate (owner order 2026-11-29: permanent enforcement)
 # ---------------------------------------------------------------------------
 
+def _feed_image_url(article: Article, session: Session) -> str | None:
+    """The feed-provided image URL for a Mode B article: the
+    media:content / media:thumbnail / enclosure URL the feed parser
+    captured into ``article_metadata.extra["image_url"]`` at
+    discovery, or None when the feed supplied no image. A remote
+    URL, never a stored file — Mode B images are hotlinked from the
+    publisher, never downloaded, and never pass the HD gate."""
+    session.flush()  # autoflush=False: see permission_manager.
+    metadata = session.query(ArticleMetadata).filter(
+        ArticleMetadata.article_id == article.id).first()
+    if metadata is None or not metadata.extra:
+        return None
+    url = metadata.extra.get("image_url")
+    return url if isinstance(url, str) and url.strip() else None
+
+
+# ---------------------------------------------------------------------------
+# Publish gate (owner order 2026-11-29: permanent enforcement)
+# ---------------------------------------------------------------------------
+
 def publish_gate(article: Article, session: Session,
                  settings: Settings) -> dict | None:
     """The single source of truth for "may this article publish?".
 
     Returns None when the article meets the bar, or a refusal dict
     (the same shape :func:`_refused` returns) when it does not.
-    The bar, for every mode, is a full on-site body AND a stored HD
-    featured image — excerpt-only publishing is impossible:
+    The bar is per mode:
 
     * Mode A — body >= ``settings.min_word_count`` words, else
       ``too_short``; no stored HD featured image, else
       ``missing_featured_image``.
+    * Mode B (2026-11-30 real-time sync) — a non-empty feed excerpt
+      (``article.summary``, the feed description capped at 200 chars
+      by apply_mode at discovery), else ``mode_b_missing_excerpt``;
+      the original URL must be present (``missing_attribution``).
+      The image is optional: the feed supplies one or it does not,
+      and there is no word floor — an excerpt is not a body, and
+      excerpt-only publishing IS the lawful form for these sources.
     * Mode C — refused outright with
       ``mode_c_summary_not_publishable`` (owner decision 2026-11-30:
       the live site carries full exact articles only; summaries are
       dropped, never published, and never converted to verbatim).
       The Mode C writer stays in the codebase but no article can
       reach ``published`` through it.
-    * Mode B (or any mode that is not A or C) — refused outright
-      with ``mode_b_excerpt_only_not_publishable``. A Mode B article
-      has no full on-site body by construction, so there is nothing
-      to check further; it must be converted to Mode C (re-extracted
-      through the writer) before it can ever publish.
+    * Any other mode — refused outright with ``invalid_mode``.
 
     Called by :func:`_publish` (step 3) and by the cycle-time check
-    in :mod:`backend.app.services.publish_ready` before
+    in :mod:`backend.app.workers.publish_ready` before
     :func:`publish_article` is even called, so a refusal is logged
     loudly in both places. There is no bypass flag: the reprocess
     script calls the same :func:`publish_article` and the same gate.
@@ -234,6 +257,19 @@ def publish_gate(article: Article, session: Session,
             return _refused("missing_featured_image",
                             article_id=article.id)
         return None
+    if mode == "B":
+        # Headline + the feed's own excerpt + link-out. The excerpt
+        # is the feed description (apply_mode caps it at 200 chars
+        # at discovery); the image is optional and there is no word
+        # floor. Refuse only when the feed carried no usable excerpt
+        # or no link-out target.
+        if not (article.summary or "").strip():
+            return _refused("mode_b_missing_excerpt",
+                            article_id=article.id)
+        if not (article.original_url or article.canonical_url):
+            return _refused("missing_attribution",
+                            article_id=article.id)
+        return None
     if mode == "C":
         # Owner decision 2026-11-30: summaries are dropped. A Mode C
         # article is never publishable, whatever its summary status
@@ -242,9 +278,9 @@ def publish_gate(article: Article, session: Session,
         # ``extracted`` and must not be re-published by publish_ready).
         return _refused("mode_c_summary_not_publishable", mode=mode,
                         article_id=article.id)
-    # Mode B, or any mode that is not A/C: excerpt-only, never
-    # publishable. Fail loudly — never publish, never invent a body.
-    return _refused("mode_b_excerpt_only_not_publishable", mode=mode,
+    # Any mode that is not A/B/C: not publishable. Fail loudly —
+    # never publish, never invent a body.
+    return _refused("invalid_mode", mode=mode,
                     article_id=article.id)
 
 
@@ -362,14 +398,18 @@ def publish_article(article: Article | None, source: Source | None,
     # record, no second log row, slug untouched.
     if article.processing_status == "published" and article.published_url:
         _img = None
+        _feed_img = None
         try:
             _img = featured_image(article, session, settings)
+            if article.content_mode == "B":
+                _feed_img = _feed_image_url(article, session)
         except Exception:  # noqa: BLE001 - image lookup is best-effort here
             _img = None
+            _feed_img = None
         return {"status": "published", "url": article.published_url,
                 "slug": article.slug, "mode": article.content_mode,
-                "featured_image": _img["local_path"] if _img else None,
-                "has_image": _img is not None,
+                "featured_image": (_img["local_path"] if _img else _feed_img),
+                "has_image": _img is not None or _feed_img is not None,
                 "already_published": True}
     if article.processing_status == "published":
         # Published but the URL was never recorded (legacy row):
@@ -438,9 +478,10 @@ def _publish(article: Article, source: Source | None, session: Session,
                         existing_url=existing_url)
 
     # --- 3. The publish gate (permanent enforcement, owner order
-    # 2026-11-29): a full on-site body AND a stored HD featured
-    # image, for every mode. Mode B is refused outright. The gate
-    # is the single source of truth — see publish_gate().
+    # 2026-11-29, Mode B added 2026-11-30): each mode must meet its
+    # own bar — Mode A a full body + stored HD image, Mode B a
+    # non-empty feed excerpt, Mode C refused outright. The gate is
+    # the single source of truth — see publish_gate().
     gate = publish_gate(article, session, settings)
     if gate is not None:
         return gate
@@ -448,8 +489,13 @@ def _publish(article: Article, source: Source | None, session: Session,
     # needs (re-reads, cheap — the gate already checked them).
     image: dict | None = None
     summary_text: str | None = None
+    feed_image_url: str | None = None
     if mode == "A":
         image = featured_image(article, session, settings)
+    elif mode == "B":
+        # No stored image for Mode B: the featured image is the
+        # feed-provided remote URL when the feed supplied one.
+        feed_image_url = _feed_image_url(article, session)
     elif mode == "C":
         summary_text = independent_summary(article)
         image = featured_image(article, session, settings)
@@ -474,9 +520,9 @@ def _publish(article: Article, source: Source | None, session: Session,
     session.flush()
 
     detail = f"mode {mode}; slug {slug}"
-    # The gate already refused any article without a stored HD
-    # featured image, so `image` is never None here; the detail
-    # line records the mode and slug only.
+    # Mode A/C carry a stored HD featured image (the gate refused
+    # any article without one); Mode B carries the feed-provided
+    # remote image URL when the feed supplied one, or none.
     session.add(PublicationLog(
         article_id=article.id, action="published",
         destination=url, detail=detail))
@@ -496,8 +542,9 @@ def _publish(article: Article, source: Source | None, session: Session,
                            "or log row missing after flush")
     return {"status": "published", "url": url, "slug": slug,
             "mode": mode,
-            "featured_image": image["local_path"] if image else None,
-            "has_image": image is not None}
+            "featured_image": (image["local_path"] if image
+                               else feed_image_url),
+            "has_image": image is not None or feed_image_url is not None}
 
 
 # ---------------------------------------------------------------------------

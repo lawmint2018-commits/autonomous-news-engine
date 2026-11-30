@@ -24,7 +24,12 @@ produced by Phase 3's parser) into a stored article. The pipeline:
    plus a 1:1 ``article_metadata`` row (author, language,
    categories, image URL, feed guid).
 5. Enqueue one ``extract`` job (priority ``high`` when the article was
-   published within the last hour, else ``normal``).
+   published within the last hour, else ``normal``) — except for Mode B
+   articles (2026-11-30 real-time sync): a Mode B article is complete
+   from the feed alone (headline + feed excerpt + feed image URL +
+   link-out) and its article page is NEVER scraped, so no extract job
+   is enqueued; the article is marked ``extracted`` at discovery and
+   publish_ready can publish it in the same cycle.
 6. Near-duplicate check + story grouping
    (:func:`duplicate_detector.check_and_link`): a near hit links the
    articles into a story group; both articles are kept, nothing is
@@ -62,7 +67,7 @@ from backend.app.models import (
 from backend.app.services import duplicate_detector
 from backend.app.services.feed_parser import FeedItem
 from backend.app.services.fingerprints import exact_fingerprint
-from backend.app.services.permission_manager import mode_for
+from backend.app.services.permission_manager import apply_mode, mode_for
 from backend.app.services.url_normalizer import normalize_url
 
 _SLUG_RE = re.compile(r"[^a-z0-9]+")
@@ -168,7 +173,9 @@ def discover(item: FeedItem | dict, source: Source, session: Session, *,
     Outcomes:
 
     * ``new`` — a row was inserted (or, in dry-run, would be) and an
-      extract job enqueued (or counted, in dry-run).
+      extract job enqueued (or counted, in dry-run) — except for a
+      Mode B article, which is complete from the feed and enqueues no
+      job (it is marked ``extracted`` at discovery instead).
     * ``exact_duplicate`` — the item is already stored and its
       headline is unchanged (case/whitespace-insensitive); the
       existing row is returned, nothing is inserted, no job is
@@ -348,6 +355,26 @@ def discover(item: FeedItem | dict, source: Source, session: Session, *,
         language=source.language,
         extra=extra or None,
     ))
+    # Mode B fast path (2026-11-30 real-time sync): the article is
+    # complete from the feed alone — headline + feed excerpt + the
+    # feed image URL already stored in metadata.extra + link-out —
+    # and its article page is NEVER scraped, so no extract job is
+    # enqueued. apply_mode caps the excerpt (200 chars) and clears
+    # any body; the article is marked "extracted" so publish_ready
+    # can publish it in the same cycle it was discovered. The
+    # publish gate still refuses it when the feed carried no usable
+    # excerpt, so nothing excerpt-less can publish.
+    if transient.content_mode == "B":
+        apply_mode(transient, source, {}, session=session)
+        transient.processing_status = "extracted"
+        session.flush()
+        source.last_discovered_at = now
+        linked = duplicate_detector.check_and_link(
+            transient, session, now=now)
+        return {"outcome": linked["outcome"], "article": transient,
+                "is_new": True, "job": None, "story": linked["story"],
+                "near_duplicates": linked["candidates"],
+                "public_id": public_id, "normalized_url": normalized}
     priority = "normal"
     if published_at is not None:
         pub_aware = published_at.replace(tzinfo=timezone.utc)

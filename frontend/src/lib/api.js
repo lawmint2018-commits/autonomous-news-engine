@@ -2,21 +2,49 @@
  * The data layer. Components read it with React 19's `use()` inside <Suspense>.
  *
  * The newsroom JSON is generated from the live engine database on every
- * deploy (backend/app/sitegen/newsroom.py) — real published articles only.
+ * collect cycle (backend/app/sitegen/newsroom.py) — real published articles only.
  * No sample content, no invented read counts, no market figures.
  * `published` / `at` are absolute UTC timestamps (ISO 8601), never offsets
  * from page-load time, so the JSON stays correct until the next deploy.
+ *
+ * The fast path: the collect cycle also writes a live newsroom
+ * (data/newsroom.json) to the repo, and this module fetches it from the
+ * repo (raw.githubusercontent, 5-minute CDN cache) first, so a fresh
+ * Mode B story reaches readers without waiting for the next batched
+ * Pages deploy. When the repo fetch fails or times out, it falls back
+ * to /data/newsroom.json served by the deployment itself.
  */
 
-let newsroomPromise;
+const RAW_NEWSROOM_URL =
+  'https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/data/newsroom.json';
+
+async function fetchJson(url, timeoutMs = 5000) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const res = await fetch(url, { signal: controller.signal });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return res.json();
+  } finally {
+    clearTimeout(timer);
+  }
+}
 
 async function loadRaw() {
+  try {
+    return await fetchJson(RAW_NEWSROOM_URL);
+  } catch {
+    // Repo fetch failed (offline, CORS, timeout): fall back to the
+    // deployment's own data file rather than failing the page.
+  }
   const res = await fetch('/data/newsroom.json');
   if (!res.ok) {
     throw new Error(`Newsroom data unavailable (HTTP ${res.status}).`);
   }
   return res.json();
 }
+
+let newsroomPromise;
 
 function hydrate(raw) {
   const stories = raw.stories.map((s) => ({

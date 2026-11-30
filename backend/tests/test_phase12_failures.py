@@ -299,7 +299,7 @@ def test_malformed_xml_cycle_continues(tmp_path):
         engine.dispose()
     assert summary["sources_checked"] == 2
     assert summary["articles_new"] == 1, summary
-    assert summary["jobs_enqueued"] == 1
+    assert summary["jobs_enqueued"] == 0  # Mode B: no extract jobs
     bad = [p for p in summary["per_source"] if p["slug"] == "bad-source"][0]
     assert bad["articles_new"] == 0
     assert bad["error"], "malformed feed should leave a warning"
@@ -310,7 +310,7 @@ def test_malformed_xml_cycle_continues(tmp_path):
     try:
         with get_session(engine) as session:
             assert session.query(Article).count() == 1
-            assert session.query(ProcessingJob).count() == 1
+            assert session.query(ProcessingJob).count() == 0  # Mode B: no extract jobs
             assert session.query(SourceCheck).count() == 2
     finally:
         engine.dispose()

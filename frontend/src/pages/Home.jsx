@@ -9,8 +9,10 @@ import { useNow } from '../lib/useNow.js';
 
 // The homepage is latest MAJOR news only — the strict law. "Major" is
 // decided from real data already in the newsroom: every story here
-// passed the engine's full-body (>= 200 words) + HD-image gate, so the
-// major stories are the freshest ones. Hero = the freshest story; the
+// passed its mode's gate — Mode A the full-body (>= 200 words) +
+// HD-image gate, Mode B headline + feed excerpt + link-out (with the
+// feed's image where the feed supplied one, or none) — so the major
+// stories are the freshest ones. Hero = the freshest story; the
 // short list = the next freshest seven. No section is excluded from
 // the pool and no minor story appears: everything else lives on the
 // section pages. No invented labels, no fake "breaking" badges.
@@ -47,7 +49,7 @@ function Cover({ lead, live }) {
   const now = useNow();
   return (
     <section className="cover wrap" aria-label="Top story">
-      <article className="cover-story">
+      <article className={`cover-story${lead.image ? '' : ' is-no-media'}`}>
         <a className="cover-media" href={to.story(lead.id)} tabIndex={-1} aria-hidden="true">
           <StoryPhoto story={lead} className="cover-photo" priority sizes="(max-width: 760px) 100vw, 1320px" />
           <span className="cover-scrim" />

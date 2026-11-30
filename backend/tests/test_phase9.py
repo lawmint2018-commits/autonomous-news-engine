@@ -267,11 +267,13 @@ def test_T92_required_keys():
 # ---------------------------------------------------------------------------
 
 def test_T93_cron_expressions_exact():
-    """T9.3: collect cron is exactly `*/15 * * * *`; deploy cron is
+    """T9.3: collect cron is exactly `*/5 * * * *` (tightened
+    2026-11-30 for the Mode B real-time sync — GitHub cron drift
+    makes the */15 schedule land ~55 min apart); deploy cron is
     exactly `0 */2 * * *`."""
     doc, _ = _load_workflow("collect.yml")
     crons = [row["cron"] for row in _on_schedule(doc)["schedule"]]
-    assert crons == ["*/15 * * * *"], crons
+    assert crons == ["*/5 * * * *"], crons
     doc, _ = _load_workflow("deploy.yml")
     crons = [row["cron"] for row in _on_schedule(doc)["schedule"]]
     assert crons == ["0 */2 * * *"], crons
@@ -419,11 +421,10 @@ def test_T98_monitor_failure_does_not_stop_jobs(tmp_path, monkeypatch):
     """T9.8: when the monitor step raises, the jobs step still runs
     (the pre-existing extract job completes), the publish step still
     runs, the cycle exits 0, and the failure is recorded in the
-    summary and in system_logs. The extracted article is Mode B, so
-    candidate selection skips it (only Mode A can ever publish) —
-    published 0, refused 0, article left in review, and sitegen
-    builds an honest empty site (no gate failure, because nothing
-    non-compliant was published)."""
+    summary and in system_logs. The extracted article is Mode B with
+    an excerpt, so publish_ready publishes it (2026-11-30 Mode B
+    sync) — published 1, refused 0 — and sitegen builds a site with
+    its story (no gate failure)."""
     db_path = _migrated_db(tmp_path)
     settings = _settings(tmp_path)
     engine = get_engine(settings, db_path=db_path)
@@ -449,9 +450,10 @@ def test_T98_monitor_failure_does_not_stop_jobs(tmp_path, monkeypatch):
     assert summary["steps"]["jobs"]["status"] == "ok"
     assert summary["extracted"] == 1
     assert summary["steps"]["publish"]["status"] == "ok"
-    # The Mode B article is skipped by candidate selection, never
-    # attempted — so sitegen builds an empty site and succeeds.
-    assert summary["published"] == 0
+    # The Mode B article has an excerpt, so publish_ready publishes
+    # it (2026-11-30) — sitegen builds a site with its story and
+    # succeeds.
+    assert summary["published"] == 1
     assert summary["refused"] == 0
     assert summary["steps"]["sitegen"]["status"] == "ok"
     assert "sitegen" not in summary["errors"]
@@ -459,12 +461,11 @@ def test_T98_monitor_failure_does_not_stop_jobs(tmp_path, monkeypatch):
     with get_session(engine) as session:
         job = session.query(ProcessingJob).one()
         assert job.status == "completed"
-        # The article stays in review, never published.
-        assert session.get(Article, article.id).processing_status == "extracted"
-        assert session.get(Article, article.id).published_url is None
+        # The article published (headline + excerpt + link-out).
+        assert session.get(Article, article.id).processing_status == "published"
+        assert session.get(Article, article.id).published_url is not None
         # One ERROR row for the monitor failure (run_cycle); nothing
-        # from publish_ready — the Mode B article was skipped by
-        # candidate selection, not gate-refused.
+        # from publish_ready — the Mode B article published cleanly.
         logs = (session.query(SystemLog)
                 .filter(SystemLog.level == "ERROR").all())
         assert any(row.component == "run_cycle"

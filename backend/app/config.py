@@ -132,21 +132,32 @@ class Settings:
     leaves headroom over the 55-source registry so no source is cut
     by the per-run bound (cycle 2026-11-29 14:46 UTC took 137s for
     50 feeds)."""
-    max_new_articles_per_run: int = 24
+    max_new_articles_per_run: int = 48
     """Upper bound on new articles discovered per run (same budget).
     Raised 2026-11-30 from 8: at 8/cycle the first sources in
     staleness order consumed every slot and sources with id >= 9
     never contributed a single article, so the published set was
     BBC-only. 24 with the per-source cap below spreads the budget
     across sources; cycles still run in ~1 minute, far under the
-    15-minute workflow timeout."""
-    max_new_articles_per_source_per_run: int = 3
+    15-minute workflow timeout. Raised again 2026-11-30 to 48 for
+    Mode B real-time sync: BBC + Guardian + Al Jazeera publish
+    ~30-40 new items/hour combined, and a cycle must be able to
+    discover a full cycle's worth in one pass — otherwise fresh
+    items queue behind older ones and fall off the feeds before
+    they are ever discovered."""
+    max_new_articles_per_source_per_run: int = 12
     """Per-source share of the per-run discovery budget. No single
     source may contribute more than this many new articles in one
     run, so a fast-publishing source cannot starve the rest of the
     registry (the BBC-dominance root cause, 2026-11-30). With 24
     total and 3 per source, at least 8 sources contribute per cycle
-    when they have new items."""
+    when they have new items. Raised 2026-11-30 to 12 for Mode B
+    real-time sync: a fast wire (BBC News) publishes ~10-14 items
+    per ~55-minute cycle, and a cap of 3 let it ingest only a
+    quarter of its output — the rest fell off the feed undiscovered.
+    The global cap above still bounds the total per cycle, and
+    Mode B items skip extraction entirely, so the extra share costs
+    the cycle almost nothing."""
     max_extractions_per_run: int = 24
     """Upper bound on full-text extractions per run. Raised
     2026-11-30 from 8 to match the discovery budget: extraction is
@@ -160,12 +171,15 @@ class Settings:
     max_deploys_per_day: int = 16
     """Cloudflare Pages free tier allows 500 deploys/month; batched deploys
     stay well under it at ~12-16/day."""
-    max_publish_per_run: int = 24
+    max_publish_per_run: int = 48
     """Upper bound on articles published in one publish_ready run
     (Phase 8). Raised 2026-11-30 from 20 to match the discovery /
     extraction budgets. Keeps a run inside the Actions budget;
     individual refusals are recorded, not crashes, so the bound is a
-    throughput cap, not a correctness gate."""
+    throughput cap, not a correctness gate. Raised again 2026-11-30
+    to 48 for Mode B real-time sync, to match the discovery budget:
+    a cycle's discoveries must all be able to publish in the same
+    cycle, or a fresh item waits a whole extra cycle for its turn."""
     site_url: str = "https://usnews7.com"
     # -- Phase 11: security / performance bounds (spec sections 23, 25) --
     max_requests_per_cycle: int = 500
@@ -311,13 +325,13 @@ def load_settings(env: Mapping[str, str] | None = None) -> Settings:
         dist_dir=_get_path(env, "DIST_DIR", PROJECT_ROOT / "dist"),
         collection_interval_minutes=_get_int(env, "COLLECTION_INTERVAL_MINUTES", 15),
         max_feeds_per_run=_get_int(env, "MAX_FEEDS_PER_RUN", 60),
-        max_new_articles_per_run=_get_int(env, "MAX_NEW_ARTICLES_PER_RUN", 24),
+        max_new_articles_per_run=_get_int(env, "MAX_NEW_ARTICLES_PER_RUN", 48),
         max_new_articles_per_source_per_run=_get_int(
-            env, "MAX_NEW_ARTICLES_PER_SOURCE_PER_RUN", 3),
+            env, "MAX_NEW_ARTICLES_PER_SOURCE_PER_RUN", 12),
         max_extractions_per_run=_get_int(env, "MAX_EXTRACTIONS_PER_RUN", 24),
         max_jina_calls_per_run=_get_int(env, "MAX_JINA_CALLS_PER_RUN", 3),
         max_deploys_per_day=_get_int(env, "MAX_DEPLOYS_PER_DAY", 16),
-        max_publish_per_run=_get_int(env, "MAX_PUBLISH_PER_RUN", 24),
+        max_publish_per_run=_get_int(env, "MAX_PUBLISH_PER_RUN", 48),
         max_requests_per_cycle=_get_int(env, "MAX_REQUESTS_PER_CYCLE", 500),
         min_seconds_between_requests_per_domain=_get_float(
             env, "MIN_SECONDS_BETWEEN_REQUESTS_PER_DOMAIN", 2.0),

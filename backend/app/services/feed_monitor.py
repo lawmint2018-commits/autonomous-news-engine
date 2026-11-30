@@ -47,6 +47,7 @@ from backend.app.models import (
 )
 from backend.app.services import article_discovery
 from backend.app.services.article_discovery import discover
+from backend.app.services.permission_manager import mode_for
 from backend.app.services.feed_fetcher import (
     FeedFetcher,
     FetchResult,
@@ -329,7 +330,9 @@ def _insert_new_items(session, source: Source, items: list[FeedItem],
     All dedup lives in the discovery service
     (:func:`article_discovery.discover`): exact duplicates return the
     existing row without consuming budget, new items insert + enqueue
-    an extract job + run the near-duplicate / story-grouping check.
+    an extract job + run the near-duplicate / story-grouping check —
+    except Mode B items, which enqueue no job (complete from the
+    feed) and are not counted here as jobs.
     """
     new_count = 0
     jobs_count = 0
@@ -345,7 +348,15 @@ def _insert_new_items(session, source: Source, items: list[FeedItem],
                           per_source_cap=per_source_cap)
         if result["outcome"] == "new":
             new_count += 1
-            jobs_count += 1  # real job, or counted in dry-run
+            # A real job, or one counted in dry-run — except Mode B,
+            # which enqueues no extract job (its article is complete
+            # from the feed). In dry-run no job row exists, so the
+            # source's mode decides whether one would be enqueued.
+            if dry_run:
+                if mode_for(source, session) != "B":
+                    jobs_count += 1
+            elif result.get("job") is not None:
+                jobs_count += 1
         elif result["outcome"] == "skipped_cap":
             skipped += 1
     if new_count:

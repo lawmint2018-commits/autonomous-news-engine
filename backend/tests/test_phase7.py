@@ -663,9 +663,11 @@ def test_T79_recovery_before_claim(tmp_path, monkeypatch):
 
 def test_T710_monitor_to_worker_integration(tmp_path, monkeypatch):
     """T7.10: the monitor discovers 3 articles (2 Mode A + 1 Mode B)
-    and enqueues 3 extract jobs; run_jobs completes all 3 — Mode A
-    bodies stored with version rows and image files on disk, Mode B
-    excerpt only — and 0 jobs are left stuck."""
+    and enqueues 2 extract jobs — only the Mode A articles get one
+    (Mode B is complete from the feed, 2026-11-30); run_jobs
+    completes both — Mode A bodies stored with version rows and
+    image files on disk, Mode B excerpt only — and 0 jobs are left
+    stuck."""
     db_path = _migrated_db(tmp_path)
     settings = _settings(tmp_path)
     engine = _engine(db_path)
@@ -685,7 +687,7 @@ def test_T710_monitor_to_worker_integration(tmp_path, monkeypatch):
         summary = run_cycle(engine=engine, settings=settings,
                             fetcher=stub)
         assert summary["articles_new"] == 3, summary
-        assert summary["jobs_enqueued"] == 3, summary
+        assert summary["jobs_enqueued"] == 2, summary  # Mode A only
 
         jpeg = _jpeg_bytes()
 
@@ -706,7 +708,7 @@ def test_T710_monitor_to_worker_integration(tmp_path, monkeypatch):
         assert rc == 0
         with get_session(engine) as session:
             jobs = session.query(ProcessingJob).all()
-            assert len(jobs) == 3
+            assert len(jobs) == 2  # Mode A only; Mode B enqueues none
             assert all(j.status == "completed" for j in jobs), \
                 [(j.id, j.status, j.last_error) for j in jobs]
             assert session.query(ProcessingJob).filter(
@@ -724,9 +726,12 @@ def test_T710_monitor_to_worker_integration(tmp_path, monkeypatch):
                 assert session.query(ArticleVersion).filter(
                     ArticleVersion.article_id == article.id).count() >= 1
             for article in mode_b:
+                # The Mode B excerpt comes from the feed at discovery
+                # (no worker run touches it).
                 assert article.body_text is None
                 assert article.summary is not None
                 assert len(article.summary) <= 200
+                assert article.processing_status == "extracted"
             # Mode A images stored on disk (one file pair per hero).
             stored = session.query(Image).filter(
                 Image.local_path.isnot(None)).all()
@@ -738,7 +743,7 @@ def test_T710_monitor_to_worker_integration(tmp_path, monkeypatch):
             assert (tmp_path / "images").exists()
             assert len(list((tmp_path / "images").glob("*.jpg"))) == 2
             attempts = session.query(ProcessingAttempt).all()
-            assert len(attempts) == 3
+            assert len(attempts) == 2  # Mode A jobs only
             assert all(a.status == "completed" for a in attempts)
     finally:
         engine.dispose()

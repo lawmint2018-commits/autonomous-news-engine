@@ -275,14 +275,20 @@ def run_full_cycle(db_path: Path, settings: Settings, *,
                         {"step": "retire", "error": repr(exc)})
 
         # Step 4 — sitegen (Phase 8). Reads the DB, writes dist/ only;
-        # safe to run even in dry-run mode.
+        # safe to run even in dry-run mode. Also writes the live
+        # (fast-path) newsroom to data/newsroom.json next to the DB,
+        # so a Mode B story published in this cycle reaches the repo
+        # (and the frontend's raw-GitHub fetch) without waiting for
+        # the next batched Pages deploy. The collect workflow commits
+        # data/, so the live file lands in the same cycle.
         if skip_sitegen:
             summary["steps"]["sitegen"] = {"status": "skipped"}
         else:
             try:
                 stats = sitegen_mod.build_site(
                     db_path, out_dir, site_url=settings.site_url,
-                    brand=settings.project_name, settings=settings)
+                    brand=settings.project_name, settings=settings,
+                    live_json_path=Path(db_path).parent / "newsroom.json")
                 summary["steps"]["sitegen"] = {
                     "status": "ok",
                     "articles": stats["articles"],

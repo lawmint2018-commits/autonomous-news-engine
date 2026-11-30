@@ -2,14 +2,24 @@
 #
 # Runs the full pipeline locally on the runner (monitor -> jobs ->
 # publish -> sitegen) via `backend/app/run_cycle.py`, then commits the
-# versioned SQLite database, the cycle JSON and any new images back
-# to the repo. The repo IS the datastore: the next run checks out
-# this commit and resumes from it.
+# versioned SQLite database, the cycle JSON, the live newsroom JSON
+# (data/newsroom.json — the fast-path data file the frontend fetches
+# from the repo) and any new images back to the repo. The repo IS the
+# datastore: the next run checks out this commit and resumes from it.
 #
 # Why each setting exists:
-# - schedule `*/15 * * * *`: the spec §8 cadence. GitHub may delay a
-#   scheduled run by minutes under load; "every 15 minutes" means
-#   *scheduled* every 15 minutes, with occasional drift.
+# - schedule `*/5 * * * *`: the spec §8 cadence was every 15 minutes,
+#   but measured cycles land 43-84 minutes apart (GitHub free-tier
+#   cron drift — the schedule is a request, not a guarantee). A
+#   5-minute schedule gives the scheduler far more start
+#   opportunities, so a fresh feed item is picked up sooner; the
+#   concurrency group still serialises runs, and a quiet cycle
+#   commits nothing. The repo is public, so Actions minutes are
+#   unlimited — the tighter schedule costs nothing. The deploy rate
+#   is still bounded by the deploy workflow's own 90-minute throttle
+#   (the 500-builds/month Pages cap), and the live newsroom JSON
+#   (data/newsroom.json, committed here) is what actually carries a
+#   fresh Mode B story to readers between deploys.
 # - concurrency group `ane-collect`, cancel-in-progress: false: runs
 #   SERIALIZE and never overlap. A slow run delays the next one; it
 #   never duplicates it. Two writers on the same SQLite file would
@@ -64,7 +74,7 @@ name: Collect
 
 on:
   schedule:
-    - cron: "*/15 * * * *"
+    - cron: "*/5 * * * *"
   workflow_dispatch:
     inputs:
       dry_run:
