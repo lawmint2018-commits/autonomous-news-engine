@@ -1,12 +1,12 @@
 {
-  "discovered": 47,
+  "discovered": 13,
   "dry_run": false,
-  "duration_s": 221.408,
+  "duration_s": 265.003,
   "errors": {},
-  "extracted": 6,
-  "finished_at": "2026-12-01T10:03:13+00:00",
+  "extracted": 24,
+  "finished_at": "2026-12-01T10:09:19+00:00",
   "health": {
-    "checked_at": "2026-12-01T10:03:13Z",
+    "checked_at": "2026-12-01T10:09:19Z",
     "checks": {
       "database": {
         "integrity": "ok",
@@ -15,29 +15,29 @@
         "tables": 19
       },
       "disk": {
-        "free_mb": 88537.24,
+        "free_mb": 88535.39,
         "ok": true
       },
       "images": {
-        "count": 284,
+        "count": 286,
         "dir_size_mb": 25.524,
         "ok": true
       },
       "publishing": {
         "last_deploy_at": "2026-12-01T09:24:59.163739+00:00",
         "ok": true,
-        "published_total": 86
+        "published_total": 88
       },
       "queue": {
         "failed": 314,
         "ok": true,
-        "pending": 24,
+        "pending": 0,
         "processing": 0,
         "stuck": 0
       },
       "scheduler": {
-        "age_min": 0.0,
-        "last_cycle_at": "2026-12-01T10:03:13Z",
+        "age_min": 0.01,
+        "last_cycle_at": "2026-12-01T10:09:19Z",
         "ok": true
       },
       "sources": {
@@ -53,20 +53,20 @@
   },
   "health_path": "data/health.json",
   "image_rescued": 0,
-  "jobs_failed": 18,
+  "jobs_failed": 0,
   "migrations_applied": [],
-  "newest_story_latency_s": 1225.6,
+  "newest_story_latency_s": 660.0,
   "published": 2,
   "refused": 0,
   "retired": 0,
-  "retired_extracted": 5,
+  "retired_extracted": 29,
   "retired_old": 0,
   "rewritten": 0,
   "rewritten_fresh": 2,
-  "sources_checked": 33,
-  "sources_failed": 1,
-  "sources_ok": 32,
-  "started_at": "2026-12-01T09:59:31+00:00",
+  "sources_checked": 8,
+  "sources_failed": 0,
+  "sources_ok": 8,
+  "started_at": "2026-12-01T10:04:54+00:00",
   "steps": {
     "image_rescue": {
       "attempted": 2,
@@ -80,25 +80,25 @@
     },
     "jobs": {
       "claimed": 24,
-      "completed": 6,
-      "failed": 18,
+      "completed": 24,
+      "failed": 0,
       "recovered": 0,
       "status": "ok"
     },
     "monitor": {
-      "discovered": 47,
-      "jobs_enqueued": 47,
-      "sources_checked": 33,
-      "sources_failed": 1,
-      "sources_ok": 32,
+      "discovered": 13,
+      "jobs_enqueued": 0,
+      "sources_checked": 8,
+      "sources_failed": 0,
+      "sources_ok": 8,
       "status": "ok"
     },
     "publish": {
       "failed": 0,
-      "held_for_rewrite": 160,
+      "held_for_rewrite": 164,
       "published": 2,
       "refused": 0,
-      "skipped_no_image": 11,
+      "skipped_no_image": 13,
       "status": "ok"
     },
     "retire": {
@@ -108,7 +108,7 @@
       "status": "ok"
     },
     "retire_old": {
-      "retired_extracted": 5,
+      "retired_extracted": 29,
       "retired_old": 0,
       "slugs": [],
       "status": "ok"
@@ -121,7 +121,8 @@
         "openverse": 0
       },
       "by_source": {
-        "CNN Top Stories": 2
+        "CNN Top Stories": 1,
+        "The Guardian World": 1
       },
       "done": 2,
       "duration_s": 150.0,
@@ -129,18 +130,18 @@
       "failed": 0,
       "image_pending": 0,
       "job_durations_s": [
-        32.93,
-        121.24
+        18.51,
+        107.43
       ],
-      "max_job_s": 121.24,
+      "max_job_s": 107.43,
       "pace_cap": 3,
-      "pace_capped": 157,
+      "pace_capped": 161,
       "status": "ok"
     },
     "sitegen": {
-      "articles": 86,
+      "articles": 88,
       "gate_excluded": [],
-      "pages": 99,
+      "pages": 101,
       "status": "ok"
     }
   },
@@ -148,8 +149,8 @@
     "db_path": "data/ane.db",
     "db_size_bytes": 16449536,
     "db_size_mb": 15.688,
-    "disk_free_bytes": 92838039552,
-    "disk_free_mb": 88537.25,
+    "disk_free_bytes": 92836089856,
+    "disk_free_mb": 88535.39,
     "disk_free_warn_mb": 500,
     "disk_total_bytes": 154993672192,
     "images_count": 422,
