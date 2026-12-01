@@ -1,30 +1,30 @@
 {
-  "discovered": 7,
+  "discovered": 48,
   "dry_run": false,
-  "duration_s": 353.92,
+  "duration_s": 334.595,
   "errors": {},
   "extracted": 0,
-  "finished_at": "2026-11-30T20:24:01+00:00",
+  "finished_at": "2026-12-01T06:22:25+00:00",
   "health": {
-    "checked_at": "2026-11-30T20:24:01Z",
+    "checked_at": "2026-12-01T06:22:25Z",
     "checks": {
       "database": {
         "integrity": "ok",
         "ok": true,
-        "size_bytes": 15462400,
+        "size_bytes": 15499264,
         "tables": 19
       },
       "disk": {
-        "free_mb": 88527.26,
+        "free_mb": 88525.99,
         "ok": true
       },
       "images": {
         "count": 279,
-        "dir_size_mb": 26.59,
+        "dir_size_mb": 26.939,
         "ok": true
       },
       "publishing": {
-        "last_deploy_at": "2026-11-30T18:51:15.578539+00:00",
+        "last_deploy_at": "2026-11-30T20:31:58.328859+00:00",
         "ok": true,
         "published_total": 717
       },
@@ -37,7 +37,7 @@
       },
       "scheduler": {
         "age_min": 0.01,
-        "last_cycle_at": "2026-11-30T20:24:01Z",
+        "last_cycle_at": "2026-12-01T06:22:25Z",
         "ok": true
       },
       "sources": {
@@ -55,17 +55,17 @@
   "image_rescued": 0,
   "jobs_failed": 0,
   "migrations_applied": [],
-  "newest_story_latency_s": -2188.2,
-  "published": 2,
+  "newest_story_latency_s": 33745.6,
+  "published": 0,
   "refused": 0,
   "retired": 0,
   "rewrite_backfill_queued": 0,
-  "rewritten": 0,
-  "rewritten_fresh": 2,
+  "rewritten": 1,
+  "rewritten_fresh": 0,
   "sources_checked": 33,
   "sources_failed": 1,
   "sources_ok": 32,
-  "started_at": "2026-11-30T20:18:07+00:00",
+  "started_at": "2026-12-01T06:16:51+00:00",
   "steps": {
     "image_rescue": {
       "attempted": 2,
@@ -85,7 +85,7 @@
       "status": "ok"
     },
     "monitor": {
-      "discovered": 7,
+      "discovered": 48,
       "jobs_enqueued": 0,
       "sources_checked": 33,
       "sources_failed": 1,
@@ -94,8 +94,8 @@
     },
     "publish": {
       "failed": 0,
-      "held_for_rewrite": 5,
-      "published": 2,
+      "held_for_rewrite": 53,
+      "published": 0,
       "refused": 0,
       "skipped_no_image": 137,
       "status": "ok"
@@ -107,89 +107,62 @@
       "status": "ok"
     },
     "rewrite": {
-      "attempted": 31,
+      "attempted": 2,
       "backfill_queued": 0,
+      "by_kind": {
+        "ai": 1,
+        "commons": 0,
+        "feed": 0
+      },
+      "by_source": {
+        "The Guardian US": 1,
+        "The Guardian World": 1
+      },
+      "done": 1,
+      "duration_s": 100.23,
+      "errors": [
+        "203: github-models: unexpected response shape: OK\r\n | github-models: unexpected response shape: OK\r\n | pollinations-text: Pollinations text HTTP 503: {'status': 503, 'success': False, 'error': {'code': 'SERVICE_UNAVAILABLE', 'message': 'The Classic API is at its limit right now. Retry after 10s, or get full access to every model with a Pollinations"
+      ],
+      "failed": 1,
+      "image_pending": 0,
+      "job_durations_s": [
+        50.23,
+        98.9
+      ],
+      "max_job_s": 98.9,
+      "pace_cap": 2,
+      "pace_capped": 29,
+      "status": "ok"
+    },
+    "rewrite_fresh": {
+      "attempted": 4,
       "by_kind": {
         "ai": 0,
         "commons": 0,
         "feed": 0
       },
       "by_source": {
-        "Al Jazeera": 4,
-        "BBC News": 5,
-        "CNN Top Stories": 5,
-        "The Guardian Technology": 4,
-        "The Guardian US": 4,
-        "The Guardian World": 3
-      },
-      "done": 0,
-      "duration_s": 120.0,
-      "errors": [
-        "1147: TimeoutError('QueuePool limit of size 5 overflow 10 reached, connection timed out, timeout 30.00')",
-        "1100: TimeoutError('QueuePool limit of size 5 overflow 10 reached, connection timed out, timeout 30.00')",
-        "261: TimeoutError('QueuePool limit of size 5 overflow 10 reached, connection timed out, timeout 30.00')",
-        "1171: TimeoutError('QueuePool limit of size 5 overflow 10 reached, connection timed out, timeout 30.00')",
-        "1097: TimeoutError('QueuePool limit of size 5 overflow 10 reached, connection timed out, timeout 30.00')"
-      ],
-      "failed": 25,
-      "image_pending": 0,
-      "job_durations_s": [
-        30.0,
-        30.0,
-        30.0,
-        30.0,
-        30.0,
-        30.0,
-        30.0,
-        30.0,
-        30.0,
-        30.0,
-        30.0,
-        30.0,
-        30.0,
-        30.0,
-        30.0,
-        30.0,
-        30.0,
-        30.0,
-        30.0,
-        30.0,
-        30.0,
-        31.24,
-        33.28,
-        50.88,
-        53.65
-      ],
-      "max_job_s": 53.65,
-      "status": "ok"
-    },
-    "rewrite_fresh": {
-      "attempted": 9,
-      "by_kind": {
-        "ai": 2,
-        "commons": 0,
-        "feed": 0
-      },
-      "by_source": {
-        "BBC News": 2,
-        "CNN Top Stories": 1,
+        "BBC World": 1,
+        "The Guardian US": 1,
         "The Guardian World": 1
       },
-      "done": 2,
+      "done": 0,
       "duration_s": 180.0,
       "errors": [
-        "1191: source text too short (105 words)",
-        "1032: fetch HTTP 404: fetch failed: HTTP 404"
+        "1245: OperationalError('(sqlite3.OperationalError) database is locked')",
+        "1214: OperationalError('(sqlite3.OperationalError) database is locked')",
+        "1238: OperationalError('(sqlite3.OperationalError) database is locked')"
       ],
-      "failed": 2,
+      "failed": 3,
       "image_pending": 0,
       "job_durations_s": [
-        20.47,
-        21.81,
-        22.65,
-        109.71
+        37.28,
+        82.16,
+        171.82
       ],
-      "max_job_s": 109.71,
+      "max_job_s": 171.82,
+      "pace_cap": 4,
+      "pace_capped": 51,
       "status": "ok"
     },
     "sitegen": {
@@ -201,16 +174,16 @@
   },
   "storage": {
     "db_path": "data/ane.db",
-    "db_size_bytes": 15462400,
-    "db_size_mb": 14.746,
-    "disk_free_bytes": 92827557888,
-    "disk_free_mb": 88527.26,
+    "db_size_bytes": 15499264,
+    "db_size_mb": 14.781,
+    "disk_free_bytes": 92826255360,
+    "disk_free_mb": 88526.02,
     "disk_free_warn_mb": 500,
     "disk_total_bytes": 154993672192,
-    "images_count": 471,
+    "images_count": 478,
     "images_dir": "/home/runner/work/autonomous-news-engine/autonomous-news-engine/storage/images",
-    "images_size_bytes": 27881585,
-    "images_size_mb": 26.59,
+    "images_size_bytes": 28247313,
+    "images_size_mb": 26.939,
     "ok": true
   },
   "temp_cleaned": {
