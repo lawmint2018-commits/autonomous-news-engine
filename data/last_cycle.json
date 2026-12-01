@@ -1,12 +1,12 @@
 {
-  "discovered": 0,
+  "discovered": 2,
   "dry_run": false,
-  "duration_s": 30.439,
+  "duration_s": 175.888,
   "errors": {},
   "extracted": 0,
-  "finished_at": "2026-12-01T14:52:26+00:00",
+  "finished_at": "2026-12-01T14:56:54+00:00",
   "health": {
-    "checked_at": "2026-12-01T14:52:26Z",
+    "checked_at": "2026-12-01T14:56:54Z",
     "checks": {
       "database": {
         "integrity": "ok",
@@ -15,18 +15,18 @@
         "tables": 19
       },
       "disk": {
-        "free_mb": 88463.89,
+        "free_mb": 88462.56,
         "ok": true
       },
       "images": {
         "count": 315,
-        "dir_size_mb": 46.056,
+        "dir_size_mb": 46.524,
         "ok": true
       },
       "publishing": {
         "last_deploy_at": "2026-12-01T14:28:59.170221+00:00",
         "ok": true,
-        "published_total": 172
+        "published_total": 174
       },
       "queue": {
         "failed": 421,
@@ -36,8 +36,8 @@
         "stuck": 0
       },
       "scheduler": {
-        "age_min": 0.01,
-        "last_cycle_at": "2026-12-01T14:52:26Z",
+        "age_min": 0.0,
+        "last_cycle_at": "2026-12-01T14:56:54Z",
         "ok": true
       },
       "sources": {
@@ -55,18 +55,18 @@
   "image_rescued": 0,
   "jobs_failed": 0,
   "migrations_applied": [],
-  "newest_story_latency_s": 320.3,
-  "published": 1,
+  "newest_story_latency_s": 426.8,
+  "published": 2,
   "refused": 0,
   "retired": 0,
   "retired_extracted": 0,
   "retired_old": 0,
   "rewritten": 0,
-  "rewritten_fresh": 1,
-  "sources_checked": 0,
+  "rewritten_fresh": 2,
+  "sources_checked": 8,
   "sources_failed": 0,
-  "sources_ok": 0,
-  "started_at": "2026-12-01T14:51:56+00:00",
+  "sources_ok": 8,
+  "started_at": "2026-12-01T14:53:58+00:00",
   "steps": {
     "image_rescue": {
       "attempted": 2,
@@ -86,19 +86,19 @@
       "status": "ok"
     },
     "monitor": {
-      "discovered": 0,
+      "discovered": 2,
       "jobs_enqueued": 0,
-      "sources_checked": 0,
+      "sources_checked": 8,
       "sources_failed": 0,
-      "sources_ok": 0,
+      "sources_ok": 8,
       "status": "ok"
     },
     "publish": {
       "failed": 0,
-      "held_for_rewrite": 156,
-      "published": 1,
+      "held_for_rewrite": 154,
+      "published": 2,
       "refused": 0,
-      "skipped_no_image": 10,
+      "skipped_no_image": 11,
       "status": "ok"
     },
     "retire": {
@@ -117,34 +117,31 @@
       "attempted": 3,
       "by_kind": {
         "commons": 0,
-        "feed": 1,
+        "feed": 2,
         "openverse": 0
       },
       "by_source": {
-        "Al Jazeera": 3
+        "Al Jazeera": 1,
+        "CNN Top Stories": 1
       },
-      "done": 1,
-      "duration_s": 20.66,
-      "errors": [
-        "1305: source text too short (62 words)",
-        "1306: source text too short (57 words)"
-      ],
-      "failed": 2,
+      "done": 2,
+      "duration_s": 150.0,
+      "errors": [],
+      "failed": 0,
       "image_pending": 0,
       "job_durations_s": [
-        0.57,
-        15.41,
-        20.62
+        19.54,
+        107.78
       ],
-      "max_job_s": 20.62,
+      "max_job_s": 107.78,
       "pace_cap": 3,
-      "pace_capped": 212,
+      "pace_capped": 213,
       "status": "ok"
     },
     "sitegen": {
-      "articles": 172,
+      "articles": 174,
       "gate_excluded": [],
-      "pages": 185,
+      "pages": 187,
       "status": "ok"
     }
   },
@@ -152,14 +149,14 @@
     "db_path": "data/ane.db",
     "db_size_bytes": 16449536,
     "db_size_mb": 15.688,
-    "disk_free_bytes": 92761124864,
-    "disk_free_mb": 88463.9,
+    "disk_free_bytes": 92759752704,
+    "disk_free_mb": 88462.59,
     "disk_free_warn_mb": 500,
     "disk_total_bytes": 154993672192,
-    "images_count": 750,
+    "images_count": 756,
     "images_dir": "/home/runner/work/autonomous-news-engine/autonomous-news-engine/storage/images",
-    "images_size_bytes": 48293154,
-    "images_size_mb": 46.056,
+    "images_size_bytes": 48783773,
+    "images_size_mb": 46.524,
     "ok": true
   },
   "temp_cleaned": {
