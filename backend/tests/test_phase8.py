@@ -613,11 +613,18 @@ def test_t8_14_newsroom_newest_first_and_redirect_pages(tmp_path):
     assert lead["image"] == "/images/hero5678.jpg"
     assert lead["imageWidth"] == 1200
     assert lead["imageThumb"] is None  # fixture has no thumbnail file
-    # Every published article has a redirect page to its SPA route.
+    # Every published article has a full static article page (P0
+    # indexing fix, 2026-12-01): full body, self-canonical, no
+    # meta-refresh — the old redirect stubs are gone.
     for slug in ("government-announces-new-climate-plan",
                  "markets-rally-after-rate-decision"):
         page = _read(out_dir, f"article/{slug}/index.html")
-        assert f"url=/#story-{slug}" in page
+        assert "http-equiv=\"refresh\"" not in page
+        assert (f'<link rel="canonical" href="{SITE_URL}/article/{slug}/">'
+                in page)
+        assert f'href="/#story-{slug}"' in page  # SPA route link stays
+    assert "First paragraph of the climate story." in _read(
+        out_dir, "article/government-announces-new-climate-plan/index.html")
     # No homepage or stylesheet from sitegen: the SPA build provides
     # them (deploy workflow merges frontend/dist/ into dist/).
     assert not (out_dir / "index.html").is_file()
@@ -649,10 +656,15 @@ def test_t8_15_newsroom_attribution_origin_and_redirect(tmp_path):
     assert story["dek"] == "A short dek for the story."
     assert "First paragraph of the climate story." in story["body"]
     assert story["summary"]  # key points drawn from the real text
-    # The old article URL redirects to the SPA story route.
+    # The article URL is a full static page (P0 indexing fix,
+    # 2026-12-01): self-canonical, full body, no meta-refresh.
     page = _read(out_dir, "article/government-announces-new-climate-plan/index.html")
-    assert "url=/#story-government-announces-new-climate-plan" in page
+    assert "http-equiv=\"refresh\"" not in page
+    assert ('<link rel="canonical" href="'
+            'https://usnews7.com/article/'
+            'government-announces-new-climate-plan/">') in page
     assert 'href="/#story-government-announces-new-climate-plan"' in page
+    assert "First paragraph of the climate story." in page
 
 
 def test_t8_16_mode_b_has_newsroom_story(tmp_path):
@@ -858,11 +870,18 @@ def test_t8_20_xss_body_never_reaches_json_as_markup(tmp_path):
     assert 'onerror="alert(2)"' not in body_text
     assert "Normal text." in body_text
     assert "More text." in body_text
-    # The redirect page carries only the (escaped) title — the
-    # hostile body never reaches it.
-    redirect = _read(out_dir, "article/story-with-hostile-body/index.html")
-    assert "<script>" not in redirect
-    assert "Story with hostile body" in redirect
+    # The static article page carries the body as escaped text —
+    # the hostile markup never reaches it as markup (only the
+    # JSON-LD <script type="..."> block may contain "<script").
+    page = _read(out_dir, "article/story-with-hostile-body/index.html")
+    assert "<script>" not in page
+    assert "<script>alert" not in page
+    assert 'onerror="alert(2)"' not in page
+    # Tag-stripped in the newsroom, the script's text survives only
+    # as harmless escaped text — never as live markup.
+    assert "alert(&quot;pwned&quot;)" in page
+    assert "Story with hostile body" in page
+    assert "Normal text." in page
 
 
 def test_t8_21_mode_c_newsroom_carries_independent_summary(tmp_path):
@@ -1017,19 +1036,19 @@ def test_t8_25_integration_build_from_real_db_copy(tmp_path):
     assert status["published_articles"] == stats["articles"]
     # The live file was never opened for writing.
     assert real_db.stat().st_mtime_ns == before
-    # Every published article in the copy has a redirect page on
-    # disk, and the newsroom covers exactly the same articles.
-    redirect_slugs = {p.parent.name
-                      for p in (out_dir / "article").glob("*/index.html")}
+    # Every published article in the copy has a static article page
+    # on disk, and the newsroom covers exactly the same articles.
+    article_slugs = {p.parent.name
+                     for p in (out_dir / "article").glob("*/index.html")}
     if stats["articles"]:
-        assert redirect_slugs
+        assert article_slugs
     newsroom = json.loads(_read(out_dir, "data/newsroom.json"))
-    assert {s["id"] for s in newsroom["stories"]} == redirect_slugs
+    assert {s["id"] for s in newsroom["stories"]} == article_slugs
     assert len(newsroom["stories"]) == stats["articles"]
     # Excluded articles ship nowhere.
     assert not ({s["id"] for s in newsroom["stories"]}
                 & set(stats["gate_excluded"]))
-    assert not (set(stats["gate_excluded"]) & redirect_slugs)
+    assert not (set(stats["gate_excluded"]) & article_slugs)
 
 
 # ---------------------------------------------------------------------------
@@ -1350,9 +1369,12 @@ def test_t8_32_clean_db_builds_and_writes_404(tmp_path):
     assert stats["articles"] == 2
     for slug in ("clean-government-story", "clean-wire-story"):
         page = _read(out_dir, f"article/{slug}/index.html")
-        assert f"url=/#story-{slug}" in page
+        assert "http-equiv=\"refresh\"" not in page
+        assert (f'<link rel="canonical" href="{SITE_URL}/article/{slug}/">'
+                in page)
         assert f'href="/#story-{slug}"' in page
-    # The images live in the newsroom, not in the redirect pages.
+    # The images live in the newsroom AND on the static article
+    # pages (hero <img>), not only in the JSON.
     newsroom = json.loads(_read(out_dir, "data/newsroom.json"))
     assert len(newsroom["stories"]) == 2
     assert all(s["image"] == "/images/clean-hero.jpg"

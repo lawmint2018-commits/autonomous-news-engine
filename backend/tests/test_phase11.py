@@ -299,8 +299,9 @@ def test_T11_1f_sanitizer_edge_cases():
 def test_T11_2_sitegen_strips_hostile_markup_from_newsroom(tmp_path):
     """T11.2: a Mode A body carrying a <script> and an <img onerror>
     reaches newsroom.json as plain text only — tags stripped, no
-    markup, no handler — and the redirect page carries only the
-    (escaped) title. The old Mode B excerpt branch is gone: the
+    markup, no handler — and the static article page carries the
+    body as escaped text only (the only "<script" on the page is
+    the JSON-LD block). The old Mode B excerpt branch is gone: the
     excerpt is never rendered as a page (build_site REFUSES a site
     containing a published Mode B article — deploy-time gate, T8.30),
     so the hostile-markup check now runs against the JSON the
@@ -346,11 +347,17 @@ def test_T11_2_sitegen_strips_hostile_markup_from_newsroom(tmp_path):
     assert "Real body text." in body_text
     assert story["dek"] == "Fish & Chips alert(1) real excerpt"
     assert "&amp;amp;" not in dumped
-    # The redirect page carries only the escaped title.
-    redirect = (out_dir / "article" / "hostile-markup-story"
-                / "index.html").read_text(encoding="utf-8")
-    assert "<script" not in redirect
-    assert "Hostile markup story" in redirect
+    # The static article page carries the body as escaped text:
+    # no live markup from the hostile body (the only "<script" on
+    # the page is the JSON-LD block), and the real text survives.
+    page = (out_dir / "article" / "hostile-markup-story"
+            / "index.html").read_text(encoding="utf-8")
+    assert "<script>alert" not in page
+    assert 'onerror="alert(2)"' not in page
+    assert "<script type=\"application/ld+json\">" in page
+    assert "Hostile markup story" in page
+    assert "Fish &amp; Chips" in page
+    assert "Real body text." in page
 
 
 def test_T11_2b_rich_paragraphs_plain_text_and_blocks(tmp_path):

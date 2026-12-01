@@ -25,11 +25,18 @@ small static files the app cannot):
   React app (see :mod:`backend.app.sitegen.newsroom`). The app's
   ``index.html`` + assets are built by Vite and merged into the
   deploy by the deploy workflow; this module does NOT write a
-  homepage, article pages or a stylesheet.
-* ``article/<slug>/index.html`` — a tiny redirect page sending the
-  reader of an old ``/article/<slug>/`` URL to ``/#story-<slug>``.
-* ``category/<slug>/index.html`` — the same for old
-  ``/category/<slug>/`` URLs, to the matching SPA section.
+  homepage or a stylesheet (article pages are self-contained,
+  inline styles only).
+* ``article/<slug>/index.html`` — a real static article page
+  (Phase 8, restored 2026-12-01 as the P0 indexing fix): the full
+  on-site body, hero image, publish date, self-canonical,
+  NewsArticle JSON-LD and Open Graph tags, so crawlers can index
+  the article at its own URL. It also links back to the homepage
+  and to the SPA story route (``/#story-<slug>``) for readers.
+* ``category/<slug>/index.html`` and ``topic/<id>/index.html`` —
+  tiny redirect pages sending the reader of an old
+  ``/category/<slug>/`` / ``/topic/<id>/`` URL to the matching SPA
+  section / topic.
 * ``images/<hash>.jpg`` (+ ``<hash>-thumb.jpg`` when one exists) —
   the stored hero photos actually used.
 * ``sitemap.xml`` (homepage + article URLs), ``feed.xml`` (RSS 2.0,
@@ -180,6 +187,32 @@ def _fmt_date(dt: datetime | None) -> str | None:
     if dt is None:
         return None
     return dt.strftime("%d %B %Y")
+
+
+def _fmt_datetime(dt: datetime | None) -> str | None:
+    """Human date + time, e.g. ``1 December 2026, 11:07`` (UTC,
+    naive stored). The day is NOT zero-padded — this is the SEO
+    spec's visible-date format (experts #6); unlike
+    :func:`_fmt_date`, which keeps ``%d`` (``01 December``). Shown
+    on static article pages so the publish time is visible to
+    readers and crawlers alike."""
+    if dt is None:
+        return None
+    return f"{dt.day} {dt.strftime('%B %Y, %H:%M')}"
+
+
+def _short_credit(credit: str) -> str:
+    """Shorten a photo credit to work + photographer only, mirroring
+    the SPA's ``shortCredit()`` (``frontend/src/pages/Article.jsx``,
+    Phase 27): credits arrive as a licence dump (up to ~280 chars,
+    e.g. ``"... is licensed under CC BY 2.0. To view a copy of this
+    license, visit https://..."``) — cut at ``is licensed under`` /
+    ``is marked with`` and drop the licence boilerplate. The
+    attribution itself (work + photographer) is kept: CC licences
+    require it."""
+    cut = re.search(r"\s+is (licensed under|marked with)\b", credit,
+                    re.IGNORECASE)
+    return (credit[:cut.start()] if cut else credit).strip()
 
 
 def _iso_date(dt: datetime | None) -> str | None:
@@ -561,6 +594,312 @@ def _render_not_found(*, site_url: str, brand: str) -> str:
             "</main>\n</body>\n</html>\n")
 
 
+def _absolute_url(site_url: str, url: str | None) -> str | None:
+    """Make a stored image URL absolute: an ``http(s)`` URL (Mode R
+    raw-host images) passes through; a site-relative ``/images/...``
+    URL (Mode A) is prefixed with the site URL. Returns None when
+    there is no URL."""
+    if not url:
+        return None
+    if url.startswith(("http://", "https://")):
+        return url
+    return f"{site_url.rstrip('/')}/{url.lstrip('/')}"
+
+
+def _article_body_html(blocks: list) -> str:
+    """Render newsroom body blocks as HTML. Blocks are plain text
+    (the newsroom already tag-stripped them): a string is a
+    paragraph, a ``{"type": "h", "text": ...}`` dict is a subhead.
+    Everything is escaped — nothing here is trusted HTML."""
+    out: list[str] = []
+    for block in blocks or []:
+        if isinstance(block, dict) and block.get("type") == "h":
+            text = clean_text(block.get("text"))
+            if text:
+                out.append(f"<h2>{esc(text)}</h2>")
+        elif isinstance(block, str):
+            text = clean_text(block)
+            if text:
+                out.append(f"<p>{esc(text)}</p>")
+    return "\n".join(out)
+
+
+def _story_body_text(story: dict) -> str:
+    """Shipped body as plain text: the newsroom story's string
+    blocks joined (``{"type": "h"}`` subheads excluded — they are
+    headings, not body text). The blocks ARE the ``_split_body()``
+    selection per effective mode (A: ``body_text``, C:
+    ``independent_summary``, R: ``rewrite_text``), so this is the
+    per-mode shipped body the SEO spec's §4 maps — used for the
+    description fallback, JSON-LD ``articleBody`` and
+    ``wordCount``."""
+    return " ".join(b for b in (story.get("body") or [])
+                    if isinstance(b, str))
+
+
+def _seo_title(article: dict, brand: str) -> str:
+    """``<title>`` (SEO spec §2): the stored ``seo_title`` when
+    present, truncated to 60 chars at a word boundary when longer
+    (same rule as ``build_seo`` — ``excerpt_of`` mirrors its
+    ``_truncate``); else ``title + " | USNews7"`` truncated to 60;
+    the brand alone when the title itself is empty. Never empty."""
+    title = clean_text(article.get("title"))
+    seo = clean_text(article.get("seo_title"))
+    if seo:
+        return excerpt_of(seo, 60)
+    if title:
+        return excerpt_of(title + " | USNews7", 60)
+    return brand
+
+
+def _seo_description(article: dict, story: dict) -> str:
+    """Meta / OG / JSON-LD description (SEO spec §1–2): the stored
+    ``seo_description`` when present, truncated to 160 chars at a
+    word boundary when longer; else ``excerpt_of`` of the shipped
+    body text (160). Empty only when there is no body at all (the
+    gate prevents that for a shipped article)."""
+    seo = clean_text(article.get("seo_description"))
+    if seo:
+        return excerpt_of(seo, 160)
+    body = _story_body_text(story)
+    return excerpt_of(body, 160) if body else ""
+
+
+def _article_json_ld(article: dict, story: dict, site_url: str,
+                     brand: str, image_abs: str | None) -> str:
+    """NewsArticle JSON-LD (SEO spec §1; Phase 8 approach restored
+    for the P0 indexing fix). Dates and the headline come only from
+    stored data — never invented. The author is always the USNews7
+    newsroom (no-source-mention rule, owner 2026-11-30): the stored
+    metadata author is a source byline and is never used. The
+    publisher carries no logo: the site has no logo file URL (the
+    brand mark exists only as an inline SVG / data-URI favicon),
+    so no logo is invented here. ``dateModified`` falls back to
+    ``datePublished`` when ``modified_at`` is NULL. The image is
+    an ``ImageObject`` with its Pillow-measured width/height when
+    both are known ints, else the plain absolute URL. ``</``
+    sequences are escaped as ``<\\/`` so the JSON can never break
+    out of its ``<script>`` block."""
+    canonical = _article_page_url(site_url, article["slug"])
+    headline = (clean_text(article["title"])
+                or article["slug"].replace("-", " "))
+    date_published = _iso_dt(article["original_published_at"]
+                             or article["published_at"]
+                             or article["discovered_at"])
+    date_modified = _iso_dt(article["modified_at"]) or date_published
+    data: dict = {
+        "@context": "https://schema.org",
+        "@type": "NewsArticle",
+        "headline": headline,
+        "mainEntityOfPage": {"@type": "WebPage", "@id": canonical},
+        "author": {"@type": "Organization", "name": "USNews7 Newsroom",
+                   "url": site_url},
+        "publisher": {"@type": "Organization", "name": brand,
+                      "url": site_url},
+        "inLanguage": "en",
+    }
+    description = _seo_description(article, story)
+    if description:
+        data["description"] = description
+    image = article.get("image") or {}
+    width, height = image.get("width"), image.get("height")
+    if image_abs:
+        if isinstance(width, int) and isinstance(height, int):
+            data["image"] = {"@type": "ImageObject", "url": image_abs,
+                             "width": width, "height": height}
+        else:
+            data["image"] = image_abs
+    if date_published:
+        data["datePublished"] = date_published
+    if date_modified:
+        data["dateModified"] = date_modified
+    section = story.get("section")
+    if section:
+        data["articleSection"] = section
+    tag_names = [t.get("name") for t in (article.get("tags") or [])
+                 if t.get("name")]
+    if tag_names:
+        data["keywords"] = ", ".join(tag_names)
+    body_text = clean_text(_story_body_text(story))
+    if body_text:
+        data["articleBody"] = body_text
+        data["wordCount"] = _word_count(body_text)
+    dumped = json.dumps(data, ensure_ascii=False)
+    safe = dumped.replace("</", "<\\/")
+    return f"<script type=\"application/ld+json\">\n{safe}\n</script>"
+
+
+#: Inline stylesheet for static article pages (self-contained: no
+#: stylesheet dependency, no SPA bundle — the page must render for
+#: a crawler and for a reader whose JS never runs).
+_ARTICLE_CSS = (
+    "body{margin:0;background:#fff;color:#1a1a1a;"
+    "font-family:Georgia,'Times New Roman',serif;line-height:1.65;}"
+    "header.site{border-bottom:3px solid #e0182d;padding:14px 20px;"
+    "font-family:Arial,Helvetica,sans-serif;}"
+    "header.site a.brand{font-weight:800;font-size:22px;color:#e0182d;"
+    "text-decoration:none;}"
+    "header.site nav{float:right;font-size:14px;line-height:26px;}"
+    "header.site nav a{color:#e0182d;}"
+    "main{max-width:680px;margin:0 auto;padding:28px 20px 48px;}"
+    ".kicker{font-family:Arial,Helvetica,sans-serif;font-size:13px;"
+    "font-weight:700;letter-spacing:.08em;text-transform:uppercase;"
+    "color:#e0182d;margin:0 0 10px;}"
+    "h1{font-size:32px;line-height:1.25;margin:0 0 12px;}"
+    ".dek{font-size:19px;line-height:1.5;color:#444;margin:0 0 14px;}"
+    ".byline{font-family:Arial,Helvetica,sans-serif;font-size:13px;"
+    "color:#5a5a5a;margin:0 0 20px;}"
+    "figure{margin:0 0 20px;}"
+    "figure img{width:100%;height:auto;display:block;}"
+    "figcaption{font-family:Arial,Helvetica,sans-serif;font-size:12px;"
+    "color:#5a5a5a;margin-top:6px;}"
+    "article p{margin:0 0 16px;}"
+    "article h2{font-size:22px;line-height:1.35;margin:28px 0 10px;}"
+    "a{color:#e0182d;}"
+    ".related{border-top:1px solid #ddd;margin-top:28px;padding-top:16px;}"
+    ".related h2{font-family:Arial,Helvetica,sans-serif;font-size:15px;"
+    "margin:0 0 8px;}"
+    ".related ul{margin:0;padding-left:20px;}"
+    ".related li{margin:4px 0;}"
+    "footer.site{border-top:1px solid #ddd;padding:20px;"
+    "font-family:Arial,Helvetica,sans-serif;font-size:14px;color:#5a5a5a;"
+    "text-align:center;}"
+)
+
+
+def _render_article_page(article: dict, story: dict, *,
+                         site_url: str, brand: str) -> str:
+    """One full static article page (P0 indexing fix, 2026-12-01;
+    head markup per ``~/workspace/usnews7-p0-seo-spec.md``): the
+    complete on-site body, hero image, visible publish date,
+    self-canonical, robots ``index, follow,
+    max-image-preview:large``, NewsArticle JSON-LD and Open Graph
+    tags — no meta-refresh, no fragment canonical, no noindex.
+    Body and image come from the newsroom story (the same shipped
+    text and photo the SPA shows — the ``_split_body()`` selection
+    per effective mode: A ``body_text``, C ``independent_summary``,
+    R ``rewrite_text``; rendered from the story's blocks so Mode A
+    keeps its per-line paragraphs and Mode R keeps its subheads,
+    which a literal ``paragraphs_html()`` call on the raw text
+    would collapse / lose); SEO title/description and dates come
+    from the article dict. No source name, byline or link-out
+    appears anywhere (no-source-mention rule, owner 2026-11-30).
+    All values are escaped; the page is self-contained (inline
+    styles only)."""
+    slug = article["slug"]
+    canonical = _article_page_url(site_url, slug)
+    title = clean_text(article["title"]) or slug.replace("-", " ")
+    page_title = _seo_title(article, brand)
+    description = _seo_description(article, story)
+    image_url = story.get("image")
+    image_abs = _absolute_url(site_url, image_url)
+    image = article.get("image") or {}
+    img_width, img_height = image.get("width"), image.get("height")
+    published_dt = (article["original_published_at"]
+                    or article["published_at"]
+                    or article["discovered_at"])
+    published_iso = _iso_dt(published_dt)
+    published_human = _fmt_datetime(published_dt)
+    modified_iso = _iso_dt(article["modified_at"]) or published_iso
+
+    head = ["<!DOCTYPE html>", "<html lang=\"en\">", "<head>",
+            "<meta charset=\"utf-8\">",
+            "<meta name=\"viewport\" content=\"width=device-width, "
+            "initial-scale=1\">",
+            f"<title>{esc(page_title)}</title>"]
+    if description:
+        head.append(
+            f"<meta name=\"description\" content=\"{esc(description)}\">")
+    head.append(f"<link rel=\"canonical\" href=\"{esc(canonical)}\">")
+    head.append("<meta name=\"robots\" content=\"index, follow, "
+                "max-image-preview:large\">")
+    # Open Graph (article).
+    head.append("<meta property=\"og:type\" content=\"article\">")
+    head.append(f"<meta property=\"og:title\" content=\"{esc(title)}\">")
+    if description:
+        head.append("<meta property=\"og:description\" "
+                    f"content=\"{esc(description)}\">")
+    head.append(f"<meta property=\"og:url\" content=\"{esc(canonical)}\">")
+    head.append(
+        "<meta property=\"og:site_name\" content=\"USNews7\">")
+    if image_abs:
+        head.append("<meta property=\"og:image\" "
+                    f"content=\"{esc(image_abs)}\">")
+        if isinstance(img_width, int):
+            head.append("<meta property=\"og:image:width\" "
+                        f"content=\"{img_width}\">")
+        if isinstance(img_height, int):
+            head.append("<meta property=\"og:image:height\" "
+                        f"content=\"{img_height}\">")
+        head.append("<meta property=\"og:image:alt\" "
+                    f"content=\"{esc(title)}\">")
+    if published_iso:
+        head.append("<meta property=\"article:published_time\" "
+                    f"content=\"{esc(published_iso)}\">")
+    if modified_iso:
+        head.append("<meta property=\"article:modified_time\" "
+                    f"content=\"{esc(modified_iso)}\">")
+    section = story.get("section")
+    if section:
+        head.append("<meta property=\"article:section\" "
+                    f"content=\"{esc(section)}\">")
+    for tag in (article.get("tags") or []):
+        if tag.get("name"):
+            head.append("<meta property=\"article:tag\" "
+                        f"content=\"{esc(tag['name'])}\">")
+    head.append(f"<style>{_ARTICLE_CSS}</style>")
+    head.append(_article_json_ld(article, story, site_url, brand,
+                                 image_abs))
+    head.append("</head>")
+
+    body = ["<body>",
+            "<header class=\"site\">",
+            f"<a class=\"brand\" href=\"/\">{esc(brand)}</a>",
+            "<nav><a href=\"/\">Latest news</a> · "
+            f"<a href=\"/#story-{esc(slug)}\">Read in the app</a></nav>",
+            "</header>",
+            "<main>",
+            "<article>"]
+    if section:
+        body.append(f"<p class=\"kicker\">{esc(section)}</p>")
+    body.append(f"<h1>{esc(title)}</h1>")
+    if story.get("dek"):
+        body.append(f"<p class=\"dek\">{esc(story['dek'])}</p>")
+    byline = "By USNews7 Newsroom"
+    if published_human:
+        time_tag = (f"<time datetime=\"{esc(published_iso)}\">"
+                    f"{esc(published_human)}</time>"
+                    if published_iso else esc(published_human))
+        byline += f" · Published {time_tag}"
+    body.append(f"<p class=\"byline\">{byline}</p>")
+    if image_url:
+        alt = story.get("imageAlt") or title
+        figure = (f"<figure><img src=\"{esc(image_url)}\" "
+                   f"alt=\"{esc(alt)}\">")
+        credit = story.get("imageCredit")
+        if credit:
+            figure += (f"<figcaption>{esc(_short_credit(credit))}"
+                       "</figcaption>")
+        figure += "</figure>"
+        body.append(figure)
+    body.append(_article_body_html(story.get("body") or []))
+    body.append("</article>")
+    if article.get("related"):
+        items = "".join(
+            f"<li><a href=\"{esc(r['url'])}\">{esc(r['title'])}</a></li>"
+            for r in article["related"])
+        body.append("<div class=\"related\"><h2>Related coverage</h2>"
+                    f"<ul>{items}</ul></div>")
+    body.append("</main>")
+    body.append("<footer class=\"site\">"
+                f"<a href=\"/\">Back to the {esc(brand)} homepage</a> · "
+                f"<a href=\"/#story-{esc(slug)}\">Read this story in "
+                "the app</a></footer>")
+    body.append("</body>")
+    body.append("</html>")
+    return "\n".join(head + body) + "\n"
+
+
 # ---------------------------------------------------------------------------
 # Build
 # ---------------------------------------------------------------------------
@@ -758,24 +1097,39 @@ def build_site(db_path: str | Path, out_dir: str | Path,
         _write(Path(live_json_path),
                json.dumps(live, ensure_ascii=False, indent=2) + "\n")
 
-    # Redirect pages for the old static URLs (Phase 15). The SPA
-    # serves every story at /#story-<slug>; the old
-    # /article/<slug>/ URLs keep working by redirecting there.
+    # Full static article pages (P0 indexing fix, 2026-12-01):
+    # every published article gets a real indexable page at
+    # /article/<slug>/ with its full body, hero image, publish
+    # date, self-canonical, NewsArticle JSON-LD and OG tags. The
+    # old meta-refresh stubs are gone. Category/topic URLs below
+    # stay redirects — only article pages change.
+    by_slug = {story["id"]: story for story in newsroom["stories"]}
+    pages = 0
+    for article in articles:
+        story = by_slug.get(article["slug"])
+        if story is None:
+            # Cannot happen after the newsroom gate above (every
+            # kept article has a story), but never crash the build
+            # over one article: keep its old URL working.
+            _write(out_dir / "article" / article["slug"] / "index.html",
+                   _render_redirect(
+                       target=f"/#story-{article['slug']}",
+                       title=f"{article['title']} — {brand}",
+                       note="This story has moved."))
+            pages += 1
+            continue
+        _write(out_dir / "article" / article["slug"] / "index.html",
+               _render_article_page(article, story, site_url=site_url,
+                                    brand=brand))
+        pages += 1
+    # Redirect pages for the old category/topic URLs (unchanged
+    # by the P0 fix). The SPA serves every section at /#<section>;
     # /category/<slug>/ URLs redirect to the matching SPA section:
     # a legacy engine-category slug resolves through map_section
     # (technology -> Tech, politics -> Politics) and a computed
     # section slug resolves to itself (sports -> Sports), so no old
     # category link breaks. /topic/<id>/ URLs redirect to the
     # matching war/conflict topic page.
-    pages = 0
-    for article in articles:
-        _write(out_dir / "article" / article["slug"] / "index.html",
-               _render_redirect(
-                   target=f"/#story-{article['slug']}",
-                   title=f"{article['title']} — {brand}",
-                   note="This story has moved."))
-        pages += 1
-    by_slug = {story["id"]: story for story in newsroom["stories"]}
     category_targets: dict[str, str] = {}
     topic_targets: set[str] = set()
     for article in articles:
@@ -809,7 +1163,7 @@ def build_site(db_path: str | Path, out_dir: str | Path,
         pages += 1
 
     # sitemap.xml — homepage + articles. Article URLs are the
-    # redirect pages above (real URLs that resolve); SPA fragment
+    # full static pages above (real URLs that resolve); SPA fragment
     # routes (/#story-<slug>) are not sitemap entries — fragments
     # are not separate URLs for crawlers. Category URLs are gone:
     # the sections live inside the SPA.
@@ -916,8 +1270,8 @@ def main(argv: list[str] | None = None) -> int:
     as JSON ERROR lines, listed under ``gate_excluded`` in the
     stats) instead of failing it."""
     parser = argparse.ArgumentParser(
-        description="Generate the USNews7 static site data + redirects "
-                    "(Phase 8; React frontend in Phase 15).")
+        description="Generate the USNews7 static site data + article "
+                    "pages (Phase 8; React frontend in Phase 15).")
     parser.add_argument("--db", type=Path, default=None,
                         help="SQLite DB path (default: ANE_DB_PATH / data/ane.db)")
     parser.add_argument("--out", type=Path, default=None,

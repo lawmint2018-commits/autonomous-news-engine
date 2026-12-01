@@ -477,10 +477,11 @@ def _run_e2e(tmp_path, slug, target_url, mode):
 
     # -- Step 10: publish to the website ---------------------------------
     # Phase 15: the site's frontend is the React app; sitegen writes
-    # data/newsroom.json + a redirect page per published article (no
-    # full HTML article page anymore). Mode B (2026-11-30 real-time
-    # sync) publishes headline + feed excerpt + link-out through the
-    # same publish_ready path as Mode A.
+    # data/newsroom.json + a full static article page per published
+    # article (P0 indexing fix, 2026-12-01 — the old redirect stubs
+    # are gone). Mode B (2026-11-30 real-time sync) publishes
+    # headline + feed excerpt + link-out through the same
+    # publish_ready path as Mode A.
     summary_pub = pr_mod.publish_ready(db_path, out_dir, limit=20,
                                        site_url=SITE_URL, settings=settings)
     stats = build_site(db_path, out_dir, site_url=SITE_URL,
@@ -493,7 +494,7 @@ def _run_e2e(tmp_path, slug, target_url, mode):
     published_slug = pub_result["slug"]
     assert stats["articles"] == 1, stats
     page_path = out_dir / "article" / published_slug / "index.html"
-    assert page_path.is_file(), f"no redirect page at {page_path}"
+    assert page_path.is_file(), f"no article page at {page_path}"
     steps.log(10, "publish to the website (generate the page)",
               f"publish_ready published 1 ({published_url}); sitegen: "
               f"{stats['articles']} article, {stats['pages']} pages, "
@@ -517,11 +518,17 @@ def _run_e2e(tmp_path, slug, target_url, mode):
         story_text = " ".join(b for b in story["body"]
                               if isinstance(b, str))
         assert first_sentence[:60] in story_text, "body missing from story"
-        redirect = page_path.read_text(encoding="utf-8")
-        assert f"url=/#story-{published_slug}" in redirect
+        page = page_path.read_text(encoding="utf-8")
+        assert "http-equiv=\"refresh\"" not in page, (
+            "article page must not be a redirect stub")
+        assert (f'<link rel="canonical" href="{SITE_URL}/article/'
+                f'{published_slug}/">') in page
+        assert first_sentence[:60] in page, "full body missing from page"
+        assert "<script type=\"application/ld+json\">" in page
         page_evidence = (f"headline + body present in newsroom.json "
-                         f"(first 60 chars of body found); redirect page "
-                         f"points at /#story-{published_slug}")
+                         f"(first 60 chars of body found); static article "
+                         f"page at /article/{published_slug}/ with "
+                         f"self-canonical, JSON-LD, no meta-refresh")
     else:
         # Mode B: exactly one story — headline + the feed excerpt as
         # the body, the publisher's remote feed image (or none), no

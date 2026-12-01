@@ -464,14 +464,24 @@ def test_t15_6_build_writes_newsroom_redirects_and_thumbs(tmp_path):
     assert second["image"] == "/images/hero-c.jpg"
     assert second["imageThumb"] is None
     assert second["thumbWidth"] is None
-    # Redirect pages for every published article + the category.
+    # Full static article pages for every published article (P0
+    # indexing fix, 2026-12-01) + a redirect for the category.
     for slug in ("government-announces-new-climate-plan",
                  "wire-story-with-summary-ready"):
         page = (out_dir / "article" / slug / "index.html").read_text(
             encoding="utf-8")
-        assert f"url=/#story-{slug}" in page
-        assert f'href="/#story-{slug}"' in page
-        assert f'<link rel="canonical" href="/#story-{slug}">' in page
+        assert "http-equiv=\"refresh\"" not in page
+        assert (f'<link rel="canonical" href="{SITE_URL}/article/{slug}/">'
+                in page)
+        assert f'href="/#story-{slug}"' in page  # SPA route link stays
+        assert "<script type=\"application/ld+json\">" in page
+        assert '"@type": "NewsArticle"' in page
+    assert "First paragraph of the climate story." in (
+        out_dir / "article" / "government-announces-new-climate-plan"
+        / "index.html").read_text(encoding="utf-8")
+    assert "First paragraph of the wire story." in (
+        out_dir / "article" / "wire-story-with-summary-ready"
+        / "index.html").read_text(encoding="utf-8")
     cat = (out_dir / "category" / "world" / "index.html").read_text(
         encoding="utf-8")
     assert "url=/#world" in cat

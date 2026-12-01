@@ -368,12 +368,18 @@ def test_publishing_integration(tmp_path):
     assert stats["feed_items"] == 1
     url = summary["results"][0]["url"]
     slug = summary["results"][0]["slug"]
-    # The old article URL is a redirect to the SPA story route; the
-    # full text + image + attribution live in newsroom.json.
+    # The article URL is a full static page (P0 indexing fix,
+    # 2026-12-01): the full body + hero image + self-canonical live
+    # on the page itself, and in newsroom.json for the SPA.
     page = out_dir / "article" / slug / "index.html"
     assert page.is_file()
     html = page.read_text(encoding="utf-8")
-    assert f"url=/#story-{slug}" in html
+    assert "http-equiv=\"refresh\"" not in html
+    assert (f'<link rel="canonical" href="https://usnews7.com/article/'
+            f'{slug}/">') in html
+    assert "<script type=\"application/ld+json\">" in html
+    assert '"@type": "NewsArticle"' in html
+    assert f'href="/#story-{slug}"' in html  # SPA route link stays
     newsroom = json.loads((out_dir / "data" / "newsroom.json").read_text(
         encoding="utf-8"))
     assert len(newsroom["stories"]) == 1
