@@ -30,6 +30,12 @@
   out a connection and read (the default pool starved the 50
   workers and lost 25 of 31 backfill jobs in the first new-code
   cycle).
+* T23.1 — pace cap (Phase 23, the 2026-12-01 stall): the rewrite
+  step caps submissions to what the Pollinations 45 s/call pace
+  allows inside its budget (fresh 180 s -> 4, backfill 120 s ->
+  2), so the step budget is a real bound and the cycle process
+  can exit on time; the cap applies to the real provider chain
+  only, never to fake providers.
 """
 
 from __future__ import annotations
@@ -596,6 +602,73 @@ def test_engine_pool_serves_fifty_concurrent_sessions(tmp_path):
     with ThreadPoolExecutor(max_workers=50) as pool:
         titles = list(pool.map(_read_once, range(50)))
     assert titles == [TITLE] * 50
+    engine.dispose()
+
+
+# --- T23.1: pace cap (Phase 23 — the 2026-12-01 stall) --------------------
+
+
+def test_pace_cap_values():
+    """The cap is the pace arithmetic: J jobs need (J-1) gaps of
+    45 s plus ~30 s of the last job's own work inside the budget;
+    the backfill step loses one slot to the fresh step's last
+    call. Fresh 180 s -> 4, backfill 120 s -> 2, and a tiny budget
+    still allows 1 job."""
+    from backend.app.services.rewrite_worker import _pace_cap
+    assert _pace_cap(180.0, fresh=True) == 4
+    assert _pace_cap(120.0, fresh=False) == 2
+    assert _pace_cap(30.0, fresh=True) == 1
+    assert _pace_cap(30.0, fresh=False) == 1
+
+
+def test_pace_cap_limits_submissions(tmp_path, monkeypatch):
+    """With an explicit pace_cap, only that many jobs are
+    submitted; the rest stay queued (pace_capped counts them) and
+    the step still completes them. This is the production shape:
+    the real chain would submit ~29 jobs and the tail would run
+    20+ min past the budget."""
+    db, engine = _scratch_db(tmp_path)
+    _fake_extraction(monkeypatch)
+    _fake_image(monkeypatch)
+    with get_session(engine) as session:
+        src = _add_source(session, "Al Jazeera", "aj")
+        for i in range(10):
+            _add_article(session, src.id, f"fresh-{i}",
+                         rewrite_status="none",
+                         published_at=_now_minus(minutes=10))
+        session.commit()
+    stats = worker_mod.run_rewrite_step(
+        engine, SETTINGS, providers=[_FakeProvider(GOOD_REWRITE)],
+        max_seconds=60, fresh=True, pace_cap=2)
+    assert stats["attempted"] == 2, stats
+    assert stats["done"] == 2, stats
+    assert stats["pace_cap"] == 2, stats
+    assert stats["pace_capped"] == 8, stats
+    engine.dispose()
+
+
+def test_pace_cap_not_applied_to_fake_providers(tmp_path, monkeypatch):
+    """The auto cap applies to the REAL provider chain only
+    (providers is None). Callers that pass fake providers — the
+    tests — submit every job, so the 50-worker concurrency proof
+    still holds."""
+    db, engine = _scratch_db(tmp_path)
+    _fake_extraction(monkeypatch)
+    _fake_image(monkeypatch)
+    with get_session(engine) as session:
+        src = _add_source(session, "Al Jazeera", "aj")
+        for i in range(10):
+            _add_article(session, src.id, f"fresh-{i}",
+                         rewrite_status="none",
+                         published_at=_now_minus(minutes=10))
+        session.commit()
+    stats = worker_mod.run_rewrite_step(
+        engine, SETTINGS, providers=[_FakeProvider(GOOD_REWRITE)],
+        max_seconds=60, fresh=True)
+    assert stats["attempted"] == 10, stats
+    assert stats["done"] == 10, stats
+    assert stats["pace_cap"] is None, stats
+    assert stats["pace_capped"] == 0, stats
     engine.dispose()
 
 

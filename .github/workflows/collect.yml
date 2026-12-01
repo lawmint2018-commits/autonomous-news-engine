@@ -53,12 +53,43 @@
 #    guard fails OPEN (proceeds): a duplicate chain is self-
 #    correcting via the guard, a dead chain needs the cron.
 #
-# Latency budget (honest): feed publication -> next chain fetch
-# (0-8 min, avg ~4) -> collect + commit (~1-2 min) ->
-# raw.githubusercontent 5-minute CDN cache (0-5 min, avg 2.5) ->
-# frontend poll (0-2 min, avg 1). Typical ~8 minutes, worst case
-# ~15. The 5-minute CDN cache is the binding worst-case leg; the
-# typical case meets the owner's ~10-minute bar.
+# Phase 23 (2026-12-01) — the overnight stall: the chain ran every
+# ~20 min for 8.5+ hours with ZERO commits. Root cause, proven from
+# the run/job API and the code: Phase 22 submitted ~29 rewrite jobs
+# per cycle to 50 workers, but GitHub Models is dead (0% success)
+# so every job fell back to Pollinations text, whose free tier
+# serialises calls at 1 per 45 s per runner IP behind a lock held
+# across the call. The last job's call started at ~(N-1)*45 s
+# (~21 min); the step budget only stops WAITING for futures, and
+# CPython's concurrent.futures atexit handler joins the non-daemon
+# worker threads at interpreter exit — so the cycle process could
+# not exit until the tail job finished, the job hit its 20-min
+# timeout mid-cycle, the commit step never ran, and the
+# if: always() chain dispatch kept the death loop going. The pool
+# fix (fd0e28f) unmasked it: before it, backfill jobs failed FAST
+# on QueuePool timeouts and the cycle finished in ~6 min. The fix:
+# (a) the rewrite step caps submissions to what the 45 s pace
+# allows inside its budget (backend/app/services/rewrite_worker.py
+# _pace_cap — fresh 4, backfill 2 per cycle), so the budget is a
+# real bound; (b) timeout-minutes 20 -> 30, because the cycle's
+# own nominal envelope (sleep + jobs 240 s + fresh 180 s +
+# backfill 120 s + monitor/publish/sitegen) already filled the
+# 20-min budget with ~0 margin; (c) sleep 300 -> 120, the cycle
+# itself is now the rate limiter; (d) the commit step FAILS LOUDLY
+# when a completed cycle produces no changes, so a run that does
+# no work never reports success.
+#
+# Latency budget (honest, Phase 23): feed publication -> next
+# chain fetch (0-15 min, avg ~7.5 — the cycle itself now takes
+# ~12-15 min, so that is the cadence) -> collect + commit (~1-2
+# min) -> raw.githubusercontent 5-minute CDN cache (0-5 min, avg
+# 2.5) -> frontend poll (0-2 min, avg 1). Typical ~12 minutes,
+# worst case ~24. That is OVER the owner's ~10-minute bar: the bar
+# needs a shorter cycle (smaller jobs/rewrite budgets), which
+# trades against rewrite throughput — a separate decision, not
+# smuggled in here. What Phase 23 guarantees is the cycle
+# COMPLETES and COMMITS every time, so fresh articles arrive full
+# within one cycle instead of never.
 #
 # Why each setting exists:
 # - concurrency group `ane-collect`, cancel-in-progress: false: runs
@@ -67,11 +98,16 @@
 #   corrupt the commit-back, so overlap is forbidden, not merely
 #   unlikely. (Manual operations in manual.yml share this group, so
 #   an admin run also waits its turn instead of racing a cycle.)
-# - timeout-minutes: 20: a run must fit sleep (5) + setup (~1) +
-#   collect work (~2-4) + commit-back (~1); 20 is the hard stop so a
-#   hung feed fetch cannot burn a whole day of runner time. (The
-#   workflow timeout kills the job; the next run recovers leased
-#   jobs — see below.)
+# - timeout-minutes: 30 (Phase 23: was 20, and the cycle's own
+#   nominal envelope — sleep + jobs 240 s + fresh 180 s + backfill
+#   120 s + monitor/publish/sitegen — already filled 20 minutes
+#   with ~0 margin, so any overrun killed the cycle before its
+#   commit step. 30 leaves a real margin; the public repo's
+#   Actions minutes are unlimited, so this costs nothing). A run
+#   must fit sleep + setup + collect work + commit-back; 30 is the
+#   hard stop so a hung feed fetch cannot burn a whole day of
+#   runner time. (The workflow timeout kills the job; the next run
+#   recovers leased jobs — see below.)
 # - checkout fetch-depth: 0: the DB is versioned, so the run needs
 #   full history for `git pull --rebase` before pushing its commit
 #   back. A shallow checkout cannot rebase onto new upstream commits.
@@ -151,7 +187,7 @@ permissions:
 jobs:
   collect:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - name: Check out (full history — the DB is versioned, rebase needs it)
         uses: actions/checkout@v4
@@ -174,13 +210,16 @@ jobs:
       - name: Install dependencies
         run: pip install -r backend/requirements.txt
 
-      - name: Pace the chain — sleep 5 minutes before the work
-        # The chain's metronome: each run waits 5 minutes after
-        # starting, so cycles land ~7-8 minutes apart (sleep + setup
+      - name: Pace the chain — sleep 2 minutes before the work
+        # The chain's metronome: each run waits 2 minutes after
+        # starting, so cycles land ~15 minutes apart (sleep + setup
         # + work + commit-back) instead of whenever GitHub's drifted
-        # cron happens to fire. Without the sleep the chain would
-        # run back-to-back and hammer the sources.
-        run: sleep 300
+        # cron happens to fire. Was 5 minutes (Phase 19, when the
+        # cycle took ~2 minutes); the cycle now takes ~12-15 minutes
+        # on its own, so 5 minutes only pushed the run toward its
+        # timeout. Without any sleep a fast/quiet cycle would run
+        # back-to-back and hammer the sources.
+        run: sleep 120
 
       - name: Guard — skip when another collect run is already active
         # A cron run landing mid-chain (or a duplicate chain run)
@@ -234,6 +273,18 @@ jobs:
         # Only when something changed; a dry run or a quiet cycle
         # commits nothing. Rebase first so a concurrent run's commit
         # does not reject the push; one retry on push conflict.
+        # Phase 23: a completed cycle ALWAYS writes
+        # data/last_cycle.json (new finished_at), so "no changes"
+        # after a completed cycle means the cycle did not run or
+        # wrote nothing — FAIL LOUDLY instead of reporting success
+        # (a dead chain must be visible immediately, not green).
+        # The dry-run exception is the only quiet case. And a
+        # rebase conflict (another run's commit changed the binary
+        # data/ane.db mid-cycle) cannot be merged: abort cleanly
+        # and fail loudly — the chain dispatch (if: always()) still
+        # fires and the next cycle re-derives from the feeds
+        # (collection is idempotent). Never leave a half-rebased
+        # tree behind.
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
@@ -243,11 +294,15 @@ jobs:
           git add data
           if [ -d storage/images ]; then git add storage/images; fi
           if git diff --cached --quiet; then
-            echo "no changes to commit"
-            exit 0
+            if [ "${{ inputs.dry_run }}" = "true" ]; then
+              echo "dry run: no changes to commit (expected)"
+              exit 0
+            fi
+            echo "ERROR: cycle completed but produced no changes to commit — failing loudly so a dead chain is visible"
+            exit 1
           fi
           git commit -m "collect: cycle $(date -u +%Y-%m-%dT%H:%M:%SZ) [skip ci]"
-          git pull --rebase
+          git pull --rebase || { echo "ERROR: rebase failed (concurrent commit on data/ane.db); aborting so the next cycle re-derives cleanly"; git rebase --abort || true; exit 1; }
           git push || (git pull --rebase && git push)
 
       - name: Dispatch deploy when this cycle published or retired

@@ -83,6 +83,7 @@ from backend.app.services.rewrite import (
 )
 from backend.app.services.rewrite_images import fetch_rewrite_image
 from backend.app.services.rewrite_providers import (
+    PACE_SECONDS,
     GitHubModelsProvider,
     build_providers,
 )
@@ -96,6 +97,45 @@ PENDING = "pending"
 IMAGE_PENDING = "image_pending"
 DONE = "done"
 FAILED = "failed"
+
+#: A rewrite job's own (non-pace) work: extraction + one provider
+#: call + the image chain, ~30 s. Used by the pace cap below.
+_PACE_JOB_OVERHEAD_S = 30.0
+
+
+def _pace_cap(budget: float, fresh: bool) -> int:
+    """How many jobs may be submitted to one rewrite step without
+    the Pollinations 45 s pace serialisation outrunning the step
+    budget (Phase 23, the 2026-12-01 collect-chain stall).
+
+    GitHub Models is dead (0% success — every reply is a plain
+    ``OK`` body), so every job falls back to Pollinations text,
+    whose free tier serialises calls at 1 per 45 s per runner IP
+    behind a module-level lock held across the pace wait AND the
+    HTTP call. Submitting N jobs means the last job's call starts
+    at ~(N-1)*45 s: the old uncapped ~29 jobs/cycle put the tail
+    at 20+ min, long past the step budget. The budget only stops
+    WAITING for futures (``as_completed`` timeout); the jobs keep
+    running in non-daemon ThreadPoolExecutor threads, and CPython's
+    ``concurrent.futures`` atexit handler joins them at interpreter
+    exit — so the cycle process could not exit until the tail job
+    finished, the Actions job hit its 20-min timeout mid-cycle,
+    the commit step never ran, and the ``if: always()`` chain
+    dispatch kept the death loop going at a 20-min cadence with
+    zero commits. The pool fix (fd0e28f) unmasked it: before it,
+    backfill jobs failed FAST on QueuePool timeouts and the cycle
+    finished in ~6 min.
+
+    The cap makes the budget REAL: J jobs need (J-1) pace gaps of
+    45 s plus ~30 s of the last job's own work inside the budget.
+    The fresh step starts with a cold pace clock; the backfill step
+    starts ~45 s behind the fresh step's last call, so it loses
+    one slot to carryover. Jobs beyond the cap stay queued for the
+    next cycle — deferred, never lost.
+    """
+    reserve = _PACE_JOB_OVERHEAD_S if fresh else (
+        _PACE_JOB_OVERHEAD_S + PACE_SECONDS)
+    return max(1, int((budget - reserve) / PACE_SECONDS) + 1)
 
 
 def _utcnow_naive() -> datetime:
@@ -468,9 +508,14 @@ def run_rewrite_step(engine, settings: Settings,
                      per_source_cap: int | None = None,
                      max_workers: int | None = None,
                      state: dict | None = None,
-                     fresh: bool = False) -> dict:
+                     fresh: bool = False,
+                     pace_cap: int | None = None) -> dict:
     """Run the rewrite step for one cycle. Bounded by wall-clock
-    budget and per-source caps; never raises (a failure is data).
+    budget, per-source caps, and the Pollinations pace cap (Phase
+    23: submissions are capped to what the 45 s/call pace allows
+    inside the budget, so the budget is a real bound on the step
+    and the cycle process can exit on time); never raises (a
+    failure is data).
 
     SPEED (owner bar: a story live within ~10 minutes of feed
     publication): the step never delays fresh items — in fresh
@@ -612,6 +657,19 @@ def run_rewrite_step(engine, settings: Settings,
             for queue in queues:
                 if queue:
                     ordered.append(queue.pop(0))
+        # Phase 23 pace cap: never submit more jobs than the
+        # Pollinations 45 s pace allows inside this step's budget
+        # (see _pace_cap). The cap applies to the REAL provider
+        # chain only (providers is None — the production path);
+        # callers that pass fake providers (tests) are unaffected
+        # unless they set pace_cap explicitly.
+        if pace_cap is None and providers is None:
+            pace_cap = _pace_cap(budget, fresh)
+        stats["pace_cap"] = pace_cap
+        stats["pace_capped"] = 0
+        if pace_cap is not None and len(ordered) > pace_cap:
+            stats["pace_capped"] = len(ordered) - pace_cap
+            ordered = ordered[:pace_cap]
         stats["attempted"] = len(ordered)
         executor = ThreadPoolExecutor(
             max_workers=min(workers, len(ordered)))
