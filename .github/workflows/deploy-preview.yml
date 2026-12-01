@@ -1,0 +1,53 @@
+# Deploy theme preview — "The Wire" redesign (owner order 2026-12-01).
+#
+# Builds the theme in preview-theme/ and deploys it to a SEPARATE
+# Cloudflare Pages project (usnews7-preview). NEVER touches the live
+# usnews7 Pages project or the usnews7.com domain.
+#
+# Runs only on pushes to the theme-preview branch and on manual
+# dispatch. No other workflow in this repo fires on this branch
+# except the read-only Tests CI (contents: read, no deploys).
+name: Deploy theme preview
+
+on:
+  push:
+    branches: [theme-preview]
+  workflow_dispatch:
+
+# Serialize preview deploys; never overlap, never cancel a running one.
+concurrency:
+  group: ane-theme-preview
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy-preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out theme-preview branch
+        uses: actions/checkout@v4
+
+      - name: Set up Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: preview-theme/package-lock.json
+
+      - name: Build the preview theme
+        run: |
+          cd preview-theme
+          npm ci
+          npm run build
+          test -f dist/index.html
+
+      - name: Deploy to Cloudflare Pages (preview project usnews7-preview)
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_ACCOUNT_ID: ${{ vars.CF_ACCOUNT_ID }}
+        run: |
+          python3 scripts/cf_pages_deploy.py --project usnews7-preview \
+            --site-dir preview-theme/dist --branch theme-preview
