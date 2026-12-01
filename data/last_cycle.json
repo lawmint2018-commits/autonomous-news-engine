@@ -1,12 +1,12 @@
 {
-  "discovered": 13,
+  "discovered": 48,
   "dry_run": false,
-  "duration_s": 265.003,
+  "duration_s": 233.851,
   "errors": {},
   "extracted": 24,
-  "finished_at": "2026-12-01T10:09:19+00:00",
+  "finished_at": "2026-12-01T10:22:20+00:00",
   "health": {
-    "checked_at": "2026-12-01T10:09:19Z",
+    "checked_at": "2026-12-01T10:22:20Z",
     "checks": {
       "database": {
         "integrity": "ok",
@@ -15,29 +15,29 @@
         "tables": 19
       },
       "disk": {
-        "free_mb": 88535.39,
+        "free_mb": 92001.09,
         "ok": true
       },
       "images": {
-        "count": 286,
-        "dir_size_mb": 25.524,
+        "count": 298,
+        "dir_size_mb": 35.296,
         "ok": true
       },
       "publishing": {
         "last_deploy_at": "2026-12-01T09:24:59.163739+00:00",
         "ok": true,
-        "published_total": 88
+        "published_total": 91
       },
       "queue": {
         "failed": 314,
         "ok": true,
-        "pending": 0,
+        "pending": 19,
         "processing": 0,
         "stuck": 0
       },
       "scheduler": {
-        "age_min": 0.01,
-        "last_cycle_at": "2026-12-01T10:09:19Z",
+        "age_min": 0.0,
+        "last_cycle_at": "2026-12-01T10:22:20Z",
         "ok": true
       },
       "sources": {
@@ -55,18 +55,18 @@
   "image_rescued": 0,
   "jobs_failed": 0,
   "migrations_applied": [],
-  "newest_story_latency_s": 660.0,
-  "published": 2,
+  "newest_story_latency_s": 1324.6,
+  "published": 3,
   "refused": 0,
   "retired": 0,
-  "retired_extracted": 29,
+  "retired_extracted": 28,
   "retired_old": 0,
   "rewritten": 0,
   "rewritten_fresh": 2,
-  "sources_checked": 8,
-  "sources_failed": 0,
-  "sources_ok": 8,
-  "started_at": "2026-12-01T10:04:54+00:00",
+  "sources_checked": 33,
+  "sources_failed": 1,
+  "sources_ok": 32,
+  "started_at": "2026-12-01T10:18:26+00:00",
   "steps": {
     "image_rescue": {
       "attempted": 2,
@@ -86,19 +86,19 @@
       "status": "ok"
     },
     "monitor": {
-      "discovered": 13,
-      "jobs_enqueued": 0,
-      "sources_checked": 8,
-      "sources_failed": 0,
-      "sources_ok": 8,
+      "discovered": 48,
+      "jobs_enqueued": 43,
+      "sources_checked": 33,
+      "sources_failed": 1,
+      "sources_ok": 32,
       "status": "ok"
     },
     "publish": {
       "failed": 0,
-      "held_for_rewrite": 164,
-      "published": 2,
+      "held_for_rewrite": 161,
+      "published": 3,
       "refused": 0,
-      "skipped_no_image": 13,
+      "skipped_no_image": 14,
       "status": "ok"
     },
     "retire": {
@@ -108,7 +108,7 @@
       "status": "ok"
     },
     "retire_old": {
-      "retired_extracted": 29,
+      "retired_extracted": 28,
       "retired_old": 0,
       "slugs": [],
       "status": "ok"
@@ -121,8 +121,7 @@
         "openverse": 0
       },
       "by_source": {
-        "CNN Top Stories": 1,
-        "The Guardian World": 1
+        "CNN Top Stories": 2
       },
       "done": 2,
       "duration_s": 150.0,
@@ -130,18 +129,18 @@
       "failed": 0,
       "image_pending": 0,
       "job_durations_s": [
-        18.51,
-        107.43
+        10.7,
+        66.24
       ],
-      "max_job_s": 107.43,
+      "max_job_s": 66.24,
       "pace_cap": 3,
-      "pace_capped": 161,
+      "pace_capped": 158,
       "status": "ok"
     },
     "sitegen": {
-      "articles": 88,
+      "articles": 91,
       "gate_excluded": [],
-      "pages": 101,
+      "pages": 104,
       "status": "ok"
     }
   },
@@ -149,14 +148,14 @@
     "db_path": "data/ane.db",
     "db_size_bytes": 16449536,
     "db_size_mb": 15.688,
-    "disk_free_bytes": 92836089856,
-    "disk_free_mb": 88535.39,
+    "disk_free_bytes": 96470130688,
+    "disk_free_mb": 92001.09,
     "disk_free_warn_mb": 500,
     "disk_total_bytes": 154993672192,
-    "images_count": 422,
+    "images_count": 586,
     "images_dir": "/home/runner/work/autonomous-news-engine/autonomous-news-engine/storage/images",
-    "images_size_bytes": 26763362,
-    "images_size_mb": 25.524,
+    "images_size_bytes": 37010313,
+    "images_size_mb": 35.296,
     "ok": true
   },
   "temp_cleaned": {
