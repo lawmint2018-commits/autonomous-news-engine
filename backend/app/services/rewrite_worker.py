@@ -205,6 +205,20 @@ def _select_fresh_jobs(session: Session) -> list[Article]:
     are never selected — they can never publish, so rewriting one
     would spend a scarce provider call on a story the site will
     never show.
+    Order (Phase 25b): never-attempted first, then freshest by SOURCE
+    publication date, then by discovery time. The 10-minute bar is
+    measured on source date (newest_story_latency_s), not discovery
+    time — and discovery time is a bad proxy for it: a feed batch
+    inserts its items oldest-last, so the newest-discovered items
+    in a batch are the oldest in the feed, and the commerce flood
+    (CNN deals, re-listed every cycle) is always the most recently
+    discovered. Ordering by discovered_at alone made the step spend
+    its 3-per-cycle budget on dateless deals that then fail to fetch
+    (CNN 403 / Jina blocked) while the freshest dated news waited.
+    Source date DESC puts NULLs (dateless) last on SQLite, so the
+    freshest dated story is always attempted first; never-attempted
+    (rewrite_attempts 0) comes before previously-failed so a
+    permanently un-fetchable article cannot keep eating the budget.
     """
     ids = big4_source_ids(session)
     if not ids:
@@ -215,7 +229,9 @@ def _select_fresh_jobs(session: Session) -> list[Article]:
                     Article.rewrite_status.in_(
                         [PENDING, IMAGE_PENDING, "none"]),
                     Article.source_id.in_(ids))
-            .order_by(Article.discovered_at.desc(),
+            .order_by(Article.rewrite_attempts.asc(),
+                      Article.original_published_at.desc(),
+                      Article.discovered_at.desc(),
                       Article.id.desc())
             .all())
     return [a for a in rows if not is_too_old(a)]

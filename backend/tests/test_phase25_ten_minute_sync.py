@@ -8,8 +8,13 @@ cycle, and jobs that missed its budget waited a full extra cycle to
 publish). Phase 25 attacks both: big-four poll interval 15 -> 5 min
 (due every cycle) and the rewrite budget 300 -> 150 s (pace cap 3,
 cycle ~3 min, chain cadence ~6 min, sleep 60 s). The pace cap math
-is unchanged (Phase 23): the binding limit is still Pollinations'
-1 text call per 45 s per runner IP.
+Phase 25b (same day): the rewrite selection orders by SOURCE date,
+not discovery time, and never-attempted before previously-failed.
+Discovery time is a bad proxy for source date — a feed batch inserts
+its items oldest-last, and the commerce flood (CNN deals, re-listed
+every cycle) is always the most recently discovered, so it ate the
+3-per-cycle budget and then failed to fetch (CNN 403 / Jina
+blocked) while the freshest dated news waited.
 """
 
 from __future__ import annotations
@@ -111,6 +116,106 @@ def test_phase25_ordering_is_pure_newest_first(tmp_path, monkeypatch):
         attempted = [a.id for a in s.query(Article).filter(
             Article.rewrite_attempts >= 1).all()]
     assert set(attempted) == set(ids[:2]), attempted
+
+
+def test_phase25b_ordering_is_source_date_not_discovery(tmp_path, monkeypatch):
+    """Phase 25b: the rewrite selection orders by SOURCE date, not
+    discovery time, and never-attempted before previously-failed.
+
+    The 10-minute bar is measured on source date, and discovery time
+    is a bad proxy: a feed batch inserts its items oldest-last, so
+    the newest-discovered items are the oldest in the feed, and the
+    commerce flood (CNN deals, re-listed every cycle) is always the
+    most recently discovered — and then fails to fetch (CNN 403 /
+    Jina blocked), eating the 3-per-cycle budget while the freshest
+    dated news waits. With pace_cap=2 the step must attempt the two
+    dated, never-attempted articles — not the dateless deal
+    discovered a minute ago, and not the dated article that already
+    failed once.
+    """
+    from datetime import datetime, timedelta, timezone
+
+    from backend.app.config import Settings
+    from backend.app.database import get_engine, get_session
+    from backend.app.migrate import migrate
+    from backend.app.models import Article, Source
+    from backend.app.services.rewrite_worker import run_rewrite_step
+
+    db = tmp_path / "t25b.db"
+    settings = Settings(db_path=db, dist_dir=tmp_path / "dist",
+                        images_dir=tmp_path / "images")
+    engine = get_engine(settings, db_path=db)
+    migrate(db)
+
+    now = datetime.now(timezone.utc).replace(tzinfo=None)
+    with get_session(engine) as s:
+        bbc = Source(name="BBC News", slug="bbc-news",
+                     feed_url="https://feeds.bbci.co.uk/news/rss.xml",
+                     site_url="https://www.bbc.com/news", country="GB",
+                     category="world", is_active=True)
+        cnn = Source(name="CNN Top Stories", slug="cnn-top-stories",
+                     feed_url="https://www.cnn.com/sitemap/news.xml",
+                     feed_format="sitemap",
+                     site_url="https://www.cnn.com/", country="US",
+                     category="world", is_active=True)
+        s.add_all([bbc, cnn])
+        s.flush()
+        # A: fresh dated news, never attempted.
+        # B: older dated news, never attempted.
+        # C: dateless deal, discovered a minute ago, never attempted.
+        # D: dated news, already failed once (pending).
+        specs = [
+            (bbc, 2, 2, 0, "none", "t25b-a"),
+            (bbc, 60, 60, 0, "none", "t25b-b"),
+            (cnn, 1, None, 0, "none", "t25b-c"),
+            (bbc, 5, 5, 1, "pending", "t25b-d"),
+        ]
+        arts = []
+        for src, disc_mins, src_mins, attempts, status, slug in specs:
+            a = Article(
+                source_id=src.id, canonical_url=f"https://x/{slug}",
+                normalized_url=f"https://x/{slug}", slug=slug,
+                title=f"T25b story {slug}",
+                fingerprint=f"t25bfp{slug}",
+                processing_status="extracted", content_mode="B",
+                discovered_at=now - timedelta(minutes=disc_mins),
+                original_published_at=(
+                    None if src_mins is None
+                    else now - timedelta(minutes=src_mins)),
+                body_text=("word " * 300).strip(), word_count=300,
+                summary="dek", rewrite_status=status,
+                rewrite_attempts=attempts)
+            s.add(a)
+            arts.append(a)
+        s.commit()
+        ids = [a.id for a in arts]
+
+    class FakeProvider:
+        name = "fake"
+
+        def rewrite(self, prompt):
+            class R:
+                ok = True
+                text = ("Fresh rewritten story. " * 40).strip()
+                model = "fake"
+                error = ""
+                retryable = False
+            return R()
+
+    stats = run_rewrite_step(engine, settings,
+                             providers=[FakeProvider()],
+                             max_seconds=60, pace_cap=2)
+    assert stats["attempted"] == 2, stats
+    # A (fresh dated, never attempted) and B (older dated, never
+    # attempted) — not C (dateless, discovered most recently) and
+    # not D (dated but already failed once, so its count stays 1).
+    with get_session(engine) as s:
+        after = {a.id: a.rewrite_attempts
+                 for a in s.query(Article).all()}
+    assert after[ids[0]] == 1, after
+    assert after[ids[1]] == 1, after
+    assert after[ids[2]] == 0, after
+    assert after[ids[3]] == 1, after
 
 
 def test_phase25_migration_0010_sets_big4_to_5min(tmp_path):
