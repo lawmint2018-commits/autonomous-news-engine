@@ -343,12 +343,12 @@ def build_newsroom(articles: list[dict], copied: dict,
 
     Callers run the deploy-time gate on the articles BEFORE this, so
     every article here already meets its mode's bar: Mode A a full
-    body and a stored HD image, Mode B a non-empty feed excerpt
-    (with the publisher's remote feed image when the feed supplied
-    one, or none), Mode R a rewrite of at least ``min_word_count``
-    words with a stored rewrite image (or a remote feed image).
-    This function only transforms, it never invents — and it never
-    emits a source name, link or byline anywhere.
+    body and a stored HD image, Mode R a rewrite of at least
+    ``min_word_count`` words with a stored real photo (or a remote
+    feed image). Mode B excerpts never ship (owner order
+    2026-12-01: nothing short stays on the site). This function
+    only transforms, it never invents — and it never emits a
+    source name, link or byline anywhere.
     """
     thumb_widths = thumb_widths or {}
     authors: dict[str, dict] = {NEWSROOM_AUTHOR_KEY: dict(NEWSROOM_AUTHOR)}
@@ -378,8 +378,8 @@ def build_newsroom(articles: list[dict], copied: dict,
             # Mode R: stored rewrite image served from the repo's raw
             # host (live within one cycle, no deploy wait), or the
             # remote feed image when the chain fell back to it.
-            # Credit is the photo's own author/licence, or
-            # "Illustration: USNews7" — never a news source.
+            # Credit is the photo's own author/licence — never a
+            # news source, never an AI illustration.
             image_credits = article.get("rewrite_image_credit")
             remote = article.get("rewrite_image_url")
             local_path = image.get("local_path")
@@ -498,8 +498,9 @@ def verify_newsroom(newsroom: dict, articles: list[dict],
       stories exist (a story for an unpublished article would be a
       leak; a missing story would silently drop a published one);
     * every story's JSON body meets its mode's bar (Mode A body or
-      Mode C summary >= ``min_word_count`` words; Mode B a
-      non-empty excerpt — an excerpt is not a body; Mode R a rewrite
+      Mode C summary >= ``min_word_count`` words; Mode B excerpts
+      do NOT ship — a Mode B story must carry its rewritten full
+      form (owner order 2026-12-01); Mode R a rewrite
       >= ``min_word_count`` words);
     * every story's image meets its mode's bar (Mode A/C a stored HD
       image actually copied into dist/; Mode B the publisher's
@@ -539,8 +540,12 @@ def verify_newsroom(newsroom: dict, articles: list[dict],
         body_words = sum(_words(block) for block in story.get("body") or []
                          if isinstance(block, str))
         if mode == "B":
-            if body_words < 1:
-                missing.append("body (Mode B excerpt missing)")
+            # An excerpt is not a body (owner order 2026-12-01):
+            # a Mode B story ships only as its rewritten full form.
+            if body_words < min_words:
+                missing.append(
+                    f"body (Mode B excerpt: rewrite required, "
+                    f"{body_words} words, need {min_words})")
         elif body_words < min_words:
             missing.append(f"body ({body_words} words, need {min_words})")
         image_url = story.get("image")
@@ -585,13 +590,11 @@ def verify_newsroom(newsroom: dict, articles: list[dict],
             missing.append("origin/source key (no-source-mention rule)")
         # No-source-mention scan. What we control is scanned hard:
         # the photo credit, and — for Mode R — the rewrite body,
-        # key points and dek (our own words). Mode B excerpts and
-        # kept titles are the publisher's own words: they are NOT
-        # hard-failed here (failing the build would halt the live
-        # sync), they are cleared by the source-name scrub at
-        # publish (see ``source_scrub``) and replaced by the
-        # rewrite backfill, which prioritises mention-carrying
-        # stories (see rewrite_worker._select_jobs). Mode A bodies
+        # key points and dek (our own words). Mode B excerpts no
+        # longer ship at all (the deploy-time gate refuses them),
+        # so they are not hard-failed here; kept titles are the
+        # publisher's own words and are cleared by the source-name
+        # scrub at publish (see ``source_scrub``). Mode A bodies
         # are verbatim public-domain text and are exempt from the
         # body scan.
         scanned_parts = [story.get("imageCredit") or ""]

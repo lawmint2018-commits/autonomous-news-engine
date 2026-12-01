@@ -73,6 +73,7 @@ from backend.app.models import (
     Source,
     SystemLog,
 )
+from backend.app.services.newest import is_too_old
 from backend.app.services.rewrite import BIG4_SOURCE_NAMES
 from backend.app.services.slugify import slugify, unique_slug
 from backend.app.services.source_scrub import (
@@ -255,7 +256,15 @@ def publish_gate(article: Article, session: Session,
     :func:`publish_article` is even called, so a refusal is logged
     loudly in both places. There is no bypass flag: the reprocess
     script calls the same :func:`publish_article` and the same gate.
+
+    Newest-only rule (owner order 2026-12-01): an article older
+    than the cutoff (see :mod:`backend.app.services.newest`) is
+    refused with ``too_old`` whatever its mode — the site keeps
+    only the newest articles, and the backlog must not
+    re-accumulate.
     """
+    if is_too_old(article):
+        return _refused("too_old", article_id=article.id)
     mode = article.content_mode
     if mode == "A":
         words = word_count(article.body_text or "")
@@ -570,11 +579,11 @@ def _publish(article: Article, source: Source | None, session: Session,
     article.processing_status = "published"
     article.published_at = now
     article.published_url = url
-    # Mode R: a just-published Mode B big-four article is queued for
-    # rewrite. It is already live in excerpt form; the rewrite only
-    # ever upgrades it, never delays it.
-    from backend.app.services.rewrite_worker import enqueue_on_publish
-    enqueue_on_publish(article, source)
+    # No backfill enqueue: rewrite-before-publish already rewrote
+    # this article before it reached the publisher (Phase 22), and
+    # the old-page backfill was removed on 2026-12-01 (owner order:
+    # skip rewriting old pages). A published article is never
+    # re-queued for rewrite.
     metadata = _ensure_metadata(article, session)
     metadata.seo_title = seo["seo_title"]
     metadata.seo_description = seo["seo_description"]
@@ -713,6 +722,77 @@ def retire_summaries(session: Session, settings: Settings | None = None,
             slugs.append(article.slug)
     session.flush()
     return {"retired": len(slugs), "gated": False, "reason": None,
+            "slugs": slugs}
+
+
+def retire_old_articles(session: Session) -> dict:
+    """Retire every article older than the newest-only cutoff
+    (owner order 2026-12-01: the site keeps only the newest).
+
+    * Published articles go to ``rejected`` (terminal — they never
+      re-enter the publish queue) with their ``published_url``
+      cleared and a ``publication_logs`` row
+      (``action="retired_old"``), so they leave the live site on
+      the next sitegen. ``rejected`` — not ``extracted`` — because
+      the publish gate would refuse them every cycle if they went
+      back into review.
+    * Extracted (unpublished, waiting) articles also go to
+      ``rejected``: the extracted backlog must not re-accumulate,
+      and a rejected article is never selected by publish, rewrite
+      or image rescue. Any pending extract job for one is
+      cancelled (a completed job is history and is left alone).
+
+    This is the safety net for articles that "somehow get in"
+    (published before the rule landed, or re-discovered late with
+    an old source date). After the one-time purge it normally
+    finds nothing. Flushes; the caller commits.
+
+    Returns ``{"retired_old": n, "retired_extracted": m,
+    "slugs": [...]}``.
+    """
+    from backend.app.models import ProcessingJob
+
+    slugs: list[str] = []
+    retired_extracted = 0
+    rejected_ids: set[int] = set()
+    rows = (session.query(Article)
+            .filter(Article.processing_status.in_(
+                ("published", "extracted")))
+            .order_by(Article.discovered_at.asc(),
+                      Article.id.asc()).all())
+    for article in rows:
+        if not is_too_old(article):
+            continue
+        was_published = article.processing_status == "published"
+        old_url = article.published_url
+        article.processing_status = "rejected"
+        article.published_url = None
+        rejected_ids.add(article.id)
+        if was_published:
+            session.add(PublicationLog(
+                article_id=article.id, action="retired_old",
+                destination=old_url,
+                detail=("retired by the newest-only rule (owner order "
+                        "2026-12-01); article predates the cutoff")))
+            slugs.append(article.slug)
+        else:
+            retired_extracted += 1
+    if rejected_ids:
+        # Cancel pending extract jobs for the rejected rows: a job
+        # that later ran would extract the article back to
+        # 'extracted' and resurrect it into the queue.
+        pending = (session.query(ProcessingJob)
+                   .filter(ProcessingJob.status.in_(
+                       ("pending", "queued", "processing",
+                        "retry_scheduled")))
+                   .all())
+        for job in pending:
+            payload = job.payload or {}
+            if payload.get("article_id") in rejected_ids:
+                job.status = "cancelled"
+    session.flush()
+    return {"retired_old": len(slugs),
+            "retired_extracted": retired_extracted,
             "slugs": slugs}
 
 

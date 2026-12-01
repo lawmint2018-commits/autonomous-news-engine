@@ -13,17 +13,25 @@ phases — it does not reimplement any of them:
    claim and run ``extract`` jobs. Bounded by ``settings``
    ``max_extractions_per_run`` (``--max-jobs``) and 240 s
    (``--max-seconds``).
-4. **Rewrite-fresh** — Phase 22 ``rewrite_worker.run_rewrite_step``
-   (``fresh=True``): rewrite fresh extracted Mode B big-four
-   articles BEFORE they publish (50 workers, newest first, no
-   per-source cap, 180 s budget), so they go live as full
-   articles, never as excerpts. A fresh article whose rewrite
-   fails waits in queue for the next cycle.
+4. **Rewrite-fresh** — Phase 22 ``rewrite_worker.run_rewrite_step``:
+   rewrite fresh extracted Mode B big-four articles BEFORE they
+   publish (50 workers, newest first, no per-source cap, 300 s
+   budget, pace cap 7), so they go live as full articles, never
+   as excerpts. A fresh article whose rewrite fails waits in queue
+   for the next cycle.
 5. **Publish** — Phase 8 ``publish_ready.publish_ready``: publish
    ``extracted`` articles. Bounded by ``settings.max_publish_per_run``
    (``--limit``). A big-four Mode B article whose rewrite is not
    done is HELD (``held_for_rewrite``), never published as an
-   excerpt; Mode A still publishes immediately.
+   excerpt; Mode A still publishes immediately. Articles older
+   than the newest-only cutoff are refused (``too_old``).
+5b. **Retire** — Mode C summaries leave the published set, and
+   articles older than the newest-only cutoff are rejected
+   (``retire_old_articles``), so the site stays newest-only and
+   the backlog cannot re-accumulate.
+5c. **Image rescue** — extracted Mode A articles whose only
+   blocker is a missing stored HD image get one from the real-photo
+   image chain (Commons, then Openverse).
 6. **Sitegen** — Phase 8 ``sitegen.build.build_site``: regenerate
    ``dist/`` from the published articles.
 
@@ -92,11 +100,12 @@ from backend.app.workers import run_jobs as run_jobs_mod
 #: the monitor before it and publish/sitegen after it.
 DEFAULT_MAX_SECONDS = 240.0
 
-#: Rewrite budget split (Phase 22): the total rewrite budget stays
-#: 300 s — 180 s for the fresh rewrite-before-publish step, 120 s
-#: for the backfill step.
-REWRITE_FRESH_MAX_SECONDS = 180.0
-REWRITE_BACKFILL_MAX_SECONDS = 120.0
+#: Rewrite budget (Phase 24, owner order 2026-12-01): the whole
+#: 300 s belongs to the fresh rewrite-before-publish step — the
+#: old-page backfill was removed, so its 120 s moved here. Same
+#: total envelope as Phase 23 (fresh 180 s + backfill 120 s),
+#: pace cap 7/cycle.
+REWRITE_FRESH_MAX_SECONDS = 300.0
 
 
 def _utcnow_iso() -> str:
@@ -226,23 +235,20 @@ def run_full_cycle(db_path: Path, settings: Settings, *,
                         f"run_cycle: jobs step failed: {exc!r}",
                         {"step": "jobs", "error": repr(exc)})
 
-        # Shared rewrite image state (Phase 22): one AI-image pace
-        # clock + count + lock for the whole cycle, so the fresh
-        # (Step 2.5) and backfill (Step 3.6) rewrite steps share
-        # the per-cycle AI-image cap and the 45 s Pollinations
-        # pace across the step boundary.
-        rewrite_image_state = {"last_ai_called": [0.0],
-                               "ai_images_used": 0,
-                               "image_lock": threading.Lock()}
+        # Shared rewrite image state (Phase 22): one lock for the
+        # whole cycle, so parallel workers never fire two Openverse
+        # searches at once (anonymous tier 20/min).
+        rewrite_image_state = {"image_lock": threading.Lock()}
 
         # Step 2.5 — rewrite-fresh (Phase 22, owner order
         # 2026-12-01). Rewrite BEFORE publish: fresh extracted
         # Mode B big-four articles are rewritten first (50
-        # workers, newest first, no per-source cap, 180 s budget)
-        # and only then published as full articles by Step 3. A
-        # fresh article whose rewrite fails waits in queue for the
-        # next cycle — it never goes live as a 1–2 line excerpt.
-        # Also a write: skipped in dry-run (same gate as publish).
+        # workers, newest first, no per-source cap, 300 s budget,
+        # pace cap 7) and only then published as full articles by
+        # Step 3. A fresh article whose rewrite fails waits in
+        # queue for the next cycle — it never goes live as a 1–2
+        # line excerpt. Also a write: skipped in dry-run (same gate
+        # as publish).
         if skip_publish or dry_run:
             summary["steps"]["rewrite_fresh"] = {
                 "status": "skipped",
@@ -252,7 +258,7 @@ def run_full_cycle(db_path: Path, settings: Settings, *,
                 from backend.app.services.rewrite_worker import (
                     run_rewrite_step)
                 rwf = run_rewrite_step(
-                    engine, settings, fresh=True,
+                    engine, settings,
                     max_seconds=REWRITE_FRESH_MAX_SECONDS,
                     state=rewrite_image_state)
                 summary["rewritten_fresh"] = rwf["done"]
@@ -348,64 +354,51 @@ def run_full_cycle(db_path: Path, settings: Settings, *,
                         f"run_cycle: retire step failed: {exc!r}",
                         {"step": "retire", "error": repr(exc)})
 
-        # Step 3.6 — Mode R rewrite, backfill (2026-11-30, Phase 22).
-        # After publish/retire, before sitegen: upgrades already-live
-        # Mode B excerpts to their rewritten full form (fresh major
-        # first, backfill after, capped per source, inside a 120 s
-        # wall-clock budget — the fresh step took 180 s of the
-        # 300 s total). New articles no longer need this step: they
-        # were rewritten before publishing in Step 2.5. A failure
-        # here is recorded, never fatal, and sitegen still runs
-        # after it.
+        # Step 3.5b — retire old articles (newest-only rule, owner
+        # order 2026-12-01). Published articles older than the
+        # cutoff are rejected (terminal) and extracted ones waiting
+        # in the queue are rejected too, so the backlog cannot
+        # re-accumulate. Normally finds nothing (the one-time purge
+        # removed them all); a hit here is loud in the summary.
+        # Also a write: skipped in dry-run.
         if skip_publish or dry_run:
-            summary["steps"]["rewrite"] = {
+            summary["steps"]["retire_old"] = {
                 "status": "skipped",
                 "reason": "dry_run" if dry_run else "flag"}
-            summary["rewritten"] = 0
+            summary["retired_old"] = 0
+            summary["retired_extracted"] = 0
         else:
             try:
-                from backend.app.services.rewrite_worker import (
-                    run_rewrite_step)
-                rw = run_rewrite_step(
-                    engine, settings,
-                    max_seconds=REWRITE_BACKFILL_MAX_SECONDS,
-                    state=rewrite_image_state)
-                summary["rewritten"] = rw["done"]
-                summary["rewrite_backfill_queued"] = rw["backfill_queued"]
-                summary["steps"]["rewrite"] = {
+                from backend.app.services.publishing_engine import (
+                    retire_old_articles)
+                with get_session(engine) as session:
+                    ret_old = retire_old_articles(session)
+                    session.commit()
+                summary["retired_old"] = ret_old["retired_old"]
+                summary["retired_extracted"] = ret_old["retired_extracted"]
+                summary["steps"]["retire_old"] = {
                     "status": "ok",
-                    "attempted": rw["attempted"],
-                    "done": rw["done"],
-                    "failed": rw["failed"],
-                    "image_pending": rw["image_pending"],
-                    "backfill_queued": rw["backfill_queued"],
-                    "pace_cap": rw.get("pace_cap"),
-                    "pace_capped": rw.get("pace_capped", 0),
-                    "by_kind": rw["by_kind"],
-                    "by_source": rw["by_source"],
-                    "errors": rw["errors"][:5],
-                    "duration_s": rw.get("duration_s"),
-                    # Per-job wall time: the speed evidence for the
-                    # owner's ~10-minute feed-to-live bar.
-                    "max_job_s": rw.get("max_job_s"),
-                    "job_durations_s": rw.get("job_durations_s"),
+                    "retired_old": ret_old["retired_old"],
+                    "retired_extracted": ret_old["retired_extracted"],
+                    "slugs": ret_old["slugs"][:10],
                 }
             except Exception as exc:  # noqa: BLE001 - isolation rule
-                summary["rewritten"] = 0
-                summary["steps"]["rewrite"] = {
+                summary["retired_old"] = 0
+                summary["retired_extracted"] = 0
+                summary["steps"]["retire_old"] = {
                     "status": "failed", "error": repr(exc)}
-                summary["errors"]["rewrite"] = repr(exc)
+                summary["errors"]["retire_old"] = repr(exc)
                 _log_db(engine, "ERROR",
-                        f"run_cycle: rewrite step failed: {exc!r}",
-                        {"step": "rewrite", "error": repr(exc)})
+                        f"run_cycle: retire_old step failed: {exc!r}",
+                        {"step": "retire_old", "error": repr(exc)})
 
         # Step 3.7 — image rescue (2026-11-30). Extracted Mode A
         # articles whose only blocker is a missing stored HD image
         # get one from the rewrite image chain (Commons photo, else
-        # AI illustration), so they can publish in a later cycle
-        # instead of being refused every cycle and clogging the
-        # publish queue. A failure here is recorded, never fatal,
-        # and sitegen still runs after it.
+        # Openverse real photo), so they can publish in a later
+        # cycle instead of being refused every cycle and clogging
+        # the publish queue. A failure here is recorded, never
+        # fatal, and sitegen still runs after it.
         if skip_publish or dry_run:
             summary["steps"]["image_rescue"] = {
                 "status": "skipped",

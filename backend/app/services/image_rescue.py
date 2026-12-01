@@ -1,7 +1,8 @@
-"""Image rescue (2026-11-30): give extracted Mode A articles the stored
-HD featured image the publish gate requires, using the same image
-chain as the Mode R rewrite (Wikimedia Commons event photo first, AI
-illustration second) — instead of refusing them forever for
+"""Image rescue (2026-11-30; revised 2026-12-01): give extracted
+Mode A articles the stored HD featured image the publish gate
+requires, using the same image chain as the Mode R rewrite
+(Wikimedia Commons event photo first, Openverse real photo
+second) — instead of refusing them forever for
 ``missing_featured_image``.
 
 Why it exists: the publish gate demands a stored HD image for Mode A,
@@ -16,25 +17,24 @@ slot; this step is what actually unblocks them).
 Rules, all inherited from the existing image chain and owner law:
 
 * Commons photo first, only on the same event/period match, then
-  an AI illustration (topic-only prompt, never a fake photo of a
-  real person), then the feed image — the chain in
-  :mod:`backend.app.services.rewrite_images` decides; this step
-  only stores a result that is a real file meeting the HD bar
-  (``settings.hd_min_width``, 1130 px). A feed-only (remote) result
-  cannot be a featured image, so it rescues nothing.
+  an Openverse real photo (commercial-use licence), then the feed
+  image — the chain in :mod:`backend.app.services.rewrite_images`
+  decides; this step only stores a result that is a real file
+  meeting the HD bar (``settings.hd_min_width``, 1130 px). A
+  feed-only (remote) result cannot be a featured image, so it
+  rescues nothing. NO AI illustrations (removed 2026-12-01,
+  owner order: real photos only).
 * Never an imageless publish: an article is rescued only when a
   stored image is actually linked as its hero; otherwise it stays
   ``extracted`` and is retried in a later cycle.
-* Capped small per cycle (default 2) — the AI leg is paced at one
-  image per 45 s on the free tier, and the rescue must never
+* Capped small per cycle (default 2) — the rescue must never
   stretch the collect cycle. Oldest first: the backlog drains in
   order.
 * The stored image is a normal ``Image`` row + ``ArticleImage``
   hero link, so :func:`publishing_engine.featured_image` finds it
   exactly like a feed-supplied hero. The ``Image.url`` is the
-  photo's Commons URL, or the Pollinations request URL for an AI
-  illustration (honest provenance; the URL column is unique, so a
-  shared image is re-linked, never duplicated).
+  photo's Commons/Openverse URL (honest provenance; the URL column
+  is unique, so a shared image is re-linked, never duplicated).
 * Never raises: a failure is data in the returned stats, and the
   cycle continues to sitegen.
 """
@@ -47,13 +47,13 @@ from pathlib import Path
 
 from backend.app.database import get_engine, get_session
 from backend.app.models import Article, ArticleImage, ArticleMetadata, Image
+from backend.app.services.newest import is_too_old
 from backend.app.services.publishing_engine import featured_image
 from backend.app.services.rewrite_images import fetch_rewrite_image
 from backend.worker.extractor import word_count
 
-#: Default rescues per cycle. Small on purpose: the AI leg is paced
-#: (45 s between images on the free tier) and the rescue must never
-#: stretch the collect cycle.
+#: Default rescues per cycle. Small on purpose: the rescue must
+#: never stretch the collect cycle.
 DEFAULT_RESCUE_PER_CYCLE = 2
 
 
@@ -67,16 +67,14 @@ def _log(event: str, level: str = "INFO", **fields) -> None:
 
 
 def _permission_status(kind: str, credit: str | None) -> str:
-    """``Image.permission_status`` for a rescued image: the Commons
-    licence when the credit names it, else ``unknown`` (an AI
-    illustration is our own image; there is no third-party licence
-    to record)."""
-    if kind == "commons":
-        text = (credit or "").lower()
-        if "public domain" in text:
-            return "public_domain"
-        if "cc " in text or text.startswith("cc"):
-            return "cc"
+    """``Image.permission_status`` for a rescued image: the licence
+    when the credit names it, else ``unknown``. Both legs are real
+    photos with a recorded licence (Commons or Openverse)."""
+    text = (credit or "").lower()
+    if "public domain" in text or "cc0" in text:
+        return "public_domain"
+    if "cc " in text or text.startswith("cc"):
+        return "cc"
     return "unknown"
 
 
@@ -105,10 +103,7 @@ def _rescue_one(engine, article_id: int, settings) -> bool:
                           or article.published_at),
             feed_image_url=_feed_image_url(session, article),
             images_dir=settings.images_dir,
-            min_width=settings.hd_min_width,
-            last_ai_called=[0.0],
-            ai_images_used=0,
-            ai_images_cap=1)
+            min_width=settings.hd_min_width)
         if result.local_path is None or not result.source_url:
             return False
         if (result.width or 0) < settings.hd_min_width:
@@ -156,6 +151,12 @@ def run_image_rescue_step(engine, settings,
                     .limit(limit * 4).all())
             jobs: list[int] = []
             for article in pool:
+                # Newest-only rule (owner order 2026-12-01): an
+                # old article can never publish, so rescuing it
+                # would spend a scarce image lookup on a story the
+                # site will never show.
+                if is_too_old(article):
+                    continue
                 if word_count(article.body_text or "") < settings.min_word_count:
                     continue
                 if featured_image(article, session, settings) is not None:
@@ -182,7 +183,6 @@ def run_image_rescue_step(engine, settings,
             stats["failed"] += 1
             stats["errors"].append(
                 f"article {article_id}: no image available "
-                f"(Commons found no matching photo; AI image "
-                f"unavailable)")
+                f"(no Commons/Openverse real photo, no feed image)")
             _log("no_image", level="WARNING", article_id=article_id)
     return stats

@@ -1,7 +1,9 @@
-"""Image rescue tests (2026-11-30): extracted Mode A articles whose
-only blocker is a missing stored HD image get one from the rewrite
-image chain (Commons photo, else AI illustration) instead of being
-refused by the publish gate every cycle.
+"""Image rescue tests (2026-11-30, chain updated 2026-12-01):
+extracted Mode A articles whose only blocker is a missing stored
+HD image get one from the real-photo image chain (Commons photo,
+else an Openverse real photo, else the feed image) instead of
+being refused by the publish gate every cycle. No AI
+illustrations (owner order 2026-12-01).
 """
 
 from __future__ import annotations

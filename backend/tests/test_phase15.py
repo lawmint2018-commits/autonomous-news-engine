@@ -420,7 +420,7 @@ def _publish_two_with_thumb(db_path, tmp_path):
             body="First paragraph of the climate story. It sets the scene.\n"
                  "Second paragraph with more detail. " + _words(250),
             summary="A short dek for the story.",
-            published_at=datetime(2026, 11, 28, 9, 0, 0))
+            published_at=datetime(2026, 12, 1, 8, 0, 0))
         _make_image(session, mode_a, "https://example.com/img.jpg",
                     1200, 675, local_path=str(hero_a),
                     credits="Government Photo Service")
@@ -432,7 +432,7 @@ def _publish_two_with_thumb(db_path, tmp_path):
             body="First paragraph of the wire story. It sets the scene.\n"
                  "Second paragraph with more detail. " + _words(250),
             summary="Feed description.",
-            published_at=datetime(2026, 11, 29, 8, 0, 0))
+            published_at=datetime(2026, 12, 1, 9, 0, 0))
         _make_image(session, second, "https://example.com/wire/ready.jpg",
                     1200, 675, local_path=str(hero_c))
     assert _publish_committed(db_path, mode_a.id)["status"] == "published"
@@ -479,7 +479,7 @@ def test_t15_6_build_writes_newsroom_redirects_and_thumbs(tmp_path):
     assert len(newsroom["live"]) == 2
     assert newsroom["live"][0]["key"] is True
     assert newsroom["live"][1]["key"] is False
-    assert newsroom["live"][0]["at"] == "2026-11-29T08:00:00Z"
+    assert newsroom["live"][0]["at"] == "2026-12-01T09:00:00Z"
     assert newsroom["ticker"][0]["story"] == "wire-story-with-summary-ready"
     # No homepage/stylesheet from sitegen; sitemap has no categories.
     assert not (out_dir / "index.html").is_file()

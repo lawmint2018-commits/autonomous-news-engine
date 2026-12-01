@@ -123,7 +123,7 @@ def _article_dict(slug, title, mode, summary, **over):
         "rewrite_image_credit": None,
         "image": {"local_path": "storage/images/rewrite-abc.jpg",
                   "width": 1280, "height": 720,
-                  "credits": "Illustration: USNews7"},
+                  "credits": "Photo: Jane Doe, CC BY-SA 2.0"},
         "feed_image_url": "https://example.com/feed.jpg",
         "category": "world",
         "feed_categories": [],
@@ -146,12 +146,25 @@ def test_newsroom_major_flag_and_major_only_live_and_ticker():
     major = _article_dict(
         "spain-election", MAJOR_TITLE, "R",
         "Spain held an election and the Socialists won narrowly.",
-        rewrite_text=rewrite, rewrite_image_kind="ai",
-        rewrite_image_credit="Illustration: USNews7")
+        rewrite_text=rewrite, rewrite_image_kind="openverse",
+        rewrite_image_credit="Photo: Jane Doe, CC BY-SA 2.0")
+    # A rewritten commerce story (>= 200 words, feed image): minor,
+    # but it still ships in stories — only the live/ticker slots
+    # are major-only.
+    commerce_rewrite = (
+        "The best Cyber Monday deals on Apple devices, from AirPods "
+        "to iPads\n\n" +
+        ("Retailers cut prices on Apple devices for Cyber Monday, "
+         "with headphones, tablets and laptops among the deepest "
+         "discounts of the season. Shoppers compared prices across "
+         "stores before the sale ended, and several popular models "
+         "sold out early in the day. ") * 12)
     minor = _article_dict(
-        "cyber-monday-deals", COMMERCE_TITLE, "B",
+        "cyber-monday-deals", COMMERCE_TITLE, "R",
         "The best Cyber Monday deals on Apple devices.",
-        original_url=COMMERCE_URL, feed_image_url="https://example.com/feed.jpg")
+        original_url=COMMERCE_URL, rewrite_text=commerce_rewrite,
+        rewrite_image_kind="feed",
+        rewrite_image_url="https://example.com/feed.jpg")
     newsroom = build_newsroom([major, minor], copied={})
     by_id = {s["id"]: s for s in newsroom["stories"]}
     assert by_id["spain-election"]["major"] is True
@@ -181,12 +194,22 @@ def test_live_newsroom_keeps_major_only_live_and_ticker():
     major = _article_dict(
         "spain-election", MAJOR_TITLE, "R",
         "Spain held an election and the Socialists won narrowly.",
-        rewrite_text=rewrite, rewrite_image_kind="ai",
-        rewrite_image_credit="Illustration: USNews7")
+        rewrite_text=rewrite, rewrite_image_kind="openverse",
+        rewrite_image_credit="Photo: Jane Doe, CC BY-SA 2.0")
+    commerce_rewrite = (
+        "The best Cyber Monday deals on Apple devices, from AirPods "
+        "to iPads\n\n" +
+        ("Retailers cut prices on Apple devices for Cyber Monday, "
+         "with headphones, tablets and laptops among the deepest "
+         "discounts of the season. Shoppers compared prices across "
+         "stores before the sale ended, and several popular models "
+         "sold out early in the day. ") * 12)
     minor = _article_dict(
-        "cyber-monday-deals", COMMERCE_TITLE, "B",
+        "cyber-monday-deals", COMMERCE_TITLE, "R",
         "The best Cyber Monday deals on Apple devices.",
-        original_url=COMMERCE_URL, feed_image_url="https://example.com/feed.jpg")
+        original_url=COMMERCE_URL, rewrite_text=commerce_rewrite,
+        rewrite_image_kind="feed",
+        rewrite_image_url="https://example.com/feed.jpg")
     newsroom = build_newsroom([major, minor], copied={})
     live = build_live_newsroom(newsroom, None)
     assert [u["story"] for u in live["live"]] == ["spain-election"]
@@ -209,60 +232,58 @@ def _now_minus(**kwargs):
 
 
 def _add_article(session, source_id, slug, title, published_at,
-                 status="pending"):
+                 status="pending", discovered_at=None):
     article = Article(
         source_id=source_id, canonical_url=f"https://example.com/{slug}",
         normalized_url=f"https://example.com/{slug}", slug=slug,
         title=title, fingerprint=f"fp-{slug}",
         summary="Summary for " + title,
-        content_mode="B", processing_status="published",
+        content_mode="B", processing_status="extracted",
         published_at=published_at, original_published_at=published_at,
+        discovered_at=discovered_at if discovered_at is not None
+        else published_at,
         rewrite_status=status)
     session.add(article)
     session.flush()
     return article
 
 
-def test_select_jobs_fresh_major_before_fresh_commerce_and_backfill(tmp_path):
+def test_select_jobs_fresh_newest_first_and_old_skipped(tmp_path):
+    """T21.3 (rewritten 2026-12-01): the backfill is off, so there
+    is no major-first queue rank and no backfill group — the fresh
+    step selects extracted big-four Mode B articles newest first,
+    major and commerce alike, and skips anything older than the
+    newest-only cutoff."""
     engine = _scratch_db(tmp_path)
     with get_session(engine) as session:
         src = Source(name="BBC News", slug="bbc-news",
                      feed_url="https://example.com/rss", is_active=True)
         session.add(src)
         session.flush()
-        # Fresh commerce is NEWER than fresh major: without the
-        # major-first rank it would be selected first.
+        # Fresh commerce is NEWER than fresh major: newest-first
+        # selects it first (no major rank at rewrite time).
         _add_article(session, src.id, "fresh-commerce", COMMERCE_TITLE,
                      _now_minus(minutes=20))
         _add_article(session, src.id, "fresh-major", MAJOR_TITLE,
                      _now_minus(minutes=30))
-        _add_article(session, src.id, "backfill-major",
+        _add_article(session, src.id, "old-major",
                      "Ukraine and Russia agree to exchange prisoners",
                      _now_minus(days=2))
-        _add_article(session, src.id, "backfill-commerce",
+        _add_article(session, src.id, "old-commerce",
                      "The best Cyber Monday deals on Apple devices",
                      _now_minus(days=3))
         session.commit()
-        # Cap 1: fresh major beats fresh commerce even though the
-        # commerce story is newer.
-        jobs = worker_mod._select_jobs(session, per_source_cap=1)
-        assert [j.slug for j in jobs] == ["fresh-major"]
-        # Cap 2: the whole fresh group (major first) comes before
-        # any backfill.
-        jobs = worker_mod._select_jobs(session, per_source_cap=2)
-        assert [j.slug for j in jobs] == ["fresh-major", "fresh-commerce"]
-        # Cap 3: backfill major beats backfill commerce.
-        jobs = worker_mod._select_jobs(session, per_source_cap=3)
-        assert [j.slug for j in jobs] == [
-            "fresh-major", "fresh-commerce", "backfill-major"]
-        jobs = worker_mod._select_jobs(session, per_source_cap=4)
-        assert [j.slug for j in jobs] == [
-            "fresh-major", "fresh-commerce",
-            "backfill-major", "backfill-commerce"]
+        jobs = worker_mod._select_fresh_jobs(session)
+        assert [j.slug for j in jobs] == ["fresh-commerce", "fresh-major"]
     engine.dispose()
 
 
-def test_enqueue_never_queues_minor(tmp_path):
+def test_fresh_step_selects_major_and_minor_but_never_published(tmp_path):
+    """T21.3b (rewritten 2026-12-01): rewrite-before-publish
+    applies to every extracted big-four Mode B article, major and
+    commerce alike — the major/minor distinction only gates the
+    homepage live/ticker slots, never the rewrite. And a published
+    article is never re-selected (no backfill)."""
     engine = _scratch_db(tmp_path)
     with get_session(engine) as session:
         src = Source(name="CNN Top Stories", slug="cnn",
@@ -273,17 +294,13 @@ def test_enqueue_never_queues_minor(tmp_path):
                              _now_minus(minutes=30), status="none")
         minor = _add_article(session, src.id, "minor-none", COMMERCE_TITLE,
                              _now_minus(minutes=30), status="none")
+        published = _add_article(session, src.id, "already-live",
+                                 MAJOR_TITLE, _now_minus(minutes=10),
+                                 status="none")
+        published.processing_status = "published"
         session.commit()
-        assert worker_mod.enqueue_on_publish(major, src) is True
-        assert worker_mod.enqueue_on_publish(minor, src) is False
-        # Sessions here do not autoflush: commit the on-publish
-        # change before the backfill query reads the DB state.
-        session.commit()
-        assert worker_mod.enqueue_backfill(session) == 0
-        assert session.query(Article).filter(
-            Article.slug == "major-none").one().rewrite_status == "pending"
-        assert session.query(Article).filter(
-            Article.slug == "minor-none").one().rewrite_status == "none"
+        selected = {j.slug for j in worker_mod._select_fresh_jobs(session)}
+        assert selected == {"major-none", "minor-none"}
     engine.dispose()
 
 
@@ -376,8 +393,14 @@ def test_github_models_auth_error_not_retried(monkeypatch):
 
 def test_rewrite_acceleration_defaults():
     assert SETTINGS.rewrite_max_seconds == 300.0
-    # Phase 22: backfill per-source cap 3 -> 5, AI-image cap 2 -> 6,
-    # and 50 parallel workers (owner order 2026-12-01).
-    assert SETTINGS.rewrite_per_source_per_cycle == 5
+    # Phase 24 (2026-12-01): backfill off, newest-only — the fresh
+    # step gets the whole 300 s budget and 50 parallel workers
+    # (owner order 2026-12-01). No per-source cap, no AI-image cap
+    # (real photos only, no illustrations).
     assert SETTINGS.rewrite_max_workers == 50
-    assert SETTINGS.rewrite_max_images_per_cycle == 6
+    assert SETTINGS.rewrite_max_attempts == 3
+    assert SETTINGS.rewrite_min_width_px == 1000
+    assert not hasattr(SETTINGS, "rewrite_per_source_per_cycle")
+    assert not hasattr(SETTINGS, "rewrite_max_images_per_cycle")
+    from backend.app import run_cycle as run_cycle_mod
+    assert run_cycle_mod.REWRITE_FRESH_MAX_SECONDS == 300.0

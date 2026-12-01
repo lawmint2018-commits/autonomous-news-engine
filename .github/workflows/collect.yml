@@ -307,29 +307,30 @@ jobs:
 
       - name: Dispatch deploy when this cycle published or retired
         if: steps.guard.outputs.proceed == 'true'
-        # When the cycle published >= 1 new article, or retired >= 1
-        # summary (top-level `published` / `retired` in
-        # data/last_cycle.json, written by run_cycle every run — 0 on
-        # a quiet cycle or a dry run, so those never dispatch). A
-        # retirement-only cycle still deploys: the retired summaries
-        # must leave the live site in the same cycle they leave the
-        # published set. The Deploy workflow's 90-minute throttle
-        # guard bounds the total rate, and its change detection still
-        # skips the upload when nothing changed. `gh` is preinstalled
-        # on ubuntu-latest; workflow_dispatch triggered by
-        # GITHUB_TOKEN is the documented exception that DOES start a
-        # workflow run.
+        # When the cycle published >= 1 new article, retired >= 1
+        # summary, retired >= 1 old article (newest-only rule), or
+        # rewrote >= 1 (legacy leg — the backfill was removed
+        # 2026-12-01, so it reads 0), this dispatches the Deploy
+        # workflow (`gh workflow run deploy.yml --ref main`) so the
+        # article goes live promptly instead of waiting for the
+        # next 2-hourly schedule. The Deploy workflow's 90-minute
+        # throttle guard bounds the total rate (worst case 16/day =
+        # 496/month, under the 500/month Pages cap), and its change
+        # detection still skips the upload when nothing changed. A
+        # quiet cycle (0 published) dispatches nothing; a dry run
+        # publishes 0, so it never dispatches either.
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           PUBLISHED=$(python3 -c "import json; print(json.load(open('data/last_cycle.json')).get('published', 0))" 2>/dev/null || echo 0)
           RETIRED=$(python3 -c "import json; print(json.load(open('data/last_cycle.json')).get('retired', 0))" 2>/dev/null || echo 0)
+          RETIRED_OLD=$(python3 -c "import json; print(json.load(open('data/last_cycle.json')).get('retired_old', 0))" 2>/dev/null || echo 0)
           REWRITTEN=$(python3 -c "import json; print(json.load(open('data/last_cycle.json')).get('rewritten', 0))" 2>/dev/null || echo 0)
-          if [ "$PUBLISHED" -ge 1 ] 2>/dev/null || [ "$RETIRED" -ge 1 ] 2>/dev/null || [ "$REWRITTEN" -ge 1 ] 2>/dev/null; then
-            echo "cycle published $PUBLISHED article(s), retired $RETIRED summar(ies), rewrote $REWRITTEN; dispatching deploy"
+          if [ "$PUBLISHED" -ge 1 ] 2>/dev/null || [ "$RETIRED" -ge 1 ] 2>/dev/null || [ "$RETIRED_OLD" -ge 1 ] 2>/dev/null || [ "$REWRITTEN" -ge 1 ] 2>/dev/null; then
+            echo "cycle published $PUBLISHED article(s), retired $RETIRED summar(ies), retired $RETIRED_OLD old article(s), rewrote $REWRITTEN; dispatching deploy"
             gh workflow run deploy.yml --ref main
           else
-            echo "cycle published ${PUBLISHED:-0} article(s), retired ${RETIRED:-0}, rewrote ${REWRITTEN:-0}; no deploy dispatch"
+            echo "cycle published ${PUBLISHED:-0} article(s), retired ${RETIRED:-0}, retired old ${RETIRED_OLD:-0}, rewrote ${REWRITTEN:-0}; no deploy dispatch"
           fi
 
       - name: Dispatch the next chained collect run

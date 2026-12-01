@@ -50,7 +50,7 @@ RSS_B = """<?xml version="1.0" encoding="UTF-8"?>
 <link>https://example.com/</link>
 <item><title>Mode B Story</title>
 <link>https://example.com/b-first</link><guid>b-1</guid>
-<pubDate>Sat, 29 Nov 2026 12:00:00 GMT</pubDate>
+<pubDate>Tue, 1 Dec 2026 12:00:00 GMT</pubDate>
 <description>Mode B story description, commercial publisher.</description>
 </item>
 </channel></rss>"""

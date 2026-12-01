@@ -368,12 +368,18 @@ def test_t18_5_publish_ready_mode_b_alongside_mode_a(tmp_path):
 # ---------------------------------------------------------------------------
 
 def test_t18_6_verify_published_articles_mode_b(tmp_path):
+    """T18.6 (rewritten 2026-12-01): a Mode B excerpt is NOT a body
+    (owner order 2026-12-01), so a Mode B dict fails the gate
+    whether or not it carries an excerpt — it ships only as its
+    rewritten full form (Mode R)."""
     with_excerpt = {
         "slug": "with-excerpt", "mode": "B", "summary": "Feed excerpt.",
         "body_text": None, "image": None,
     }
-    clean = verify_published_articles([with_excerpt], SETTINGS, {})
-    assert clean == [], clean
+    offenders = verify_published_articles([with_excerpt], SETTINGS, {})
+    assert len(offenders) == 1
+    assert offenders[0]["slug"] == "with-excerpt"
+    assert "rewrite required" in offenders[0]["missing"][0]
     without = {
         "slug": "without-excerpt", "mode": "B", "summary": None,
         "body_text": None, "image": None,
@@ -382,6 +388,17 @@ def test_t18_6_verify_published_articles_mode_b(tmp_path):
     assert len(offenders) == 1
     assert offenders[0]["slug"] == "without-excerpt"
     assert offenders[0]["mode"] == "B"
+    # The rewritten form passes: a 250-word rewrite with a stored
+    # real photo (measured width >= 1000px, copied into dist/).
+    rewritten = {
+        "slug": "rewritten", "mode": "R",
+        "rewrite_text": "First paragraph of the rewrite. " + _words(250),
+        "image": {"local_path": "storage/images/r.jpg",
+                  "width": 1200, "height": 675},
+    }
+    clean = verify_published_articles(
+        [rewritten], SETTINGS, {"storage/images/r.jpg": "images/r.jpg"})
+    assert clean == [], clean
 
 
 # ---------------------------------------------------------------------------
@@ -389,6 +406,11 @@ def test_t18_6_verify_published_articles_mode_b(tmp_path):
 # ---------------------------------------------------------------------------
 
 def test_t18_7_newsroom_mode_b_story(tmp_path):
+    """T18.7 (rewritten 2026-12-01): a Mode B article ships only as
+    its rewritten full form (Mode R) — the excerpt alone no longer
+    ships. The story's body is the rewrite, its image the
+    publisher's remote feed image (the chain's fallback), and its
+    dek is our own words (the first sentence of the rewrite)."""
     db_path = _migrated_db(tmp_path)
     images_dir = tmp_path / "images"
     images_dir.mkdir()
@@ -400,6 +422,13 @@ def test_t18_7_newsroom_mode_b_story(tmp_path):
             summary="Ministers say the new framework will reshape "
                     "energy security.")
         _set_feed_image(session, mode_b, FEED_IMAGE)
+        mode_b.rewrite_status = "done"
+        mode_b.rewrite_text = (
+            "Energy framework reshapes security\n\n"
+            "Ministers say the new framework will reshape energy "
+            "security. " + _words(250))
+        mode_b.rewrite_image_kind = "feed"
+        mode_b.rewrite_image_url = FEED_IMAGE
         gov = _make_source(session, "gov", full_text=True, images=True)
         mode_a = _publishable_mode_a(
             session, gov, "Agency publishes new guidance",
@@ -414,22 +443,25 @@ def test_t18_7_newsroom_mode_b_story(tmp_path):
         (out_dir / "data" / "newsroom.json").read_text(encoding="utf-8"))
     assert len(newsroom["stories"]) == 2, newsroom
     story_b = next(s for s in newsroom["stories"]
-                   if s["mode"] == "B")
+                   if s["mode"] == "R")
     assert story_b["title"] == "Energy framework reshapes security"
-    # The body IS the excerpt — and nothing else.
-    assert story_b["body"] == ["Ministers say the new framework will "
-                               "reshape energy security."]
-    assert story_b["dek"] == story_b["body"][0]
-    assert story_b["summary"] == []
+    # The body IS the rewrite — and nothing else.
+    assert any("Ministers say the new framework will reshape "
+               "energy security." in block for block in story_b["body"])
+    assert story_b["dek"].startswith(
+        "Ministers say the new framework will reshape "
+        "energy security.")
+    assert isinstance(story_b["summary"], list)  # key points, if any,
+    # are drawn from the rewrite (filler text yields none)
     assert story_b["image"] == FEED_IMAGE
     assert "origin" not in story_b
     assert story_b["author"] == "usnews7-newsroom"
-    assert story_b["readMins"] == 1
+    assert story_b["readMins"] >= 1
     # build_site already ran verify_newsroom on the generated file
     # (it raises SiteGateError on any offender) — a successful
-    # build IS the gate passing for both the Mode B story (remote
+    # build IS the gate passing for both the Mode R story (remote
     # image) and the Mode A story (stored HD image). The direct
-    # verify_newsroom cases (no image, local image, empty body)
+    # verify_newsroom cases (no image, local image, excerpt body)
     # are covered in test_t18_7b below.
 
 
@@ -445,36 +477,58 @@ def _mode_b_story(slug, body, image):
     }
 
 
+def _mode_r_story(slug, body, image):
+    """A Mode R story: the rewritten full form of a Mode B article."""
+    return {
+        "id": slug, "title": "Energy framework reshapes security",
+        "dek": "Ministers say the new framework will reshape "
+               "energy security.",
+        "body": body, "summary": ["Ministers say the new framework "
+                                  "will reshape energy security."],
+        "image": image,
+        "published": "2026-11-30T05:00:00+00:00", "topics": [],
+        "mode": "R",
+        "author": "usnews7-newsroom", "readMins": 2,
+    }
+
+
 def test_t18_7b_verify_newsroom_mode_b():
-    """T18.7b: verify_newsroom passes a Mode B story with a remote
-    feed image and one with no image; it flags a Mode B story whose
-    image is a local /images/ path (a Mode B story borrowing a
-    stored file) and one whose body (the excerpt) is empty."""
-    articles = [{"slug": "b-story", "mode": "B"},
-                {"slug": "b-noimg", "mode": "B"}]
+    """T18.7b (rewritten 2026-12-01): verify_newsroom passes a
+    Mode R story with a remote feed image; it flags a Mode R story
+    with no image, and a Mode B story whose body is only the
+    excerpt (an excerpt is not a body — the rewrite is required)."""
+    articles = [{"slug": "b-story", "mode": "R"},
+                {"slug": "b-second", "mode": "R"}]
     newsroom = {
-        "stories": [_mode_b_story("b-story", ["Feed excerpt here."],
-                                  FEED_IMAGE),
-                    _mode_b_story("b-noimg", ["Feed excerpt here."],
-                                  None)],
+        "stories": [_mode_r_story("b-story", [_words(250)], FEED_IMAGE),
+                    _mode_r_story("b-second", [_words(250)], FEED_IMAGE)],
         "authors": {}, "live": [], "liveQueued": [], "ticker": [],
     }
     assert verify_newsroom(newsroom, articles, SETTINGS, {}) == []
-    local_image = {
-        "stories": [_mode_b_story("b-story", ["Feed excerpt here."],
-                                  "/images/hero.jpg")],
+    no_image = {
+        "stories": [_mode_r_story("b-story", [_words(250)], None)],
         "authors": {}, "live": [], "liveQueued": [], "ticker": [],
     }
-    offenders = verify_newsroom(local_image, articles[:1], SETTINGS, {})
+    offenders = verify_newsroom(no_image, articles[:1], SETTINGS, {})
     assert len(offenders) == 1
-    assert "not a remote URL" in offenders[0]["missing"][0]
+    assert "no image URL" in offenders[0]["missing"][0]
+    excerpt_body = {
+        "stories": [_mode_b_story("b-story", ["Feed excerpt here."],
+                                  FEED_IMAGE)],
+        "authors": {}, "live": [], "liveQueued": [], "ticker": [],
+    }
+    offenders = verify_newsroom(
+        excerpt_body, [{"slug": "b-story", "mode": "B"}], SETTINGS, {})
+    assert len(offenders) == 1
+    assert "rewrite required" in offenders[0]["missing"][0]
     empty_body = {
         "stories": [_mode_b_story("b-story", [], FEED_IMAGE)],
         "authors": {}, "live": [], "liveQueued": [], "ticker": [],
     }
-    offenders = verify_newsroom(empty_body, articles[:1], SETTINGS, {})
+    offenders = verify_newsroom(
+        empty_body, [{"slug": "b-story", "mode": "B"}], SETTINGS, {})
     assert len(offenders) == 1
-    assert "excerpt missing" in offenders[0]["missing"][0]
+    assert "rewrite required" in offenders[0]["missing"][0]
 
 
 # ---------------------------------------------------------------------------
@@ -495,6 +549,15 @@ def test_t18_8_build_live_newsroom_filtering(tmp_path):
             "https://example.com/bbc/fresh",
             summary="Fresh excerpt from the BBC feed.")
         _set_feed_image(session, fresh_b, FEED_IMAGE)
+        # Rewritten before publish (owner order 2026-12-01: the
+        # excerpt alone no longer ships) — Mode R with the
+        # publisher's remote feed image.
+        fresh_b.rewrite_status = "done"
+        fresh_b.rewrite_text = (
+            "Fresh BBC story\n\n"
+            "Fresh excerpt from the BBC feed. " + _words(250))
+        fresh_b.rewrite_image_kind = "feed"
+        fresh_b.rewrite_image_url = FEED_IMAGE
         gov = _make_source(session, "gov", full_text=True, images=True)
         old_a = _publishable_mode_a(
             session, gov, "Old agency story",
@@ -521,7 +584,7 @@ def test_t18_8_build_live_newsroom_filtering(tmp_path):
     assert len(dist["stories"]) == 3
     live = json.loads(live_path.read_text(encoding="utf-8"))
     kept_titles = {s["title"] for s in live["stories"]}
-    # Mode B is always live-safe (even published after the deploy);
+    # Mode R is always live-safe (even published after the deploy);
     # Mode A only when published before the last deploy.
     assert kept_titles == {"Fresh BBC story", "Old agency story"}, live
     assert "Fresh agency story" not in kept_titles
@@ -532,7 +595,7 @@ def test_t18_8_build_live_newsroom_filtering(tmp_path):
     assert {item["story"] for item in live["live"]} == {
         s["id"] for s in live["stories"]}
     # The same filter, called directly: with no deploy at all, only
-    # Mode B is live-safe.
+    # Mode R (and Mode B, which no longer ships) is live-safe.
     assert {s["title"] for s in
             build_live_newsroom(dist, None)["stories"]} == {
         "Fresh BBC story"}

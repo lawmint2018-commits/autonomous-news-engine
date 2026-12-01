@@ -1,69 +1,55 @@
-"""Mode R rewrite worker — the four dedicated per-source workers.
+"""Mode R rewrite worker — rewrite-before-publish, fresh only.
 
-"Continuous" is the existing ~5-minute self-chaining collect
+"Continuous" is the existing ~12-minute self-chaining collect
 cadence: there is no persistent process (zero budget, Actions
-only). Each cycle the worker runs AFTER publish and BEFORE
-sitegen, inside a wall-clock budget, so a rewrite can never delay
-a fresh item going live in excerpt form first.
+only). Each cycle the worker runs BEFORE publish, inside a
+wall-clock budget, so a fresh article is rewritten first and only
+then published as a full article — it never goes live as a 1–2
+line excerpt.
 
-Queue (per cycle, fresh first, backfill after), priority-ordered:
-* fresh major — published Mode B articles from the big four whose
-  rewrite is pending and that were published in the last 2 hours,
-  newest first; "major" is the homepage rule (news section, not
-  commerce — see backend/app/services/major.py);
-* fresh mention-carrying — a visible source name in a live excerpt
-  is cleared soonest by rewriting it;
-* fresh minor (commerce/deals) after those;
-* backfill — all other pending rewrites, oldest first within the
-  same major/mention rank.
-At most ``settings.rewrite_per_source_per_cycle`` (default 5)
-jobs finish per source per cycle in backfill mode. The fresh
-step (rewrite-before-publish, owner order 2026-12-01) has NO
-per-source cap: every fresh extracted article is attempted
-before it may publish, so a fresh article never goes live as a
-1–2 line excerpt. Failed jobs retry with backoff up to
-``settings.rewrite_max_attempts`` attempts, then park as failed
-with the excerpt still live — a failure never unpublishes a story.
-Non-major articles are never newly queued (they stay excerpts on
-their section pages — rewriting a deals list would spend a scarce
-rewrite call on a story the homepage never shows); stories already
-pending before that rule landed rank last instead, so no DB edit
-is needed for them.
+Fresh-only (owner order 2026-12-01): the old-page backfill was
+REMOVED. The step selects extracted (unpublished) Mode B big-four
+articles, newest first, no per-source cap — every fresh extracted
+article is attempted before it may publish. Published excerpts are
+never rewritten by this step; old articles are never re-queued
+(see ``backend.app.services.newest`` — the newest-only rule).
+Failed jobs retry with backoff up to
+``settings.rewrite_max_attempts`` attempts, then park as failed;
+a failed fresh article never publishes (it waits in queue, never
+as an excerpt).
 
 Up to ``settings.rewrite_max_workers`` (50) worker threads run
-jobs in parallel (the per-source caps still apply in backfill
-mode, and the round-robin submission order means the first wave
-is every source's freshest job). Workers share one AI-image
-pace clock and one lock, so parallel workers never fire two
-Pollinations image calls at once (1 per 45 s per IP on the free
-tier); Pollinations text calls share one module-level pace lock
-too. GitHub Models calls are paced (one start per 3 s) and
-protected by a per-cycle circuit breaker (see
-``rewrite_providers``): the free-tier primary is the only route
-with real volume, and a burst past its per-minute limit must
-not stall the whole step.
+jobs in parallel. Workers share one image lock, so parallel
+workers never fire two Openverse searches at once (anonymous
+limit 20/min); Pollinations text calls share one module-level
+pace lock (1 per 45 s per IP on the free tier). GitHub Models
+calls are paced (one start per 3 s) and protected by a per-cycle
+circuit breaker (see ``rewrite_providers``): the free-tier
+primary is the only route with real volume, and a burst past its
+per-minute limit must not stall the whole step.
 
 One job:
 1. fetch the full article with the trafilatura ladder
-   (``extraction.extract_url``); a paywall/block/short text keeps
-   the excerpt and requeues (never a bypass, never a failure of
-   the cycle);
+   (``extraction.extract_url``); a paywall/block/short text
+   requeues (never a bypass, never a failure of the cycle);
 2. rewrite through the provider chain (GitHub Models, then
    Pollinations text), validating every draft (title exact, no
    verbatim sentences, no invented quotes, no source mention, no
    banned phrasing, SEO key terms present); one stricter retry
    per provider on a validation failure;
-3. image chain (Commons event photo -> AI illustration -> feed
-   image); if text is ready but no image exists yet, the rewrite
-   is stored and the job waits as ``image_pending`` — the item
-   stays in excerpt form until an image is ready.
+3. image chain (Commons event photo -> Openverse real photo ->
+   feed image); if text is ready but no image exists yet, the
+   rewrite is stored and the job waits as ``image_pending`` — the
+   item stays unpublished until an image is ready. NO AI-generated
+   illustrations (removed 2026-12-01, owner order: real photos
+   only).
 """
 
 from __future__ import annotations
 
 import os
 import time
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timezone
 from pathlib import Path
 
 from sqlalchemy.orm import Session
@@ -71,13 +57,11 @@ from sqlalchemy.orm import Session
 from backend.app.config import Settings
 from backend.app.models import Article, ArticleMetadata, Source
 from backend.app.services import extraction as extraction_mod
-from backend.app.services.classifier import classify
-from backend.app.services.major import is_major
+from backend.app.services.newest import is_too_old
 from backend.app.services.rewrite import (
     BIG4_SOURCE_NAMES,
     build_prompt,
     build_retry_prompt,
-    find_source_mentions,
     title_keywords,
     validate_rewrite,
 )
@@ -88,9 +72,6 @@ from backend.app.services.rewrite_providers import (
     build_providers,
 )
 from backend.app.services.source_scrub import scrub_source_names
-
-#: Fresh = published within this long (fresh rewrites go first).
-FRESH_WINDOW = timedelta(hours=2)
 
 #: Rewrite statuses.
 PENDING = "pending"
@@ -103,7 +84,7 @@ FAILED = "failed"
 _PACE_JOB_OVERHEAD_S = 30.0
 
 
-def _pace_cap(budget: float, fresh: bool) -> int:
+def _pace_cap(budget: float) -> int:
     """How many jobs may be submitted to one rewrite step without
     the Pollinations 45 s pace serialisation outrunning the step
     budget (Phase 23, the 2026-12-01 collect-chain stall).
@@ -128,13 +109,13 @@ def _pace_cap(budget: float, fresh: bool) -> int:
 
     The cap makes the budget REAL: J jobs need (J-1) pace gaps of
     45 s plus ~30 s of the last job's own work inside the budget.
-    The fresh step starts with a cold pace clock; the backfill step
-    starts ~45 s behind the fresh step's last call, so it loses
-    one slot to carryover. Jobs beyond the cap stay queued for the
-    next cycle — deferred, never lost.
+    The fresh step starts with a cold pace clock. Jobs beyond the
+    cap stay queued for the next cycle — deferred, never lost.
+    The old backfill step (fresh 4 + backfill 2) was removed on
+    2026-12-01 (owner order: skip rewriting old pages); the whole
+    300 s budget now belongs to the fresh step, so the cap is 7.
     """
-    reserve = _PACE_JOB_OVERHEAD_S if fresh else (
-        _PACE_JOB_OVERHEAD_S + PACE_SECONDS)
+    reserve = _PACE_JOB_OVERHEAD_S
     return max(1, int((budget - reserve) / PACE_SECONDS) + 1)
 
 
@@ -147,66 +128,6 @@ def big4_source_ids(session: Session) -> set[int]:
     rows = (session.query(Source.id)
             .filter(Source.name.in_(BIG4_SOURCE_NAMES)).all())
     return {row[0] for row in rows}
-
-
-def _is_major_article(article: Article, source: Source | None) -> bool:
-    """The homepage major rule for one article, from its title,
-    summary and source category (no feed categories here — this is
-    a ranking signal for the queue; the authoritative ``major``
-    flag is computed in the sitegen with the full article dict)."""
-    classified = classify({
-        "title": article.title or "",
-        "summary": article.summary,
-        "body_text": article.body_text,
-        "category": (source.category or "general") if source else "general",
-        "feed_categories": [],
-        "source_name": source.name if source else "Unknown source",
-    })
-    return is_major(article.title, classified["section"],
-                    classified["topics"],
-                    article.original_url or article.canonical_url)
-
-
-def enqueue_backfill(session: Session) -> int:
-    """Queue every published MAJOR Mode B big-four article that has
-    never been queued for a rewrite. Idempotent: only
-    ``rewrite_status`` ``'none'`` rows move to ``'pending'``.
-    Minor (commerce/deals) articles are never queued — rewriting
-    a deals list would spend a scarce rewrite call on a story the
-    homepage never shows; they stay excerpts on their section
-    pages. Returns the count queued."""
-    ids = big4_source_ids(session)
-    if not ids:
-        return 0
-    sources = {s.id: s for s in session.query(Source)
-               .filter(Source.id.in_(ids)).all()}
-    candidates = (session.query(Article)
-                  .filter(Article.processing_status == "published",
-                          Article.content_mode == "B",
-                          Article.rewrite_status == "none",
-                          Article.source_id.in_(ids)).all())
-    major_ids = [a.id for a in candidates
-                 if _is_major_article(a, sources.get(a.source_id))]
-    if not major_ids:
-        return 0
-    return (session.query(Article)
-            .filter(Article.id.in_(major_ids))
-            .update({"rewrite_status": PENDING},
-                    synchronize_session=False))
-
-
-def enqueue_on_publish(article: Article, source: Source | None) -> bool:
-    """Mark a just-published MAJOR Mode B big-four article for
-    rewrite. Called by the publisher; returns True when queued.
-    Minor articles are not queued (see :func:`enqueue_backfill`)."""
-    if (article.content_mode != "B" or source is None
-            or source.name not in BIG4_SOURCE_NAMES):
-        return False
-    if not _is_major_article(article, source):
-        return False
-    if article.rewrite_status == "none":
-        article.rewrite_status = PENDING
-    return True
 
 
 def _feed_image_url(session: Session, article: Article) -> str | None:
@@ -228,7 +149,7 @@ def _store_page_image(session: Session, article: Article,
     not used here. CNN video pages carry no feed ``image_url`` (the
     earthquakes piece had none), which left their rewrites
     ``image_pending`` forever: Commons never matches a same-day
-    event and the AI-image cap is spent elsewhere. The page's own
+    event and no Openverse photo matched. The page's own
     video still is the honest fallback, and storing it here means
     a later ``image_pending`` retry finds it without re-extracting.
 
@@ -279,11 +200,15 @@ def _select_fresh_jobs(session: Session) -> list[Article]:
     queued), ``'pending'`` and ``'image_pending'`` are all tried;
     ``'failed'`` (max attempts reached) is parked and not retried
     here. No per-source cap: the whole fresh batch is attempted.
+    Newest-only rule (2026-12-01): articles older than the cutoff
+    are never selected — they can never publish, so rewriting one
+    would spend a scarce provider call on a story the site will
+    never show.
     """
     ids = big4_source_ids(session)
     if not ids:
         return []
-    return (session.query(Article)
+    rows = (session.query(Article)
             .filter(Article.processing_status == "extracted",
                     Article.content_mode == "B",
                     Article.rewrite_status.in_(
@@ -292,54 +217,7 @@ def _select_fresh_jobs(session: Session) -> list[Article]:
             .order_by(Article.discovered_at.desc(),
                       Article.id.desc())
             .all())
-
-
-def _select_jobs(session: Session, per_source_cap: int) -> list[Article]:
-    """Pending rewrite jobs in priority order, capped per source:
-    fresh major (last 2 h, newest first), then fresh mention-
-    carrying, then fresh minor, then backfill in the same
-    major-first order (oldest first within a rank)."""
-    ids = big4_source_ids(session)
-    if not ids:
-        return []
-    sources = {s.id: s for s in session.query(Source)
-               .filter(Source.id.in_(ids)).all()}
-    cutoff = _utcnow_naive() - FRESH_WINDOW
-    fresh = (session.query(Article)
-             .filter(Article.processing_status == "published",
-                     Article.content_mode == "B",
-                     Article.rewrite_status.in_([PENDING, IMAGE_PENDING]),
-                     Article.source_id.in_(ids),
-                     Article.published_at >= cutoff)
-             .order_by(Article.published_at.desc()).all())
-    backfill = (session.query(Article)
-                .filter(Article.processing_status == "published",
-                        Article.content_mode == "B",
-                        Article.rewrite_status.in_([PENDING, IMAGE_PENDING]),
-                        Article.source_id.in_(ids),
-                        Article.published_at < cutoff)
-                .order_by(Article.published_at.asc()).all())
-    jobs: list[Article] = []
-    per_source: dict[int, int] = {}
-    # Major first: a fresh major story is what the homepage shows,
-    # so it is rewritten first. Mention-carrying stories jump
-    # within their major rank: a visible source name in a live
-    # excerpt is cleared soonest by rewriting it. (sort is stable,
-    # so the time order above survives within an equal rank.)
-    def _rank(article: Article) -> tuple[int, int]:
-        major = 0 if _is_major_article(
-            article, sources.get(article.source_id)) else 1
-        mention = 0 if find_source_mentions(
-            f"{article.title or ''} {article.summary or ''}") else 1
-        return (major, mention)
-    ordered = sorted(fresh, key=_rank) + sorted(backfill, key=_rank)
-    for article in ordered:
-        used = per_source.get(article.source_id, 0)
-        if used >= per_source_cap:
-            continue
-        per_source[article.source_id] = used + 1
-        jobs.append(article)
-    return jobs
+    return [a for a in rows if not is_too_old(a)]
 
 
 def _rewrite_text(article: Article, source_text: str,
@@ -421,7 +299,7 @@ def _run_one_job(session: Session, article: Article, settings: Settings,
     # image_url in metadata, so the chain had nothing to fall back
     # to and the job parked image_pending forever. One cheap fetch
     # (no measuring) recovers the page's og:image; a failure here
-    # just means the chain tries Commons/AI as before.
+    # just means the chain tries Commons/Openverse as before.
     if article.rewrite_status == IMAGE_PENDING and article.rewrite_text:
         rewrite_text = article.rewrite_text
         model = article.rewrite_model or ""
@@ -437,9 +315,9 @@ def _run_one_job(session: Session, article: Article, settings: Settings,
         try:
             extraction_mod.configure(settings)
             # No image measuring: the rewrite image chain runs
-            # separately (Commons / AI / feed image from the row),
-            # and pick_best_image (up to 8 x 15 s) was the dominant
-            # cost of a rewrite job on the runner.
+            # separately (Commons / Openverse / feed image from the
+            # row), and pick_best_image (up to 8 x 15 s) was the
+            # dominant cost of a rewrite job on the runner.
             result = extraction_mod.extract_url(url, measure_images=False)
         except Exception as exc:  # noqa: BLE001 - extraction is data
             article.rewrite_error = f"extraction error: {exc!r}"[:500]
@@ -476,24 +354,20 @@ def _run_one_job(session: Session, article: Article, settings: Settings,
         article.rewrite_text = rewrite_text
         article.rewrite_model = model
 
-    # Image chain (Commons event photo -> AI illustration -> feed).
-    # Serialised behind one lock: the Pollinations free tier allows
-    # 1 image per 45 s per IP, so parallel workers must never fire
-    # two image calls at once (Commons downloads are fast; the lock
-    # costs them nothing).
+    # Image chain (Commons event photo -> Openverse real photo ->
+    # feed image). Serialised behind one lock: Openverse's
+    # anonymous tier allows 20 searches/min, so parallel workers
+    # must never fire a burst at once (Commons downloads are fast;
+    # the lock costs them nothing). NO AI illustrations — removed
+    # 2026-12-01 (owner order: real photos only).
     with state["image_lock"]:
         image = fetch_rewrite_image(
             title=article.title, source_text="",
             published_at=article.original_published_at or article.published_at,
             feed_image_url=page_image_url or feed_url,
             images_dir=settings.images_dir,
-            min_width=settings.rewrite_min_width_px,
-            last_ai_called=state["last_ai_called"],
-            ai_images_used=state["ai_images_used"],
-            ai_images_cap=settings.rewrite_max_images_per_cycle)
-        if image.kind == "ai":
-            state["ai_images_used"] += 1
-    if image.kind in ("commons", "ai"):
+            min_width=settings.rewrite_min_width_px)
+    if image.kind in ("commons", "openverse"):
         article.rewrite_image_kind = image.kind
         article.rewrite_image_local_path = image.local_path
         article.rewrite_image_url = None
@@ -523,41 +397,34 @@ def _fail_or_requeue(article: Article, settings: Settings) -> str:
 def run_rewrite_step(engine, settings: Settings,
                      providers=None,
                      max_seconds: float | None = None,
-                     per_source_cap: int | None = None,
                      max_workers: int | None = None,
                      state: dict | None = None,
-                     fresh: bool = False,
                      pace_cap: int | None = None) -> dict:
-    """Run the rewrite step for one cycle. Bounded by wall-clock
-    budget, per-source caps, and the Pollinations pace cap (Phase
-    23: submissions are capped to what the 45 s/call pace allows
+    """Run the rewrite-before-publish step for one cycle. Bounded
+    by wall-clock budget and the Pollinations pace cap (Phase 23:
+    submissions are capped to what the 45 s/call pace allows
     inside the budget, so the budget is a real bound on the step
     and the cycle process can exit on time); never raises (a
     failure is data).
 
-    SPEED (owner bar: a story live within ~10 minutes of feed
-    publication): the step never delays fresh items — in fresh
-    mode it runs BEFORE publish, so a new article is rewritten
-    first and only then published as a full article; it never
-    goes live as an excerpt. In backfill mode it runs after
-    publish and upgrades already-live excerpts. Either way the
-    rewrite itself runs in parallel: up to
+    Fresh-only (owner order 2026-12-01 — the old-page backfill
+    was removed): the step selects extracted (unpublished) Mode B
+    big-four articles, newest first, and runs BEFORE publish, so
+    a new article is rewritten first and only then published as a
+    full article; it never goes live as an excerpt. The rewrite
+    itself runs in parallel: up to
     ``settings.rewrite_max_workers`` (50) worker threads, each
     with its own session and provider chain, so the four sources
-    never wait on each other. Within a source, jobs run in queue
-    order (fresh major first, then backfill), so backfill never
-    competes with fresh news from the same source. Image
-    generation is serialised behind one lock (the Pollinations
-    free tier allows 1 image per 45 s per IP). Per-job wall time
-    is recorded; a job still running when the budget expires is
-    left to its daemon thread and re-queued next cycle.
+    never wait on each other. Image lookups are serialised behind
+    one lock (Openverse's anonymous tier allows 20 searches/min).
+    Per-job wall time is recorded; a job still running when the
+    budget expires is left to its daemon thread and re-queued
+    next cycle.
 
-    ``state`` is the shared per-cycle image state (AI-image pace
-    clock, AI-image count, lock): the cycle passes one state to
-    the fresh step and the backfill step so the AI-image cap is
-    per cycle, not per step, and the 45 s pace is honoured across
-    the step boundary. When ``state`` is None a fresh one is
-    created (single-step callers, tests).
+    ``state`` is the shared per-cycle image state (the image
+    lock): the cycle passes one state so parallel workers share
+    it. When ``state`` is None a fresh one is created
+    (single-step callers, tests).
     """
     from concurrent.futures import ThreadPoolExecutor, as_completed
     from backend.app.database import get_session
@@ -567,18 +434,15 @@ def run_rewrite_step(engine, settings: Settings,
     started = time.monotonic()
     budget = (settings.rewrite_max_seconds if max_seconds is None
               else max_seconds)
-    cap = (settings.rewrite_per_source_per_cycle if per_source_cap is None
-           else per_source_cap)
     stats: dict = {
         "enabled": bool(settings.rewrite_enabled),
-        "fresh": bool(fresh),
-        "backfill_queued": 0,
+        "fresh": True,
         "attempted": 0,
         "done": 0,
         "failed": 0,
         "image_pending": 0,
         "skipped_budget": 0,
-        "by_kind": {"commons": 0, "ai": 0, "feed": 0},
+        "by_kind": {"commons": 0, "openverse": 0, "feed": 0},
         "by_source": {},
         "errors": [],
         "job_durations_s": [],
@@ -592,14 +456,10 @@ def run_rewrite_step(engine, settings: Settings,
     # inside one cycle's process).
     GitHubModelsProvider.reset_circuit()
     token = os.environ.get("GITHUB_TOKEN")
-    # Shared image state: one AI-image pace clock and one lock, so
-    # parallel workers never fire two Pollinations image calls at
-    # once (1 per 45 s per IP on the free tier). The cycle shares
-    # one state across its fresh and backfill steps so the cap is
-    # per cycle and the pace holds across the step boundary.
+    # Shared image state: one lock, so parallel workers never fire
+    # two Openverse searches at once (anonymous tier 20/min).
     if state is None:
-        state = {"last_ai_called": [0.0], "ai_images_used": 0,
-                 "image_lock": threading.Lock()}
+        state = {"image_lock": threading.Lock()}
 
     def _provider_chain():
         if providers is not None:
@@ -651,17 +511,11 @@ def run_rewrite_step(engine, settings: Settings,
 
     try:
         with get_session(engine) as session:
-            if fresh:
-                # Rewrite-before-publish: the whole fresh batch is
-                # attempted, newest first, no per-source cap — a
-                # fresh article must not wait behind another
-                # source's quota. No backfill enqueue here (the
-                # backfill step does its own).
-                jobs = _select_fresh_jobs(session)
-            else:
-                stats["backfill_queued"] = enqueue_backfill(session)
-                session.commit()
-                jobs = _select_jobs(session, cap)
+            # Rewrite-before-publish: the whole fresh batch is
+            # attempted, newest first, no per-source cap — a
+            # fresh article must not wait behind another
+            # source's quota.
+            jobs = _select_fresh_jobs(session)
             job_rows = [(a.id,
                          (session.get(Source, a.source_id).name
                           if session.get(Source, a.source_id) else "?"))
@@ -670,13 +524,10 @@ def run_rewrite_step(engine, settings: Settings,
             stats["duration_s"] = round(time.monotonic() - started, 2)
             return stats
         # Up to settings.rewrite_max_workers (50) workers: sources
-        # run in parallel, and with a cap of 5 per source several
-        # jobs from one source may run together (each on its own
-        # session; image and Pollinations-text calls stay
-        # serialised behind their shared pace locks). Submission
-        # round-robins across sources, so the first wave is every
-        # source's freshest job — a backfill job only starts once
-        # a worker frees up.
+        # run in parallel (each on its own session; image and
+        # Pollinations-text calls stay serialised behind their
+        # shared pace locks). Submission round-robins across
+        # sources, so the first wave is every source's freshest job.
         workers = (max_workers if max_workers is not None
                    else settings.rewrite_max_workers)
         by_source: dict[str, list[tuple[int, str]]] = {}
@@ -695,7 +546,7 @@ def run_rewrite_step(engine, settings: Settings,
         # callers that pass fake providers (tests) are unaffected
         # unless they set pace_cap explicitly.
         if pace_cap is None and providers is None:
-            pace_cap = _pace_cap(budget, fresh)
+            pace_cap = _pace_cap(budget)
         stats["pace_cap"] = pace_cap
         stats["pace_capped"] = 0
         if pace_cap is not None and len(ordered) > pace_cap:

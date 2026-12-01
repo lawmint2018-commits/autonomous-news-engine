@@ -70,6 +70,7 @@ from backend.app.config import Settings, load_settings
 from backend.app.database import get_engine, get_session
 from backend.app.migrate import migrate as run_migrations
 from backend.app.models import Article, Source, SystemLog
+from backend.app.services.newest import is_too_old
 from backend.app.services.publishing_engine import (
     featured_image, publish_article, publish_gate)
 from backend.app.services.rewrite import BIG4_SOURCE_NAMES
@@ -134,6 +135,13 @@ def publish_ready(db_path: Path, out_dir: Path, *,
                              .limit(limit * 3).all())
             article_ids: list[int] = []
             for article in list(fresh_rows) + list(backfill_rows):
+                # Newest-only rule (owner order 2026-12-01): an
+                # article older than the cutoff can never publish,
+                # so it must not consume a publish slot (the gate
+                # would refuse it anyway — this is the cheap
+                # pre-filter that keeps the pool fresh).
+                if is_too_old(article):
+                    continue
                 if article.content_mode == "A":
                     if word_count(article.body_text or "") < settings.min_word_count:
                         summary["skipped_short_body"] += 1

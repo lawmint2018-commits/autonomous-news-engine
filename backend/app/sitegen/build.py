@@ -259,8 +259,10 @@ def _load_published(session: Session, settings: Settings) -> list[dict]:
         original_url = article.original_url or article.canonical_url
         # Mode R: a published Mode B article whose rewrite + image are
         # ready ships as its rewritten full form (effective mode "R").
-        # Until then it stays Mode B in excerpt form — the rewrite
-        # never delays or replaces a live excerpt prematurely.
+        # Until then it stays Mode B — and the deploy-time gate
+        # refuses Mode B excerpts outright (owner order 2026-12-01:
+        # nothing short stays on the site), so an unrewritten
+        # article simply does not ship until its rewrite is done.
         effective_mode = article.content_mode
         rewrite_image = None
         if (article.content_mode == "B"
@@ -371,10 +373,13 @@ def verify_published_articles(articles: list[dict], settings: Settings,
 
     * **Body** — Mode A: ``body_text`` with at least
       ``settings.min_word_count`` words. Mode C: ``independent_summary``
-      non-empty with at least ``min_word_count`` words. Mode B: the
-      feed excerpt (``summary``) non-empty — an excerpt is the
-      lawful shipped text for these sources, not a body substitute.
-      Mode R: ``rewrite_text`` with at least ``min_word_count`` words
+      non-empty with at least ``min_word_count`` words. Mode B: an
+      excerpt is NOT enough — a published Mode B article ships only
+      as its rewritten full form (effective mode "R", ``rewrite_text``
+      with at least ``min_word_count`` words); a Mode B dict here
+      means the rewrite is not done, so it fails the gate (owner
+      order 2026-12-01: nothing short stays on the site). Mode R:
+      ``rewrite_text`` with at least ``min_word_count`` words
       (our own original wording — never the source's text).
       Any other mode fails by definition.
     * **Image** — Mode A/C: a featured image with ``local_path``
@@ -401,8 +406,11 @@ def verify_published_articles(articles: list[dict], settings: Settings,
                 missing.append(
                     f"body ({words} words, need {min_words})")
         elif mode == "B":
-            if not (article.get("summary") or "").strip():
-                missing.append("body (Mode B excerpt missing)")
+            # An excerpt is not a body (owner order 2026-12-01):
+            # a published Mode B article ships only as its rewritten
+            # full form (effective mode "R"). A "B" dict here means
+            # the rewrite is not done, so it never ships.
+            missing.append("body (Mode B excerpt: rewrite required)")
         elif mode == "C":
             summary = article.get("independent_summary")
             words = _word_count(summary)

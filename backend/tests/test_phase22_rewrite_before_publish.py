@@ -32,8 +32,8 @@
   cycle).
 * T23.1 — pace cap (Phase 23, the 2026-12-01 stall): the rewrite
   step caps submissions to what the Pollinations 45 s/call pace
-  allows inside its budget (fresh 180 s -> 4, backfill 120 s ->
-  2), so the step budget is a real bound and the cycle process
+  allows inside its budget (the single 300 s fresh budget -> 7),
+  so the step budget is a real bound and the cycle process
   can exit on time; the cap applies to the real provider chain
   only, never to fake providers.
 * T23.2 — no "database is locked": a rewrite job holds its
@@ -355,13 +355,13 @@ def test_scrub_before_validation_passes_bbc_draft(tmp_path, monkeypatch):
     with get_session(engine) as session:
         src = _add_source(session, "CNN Top Stories", "cnn")
         article = _add_article(session, src.id, "spain-story",
-                               status="published",
+                               status="extracted",
                                published_at=_now_minus(minutes=30),
                                rewrite_status="pending")
         session.commit()
     stats = worker_mod.run_rewrite_step(
         engine, SETTINGS, providers=[_FakeProvider(BBC_DRAFT)],
-        max_seconds=60, per_source_cap=5)
+        max_seconds=60)
     assert stats["done"] == 1, stats
     with get_session(engine) as session:
         row = session.query(Article).filter(
@@ -421,7 +421,7 @@ def test_fresh_step_rewrites_extracted_not_published(tmp_path, monkeypatch):
         session.commit()
     stats = worker_mod.run_rewrite_step(
         engine, SETTINGS, providers=[_FakeProvider(GOOD_REWRITE)],
-        max_seconds=60, fresh=True)
+        max_seconds=60)
     assert stats["fresh"] is True
     assert stats["done"] == 1, stats
     with get_session(engine) as session:
@@ -448,7 +448,7 @@ def test_fifty_workers_run_concurrently(tmp_path, monkeypatch):
         session.commit()
     stats = worker_mod.run_rewrite_step(
         engine, SETTINGS, providers=[provider],
-        max_seconds=60, fresh=True)
+        max_seconds=60)
     assert stats["done"] == 10, stats
     # The old 6-worker pool could never use more than 6 threads;
     # the 50-worker pool runs the 10-job batch on 10 distinct ones.
@@ -563,14 +563,14 @@ def test_image_pending_retry_recovers_page_image(tmp_path, monkeypatch):
         _capture_image)
     with get_session(engine) as session:
         src = _add_source(session, "CNN Top Stories", "cnn")
-        _add_article(session, src.id, "quake-story", status="published",
+        _add_article(session, src.id, "quake-story", status="extracted",
                      rewrite_status="image_pending",
                      rewrite_text=GOOD_REWRITE,
                      published_at=_now_minus(minutes=30))
         session.commit()
     stats = worker_mod.run_rewrite_step(
         engine, SETTINGS, providers=[_FakeProvider(GOOD_REWRITE)],
-        max_seconds=60, per_source_cap=5)
+        max_seconds=60)
     assert stats["done"] == 1, stats
     assert seen["feed_image_url"] == "https://example.com/page-still.jpg"
     with get_session(engine) as session:
@@ -617,15 +617,13 @@ def test_engine_pool_serves_fifty_concurrent_sessions(tmp_path):
 
 def test_pace_cap_values():
     """The cap is the pace arithmetic: J jobs need (J-1) gaps of
-    45 s plus ~30 s of the last job's own work inside the budget;
-    the backfill step loses one slot to the fresh step's last
-    call. Fresh 180 s -> 4, backfill 120 s -> 2, and a tiny budget
-    still allows 1 job."""
+    45 s plus ~30 s of the last job's own work inside the budget.
+    The single 300 s fresh budget -> 7, a 180 s budget -> 4, and
+    a tiny budget still allows 1 job."""
     from backend.app.services.rewrite_worker import _pace_cap
-    assert _pace_cap(180.0, fresh=True) == 4
-    assert _pace_cap(120.0, fresh=False) == 2
-    assert _pace_cap(30.0, fresh=True) == 1
-    assert _pace_cap(30.0, fresh=False) == 1
+    assert _pace_cap(300.0) == 7
+    assert _pace_cap(180.0) == 4
+    assert _pace_cap(30.0) == 1
 
 
 def test_pace_cap_limits_submissions(tmp_path, monkeypatch):
@@ -646,7 +644,7 @@ def test_pace_cap_limits_submissions(tmp_path, monkeypatch):
         session.commit()
     stats = worker_mod.run_rewrite_step(
         engine, SETTINGS, providers=[_FakeProvider(GOOD_REWRITE)],
-        max_seconds=60, fresh=True, pace_cap=2)
+        max_seconds=60, pace_cap=2)
     assert stats["attempted"] == 2, stats
     assert stats["done"] == 2, stats
     assert stats["pace_cap"] == 2, stats
@@ -671,7 +669,7 @@ def test_pace_cap_not_applied_to_fake_providers(tmp_path, monkeypatch):
         session.commit()
     stats = worker_mod.run_rewrite_step(
         engine, SETTINGS, providers=[_FakeProvider(GOOD_REWRITE)],
-        max_seconds=60, fresh=True)
+        max_seconds=60)
     assert stats["attempted"] == 10, stats
     assert stats["done"] == 10, stats
     assert stats["pace_cap"] is None, stats
@@ -721,7 +719,7 @@ def test_slow_concurrent_jobs_do_not_hit_database_locked(tmp_path, monkeypatch):
         session.commit()
     stats = worker_mod.run_rewrite_step(
         engine, settings, providers=[_SlowProvider()],
-        max_seconds=60, fresh=True)
+        max_seconds=60)
     assert stats["done"] == 4, stats
     assert stats["failed"] == 0, stats
     engine.dispose()

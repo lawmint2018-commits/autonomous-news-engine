@@ -339,7 +339,12 @@ def test_t10_4_success_stores_summary_and_version_but_does_not_publish(tmp_path)
         # The publisher refuses every Mode C article since the owner
         # decision of 2026-11-30 (summaries dropped, never published):
         # the writer still works, the summary is stored, but the
-        # article stays in review.
+        # article stays in review. (The fixture date is moved to
+        # 2026-12-01 here so the newest-only gate does not refuse
+        # it as too_old first — the refusal under test is the
+        # Mode C one.)
+        article.published_at = datetime(2026, 12, 1, 10, 0, 0)
+        session.flush()
         published = publish_article(article, source, session)
         assert published["status"] == "refused", published
         assert published["reason"] == "mode_c_summary_not_publishable"

@@ -219,7 +219,7 @@ def test_t8_5_publish_mode_a_happy_path(tmp_path):
     db_path = _migrated_db(tmp_path)
     with _session(db_path) as session:
         source = _make_source(session, "gov", full_text=True, images=True)
-        orig = datetime(2026, 11, 28, 9, 0, 0)
+        orig = datetime(2026, 12, 1, 9, 0, 0)
         article = _make_article(
             session, source, "Government announces new climate plan",
             "https://example.com/gov/climate", content_mode="A",
@@ -554,7 +554,7 @@ def _publish_two(db_path, tmp_path):
             body="First paragraph of the climate story.\n\n"
                  "Second paragraph with more detail. " + _words(250),
             summary="A short dek for the story.",
-            published_at=datetime(2026, 11, 28, 9, 0, 0))
+            published_at=datetime(2026, 12, 1, 8, 0, 0))
         _make_image(session, mode_a, "https://example.com/img.jpg",
                     1200, 675, local_path=str(image_file),
                     credits="Government Photo Service")
@@ -568,7 +568,7 @@ def _publish_two(db_path, tmp_path):
             body="Stocks rose sharply after the central bank held "
                  "rates.\n\n" + _words(250),
             summary="Stocks rose sharply after the central bank held rates.",
-            published_at=datetime(2026, 11, 29, 8, 0, 0))
+            published_at=datetime(2026, 12, 1, 9, 0, 0))
         _make_image(session, second, "https://example.com/bbc-markets.jpg",
                     1200, 675, local_path=str(image_file2),
                     credits="Market Photo Service")
@@ -590,8 +590,8 @@ def test_t8_14_newsroom_newest_first_and_redirect_pages(tmp_path):
     assert stats["articles"] == 2
     assert stats["newsroom_stories"] == 2
     newsroom = json.loads(_read(out_dir, "data/newsroom.json"))
-    # Newest first: the markets story (29 Nov) leads; the climate
-    # story (28 Nov) follows once.
+    # Newest first: the markets story (1 Dec 09:00) leads; the climate
+    # story (1 Dec 08:00) follows once.
     assert [s["id"] for s in newsroom["stories"]] == [
         "markets-rally-after-rate-decision",
         "government-announces-new-climate-plan"]
@@ -629,7 +629,7 @@ def test_t8_15_newsroom_attribution_origin_and_redirect(tmp_path):
                              "bio": "Written by the USNews7 newsroom."}}
     assert "Source gov" not in json.dumps(newsroom)
     assert "Jane Reporter" not in json.dumps(newsroom)
-    assert story["published"] == "2026-11-28T09:00:00Z"
+    assert story["published"] == "2026-12-01T08:00:00Z"
     assert story["image"] == "/images/hero1234.jpg"
     assert story["imageCredit"] == "Government Photo Service"
     assert story["dek"] == "A short dek for the story."
@@ -642,11 +642,13 @@ def test_t8_15_newsroom_attribution_origin_and_redirect(tmp_path):
 
 
 def test_t8_16_mode_b_has_newsroom_story(tmp_path):
-    """T8.16 (rewritten 2026-11-30): Mode B publishes headline +
-    feed excerpt + link-out, so a published Mode B article DOES
-    appear in newsroom.json — its body is the excerpt, its image
-    the publisher's remote feed image (or none). A published
-    article missing from the newsroom is still an offender."""
+    """T8.16 (rewritten 2026-12-01): a Mode B excerpt is NOT a body
+    (owner order 2026-12-01: nothing short stays on the site), so a
+    published Mode B article with only an excerpt is EXCLUDED from
+    the build — it ships only once its rewrite is done, as Mode R
+    with the rewritten full text and a real photo (here the
+    publisher's remote feed image). A published article missing
+    from the newsroom is still an offender."""
     offenders = verify_newsroom(
         {"authors": {}, "stories": [], "live": [], "liveQueued": [],
          "ticker": []},
@@ -656,8 +658,9 @@ def test_t8_16_mode_b_has_newsroom_story(tmp_path):
     assert offenders[0]["slug"] == "excerpt-only-story"
     assert any("not in newsroom.json" in m
                for m in offenders[0]["missing"])
-    # A real build containing a published Mode B article with an
-    # excerpt succeeds and writes its story.
+    # A real build containing a published Mode B article with only
+    # an excerpt writes NO story for it (the deploy-time gate
+    # refuses excerpts).
     db_path = _migrated_db(tmp_path)
     with _session(db_path) as session:
         source = _make_source(session, "bbc", category="world")
@@ -674,12 +677,30 @@ def test_t8_16_mode_b_has_newsroom_story(tmp_path):
                settings=SETTINGS)
     newsroom = json.loads(
         (out_dir / "data" / "newsroom.json").read_text(encoding="utf-8"))
+    assert len(newsroom["stories"]) == 0
+    # The same article, once rewritten with a real photo, ships as
+    # Mode R with the rewritten full text.
+    with _session(db_path) as session:
+        article = session.query(Article).filter(
+            Article.slug == "markets-rally-after-rate-decision").one()
+        article.rewrite_status = "done"
+        article.rewrite_text = (
+            "Markets rally after rate decision\n\n"
+            + "Stocks rose sharply after the central bank held rates. "
+            + _words(250))
+        article.rewrite_image_kind = "feed"
+        article.rewrite_image_url = "https://example.com/bbc-markets.jpg"
+        session.flush()
+    build_site(db_path, out_dir, site_url=SITE_URL, brand="USNews7",
+               settings=SETTINGS)
+    newsroom = json.loads(
+        (out_dir / "data" / "newsroom.json").read_text(encoding="utf-8"))
     assert len(newsroom["stories"]) == 1
     story = newsroom["stories"][0]
-    assert story["body"] == ["Stocks rose sharply after the central "
-                             "bank held rates."]
-    assert story["image"] is None
-    assert story["mode"] == "B"
+    assert story["mode"] == "R"
+    assert any("Stocks rose sharply after the central bank held rates."
+               in block for block in story["body"])
+    assert story["image"] == "https://example.com/bbc-markets.jpg"
     assert "origin" not in story
     assert (out_dir / "article").exists()
 

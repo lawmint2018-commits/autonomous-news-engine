@@ -263,31 +263,26 @@ class Settings:
     """Neutral agent for Jina Reader calls (matches the worker: curl)."""
 
     # -- Mode R rewrite (2026-11-30, Phase 22: 2026-12-01) ------------
-    # Per-cycle caps keep the rewrite step inside the collect
-    # chain's time budget. Rewrite-before-publish (Phase 22, owner
-    # order 2026-12-01): a fresh commercial-source article is
-    # rewritten FIRST and only then published as a full article;
-    # it never goes live as an excerpt. The fresh step has no
-    # per-source cap and runs before publish; the backfill step
-    # (after publish) keeps its per-source cap. Total rewrite
-    # budget is still 300 s (fresh 180 s + backfill 120 s). 50
-    # parallel workers: threads inside the step, not separate
-    # workflow runs — the single-run guard and the shared DB
-    # forbid concurrent runs. The binding limit is the providers'
-    # pace (Pollinations 1 text call/45 s/IP, GitHub Models 1
-    # start/3 s), not CPU. The AI-image cap is 6/cycle: the
-    # 45 s pace allows ~6 per 300 s budget (the image-rescue step
-    # has its own 2-per-cycle).
+    # Rewrite-before-publish (Phase 22, owner order 2026-12-01):
+    # a fresh commercial-source article is rewritten FIRST and only
+    # then published as a full article; it never goes live as an
+    # excerpt. The fresh step has no per-source cap and runs before
+    # publish, inside the whole 300 s rewrite budget (Phase 24,
+    # owner order 2026-12-01: the old-page backfill was REMOVED,
+    # so the backfill's 120 s moved to the fresh step — same total
+    # envelope, pace cap 7/cycle). 50 parallel workers: threads
+    # inside the step, not separate workflow runs — the single-run
+    # guard and the shared DB forbid concurrent runs. The binding
+    # limit is the providers' pace (Pollinations 1 text call/45
+    # s/IP, GitHub Models 1 start/3 s), not CPU. Images are real
+    # photos only (Commons, then Openverse, then the feed image);
+    # AI illustrations were removed 2026-12-01 (owner order).
     rewrite_enabled: bool = True
     """Master switch for the rewrite step (ANE_REWRITE_ENABLED)."""
     rewrite_max_seconds: float = 300.0
     """Wall-clock budget for the rewrite step in one cycle."""
-    rewrite_per_source_per_cycle: int = 5
-    """Max rewrite jobs finished per source per cycle (backfill cap)."""
     rewrite_max_workers: int = 50
     """Parallel rewrite worker threads inside one step."""
-    rewrite_max_images_per_cycle: int = 6
-    """Max AI-generated images per cycle (Pollinations pacing)."""
     rewrite_max_attempts: int = 3
     """Failed rewrite attempts before a job is parked as failed."""
     rewrite_min_width_px: int = 1000
@@ -392,11 +387,7 @@ def load_settings(env: Mapping[str, str] | None = None) -> Settings:
         jina_user_agent=_get_str(env, "JINA_USER_AGENT", DEFAULT_JINA_UA),
         rewrite_enabled=_get_bool(env, "REWRITE_ENABLED", True),
         rewrite_max_seconds=_get_float(env, "REWRITE_MAX_SECONDS", 300.0),
-        rewrite_per_source_per_cycle=_get_int(
-            env, "REWRITE_PER_SOURCE_PER_CYCLE", 5),
         rewrite_max_workers=_get_int(env, "REWRITE_MAX_WORKERS", 50),
-        rewrite_max_images_per_cycle=_get_int(
-            env, "REWRITE_MAX_IMAGES_PER_CYCLE", 6),
         rewrite_max_attempts=_get_int(env, "REWRITE_MAX_ATTEMPTS", 3),
         rewrite_min_width_px=_get_int(env, "REWRITE_MIN_WIDTH_PX", 1000),
         rewrite_model=_get_str(env, "REWRITE_MODEL", "openai/gpt-4o-mini"),

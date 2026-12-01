@@ -15,12 +15,14 @@
 * T20.5 — providers: GitHub Models parses a 200 reply, reports a
   429 as retryable, and refuses without a token; Pollinations text
   parses a 200 reply and reports a 402 as retryable.
-* T20.6 — image chain: Commons photo first, AI illustration second,
-  feed image third, no image at all leaves the job image-pending;
-  stored images are measured and JPEG.
-* T20.7 — worker queue: fresh first, backfill after, per-source cap
-  honoured, a failing extraction never fails the step, an
-  image-less job parks as image_pending with its text stored.
+* T20.6 — image chain: Commons photo first, Openverse real photo
+  second, feed image third, no image at all leaves the job
+  image-pending; stored images are measured and JPEG. No AI
+  illustrations anywhere (owner order 2026-12-01).
+* T20.7 — worker queue: fresh first, newest-only (an article older
+  than the cutoff is skipped, never backfilled), a failing
+  extraction never fails the step, an image-less job parks as
+  image_pending with its text stored.
 * T20.8 — newsroom: a Mode R story carries no origin/source key,
   one newsroom author, a raw-host image URL; verify_newsroom flags
   a source mention in a shipped story; build_live_newsroom keeps
@@ -397,44 +399,52 @@ def test_image_chain_prefers_commons(tmp_path, monkeypatch):
     photo = _photo(datetime(2026, 11, 29, tzinfo=timezone.utc),
                    "Spain election Madrid")
     monkeypatch.setattr(
-        "backend.app.services.rewrite_images.commons_images.find_event_photo",
-        lambda names, kws, pub: photo)
-    monkeypatch.setattr(
         "backend.app.services.rewrite_images.commons_images.download_photo",
         lambda p: _jpeg_bytes())
     img = fetch_rewrite_image(
         title=TITLE, published_at=datetime(2026, 11, 30),
         feed_image_url="https://example.com/feed.jpg",
         images_dir=tmp_path, min_width=1000,
-        last_ai_called=[0.0], ai_images_used=0, ai_images_cap=2)
+        search_commons=lambda names, kws, pub: photo)
     assert img.kind == "commons"
     assert img.local_path and (tmp_path / Path(img.local_path).name).is_file()
     assert img.credit and "BBC" not in img.credit
 
 
-def test_image_chain_ai_then_feed(tmp_path):
+def test_image_chain_openverse_then_feed(tmp_path, monkeypatch):
+    """T20.6 (rewritten 2026-12-01): no AI illustrations — the chain
+    is Commons real photo, then an Openverse real photo (free,
+    commercial use), then the publisher's feed image; no real photo
+    anywhere leaves the job image-pending."""
+    from backend.app.services.openverse_images import OpenversePhoto
+    ov = OpenversePhoto(
+        image_url="https://live.staticflickr.com/x.jpg", width=2000,
+        height=1200, licence="by-sa",
+        credit="Photo: Jane Doe, CC BY-SA 2.0")
+    monkeypatch.setattr(
+        "backend.app.services.rewrite_images.openverse_images.download_photo",
+        lambda p: _jpeg_bytes())
     img = fetch_rewrite_image(
         title=TITLE, published_at=datetime(2026, 11, 30),
         feed_image_url="https://example.com/feed.jpg",
         images_dir=tmp_path, min_width=1000,
-        last_ai_called=[0.0], ai_images_used=0, ai_images_cap=2,
         search_commons=lambda names, kws, pub: None,
-        generate_ai=lambda prompt, last: _jpeg_bytes())
-    assert img.kind == "ai" and img.credit == "Illustration: USNews7"
+        search_openverse=lambda kws, title, mw: ov)
+    assert img.kind == "openverse"
+    assert img.local_path and (tmp_path / Path(img.local_path).name).is_file()
+    assert img.credit == "Photo: Jane Doe, CC BY-SA 2.0"
     img2 = fetch_rewrite_image(
         title=TITLE, published_at=datetime(2026, 11, 30),
         feed_image_url="https://example.com/feed.jpg",
         images_dir=tmp_path, min_width=1000,
-        last_ai_called=[0.0], ai_images_used=2, ai_images_cap=2,
         search_commons=lambda names, kws, pub: None,
-        generate_ai=lambda prompt, last: _jpeg_bytes())
+        search_openverse=lambda kws, title, mw: None)
     assert img2.kind == "feed" and img2.url == "https://example.com/feed.jpg"
     img3 = fetch_rewrite_image(
         title=TITLE, published_at=datetime(2026, 11, 30),
         feed_image_url=None, images_dir=tmp_path, min_width=1000,
-        last_ai_called=[0.0], ai_images_used=2, ai_images_cap=2,
         search_commons=lambda names, kws, pub: None,
-        generate_ai=lambda prompt, last: None)
+        search_openverse=lambda kws, title, mw: None)
     assert img3.kind == "" and img3.error
 
 
@@ -468,7 +478,7 @@ def _add_article(session, source_id, slug, published_at, status="pending"):
         normalized_url=f"https://example.com/{slug}", slug=slug,
         title=TITLE, fingerprint=f"fp-{slug}",
         summary="Spain held an election and the Socialists won narrowly.",
-        content_mode="B", processing_status="published",
+        content_mode="B", processing_status="extracted",
         published_at=published_at, original_published_at=published_at,
         rewrite_status=status)
     session.add(article)
@@ -476,7 +486,11 @@ def _add_article(session, source_id, slug, published_at, status="pending"):
     return article
 
 
-def test_worker_fresh_first_per_source_cap_and_backfill(tmp_path, monkeypatch):
+def test_worker_fresh_first_newest_only(tmp_path, monkeypatch):
+    """T20.7 (rewritten 2026-12-01): the fresh step rewrites
+    extracted big-four Mode B articles, newest first, and never
+    touches an article older than the newest-only cutoff (the
+    backfill is off — old excerpts are dropped, not rewritten)."""
     db, engine = _scratch_db(tmp_path)
     monkeypatch.setattr(
         "backend.app.services.rewrite_worker.extraction_mod.extract_url",
@@ -501,21 +515,22 @@ def test_worker_fresh_first_per_source_cap_and_backfill(tmp_path, monkeypatch):
         session.commit()
     stats = worker_mod.run_rewrite_step(
         engine, SETTINGS, providers=[_FakeProvider(GOOD_REWRITE)],
-        max_seconds=60, per_source_cap=1)
-    assert stats["done"] == 1  # per-source cap 1
+        max_seconds=60)
+    assert stats["done"] == 2  # fresh + third; the 2-day-old one is skipped
     with get_session(engine) as session:
         fresh_row = session.query(Article).filter(
             Article.slug == "fresh-story").one()
         assert fresh_row.rewrite_status == "done"  # fresh first
         assert fresh_row.rewrite_text == GOOD_REWRITE
         assert session.query(Article).filter(
+            Article.slug == "third-story").one().rewrite_status == "done"
+        assert session.query(Article).filter(
             Article.slug == "old-story").one().rewrite_status == "pending"
-    # Backfill: everything pending gets queued and processed next.
+    # A second run finds nothing new to rewrite.
     stats = worker_mod.run_rewrite_step(
         engine, SETTINGS, providers=[_FakeProvider(GOOD_REWRITE)],
-        max_seconds=60, per_source_cap=2)
-    assert stats["done"] == 2
-    assert stats["backfill_queued"] == 0  # already queued above
+        max_seconds=60)
+    assert stats["done"] == 0
     engine.dispose()
 
 
@@ -534,7 +549,7 @@ def test_worker_extraction_failure_never_fails_step(tmp_path, monkeypatch):
         session.commit()
     stats = worker_mod.run_rewrite_step(
         engine, SETTINGS, providers=[_FakeProvider(GOOD_REWRITE)],
-        max_seconds=60, per_source_cap=2)
+        max_seconds=60)
     assert stats["attempted"] == 1 and stats["failed"] == 1
     assert stats["done"] == 0
     engine.dispose()
@@ -561,7 +576,7 @@ def test_worker_image_pending_keeps_text(tmp_path, monkeypatch):
         session.commit()
     stats = worker_mod.run_rewrite_step(
         engine, SETTINGS, providers=[_FakeProvider(GOOD_REWRITE)],
-        max_seconds=60, per_source_cap=2)
+        max_seconds=60)
     assert stats["image_pending"] == 1 and stats["done"] == 0
     with get_session(engine) as session:
         row = session.query(Article).filter(
@@ -587,12 +602,12 @@ def _article_dict(mode="R", **over):
         "source_name": "BBC News",
         "original_url": "https://example.com/spain",
         "rewrite_text": GOOD_REWRITE,
-        "rewrite_image_kind": "ai",
+        "rewrite_image_kind": "openverse",
         "rewrite_image_url": None,
-        "rewrite_image_credit": "Illustration: USNews7",
+        "rewrite_image_credit": "Photo: Jane Doe, CC BY-SA 2.0",
         "image": {"local_path": "storage/images/rewrite-abc.jpg",
                   "width": 1280, "height": 720,
-                  "credits": "Illustration: USNews7"},
+                  "credits": "Photo: Jane Doe, CC BY-SA 2.0"},
         "feed_image_url": None,
         "category": "world",
         "feed_categories": [],
@@ -613,7 +628,7 @@ def test_newsroom_mode_r_no_source_mention():
     assert story["author"] == NEWSROOM_AUTHOR_KEY
     assert "origin" not in story and "source" not in story
     assert story["image"].startswith("https://raw.githubusercontent.com/")
-    assert story["imageCredit"] == "Illustration: USNews7"
+    assert story["imageCredit"] == "Photo: Jane Doe, CC BY-SA 2.0"
     assert "BBC" not in json.dumps(newsroom)
     assert verify_newsroom(newsroom, [_article_dict()], SETTINGS, {}) == []
 
