@@ -165,6 +165,51 @@
       "live": false
     },
     {
+      "id": "nasa-launches-foundation-model-to-support-medical-research",
+      "section": "science",
+      "topics": [],
+      "major": true,
+      "title": "NASA Launches Foundation Model to Support Medical Research",
+      "dek": "Scientists at NASA have created BridgeRNA, an open-source machine learning model trained on biological data, opening the door for studies that could improve health outcomes in space and on Earth.",
+      "author": "usnews7-newsroom",
+      "mode": "A",
+      "published": "2026-12-01T20:00:48Z",
+      "readMins": 4,
+      "summary": [
+        "Scientists at NASA have created BridgeRNA, an open-source machine learning model trained on biological data, opening the door for studies that could improve health outcomes in space and on Earth.",
+        "BridgeRNA is a foundation model that can help researchers investigate how spaceflight conditions may affect astronauts, study patient survival outcomes, identify genes associated with different conditions, and predict drug sensitivity across different cancer types.",
+        "The model is now publicly available on the platform Hugging Face for anyone to download and use, with the complete codebase published on GitHub."
+      ],
+      "body": [
+        "Scientists at NASA have created BridgeRNA, an open-source machine learning model trained on biological data, opening the door for studies that could improve health outcomes in space and on Earth.",
+        "BridgeRNA is a foundation model that can help researchers investigate how spaceflight conditions may affect astronauts, study patient survival outcomes, identify genes associated with different conditions, and predict drug sensitivity across different cancer types.",
+        "The model is now publicly available on the platform Hugging Face for anyone to download and use, with the complete codebase published on GitHub. Users can visit the BridgeRNA visualization portal to interact with the model at the sample level.",
+        "“The purpose of NASA’s foundation models is to release them to the community to spur further innovation, development, and exploration,” said Matt McClure, data science innovation lead at the Office of the Chief Science Data Officer, NASA Headquarters, Washington. “We’re hoping, based on what we’ve seen in our testing, that BridgeRNA can potentially be useful for identifying new therapies or treatments to other types of disorders, diseases, or cancers.”",
+        "The NASA team tested BridgeRNA by making it classify genes while comparing its accuracy to other machine learning models. In one test, BridgeRNA was asked to evaluate tumor profiles with some data purposely masked to see if it could still fill in the rest of the dataset. The model maintained a correlation of nearly 0.90 between predicted and measured gene expression (with 1.0 being a perfect correlation), even when the team removed 70% of the data. This represents stronger performance compared to other models tested, including one that was over three times as large as BridgeRNA.",
+        "Another test involved seeing how well BridgeRNA could predict patient survival risk for different types of cancers. Compared to two other prediction methods, BridgeRNA scored higher than at least one of the methods for 21 out of 32 cancer types tested, including eight cancer types where it scored higher than both. This shows that the model preserved biological information useful for predicting patient survival risk.",
+        "A foundation model is a machine learning model trained on an enormous amount of unlabeled data, which allows the platform to begin detecting patterns in the data that humans might not notice on their own. The model can then be fine-tuned for specific applications using much smaller amounts of labeled data.",
+        "“BridgeRNA helps find patterns across datasets, even though these experiments have been independently done, to tease out better insights,” said BridgeRNA creator Walter Alvarado, a scientist at NASA’s Ames Research Center in California’s Silicon Valley. “It gives the data a new life.”",
+        "NASA trained the BridgeRNA model on data from the agency's Open Science Data Repository, the National Institutes of Health’s Gene Expression Omnibus processed by ARCHS4, and other open, public data sources. The training data included both human and mouse samples, meaning that BridgeRNA may be particularly useful for insights about conserved genes that occur between humans and model organisms like mice. The NASA Advanced Supercomputing facility at NASA Ames provided the computational power to train the model.",
+        "The Open Science Data Repository contains data from biological spaceflight and ground analog experiments. By including data from the extreme environment of space in BridgeRNA's training dataset, the team ensured that the model could be used to help answer some of NASA’s most urgent questions.",
+        "BridgeRNA... gives the data a new life.",
+        "Walter Alvarado",
+        "Scientist, NASA Ames",
+        "As NASA prepares to send humans to live and work on the Moon and Mars, scientists continue to investigate new measures to further protect astronauts from spaceflight hazards such as muscle atrophy, bone loss, and radiation exposure. BridgeRNA can help researchers translate findings from mice to humans and improve how NASA protects astronauts. This advances the NASA Biological and Physical Science Division’s Precision Health goals, while the open-source nature of the model means that anyone can apply it to biological research on Earth, too.",
+        "BridgeRNA is the latest in a series of open-source foundation models trained on NASA data to accelerate scientific innovation. The project, led by the Office of the Chief Science Data Officer, has previously released the Prithvi Earth science foundation models, the Surya heliophysics foundation model, and the Lunar Foundation Model, all of which were created in collaboration with IBM.",
+        "For more information about NASA’s strategy of developing foundation models for science, visit:",
+        "science.nasa.gov/super-intelligence-science",
+        "By Lauren Leese",
+        "Web Content Strategist for the Office of the Chief Science Data Officer"
+      ],
+      "image": "/images/99ebdad66720fb1f.jpg",
+      "imageThumb": "/images/99ebdad66720fb1f-thumb.jpg",
+      "imageWidth": 1280,
+      "thumbWidth": 400,
+      "imageAlt": "NASA Launches Foundation Model to Support Medical Research",
+      "imageCredit": null,
+      "live": false
+    },
+    {
       "id": "you-can-see-everything-and-the-invite-lead-early-charge-to-the-oscars",
       "section": "culture",
       "topics": [],
@@ -14314,6 +14359,12 @@
       "key": false
     },
     {
+      "text": "NASA Launches Foundation Model to Support Medical Research",
+      "at": "2026-12-01T20:00:48Z",
+      "story": "nasa-launches-foundation-model-to-support-medical-research",
+      "key": false
+    },
+    {
       "text": "A royal mystery under a glowing skyline: This is Colombo",
       "at": "2026-12-01T19:59:36Z",
       "story": "a-royal-mystery-under-a-glowing-skyline-this-is-colombo",
@@ -14336,12 +14387,6 @@
       "at": "2026-12-01T19:34:05Z",
       "story": "wilcox-out-anyone-else-what-does-it-mean-for-pochettino-and-man-utd",
       "key": false
-    },
-    {
-      "text": "‘The days of parachute journalism are over’, says Ghanaian undercover investigative journalist",
-      "at": "2026-12-01T19:32:50Z",
-      "story": "the-days-of-parachute-journalism-are-over-says-ghanaian-undercover",
-      "key": false
     }
   ],
   "liveQueued": [],
@@ -14355,16 +14400,16 @@
       "story": "how-each-senator-voted-in-the-schumer-van-hollen-secret-vote"
     },
     {
+      "text": "NASA Launches Foundation Model to Support Medical Research",
+      "story": "nasa-launches-foundation-model-to-support-medical-research"
+    },
+    {
       "text": "A royal mystery under a glowing skyline: This is Colombo",
       "story": "a-royal-mystery-under-a-glowing-skyline-this-is-colombo"
     },
     {
       "text": "Trump says Turkiye will give up Russian defence systems and get F-35s",
       "story": "trump-says-turkiye-will-give-up-russian-defence-systems-and-get-f-35s"
-    },
-    {
-      "text": "Wilcox the latest fall guy under Ratcliffe as exit exposes cracks at Manchester United | Jamie Jackson",
-      "story": "wilcox-the-latest-fall-guy-under-ratcliffe-as-exit-exposes-cracks-at-manchester"
     }
   ]
 }
