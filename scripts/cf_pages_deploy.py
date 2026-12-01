@@ -169,7 +169,8 @@ def deploy(project: str, site_dir: Path, account_id: str, token: str,
     if not proj.get("success"):
         created = _api_call(
             "POST", f"{API}/accounts/{account_id}/pages/projects",
-            token, {"name": project, "production_branch": branch})
+            token, json.dumps({"name": project,
+                               "production_branch": branch}).encode())
         if not created.get("success"):
             raise DeployError(
                 "could not create Pages project "
