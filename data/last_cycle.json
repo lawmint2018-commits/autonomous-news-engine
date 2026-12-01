@@ -1,21 +1,21 @@
 {
-  "discovered": 9,
+  "discovered": 0,
   "dry_run": false,
-  "duration_s": 350.337,
+  "duration_s": 303.325,
   "errors": {},
   "extracted": 0,
-  "finished_at": "2026-12-01T07:52:55+00:00",
+  "finished_at": "2026-12-01T08:01:34+00:00",
   "health": {
-    "checked_at": "2026-12-01T07:52:55Z",
+    "checked_at": "2026-12-01T08:01:34Z",
     "checks": {
       "database": {
         "integrity": "ok",
         "ok": true,
-        "size_bytes": 16130048,
+        "size_bytes": 16175104,
         "tables": 19
       },
       "disk": {
-        "free_mb": 88519.68,
+        "free_mb": 88520.0,
         "ok": true
       },
       "images": {
@@ -26,7 +26,7 @@
       "publishing": {
         "last_deploy_at": "2026-12-01T06:23:05.772137+00:00",
         "ok": true,
-        "published_total": 742
+        "published_total": 745
       },
       "queue": {
         "failed": 223,
@@ -37,7 +37,7 @@
       },
       "scheduler": {
         "age_min": 0.01,
-        "last_cycle_at": "2026-12-01T07:52:55Z",
+        "last_cycle_at": "2026-12-01T08:01:34Z",
         "ok": true
       },
       "sources": {
@@ -55,17 +55,17 @@
   "image_rescued": 0,
   "jobs_failed": 0,
   "migrations_applied": [],
-  "newest_story_latency_s": 1238.5,
+  "newest_story_latency_s": 1401.7,
   "published": 3,
   "refused": 0,
   "retired": 0,
   "rewrite_backfill_queued": 0,
-  "rewritten": 1,
+  "rewritten": 0,
   "rewritten_fresh": 2,
-  "sources_checked": 33,
-  "sources_failed": 2,
-  "sources_ok": 31,
-  "started_at": "2026-12-01T07:47:05+00:00",
+  "sources_checked": 0,
+  "sources_failed": 0,
+  "sources_ok": 0,
+  "started_at": "2026-12-01T07:56:31+00:00",
   "steps": {
     "image_rescue": {
       "attempted": 2,
@@ -85,16 +85,16 @@
       "status": "ok"
     },
     "monitor": {
-      "discovered": 9,
+      "discovered": 0,
       "jobs_enqueued": 0,
-      "sources_checked": 33,
-      "sources_failed": 2,
-      "sources_ok": 31,
+      "sources_checked": 0,
+      "sources_failed": 0,
+      "sources_ok": 0,
       "status": "ok"
     },
     "publish": {
       "failed": 0,
-      "held_for_rewrite": 132,
+      "held_for_rewrite": 129,
       "published": 3,
       "refused": 0,
       "skipped_no_image": 138,
@@ -112,20 +112,16 @@
       "by_kind": {
         "ai": 0,
         "commons": 0,
-        "feed": 1
+        "feed": 0
       },
-      "by_source": {
-        "The Guardian US": 1
-      },
-      "done": 1,
+      "by_source": {},
+      "done": 0,
       "duration_s": 120.0,
       "errors": [],
       "failed": 0,
       "image_pending": 0,
-      "job_durations_s": [
-        106.65
-      ],
-      "max_job_s": 106.65,
+      "job_durations_s": [],
+      "max_job_s": 0.0,
       "pace_cap": 2,
       "pace_capped": 29,
       "status": "ok"
@@ -133,13 +129,13 @@
     "rewrite_fresh": {
       "attempted": 4,
       "by_kind": {
-        "ai": 1,
+        "ai": 0,
         "commons": 0,
-        "feed": 1
+        "feed": 2
       },
       "by_source": {
-        "CNN Top Stories": 1,
-        "The Guardian World": 1
+        "Al Jazeera": 1,
+        "BBC News": 1
       },
       "done": 2,
       "duration_s": 180.0,
@@ -147,27 +143,27 @@
       "failed": 0,
       "image_pending": 0,
       "job_durations_s": [
-        20.35,
-        106.24
+        13.29,
+        148.92
       ],
-      "max_job_s": 106.24,
+      "max_job_s": 148.92,
       "pace_cap": 4,
-      "pace_capped": 133,
+      "pace_capped": 130,
       "status": "ok"
     },
     "sitegen": {
-      "articles": 742,
+      "articles": 745,
       "gate_excluded": [],
-      "pages": 755,
+      "pages": 758,
       "status": "ok"
     }
   },
   "storage": {
     "db_path": "data/ane.db",
-    "db_size_bytes": 16130048,
-    "db_size_mb": 15.383,
-    "disk_free_bytes": 92819668992,
-    "disk_free_mb": 88519.73,
+    "db_size_bytes": 16175104,
+    "db_size_mb": 15.426,
+    "disk_free_bytes": 92819963904,
+    "disk_free_mb": 88520.02,
     "disk_free_warn_mb": 500,
     "disk_total_bytes": 154993672192,
     "images_count": 499,
