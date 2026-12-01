@@ -403,4 +403,6 @@ def test_rewrite_acceleration_defaults():
     assert not hasattr(SETTINGS, "rewrite_per_source_per_cycle")
     assert not hasattr(SETTINGS, "rewrite_max_images_per_cycle")
     from backend.app import run_cycle as run_cycle_mod
-    assert run_cycle_mod.REWRITE_FRESH_MAX_SECONDS == 300.0
+    # Phase 25: the fresh rewrite budget is 150 s (pace cap 3) for
+    # the 10-minute sync bar, not the Phase 24 300 s (pace cap 7).
+    assert run_cycle_mod.REWRITE_FRESH_MAX_SECONDS == 150.0

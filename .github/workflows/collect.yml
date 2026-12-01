@@ -79,17 +79,30 @@
 # when a completed cycle produces no changes, so a run that does
 # no work never reports success.
 #
-# Latency budget (honest, Phase 23): feed publication -> next
-# chain fetch (0-15 min, avg ~7.5 — the cycle itself now takes
-# ~12-15 min, so that is the cadence) -> collect + commit (~1-2
-# min) -> raw.githubusercontent 5-minute CDN cache (0-5 min, avg
-# 2.5) -> frontend poll (0-2 min, avg 1). Typical ~12 minutes,
-# worst case ~24. That is OVER the owner's ~10-minute bar: the bar
-# needs a shorter cycle (smaller jobs/rewrite budgets), which
-# trades against rewrite throughput — a separate decision, not
-# smuggled in here. What Phase 23 guarantees is the cycle
-# COMPLETES and COMMITS every time, so fresh articles arrive full
-# within one cycle instead of never.
+# Latency budget (honest, Phase 25, owner order 2026-12-01: the
+# 10-minute bar). Measured 2026-12-01 before this change:
+# newest_story_latency_s 18-28 min (avg ~22). The budget then was
+# feed latency ~14 min (source's own feed delay + a ~10 min poll
+# wait: sources were only due every other cycle at a 15-min
+# interval) + discovered-to-live ~15 min (the 300 s rewrite step
+# filled the whole cycle, and jobs that missed its budget waited
+# a full extra cycle to publish). This change attacks both:
+# big-four poll interval 15 -> 5 min (due every cycle) and the
+# rewrite budget 300 -> 150 s (pace cap 3, cycle ~3 min, chain
+# cadence ~6 min, sleep 60 s). Expected now: feed delay ~1-5 min
+# (the source's own, uncontrollable) + poll wait ~0-6 min (avg ~3)
+# + cycle work ~3 min (discovered -> rewritten -> published in the
+# same cycle). Typical newest_story_latency_s ~8-10 min, worst
+# case ~14 min when a source's own feed is slow. The metric is
+# measured at cycle end (before commit); what the user sees on the
+# site adds the commit (~1 min) + raw.githubusercontent 5-minute
+# CDN cache (0-5 min, avg 2.5) + frontend poll (0-2 min, avg 1).
+# The hourly rewrite throughput is unchanged (3/cycle x ~10
+# cycles/hour ~= 5/cycle x 6 cycles/hour); the queue behind the
+# freshest grows, but newest-first means the freshest never wait
+# behind it. Phase 23's guarantee stands: the cycle COMPLETES and
+# COMMITS every time, well inside the 30-min timeout (a ~3.5 min
+# nominal envelope against 30 min).
 #
 # Why each setting exists:
 # - concurrency group `ane-collect`, cancel-in-progress: false: runs
@@ -210,16 +223,19 @@ jobs:
       - name: Install dependencies
         run: pip install -r backend/requirements.txt
 
-      - name: Pace the chain — sleep 2 minutes before the work
-        # The chain's metronome: each run waits 2 minutes after
-        # starting, so cycles land ~15 minutes apart (sleep + setup
-        # + work + commit-back) instead of whenever GitHub's drifted
-        # cron happens to fire. Was 5 minutes (Phase 19, when the
-        # cycle took ~2 minutes); the cycle now takes ~12-15 minutes
-        # on its own, so 5 minutes only pushed the run toward its
-        # timeout. Without any sleep a fast/quiet cycle would run
-        # back-to-back and hammer the sources.
-        run: sleep 120
+      - name: Pace the chain — sleep 1 minute before the work
+        # The chain's metronome: each run waits 1 minute after
+        # starting, so the dispatching run has cleared the guard
+        # by the time this run checks it (the dispatch is the
+        # previous run's last step, so it is finished well before
+        # the guard runs ~2.5 min after the dispatch). Was 2
+        # minutes (Phase 23, when the cycle took ~5 minutes);
+        # the cycle now takes ~3 minutes, so a longer sleep only
+        # stretches the cadence toward the 10-minute bar. Without
+        # any sleep a fast/quiet cycle would run back-to-back and
+        # hammer the sources; the monitor's due-intervals already
+        # throttle feed checks, and 60 s is the floor.
+        run: sleep 60
 
       - name: Guard — skip when another collect run is already active
         # A cron run landing mid-chain (or a duplicate chain run)

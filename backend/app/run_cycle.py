@@ -15,8 +15,9 @@ phases — it does not reimplement any of them:
    (``--max-seconds``).
 4. **Rewrite-fresh** — Phase 22 ``rewrite_worker.run_rewrite_step``:
    rewrite fresh extracted Mode B big-four articles BEFORE they
-   publish (50 workers, newest first, no per-source cap, 300 s
-   budget, pace cap 7), so they go live as full articles, never
+   publish (50 workers, newest first, no per-source cap, 150 s
+   budget, pace cap 3 — Phase 25, owner order 2026-12-01:
+   10-minute sync bar), so they go live as full articles, never
    as excerpts. A fresh article whose rewrite fails waits in queue
    for the next cycle.
 5. **Publish** — Phase 8 ``publish_ready.publish_ready``: publish
@@ -100,12 +101,17 @@ from backend.app.workers import run_jobs as run_jobs_mod
 #: the monitor before it and publish/sitegen after it.
 DEFAULT_MAX_SECONDS = 240.0
 
-#: Rewrite budget (Phase 24, owner order 2026-12-01): the whole
-#: 300 s belongs to the fresh rewrite-before-publish step — the
-#: old-page backfill was removed, so its 120 s moved here. Same
-#: total envelope as Phase 23 (fresh 180 s + backfill 120 s),
-#: pace cap 7/cycle.
-REWRITE_FRESH_MAX_SECONDS = 300.0
+#: Rewrite budget (Phase 25, owner order 2026-12-01: 10-minute sync
+#: bar): the fresh rewrite-before-publish step gets 150 s — the
+#: whole cycle is ~3 minutes, so the chain cadence is ~6 minutes
+#: instead of ~10. The pace cap follows from the budget
+#: (``_pace_cap``): 150 s -> cap 3. Same Pollinations 45 s/call
+#: pace (the binding limit); fewer jobs per cycle, but the
+#: freshest 3 always go first (pure newest-first, no round-robin),
+#: and the hourly throughput is unchanged because the cadence
+#: doubles (3/cycle x ~10 cycles/hour ~= 5/cycle x 6 cycles/hour).
+#: The old-page backfill stays removed (Phase 24).
+REWRITE_FRESH_MAX_SECONDS = 150.0
 
 
 def _utcnow_iso() -> str:
@@ -243,12 +249,12 @@ def run_full_cycle(db_path: Path, settings: Settings, *,
         # Step 2.5 — rewrite-fresh (Phase 22, owner order
         # 2026-12-01). Rewrite BEFORE publish: fresh extracted
         # Mode B big-four articles are rewritten first (50
-        # workers, newest first, no per-source cap, 300 s budget,
-        # pace cap 7) and only then published as full articles by
-        # Step 3. A fresh article whose rewrite fails waits in
-        # queue for the next cycle — it never goes live as a 1–2
-        # line excerpt. Also a write: skipped in dry-run (same gate
-        # as publish).
+        # workers, newest first, no per-source cap, 150 s budget,
+        # pace cap 3 — Phase 25, 10-minute sync bar) and only then
+        # published as full articles by Step 3. A fresh article
+        # whose rewrite fails waits in queue for the next cycle — it
+        # never goes live as a 1–2 line excerpt. Also a write:
+        # skipped in dry-run (same gate as publish).
         if skip_publish or dry_run:
             summary["steps"]["rewrite_fresh"] = {
                 "status": "skipped",

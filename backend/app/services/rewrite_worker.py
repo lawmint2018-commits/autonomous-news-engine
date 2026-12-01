@@ -113,7 +113,8 @@ def _pace_cap(budget: float) -> int:
     cap stay queued for the next cycle — deferred, never lost.
     The old backfill step (fresh 4 + backfill 2) was removed on
     2026-12-01 (owner order: skip rewriting old pages); the whole
-    300 s budget now belongs to the fresh step, so the cap is 7.
+    150 s budget now belongs to the fresh step, so the cap is 3
+    (Phase 25, owner order 2026-12-01: 10-minute sync bar).
     """
     reserve = _PACE_JOB_OVERHEAD_S
     return max(1, int((budget - reserve) / PACE_SECONDS) + 1)
@@ -523,22 +524,21 @@ def run_rewrite_step(engine, settings: Settings,
         if not job_rows:
             stats["duration_s"] = round(time.monotonic() - started, 2)
             return stats
-        # Up to settings.rewrite_max_workers (50) workers: sources
+        # Phase 25: pure newest-first — the order _select_fresh_jobs
+        # already returns (discovered_at desc). No round-robin
+        # across sources: with a small pace cap the round-robin
+        # excluded some sources' freshest article each cycle, and
+        # the 10-minute bar is about the single freshest story,
+        # which must always be attempted. Sources still flow over
+        # time — a source's freshest becomes the global freshest
+        # once newer items clear.
+        ordered = list(job_rows)
+        # Up to settings.rewrite_max_workers (50) workers: the jobs
         # run in parallel (each on its own session; image and
         # Pollinations-text calls stay serialised behind their
-        # shared pace locks). Submission round-robins across
-        # sources, so the first wave is every source's freshest job.
+        # shared pace locks).
         workers = (max_workers if max_workers is not None
                    else settings.rewrite_max_workers)
-        by_source: dict[str, list[tuple[int, str]]] = {}
-        for article_id, name in job_rows:
-            by_source.setdefault(name, []).append((article_id, name))
-        ordered: list[tuple[int, str]] = []
-        queues = [list(v) for v in by_source.values()]
-        while any(queues):
-            for queue in queues:
-                if queue:
-                    ordered.append(queue.pop(0))
         # Phase 23 pace cap: never submit more jobs than the
         # Pollinations 45 s pace allows inside this step's budget
         # (see _pace_cap). The cap applies to the REAL provider
