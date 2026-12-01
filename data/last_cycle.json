@@ -1,12 +1,12 @@
 {
-  "discovered": 48,
+  "discovered": 27,
   "dry_run": false,
-  "duration_s": 215.831,
+  "duration_s": 245.049,
   "errors": {},
-  "extracted": 13,
-  "finished_at": "2026-12-01T09:29:28+00:00",
+  "extracted": 14,
+  "finished_at": "2026-12-01T09:34:59+00:00",
   "health": {
-    "checked_at": "2026-12-01T09:29:28Z",
+    "checked_at": "2026-12-01T09:34:59Z",
     "checks": {
       "database": {
         "integrity": "ok",
@@ -15,29 +15,29 @@
         "tables": 19
       },
       "disk": {
-        "free_mb": 88539.89,
+        "free_mb": 88538.34,
         "ok": true
       },
       "images": {
         "count": 283,
-        "dir_size_mb": 25.266,
+        "dir_size_mb": 25.476,
         "ok": true
       },
       "publishing": {
-        "last_deploy_at": "2026-12-01T07:54:40.066315+00:00",
+        "last_deploy_at": "2026-12-01T09:24:59.163739+00:00",
         "ok": true,
-        "published_total": 69
+        "published_total": 73
       },
       "queue": {
-        "failed": 269,
+        "failed": 279,
         "ok": true,
-        "pending": 24,
+        "pending": 0,
         "processing": 0,
         "stuck": 0
       },
       "scheduler": {
         "age_min": 0.01,
-        "last_cycle_at": "2026-12-01T09:29:28Z",
+        "last_cycle_at": "2026-12-01T09:34:59Z",
         "ok": true
       },
       "sources": {
@@ -52,52 +52,53 @@
     "status": "degraded"
   },
   "health_path": "data/health.json",
-  "image_rescued": 1,
-  "jobs_failed": 11,
+  "image_rescued": 0,
+  "jobs_failed": 10,
   "migrations_applied": [],
-  "newest_story_latency_s": 1584.6,
-  "published": 1,
+  "newest_story_latency_s": 1915.6,
+  "published": 4,
   "refused": 0,
   "retired": 0,
-  "retired_extracted": 3,
+  "retired_extracted": 38,
   "retired_old": 0,
   "rewritten": 0,
-  "rewritten_fresh": 1,
-  "sources_checked": 25,
-  "sources_failed": 1,
-  "sources_ok": 24,
-  "started_at": "2026-12-01T09:25:52+00:00",
+  "rewritten_fresh": 3,
+  "sources_checked": 8,
+  "sources_failed": 0,
+  "sources_ok": 8,
+  "started_at": "2026-12-01T09:30:54+00:00",
   "steps": {
     "image_rescue": {
       "attempted": 2,
       "errors": [
-        "article 1655: no image available (no Commons/Openverse real photo, no feed image)"
+        "article 1655: no image available (no Commons/Openverse real photo, no feed image)",
+        "article 1657: no image available (no Commons/Openverse real photo, no feed image)"
       ],
-      "failed": 1,
-      "rescued": 1,
+      "failed": 2,
+      "rescued": 0,
       "status": "ok"
     },
     "jobs": {
       "claimed": 24,
-      "completed": 13,
-      "failed": 11,
+      "completed": 14,
+      "failed": 10,
       "recovered": 0,
       "status": "ok"
     },
     "monitor": {
-      "discovered": 48,
-      "jobs_enqueued": 48,
-      "sources_checked": 25,
-      "sources_failed": 1,
-      "sources_ok": 24,
+      "discovered": 27,
+      "jobs_enqueued": 0,
+      "sources_checked": 8,
+      "sources_failed": 0,
+      "sources_ok": 8,
       "status": "ok"
     },
     "publish": {
       "failed": 0,
       "held_for_rewrite": 170,
-      "published": 1,
+      "published": 4,
       "refused": 0,
-      "skipped_no_image": 10,
+      "skipped_no_image": 9,
       "status": "ok"
     },
     "retire": {
@@ -107,7 +108,7 @@
       "status": "ok"
     },
     "retire_old": {
-      "retired_extracted": 3,
+      "retired_extracted": 38,
       "retired_old": 0,
       "slugs": [],
       "status": "ok"
@@ -116,35 +117,33 @@
       "attempted": 3,
       "by_kind": {
         "commons": 0,
-        "feed": 1,
-        "openverse": 0
+        "feed": 2,
+        "openverse": 1
       },
       "by_source": {
-        "BBC World": 1,
-        "CNN Top Stories": 2
+        "Al Jazeera": 1,
+        "CNN Top Stories": 1,
+        "The Guardian World": 1
       },
-      "done": 1,
-      "duration_s": 147.36,
-      "errors": [
-        "1170: github-models: github-models circuit open (repeated failures this cycle) | github-models: github-models circuit open (repeated failures this cycle) | pollinations-text: Pollinations text HTTP 503: {'status': 503, 'success': False, 'error': {'code': 'SERVICE_UNAVAILABLE', 'message': 'The Classic API is at its limit right now. Retry after 10s, or get full access to every model with a Pollinations",
-        "1169: github-models: unexpected response shape: OK\r\n | github-models: github-models circuit open (repeated failures this cycle) | pollinations-text validation: too short (188 shipped words, need 200) | pollinations-text validation: too short (9 shipped words, need 200); opening paragraph lacks title key terms (found [], need >= 2 of ['writing', 'coping', 'mechanism', 'closure', 'trauma', 'says']); title key terms too rare in body (0 hits)"
-      ],
-      "failed": 2,
+      "done": 3,
+      "duration_s": 103.94,
+      "errors": [],
+      "failed": 0,
       "image_pending": 0,
       "job_durations_s": [
-        6.97,
-        93.76,
-        147.29
+        17.73,
+        51.86,
+        103.9
       ],
-      "max_job_s": 147.29,
+      "max_job_s": 103.9,
       "pace_cap": 3,
-      "pace_capped": 166,
+      "pace_capped": 168,
       "status": "ok"
     },
     "sitegen": {
-      "articles": 69,
+      "articles": 73,
       "gate_excluded": [],
-      "pages": 82,
+      "pages": 86,
       "status": "ok"
     }
   },
@@ -152,14 +151,14 @@
     "db_path": "data/ane.db",
     "db_size_bytes": 16449536,
     "db_size_mb": 15.688,
-    "disk_free_bytes": 92840820736,
-    "disk_free_mb": 88539.91,
+    "disk_free_bytes": 92839202816,
+    "disk_free_mb": 88538.36,
     "disk_free_warn_mb": 500,
     "disk_total_bytes": 154993672192,
-    "images_count": 419,
+    "images_count": 420,
     "images_dir": "/home/runner/work/autonomous-news-engine/autonomous-news-engine/storage/images",
-    "images_size_bytes": 26493813,
-    "images_size_mb": 25.266,
+    "images_size_bytes": 26713803,
+    "images_size_mb": 25.476,
     "ok": true
   },
   "temp_cleaned": {
