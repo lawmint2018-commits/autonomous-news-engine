@@ -1,12 +1,12 @@
 {
-  "discovered": 0,
+  "discovered": 1,
   "dry_run": false,
-  "duration_s": 123.799,
+  "duration_s": 173.246,
   "errors": {},
   "extracted": 0,
-  "finished_at": "2026-12-01T22:35:54+00:00",
+  "finished_at": "2026-12-01T22:40:21+00:00",
   "health": {
-    "checked_at": "2026-12-01T22:35:54Z",
+    "checked_at": "2026-12-01T22:40:21Z",
     "checks": {
       "database": {
         "integrity": "ok",
@@ -15,18 +15,18 @@
         "tables": 19
       },
       "disk": {
-        "free_mb": 88366.18,
+        "free_mb": 88365.45,
         "ok": true
       },
       "images": {
         "count": 330,
-        "dir_size_mb": 74.753,
+        "dir_size_mb": 74.964,
         "ok": true
       },
       "publishing": {
         "last_deploy_at": "2026-12-01T21:20:53.425349+00:00",
         "ok": true,
-        "published_total": 349
+        "published_total": 350
       },
       "queue": {
         "failed": 477,
@@ -37,7 +37,7 @@
       },
       "scheduler": {
         "age_min": 0.01,
-        "last_cycle_at": "2026-12-01T22:35:54Z",
+        "last_cycle_at": "2026-12-01T22:40:21Z",
         "ok": true
       },
       "sources": {
@@ -55,18 +55,18 @@
   "image_rescued": 0,
   "jobs_failed": 0,
   "migrations_applied": [],
-  "newest_story_latency_s": 1383.3,
-  "published": 0,
+  "newest_story_latency_s": 1650.0,
+  "published": 1,
   "refused": 0,
   "retired": 0,
   "retired_extracted": 0,
   "retired_old": 0,
   "rewritten": 0,
-  "rewritten_fresh": 2,
-  "sources_checked": 0,
+  "rewritten_fresh": 1,
+  "sources_checked": 8,
   "sources_failed": 0,
-  "sources_ok": 0,
-  "started_at": "2026-12-01T22:33:51+00:00",
+  "sources_ok": 8,
+  "started_at": "2026-12-01T22:37:28+00:00",
   "steps": {
     "image_rescue": {
       "attempted": 2,
@@ -86,17 +86,17 @@
       "status": "ok"
     },
     "monitor": {
-      "discovered": 0,
+      "discovered": 1,
       "jobs_enqueued": 0,
-      "sources_checked": 0,
+      "sources_checked": 8,
       "sources_failed": 0,
-      "sources_ok": 0,
+      "sources_ok": 8,
       "status": "ok"
     },
     "publish": {
       "failed": 0,
-      "held_for_rewrite": 132,
-      "published": 0,
+      "held_for_rewrite": 131,
+      "published": 1,
       "refused": 0,
       "skipped_no_image": 23,
       "status": "ok"
@@ -117,37 +117,31 @@
       "attempted": 3,
       "by_kind": {
         "commons": 0,
-        "feed": 2,
+        "feed": 1,
         "openverse": 0
       },
       "by_source": {
-        "Al Jazeera": 1,
-        "CNN Top Stories": 1,
         "The Guardian US": 1
       },
-      "done": 2,
-      "duration_s": 109.64,
-      "errors": [
-        "2193: source text too short (70 words)"
-      ],
-      "failed": 1,
+      "done": 1,
+      "duration_s": 150.0,
+      "errors": [],
+      "failed": 0,
       "image_pending": 0,
       "job_durations_s": [
-        1.79,
-        18.74,
-        109.57
+        25.92
       ],
-      "max_job_s": 109.57,
+      "max_job_s": 25.92,
       "pace_cap": 3,
-      "pace_capped": 186,
+      "pace_capped": 185,
       "status": "ok"
     },
     "sitegen": {
-      "articles": 348,
+      "articles": 349,
       "gate_excluded": [
         "celebrity-backed-protesters-march-to-protect-adelaide-parklands-as-motogp-tree"
       ],
-      "pages": 361,
+      "pages": 362,
       "status": "ok"
     }
   },
@@ -155,14 +149,14 @@
     "db_path": "data/ane.db",
     "db_size_bytes": 20520960,
     "db_size_mb": 19.57,
-    "disk_free_bytes": 92658667520,
-    "disk_free_mb": 88366.19,
+    "disk_free_bytes": 92657913856,
+    "disk_free_mb": 88365.47,
     "disk_free_warn_mb": 500,
     "disk_total_bytes": 154993672192,
-    "images_count": 1158,
+    "images_count": 1162,
     "images_dir": "/home/runner/work/autonomous-news-engine/autonomous-news-engine/storage/images",
-    "images_size_bytes": 78383792,
-    "images_size_mb": 74.753,
+    "images_size_bytes": 78605288,
+    "images_size_mb": 74.964,
     "ok": true
   },
   "temp_cleaned": {
