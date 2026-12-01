@@ -243,6 +243,10 @@ def fetch_rewrite_image(*, title: str, source_text: str = "",
                 stored.kind = "commons"
                 stored.credit = photo.credit
                 stored.source_url = photo.image_url
+                # Phase 26b: the lists pick the 400w thumb variant,
+                # so a stored photo without a thumb ships no srcset
+                # variant at all.
+                _write_thumb(images_dir, stem)
                 return stored
 
     # (2) Openverse real photo — commercial-use licence, topical.
@@ -262,6 +266,10 @@ def fetch_rewrite_image(*, title: str, source_text: str = "",
                 stored.kind = "openverse"
                 stored.credit = ov_photo.credit
                 stored.source_url = ov_photo.image_url
+                # Phase 26b: the lists pick the 400w thumb variant,
+                # so a stored photo without a thumb ships no srcset
+                # variant at all.
+                _write_thumb(images_dir, stem)
                 return stored
 
     # (3) Feed image fallback — downloaded and stored locally

@@ -253,6 +253,53 @@ def test_image_chain_feed_download_failure_is_image_pending(tmp_path):
     assert img.kind == "" and img.error == "feed image download failed"
 
 
+# --- T26b: chain legs write thumbnails ------------------------------------
+# Live 2026-12-01: 8 stored Commons/Openverse photos had NO -thumb
+# sibling (the legs called _measure_and_store but never
+# _write_thumb), so their stories shipped no srcset variant.
+# The feed leg already wrote one (Phase 26); the other two legs
+# must too — the lists pick the 400w thumb candidate.
+
+
+def _fake_photo(url):
+    from types import SimpleNamespace
+    return SimpleNamespace(image_url=url, credit="Test Credit")
+
+
+def test_image_chain_commons_leg_writes_thumb(tmp_path, monkeypatch):
+    monkeypatch.setattr(
+        "backend.app.services.rewrite_images.commons_images"
+        ".download_photo",
+        lambda photo: _jpeg_bytes(1200, 675))
+    img = fetch_rewrite_image(
+        title=TITLE, published_at=datetime(2026, 11, 30),
+        feed_image_url=None, images_dir=tmp_path, min_width=1000,
+        search_commons=lambda names, kws, pub: _fake_photo(
+            "https://upload.wikimedia.org/wikipedia/commons/x.jpg"),
+        search_openverse=lambda kws, title, mw: None)
+    assert img.kind == "commons" and img.local_path
+    assert (tmp_path / Path(img.local_path).name).is_file()
+    thumb = tmp_path / (Path(img.local_path).stem + "-thumb.jpg")
+    assert thumb.is_file(), "commons leg must write the -thumb sibling"
+
+
+def test_image_chain_openverse_leg_writes_thumb(tmp_path, monkeypatch):
+    monkeypatch.setattr(
+        "backend.app.services.rewrite_images.openverse_images"
+        ".download_photo",
+        lambda photo: _jpeg_bytes(1200, 675))
+    img = fetch_rewrite_image(
+        title=TITLE, published_at=datetime(2026, 11, 30),
+        feed_image_url=None, images_dir=tmp_path, min_width=1000,
+        search_commons=lambda names, kws, pub: None,
+        search_openverse=lambda kws, title, mw: _fake_photo(
+            "https://live.staticflickr.com/x.jpg"))
+    assert img.kind == "openverse" and img.local_path
+    assert (tmp_path / Path(img.local_path).name).is_file()
+    thumb = tmp_path / (Path(img.local_path).stem + "-thumb.jpg")
+    assert thumb.is_file(), "openverse leg must write the -thumb sibling"
+
+
 # --- T26.4: worker feed branch -------------------------------------------
 
 
@@ -394,6 +441,32 @@ def test_newsroom_prefers_stored_over_remote_feed_url():
     assert story["image"].startswith("https://raw.githubusercontent.com/")
     assert "guim.co.uk" not in story["image"]
     assert verify_newsroom(newsroom, [article], SETTINGS, {}) == []
+
+
+def test_newsroom_mode_r_thumb_is_raw_host():
+    """T26b (2026-12-01): the Mode R thumbnail is served from the
+    repo raw host, like the main image — NOT a relative /images/
+    URL. The frontend renders the thumb as the 400w srcset
+    candidate for every list (Latest rail, section lists); a
+    relative URL only resolves after the next deploy, so the lists
+    showed grey boxes until the deploy landed while the article
+    page (which picks the raw-host main image) loaded fine."""
+    thumb_lp = "storage/images/rewrite-feed-abc-thumb.jpg"
+    article = _article_dict()
+    newsroom = build_newsroom(
+        [article],
+        copied={thumb_lp: "images/rewrite-feed-abc-thumb.jpg"},
+        thumb_widths={thumb_lp: 400})
+    story = newsroom["stories"][0]
+    assert story["imageThumb"] == (
+        "https://raw.githubusercontent.com/"
+        "lawmint2018-commits/autonomous-news-engine/main/"
+        "storage/images/rewrite-feed-abc-thumb.jpg")
+    assert story["thumbWidth"] == 400
+    # No thumb on disk: no thumb listed (no srcset variant).
+    newsroom = build_newsroom([article], copied={})
+    assert newsroom["stories"][0]["imageThumb"] is None
+    assert newsroom["stories"][0]["thumbWidth"] is None
 
 
 def test_newsroom_remote_only_mode_r_is_offender():

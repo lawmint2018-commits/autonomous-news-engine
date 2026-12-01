@@ -390,11 +390,24 @@ def build_newsroom(articles: list[dict], copied: dict,
                 thumb_url = None
                 thumb_width = None
                 image_width = image.get("width")
+                # Phase 26b (live 2026-12-01): the thumb is served
+                # from the repo raw host, like the main image — NOT
+                # a relative /images/ URL. The frontend renders the
+                # thumb as the 400w srcset candidate for every list
+                # (Latest rail, section lists); a relative URL only
+                # resolves after the next deploy, so the lists
+                # showed grey boxes until the deploy landed while
+                # the article page (which picks the raw-host main
+                # image) loaded fine. The thumb file is committed
+                # with the newsroom, so the raw-host URL resolves
+                # the moment the cycle pushes. The copied /
+                # thumb_widths gate still applies: a thumb is only
+                # listed when it exists on disk and was measured.
                 thumb_lp = _thumb_local_path(local_path)
                 thumb_rel = copied.get(thumb_lp)
                 width = thumb_widths.get(thumb_lp)
                 if thumb_rel and width:
-                    thumb_url = f"/{thumb_rel}"
+                    thumb_url = RAW_IMAGES_BASE + thumb_lp
                     thumb_width = width
             else:
                 image_url = None

@@ -138,10 +138,14 @@ def _make_jpeg(path, width, height):
 def _stored_feed_image(name, width=1200, height=675):
     """Write a real JPEG into the repo's storage/images (Phase 26:
     a Mode R feed image is stored, never hotlinked) and return its
-    repo-relative local_path. The caller must delete the file
-    (``Path.unlink(missing_ok=True)``) when the test finishes."""
+    repo-relative local_path. Also writes the ``-thumb`` sibling
+    (Phase 26b: the lists pick the 400w thumb variant). The caller
+    must delete BOTH files (``Path.unlink(missing_ok=True)``) when
+    the test finishes."""
     path = PROJECT_ROOT / "storage" / "images" / name
     _make_jpeg(path, width, height)
+    _make_jpeg(path.with_name(path.stem + "-thumb" + path.suffix),
+               400, int(height * 400 / width))
     return f"storage/images/{name}"
 
 
@@ -717,11 +721,17 @@ def test_t8_16_mode_b_has_newsroom_story(tmp_path):
         assert story["image"].startswith(
             "https://raw.githubusercontent.com/")
         assert "rewrite-feed-test8.jpg" in story["image"]
+        # Phase 26b: the list thumbnail is the raw-host thumb.
+        assert story["imageThumb"].startswith(
+            "https://raw.githubusercontent.com/")
+        assert "rewrite-feed-test8-thumb.jpg" in story["imageThumb"]
+        assert story["thumbWidth"] == 400
         assert "origin" not in story
         assert (out_dir / "article").exists()
     finally:
-        (PROJECT_ROOT / "storage" / "images"
-         / "rewrite-feed-test8.jpg").unlink(missing_ok=True)
+        for suffix in ("", "-thumb"):
+            (PROJECT_ROOT / "storage" / "images"
+             / f"rewrite-feed-test8{suffix}.jpg").unlink(missing_ok=True)
 
 
 def test_t8_17_sitemap_feed_robots_status(tmp_path):

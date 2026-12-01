@@ -134,10 +134,14 @@ def _make_jpeg(path, width, height):
 def _stored_feed_image(name, width=1200, height=675):
     """Write a real JPEG into the repo's storage/images (Phase 26:
     a Mode R feed image is stored, never hotlinked) and return its
-    repo-relative local_path. The caller must delete the file
-    (``Path.unlink(missing_ok=True)``) when the test finishes."""
+    repo-relative local_path. Also writes the ``-thumb`` sibling
+    (Phase 26b: the lists pick the 400w thumb variant). The caller
+    must delete BOTH files (``Path.unlink(missing_ok=True)``) when
+    the test finishes."""
     path = PROJECT_ROOT / "storage" / "images" / name
     _make_jpeg(path, width, height)
+    _make_jpeg(path.with_name(path.stem + "-thumb" + path.suffix),
+               400, int(height * 400 / width))
     return f"storage/images/{name}"
 
 
@@ -470,6 +474,13 @@ def test_t18_7_newsroom_mode_b_story(tmp_path):
         assert story_b["image"].startswith(
             "https://raw.githubusercontent.com/")
         assert "rewrite-feed-test18.jpg" in story_b["image"]
+        # Phase 26b: the list thumbnail is the raw-host thumb, not
+        # a relative /images/ URL (a relative thumb only resolves
+        # after the next deploy, so the lists showed grey boxes).
+        assert story_b["imageThumb"].startswith(
+            "https://raw.githubusercontent.com/")
+        assert "rewrite-feed-test18-thumb.jpg" in story_b["imageThumb"]
+        assert story_b["thumbWidth"] == 400
         assert "origin" not in story_b
         assert story_b["author"] == "usnews7-newsroom"
         assert story_b["readMins"] >= 1
@@ -480,8 +491,9 @@ def test_t18_7_newsroom_mode_b_story(tmp_path):
         # direct verify_newsroom cases (no image, local image,
         # excerpt body) are covered in test_t18_7b below.
     finally:
-        (PROJECT_ROOT / "storage" / "images"
-         / "rewrite-feed-test18.jpg").unlink(missing_ok=True)
+        for suffix in ("", "-thumb"):
+            (PROJECT_ROOT / "storage" / "images"
+             / f"rewrite-feed-test18{suffix}.jpg").unlink(missing_ok=True)
 
 
 def _mode_b_story(slug, body, image):
@@ -639,8 +651,10 @@ def test_t18_8_build_live_newsroom_filtering(tmp_path):
                 build_live_newsroom(dist, None)["stories"]} == {
             "Fresh BBC story"}
     finally:
-        (PROJECT_ROOT / "storage" / "images"
-         / "rewrite-feed-test18-live.jpg").unlink(missing_ok=True)
+        for suffix in ("", "-thumb"):
+            (PROJECT_ROOT / "storage" / "images"
+             / f"rewrite-feed-test18-live{suffix}.jpg"
+             ).unlink(missing_ok=True)
 
 
 # ---------------------------------------------------------------------------
