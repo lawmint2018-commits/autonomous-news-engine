@@ -1,14 +1,21 @@
-# Cloudflare Pages redirects: the SPA's routes are hash routes
-# (#world, #story-<slug>, #saved), so a plain path such as /world
-# has no static file and would otherwise serve the 404 page. These
-# rules send each plain path to its hash route. Only paths with NO
-# static counterpart are listed here — /article/<slug>/,
-# /category/<section>/ and /topic/<id>/ are real static pages
-# written by the site generator and must keep serving as-is, so
-# they are deliberately NOT redirected.
-# (Vite copies frontend/public/ into frontend/dist/, and the deploy
-# workflow merges frontend/dist/ into dist/, so this file ships as
-# dist/_redirects, which Cloudflare Pages reads.)
+# Cloudflare Pages redirects for the preview theme ("The Wire").
+#
+# The app is hash-routed (#world, #story-<slug>, #saved), so a plain
+# path such as /world has no static file.
+#
+# NOTE: these rules do NOT fire on Cloudflare Pages — a hash
+# destination is never honoured (verified live 2026-12-01: /world,
+# /saved and /story/... all return 200 with no redirect at all).
+# Deep links are fixed in the app itself instead: src/lib/router.js
+# translates a known plain path into its hash route on boot. These
+# rules are kept for documentation and for any host that does honour
+# hash destinations.
+#
+# Unlike the live site, the preview has NO static pages at all — no
+# /article/<slug>/, /category/<section>/ or /topic/<id>/ files — so
+# the legacy live-site paths are mapped here too (the app maps them
+# the same way: /article/<slug>/ opens that story, /category/<id>/
+# opens that section).
 /world /#world 301
 /world/ /#world 301
 /us /#us 301
@@ -30,6 +37,9 @@
 /opinion /#opinion 301
 /opinion/ /#opinion 301
 /section/* /#:splat 301
+/topic/* /#topic-:splat 301
 /saved /#saved 301
 /saved/ /#saved 301
 /story/* /#story-:splat 301
+/article/* /#story-:splat 301
+/category/* /#:splat 301

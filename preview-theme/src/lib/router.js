@@ -11,6 +11,66 @@ import { SECTION_IDS, TOPIC_IDS } from '../data/sections.js';
 
 const listeners = new Set();
 const scrollMemory = new Map();
+
+/*
+ * Plain-path deep links: the app is hash-routed, so a fresh load of
+ * /world (no hash) used to land on the homepage — the server serves
+ * index.html for every path, and the router only ever read the hash.
+ * Cloudflare Pages _redirects cannot fix this: its rules never fire
+ * for hash destinations (verified live 2026-12-01: /world, /saved,
+ * /story/... and even /definitely-not-a-route all return 200 with no
+ * redirect), so the app itself translates a known plain path into
+ * its hash route on boot, before the first render. The hash wins when
+ * one is already present, and unknown paths are left alone (the
+ * router falls back to home). replaceState — not location.hash —
+ * keeps this out of the history and leaves the address bar on the
+ * canonical hash URL. Everything is guarded: a sandboxed preview or
+ * odd host must never break the boot over routing.
+ */
+export function pathToHash(pathname) {
+  const parts = (pathname || '').replace(/^\/+|\/+$/g, '').split('/').filter(Boolean);
+  if (parts.length === 0) return '';
+  const [first, second] = parts;
+  const lower = first.toLowerCase();
+  if (parts.length === 1) {
+    if (SECTION_IDS.includes(lower)) return `#${lower}`;
+    if (lower === 'saved') return '#saved';
+    if (lower === 'home') return '#';
+    return '';
+  }
+  if (parts.length === 2) {
+    const id = second.toLowerCase();
+    if (lower === 'section' && SECTION_IDS.includes(id)) return `#${id}`;
+    if (lower === 'topic' && TOPIC_IDS.includes(id)) return `#topic-${id}`;
+    // Canonical preview path, and the live site's legacy article path
+    // (the preview has no static /article/ pages; a shared live-site
+    // article link lands on the same story here). Slugs are kept
+    // as-is — they are case-sensitive story ids.
+    if (lower === 'story' || lower === 'article') return `#story-${second}`;
+    if (lower === 'category' && SECTION_IDS.includes(id)) return `#${id}`;
+  }
+  return '';
+}
+
+function normalisePathToHash() {
+  try {
+    if (typeof window === 'undefined') return;
+    if (window.location.hash) return; // hash wins
+    const hash = pathToHash(window.location.pathname || '');
+    if (!hash) return;
+    const url = '/' + (window.location.search || '') + hash;
+    if (window.history && typeof window.history.replaceState === 'function') {
+      window.history.replaceState(null, '', url);
+    } else {
+      window.location.hash = hash;
+    }
+  } catch {
+    // Never let routing break the boot.
+  }
+}
+
+normalisePathToHash();
+
 let current = readHash();
 
 function readHash() {
