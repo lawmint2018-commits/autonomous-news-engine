@@ -135,6 +135,16 @@ def _make_jpeg(path, width, height):
     return path
 
 
+def _stored_feed_image(name, width=1200, height=675):
+    """Write a real JPEG into the repo's storage/images (Phase 26:
+    a Mode R feed image is stored, never hotlinked) and return its
+    repo-relative local_path. The caller must delete the file
+    (``Path.unlink(missing_ok=True)``) when the test finishes."""
+    path = PROJECT_ROOT / "storage" / "images" / name
+    _make_jpeg(path, width, height)
+    return f"storage/images/{name}"
+
+
 def _publish_committed(db_path, article_id, site_root=SITE_URL):
     """Publish one article in a fresh (committed) session; returns
     (result, fresh-article-dict). Setup must already be committed."""
@@ -679,30 +689,39 @@ def test_t8_16_mode_b_has_newsroom_story(tmp_path):
         (out_dir / "data" / "newsroom.json").read_text(encoding="utf-8"))
     assert len(newsroom["stories"]) == 0
     # The same article, once rewritten with a real photo, ships as
-    # Mode R with the rewritten full text.
-    with _session(db_path) as session:
-        article = session.query(Article).filter(
-            Article.slug == "markets-rally-after-rate-decision").one()
-        article.rewrite_status = "done"
-        article.rewrite_text = (
-            "Markets rally after rate decision\n\n"
-            + "Stocks rose sharply after the central bank held rates. "
-            + _words(250))
-        article.rewrite_image_kind = "feed"
-        article.rewrite_image_url = "https://example.com/bbc-markets.jpg"
-        session.flush()
-    build_site(db_path, out_dir, site_url=SITE_URL, brand="USNews7",
-               settings=SETTINGS)
-    newsroom = json.loads(
-        (out_dir / "data" / "newsroom.json").read_text(encoding="utf-8"))
-    assert len(newsroom["stories"]) == 1
-    story = newsroom["stories"][0]
-    assert story["mode"] == "R"
-    assert any("Stocks rose sharply after the central bank held rates."
-               in block for block in story["body"])
-    assert story["image"] == "https://example.com/bbc-markets.jpg"
-    assert "origin" not in story
-    assert (out_dir / "article").exists()
+    # Mode R with the rewritten full text. Phase 26: the feed image
+    # is stored, never hotlinked.
+    feed_path = _stored_feed_image("rewrite-feed-test8.jpg")
+    try:
+        with _session(db_path) as session:
+            article = session.query(Article).filter(
+                Article.slug == "markets-rally-after-rate-decision").one()
+            article.rewrite_status = "done"
+            article.rewrite_text = (
+                "Markets rally after rate decision\n\n"
+                + "Stocks rose sharply after the central bank held rates. "
+                + _words(250))
+            article.rewrite_image_kind = "feed"
+            article.rewrite_image_local_path = feed_path
+            article.rewrite_image_url = None
+            session.flush()
+        build_site(db_path, out_dir, site_url=SITE_URL, brand="USNews7",
+                   settings=SETTINGS)
+        newsroom = json.loads(
+            (out_dir / "data" / "newsroom.json").read_text(encoding="utf-8"))
+        assert len(newsroom["stories"]) == 1
+        story = newsroom["stories"][0]
+        assert story["mode"] == "R"
+        assert any("Stocks rose sharply after the central bank held rates."
+                   in block for block in story["body"])
+        assert story["image"].startswith(
+            "https://raw.githubusercontent.com/")
+        assert "rewrite-feed-test8.jpg" in story["image"]
+        assert "origin" not in story
+        assert (out_dir / "article").exists()
+    finally:
+        (PROJECT_ROOT / "storage" / "images"
+         / "rewrite-feed-test8.jpg").unlink(missing_ok=True)
 
 
 def test_t8_17_sitemap_feed_robots_status(tmp_path):

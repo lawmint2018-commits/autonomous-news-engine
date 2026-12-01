@@ -38,7 +38,8 @@ One job:
    banned phrasing, SEO key terms present); one stricter retry
    per provider on a validation failure;
 3. image chain (Commons event photo -> Openverse real photo ->
-   feed image); if text is ready but no image exists yet, the
+   feed image, downloaded and stored — Phase 26: no hotlink
+   ships, ever); if text is ready but no image exists yet, the
    rewrite is stored and the job waits as ``image_pending`` — the
    item stays unpublished until an image is ready. NO AI-generated
    illustrations (removed 2026-12-01, owner order: real photos
@@ -389,14 +390,18 @@ def _run_one_job(session: Session, article: Article, settings: Settings,
         article.rewrite_image_local_path = image.local_path
         article.rewrite_image_url = None
         article.rewrite_image_credit = image.credit
-    elif image.kind == "feed":
+    elif image.kind == "feed" and image.local_path:
+        # Phase 26: a feed image is stored, never hotlinked.
         article.rewrite_image_kind = "feed"
-        article.rewrite_image_local_path = None
-        article.rewrite_image_url = image.url
+        article.rewrite_image_local_path = image.local_path
+        article.rewrite_image_url = None
         article.rewrite_image_credit = None
     else:
+        # No usable image (feed download failed, or nothing
+        # found): park image_pending and retry next cycle.
+        # Never publish with a hotlink.
         article.rewrite_status = IMAGE_PENDING
-        article.rewrite_error = "no image available yet"
+        article.rewrite_error = image.error or "no image available yet"
         return IMAGE_PENDING
     article.rewrite_status = DONE
     article.rewrite_error = None

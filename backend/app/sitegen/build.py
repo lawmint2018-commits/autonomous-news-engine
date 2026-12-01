@@ -385,10 +385,13 @@ def verify_published_articles(articles: list[dict], settings: Settings,
     * **Image** — Mode A/C: a featured image with ``local_path``
       set, measured width >= ``settings.hd_min_width`` (1130), and
       actually copied into dist/. Mode R: a stored rewrite image
-      (measured width >= ``settings.rewrite_min_width_px``, default
-      1000) actually copied into dist/, or a remote feed-image URL.
-      Mode B: no image requirement — the feed supplies a remote
-      image or it does not.
+      (measured width >= 1000 for Commons/Openverse, >= 700 for
+      the feed fallback — Guardian's signed images are 700x560
+      and cannot be enlarged) actually copied into dist/. Phase
+      26 (owner order 2026-12-01): NO hotlink ships, ever — a
+      remote-only Mode R image is an offender. Mode B: no image
+      requirement — the feed supplies a remote image or it does
+      not.
 
     Each offender is ``{"slug", "mode", "missing"}`` where
     ``missing`` names what is absent (``"body"`` / ``"image"``,
@@ -428,18 +431,25 @@ def verify_published_articles(articles: list[dict], settings: Settings,
             missing.append(
                 f"body (mode {mode or '?'}: excerpt-only, no full body)")
         if mode == "R":
-            # Stored rewrite image (copied into dist/) or a remote
-            # feed-image fallback URL; never an unmeasured file.
+            # Phase 26 (owner order 2026-12-01): no hotlink ships,
+            # ever. A stored rewrite image is required, actually
+            # copied into dist/. Width floor is 1000 for
+            # Commons/Openverse, 700 for the feed fallback
+            # (Guardian's signed images are 700x560 and cannot be
+            # enlarged). A remote-only Mode R image is an offender.
             image = article.get("image")
             remote = article.get("rewrite_image_url")
-            if remote:
-                pass  # remote feed image: no stored-file bar
+            kind = article.get("rewrite_image_kind") or ""
+            min_width = (700 if kind == "feed"
+                         else settings.rewrite_min_width_px)
+            if remote and not (image and image.get("local_path")):
+                missing.append("image (Mode R image is not stored)")
             elif (image is None or not image.get("local_path")
-                    or (image.get("width") or 0) < settings.rewrite_min_width_px
+                    or (image.get("width") or 0) < min_width
                     or copied.get(image.get("local_path")) is None):
                 missing.append(
                     f"image (no stored rewrite image, need width "
-                    f">= {settings.rewrite_min_width_px})")
+                    f">= {min_width})")
         elif mode != "B":
             image = article.get("image")
             if (image is None or not image.get("local_path")

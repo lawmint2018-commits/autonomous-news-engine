@@ -17,9 +17,10 @@ Guardian, CNN and Al Jazeera.
 * T18.6 — verify_published_articles: a Mode B article with an
   excerpt is clean with no image; without an excerpt it is an
   offender.
-* T18.7 — sitegen: a published Mode B story carries the excerpt as
-  its body, the publisher's remote feed image (or none), no key
-  points, origin mode "B", and passes verify_newsroom.
+* T18.7 — sitegen: a published Mode B story ships only as its
+  rewritten full form (Mode R) — the excerpt alone no longer
+  ships — with the stored feed image (Phase 26: no hotlink
+  ships, ever), no key points, and passes verify_newsroom.
 * T18.8 — build_live_newsroom: Mode B is always live-safe; Mode A
   only when published before the last deploy; live/ticker are
   recomputed from the filtered stories.
@@ -128,6 +129,16 @@ def _make_jpeg(path, width, height):
     img = PILImage.new("RGB", (width, height), color=(200, 30, 30))
     img.save(path, format="JPEG")
     return path
+
+
+def _stored_feed_image(name, width=1200, height=675):
+    """Write a real JPEG into the repo's storage/images (Phase 26:
+    a Mode R feed image is stored, never hotlinked) and return its
+    repo-relative local_path. The caller must delete the file
+    (``Path.unlink(missing_ok=True)``) when the test finishes."""
+    path = PROJECT_ROOT / "storage" / "images" / name
+    _make_jpeg(path, width, height)
+    return f"storage/images/{name}"
 
 
 def _publishable_mode_a(session, source, title, url, images_dir):
@@ -408,61 +419,69 @@ def test_t18_6_verify_published_articles_mode_b(tmp_path):
 def test_t18_7_newsroom_mode_b_story(tmp_path):
     """T18.7 (rewritten 2026-12-01): a Mode B article ships only as
     its rewritten full form (Mode R) — the excerpt alone no longer
-    ships. The story's body is the rewrite, its image the
-    publisher's remote feed image (the chain's fallback), and its
-    dek is our own words (the first sentence of the rewrite)."""
+    ships. The story's body is the rewrite, its image the stored
+    feed image (Phase 26: no hotlink ships, ever), and its dek is
+    our own words (the first sentence of the rewrite)."""
     db_path = _migrated_db(tmp_path)
     images_dir = tmp_path / "images"
     images_dir.mkdir()
-    with _session(db_path) as session:
-        source = _make_source(session, "bbc-news")
-        mode_b = _make_article(
-            session, source, "Energy framework reshapes security",
-            "https://example.com/bbc/energy",
-            summary="Ministers say the new framework will reshape "
-                    "energy security.")
-        _set_feed_image(session, mode_b, FEED_IMAGE)
-        mode_b.rewrite_status = "done"
-        mode_b.rewrite_text = (
-            "Energy framework reshapes security\n\n"
-            "Ministers say the new framework will reshape energy "
-            "security. " + _words(250))
-        mode_b.rewrite_image_kind = "feed"
-        mode_b.rewrite_image_url = FEED_IMAGE
-        gov = _make_source(session, "gov", full_text=True, images=True)
-        mode_a = _publishable_mode_a(
-            session, gov, "Agency publishes new guidance",
-            "https://example.com/gov/guidance", images_dir)
-        session.commit()
-    _publish_committed(db_path, mode_b.id)
-    _publish_committed(db_path, mode_a.id)
-    out_dir = tmp_path / "dist"
-    build_site(db_path, out_dir, site_url=SITE_URL, brand="USNews7",
-               settings=SETTINGS)
-    newsroom = json.loads(
-        (out_dir / "data" / "newsroom.json").read_text(encoding="utf-8"))
-    assert len(newsroom["stories"]) == 2, newsroom
-    story_b = next(s for s in newsroom["stories"]
-                   if s["mode"] == "R")
-    assert story_b["title"] == "Energy framework reshapes security"
-    # The body IS the rewrite — and nothing else.
-    assert any("Ministers say the new framework will reshape "
-               "energy security." in block for block in story_b["body"])
-    assert story_b["dek"].startswith(
-        "Ministers say the new framework will reshape "
-        "energy security.")
-    assert isinstance(story_b["summary"], list)  # key points, if any,
-    # are drawn from the rewrite (filler text yields none)
-    assert story_b["image"] == FEED_IMAGE
-    assert "origin" not in story_b
-    assert story_b["author"] == "usnews7-newsroom"
-    assert story_b["readMins"] >= 1
-    # build_site already ran verify_newsroom on the generated file
-    # (it raises SiteGateError on any offender) — a successful
-    # build IS the gate passing for both the Mode R story (remote
-    # image) and the Mode A story (stored HD image). The direct
-    # verify_newsroom cases (no image, local image, excerpt body)
-    # are covered in test_t18_7b below.
+    feed_path = _stored_feed_image("rewrite-feed-test18.jpg")
+    try:
+        with _session(db_path) as session:
+            source = _make_source(session, "bbc-news")
+            mode_b = _make_article(
+                session, source, "Energy framework reshapes security",
+                "https://example.com/bbc/energy",
+                summary="Ministers say the new framework will reshape "
+                        "energy security.")
+            _set_feed_image(session, mode_b, FEED_IMAGE)
+            mode_b.rewrite_status = "done"
+            mode_b.rewrite_text = (
+                "Energy framework reshapes security\n\n"
+                "Ministers say the new framework will reshape energy "
+                "security. " + _words(250))
+            mode_b.rewrite_image_kind = "feed"
+            mode_b.rewrite_image_local_path = feed_path
+            mode_b.rewrite_image_url = None
+            gov = _make_source(session, "gov", full_text=True, images=True)
+            mode_a = _publishable_mode_a(
+                session, gov, "Agency publishes new guidance",
+                "https://example.com/gov/guidance", images_dir)
+            session.commit()
+        _publish_committed(db_path, mode_b.id)
+        _publish_committed(db_path, mode_a.id)
+        out_dir = tmp_path / "dist"
+        build_site(db_path, out_dir, site_url=SITE_URL, brand="USNews7",
+                   settings=SETTINGS)
+        newsroom = json.loads(
+            (out_dir / "data" / "newsroom.json").read_text(encoding="utf-8"))
+        assert len(newsroom["stories"]) == 2, newsroom
+        story_b = next(s for s in newsroom["stories"]
+                       if s["mode"] == "R")
+        assert story_b["title"] == "Energy framework reshapes security"
+        # The body IS the rewrite — and nothing else.
+        assert any("Ministers say the new framework will reshape "
+                   "energy security." in block for block in story_b["body"])
+        assert story_b["dek"].startswith(
+            "Ministers say the new framework will reshape "
+            "energy security.")
+        assert isinstance(story_b["summary"], list)  # key points, if any,
+        # are drawn from the rewrite (filler text yields none)
+        assert story_b["image"].startswith(
+            "https://raw.githubusercontent.com/")
+        assert "rewrite-feed-test18.jpg" in story_b["image"]
+        assert "origin" not in story_b
+        assert story_b["author"] == "usnews7-newsroom"
+        assert story_b["readMins"] >= 1
+        # build_site already ran verify_newsroom on the generated file
+        # (it raises SiteGateError on any offender) — a successful
+        # build IS the gate passing for both the Mode R story (stored
+        # feed image) and the Mode A story (stored HD image). The
+        # direct verify_newsroom cases (no image, local image,
+        # excerpt body) are covered in test_t18_7b below.
+    finally:
+        (PROJECT_ROOT / "storage" / "images"
+         / "rewrite-feed-test18.jpg").unlink(missing_ok=True)
 
 
 def _mode_b_story(slug, body, image):
@@ -477,7 +496,7 @@ def _mode_b_story(slug, body, image):
     }
 
 
-def _mode_r_story(slug, body, image):
+def _mode_r_story(slug, body, image, width=0):
     """A Mode R story: the rewritten full form of a Mode B article."""
     return {
         "id": slug, "title": "Energy framework reshapes security",
@@ -485,7 +504,7 @@ def _mode_r_story(slug, body, image):
                "energy security.",
         "body": body, "summary": ["Ministers say the new framework "
                                   "will reshape energy security."],
-        "image": image,
+        "image": image, "imageWidth": width,
         "published": "2026-11-30T05:00:00+00:00", "topics": [],
         "mode": "R",
         "author": "usnews7-newsroom", "readMins": 2,
@@ -494,17 +513,34 @@ def _mode_r_story(slug, body, image):
 
 def test_t18_7b_verify_newsroom_mode_b():
     """T18.7b (rewritten 2026-12-01): verify_newsroom passes a
-    Mode R story with a remote feed image; it flags a Mode R story
-    with no image, and a Mode B story whose body is only the
-    excerpt (an excerpt is not a body — the rewrite is required)."""
-    articles = [{"slug": "b-story", "mode": "R"},
-                {"slug": "b-second", "mode": "R"}]
+    Mode R story with a stored feed image (Phase 26: no hotlink
+    ships); it flags a Mode R story with a remote image, one with
+    no image, and a Mode B story whose body is only the excerpt
+    (an excerpt is not a body — the rewrite is required)."""
+    stored = ("https://raw.githubusercontent.com/"
+              "lawmint2018-commits/autonomous-news-engine/main/"
+              "storage/images/rewrite-feed-test18.jpg")
+    articles = [{"slug": "b-story", "mode": "R",
+                 "image": {"local_path":
+                           "storage/images/rewrite-feed-test18.jpg",
+                           "width": 1200, "height": 675}},
+                {"slug": "b-second", "mode": "R",
+                 "image": {"local_path":
+                           "storage/images/rewrite-feed-test18.jpg",
+                           "width": 1200, "height": 675}}]
     newsroom = {
-        "stories": [_mode_r_story("b-story", [_words(250)], FEED_IMAGE),
-                    _mode_r_story("b-second", [_words(250)], FEED_IMAGE)],
+        "stories": [_mode_r_story("b-story", [_words(250)], stored, 1200),
+                    _mode_r_story("b-second", [_words(250)], stored, 1200)],
         "authors": {}, "live": [], "liveQueued": [], "ticker": [],
     }
     assert verify_newsroom(newsroom, articles, SETTINGS, {}) == []
+    remote = {
+        "stories": [_mode_r_story("b-story", [_words(250)], FEED_IMAGE)],
+        "authors": {}, "live": [], "liveQueued": [], "ticker": [],
+    }
+    offenders = verify_newsroom(remote, articles[:1], SETTINGS, {})
+    assert len(offenders) == 1
+    assert "not stored" in offenders[0]["missing"][0]
     no_image = {
         "stories": [_mode_r_story("b-story", [_words(250)], None)],
         "authors": {}, "live": [], "liveQueued": [], "ticker": [],
@@ -542,63 +578,69 @@ def test_t18_8_build_live_newsroom_filtering(tmp_path):
     deploy_at = datetime(2026, 1, 1, tzinfo=timezone.utc)
     before = datetime(2025, 12, 1, 12, 0, tzinfo=timezone.utc)
     after = datetime(2026, 6, 1, 12, 0, tzinfo=timezone.utc)
-    with _session(db_path) as session:
-        bbc = _make_source(session, "bbc-news")
-        fresh_b = _make_article(
-            session, bbc, "Fresh BBC story",
-            "https://example.com/bbc/fresh",
-            summary="Fresh excerpt from the BBC feed.")
-        _set_feed_image(session, fresh_b, FEED_IMAGE)
-        # Rewritten before publish (owner order 2026-12-01: the
-        # excerpt alone no longer ships) — Mode R with the
-        # publisher's remote feed image.
-        fresh_b.rewrite_status = "done"
-        fresh_b.rewrite_text = (
-            "Fresh BBC story\n\n"
-            "Fresh excerpt from the BBC feed. " + _words(250))
-        fresh_b.rewrite_image_kind = "feed"
-        fresh_b.rewrite_image_url = FEED_IMAGE
-        gov = _make_source(session, "gov", full_text=True, images=True)
-        old_a = _publishable_mode_a(
-            session, gov, "Old agency story",
-            "https://example.com/gov/old", images_dir)
-        fresh_a = _publishable_mode_a(
-            session, gov, "Fresh agency story",
-            "https://example.com/gov/fresh", images_dir)
-        session.commit()
-    _publish_committed(db_path, fresh_b.id, now=after)
-    _publish_committed(db_path, old_a.id, now=before)
-    _publish_committed(db_path, fresh_a.id, now=after)
-    # The last deploy ran between the two Mode A publishes.
-    (tmp_path / "last_deploy.json").write_text(
-        json.dumps({"deployed_at": deploy_at.isoformat()}),
-        encoding="utf-8")
-    out_dir = tmp_path / "dist"
-    live_path = tmp_path / "live_newsroom.json"
-    stats = build_site(db_path, out_dir, site_url=SITE_URL,
-                       brand="USNews7", settings=SETTINGS,
-                       live_json_path=live_path)
-    assert stats["articles"] == 3, stats
-    dist = json.loads(
-        (out_dir / "data" / "newsroom.json").read_text(encoding="utf-8"))
-    assert len(dist["stories"]) == 3
-    live = json.loads(live_path.read_text(encoding="utf-8"))
-    kept_titles = {s["title"] for s in live["stories"]}
-    # Mode R is always live-safe (even published after the deploy);
-    # Mode A only when published before the last deploy.
-    assert kept_titles == {"Fresh BBC story", "Old agency story"}, live
-    assert "Fresh agency story" not in kept_titles
-    assert {item["text"] for item in live["live"]} == kept_titles
-    assert {item["text"] for item in live["ticker"]} == kept_titles
-    # Live updates carry their article id so the frontend can link
-    # each item to its article page (owner order 2026-11-30).
-    assert {item["story"] for item in live["live"]} == {
-        s["id"] for s in live["stories"]}
-    # The same filter, called directly: with no deploy at all, only
-    # Mode R (and Mode B, which no longer ships) is live-safe.
-    assert {s["title"] for s in
-            build_live_newsroom(dist, None)["stories"]} == {
-        "Fresh BBC story"}
+    feed_path = _stored_feed_image("rewrite-feed-test18-live.jpg")
+    try:
+        with _session(db_path) as session:
+            bbc = _make_source(session, "bbc-news")
+            fresh_b = _make_article(
+                session, bbc, "Fresh BBC story",
+                "https://example.com/bbc/fresh",
+                summary="Fresh excerpt from the BBC feed.")
+            _set_feed_image(session, fresh_b, FEED_IMAGE)
+            # Rewritten before publish (owner order 2026-12-01: the
+            # excerpt alone no longer ships) — Mode R with the
+            # stored feed image (Phase 26: no hotlink ships).
+            fresh_b.rewrite_status = "done"
+            fresh_b.rewrite_text = (
+                "Fresh BBC story\n\n"
+                "Fresh excerpt from the BBC feed. " + _words(250))
+            fresh_b.rewrite_image_kind = "feed"
+            fresh_b.rewrite_image_local_path = feed_path
+            fresh_b.rewrite_image_url = None
+            gov = _make_source(session, "gov", full_text=True, images=True)
+            old_a = _publishable_mode_a(
+                session, gov, "Old agency story",
+                "https://example.com/gov/old", images_dir)
+            fresh_a = _publishable_mode_a(
+                session, gov, "Fresh agency story",
+                "https://example.com/gov/fresh", images_dir)
+            session.commit()
+        _publish_committed(db_path, fresh_b.id, now=after)
+        _publish_committed(db_path, old_a.id, now=before)
+        _publish_committed(db_path, fresh_a.id, now=after)
+        # The last deploy ran between the two Mode A publishes.
+        (tmp_path / "last_deploy.json").write_text(
+            json.dumps({"deployed_at": deploy_at.isoformat()}),
+            encoding="utf-8")
+        out_dir = tmp_path / "dist"
+        live_path = tmp_path / "live_newsroom.json"
+        stats = build_site(db_path, out_dir, site_url=SITE_URL,
+                           brand="USNews7", settings=SETTINGS,
+                           live_json_path=live_path)
+        assert stats["articles"] == 3, stats
+        dist = json.loads(
+            (out_dir / "data" / "newsroom.json").read_text(encoding="utf-8"))
+        assert len(dist["stories"]) == 3
+        live = json.loads(live_path.read_text(encoding="utf-8"))
+        kept_titles = {s["title"] for s in live["stories"]}
+        # Mode R is always live-safe (even published after the deploy);
+        # Mode A only when published before the last deploy.
+        assert kept_titles == {"Fresh BBC story", "Old agency story"}, live
+        assert "Fresh agency story" not in kept_titles
+        assert {item["text"] for item in live["live"]} == kept_titles
+        assert {item["text"] for item in live["ticker"]} == kept_titles
+        # Live updates carry their article id so the frontend can link
+        # each item to its article page (owner order 2026-11-30).
+        assert {item["story"] for item in live["live"]} == {
+            s["id"] for s in live["stories"]}
+        # The same filter, called directly: with no deploy at all, only
+        # Mode R (and Mode B, which no longer ships) is live-safe.
+        assert {s["title"] for s in
+                build_live_newsroom(dist, None)["stories"]} == {
+            "Fresh BBC story"}
+    finally:
+        (PROJECT_ROOT / "storage" / "images"
+         / "rewrite-feed-test18-live.jpg").unlink(missing_ok=True)
 
 
 # ---------------------------------------------------------------------------

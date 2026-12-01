@@ -10,10 +10,21 @@ Per article, in order:
 2. **Openverse real photo** — openly licensed photos (Flickr CC,
    Wikimedia and more) allowing commercial use, topical to the
    article's keywords. Real photographs only.
-3. **Feed image fallback** — the publisher's remote feed image
-   where the feed provides one, without any credit naming the
-   source. If none of the three exists, the item stays in excerpt
-   form until an image is ready.
+3. **Feed image fallback** — the publisher's feed image,
+   downloaded and stored locally at the best resolution the
+   source URL allows (BBC 1024 px, CNN 1200 px, Guardian 700 px
+   — its signed URL cannot be enlarged — Al Jazeera 1920 px),
+   without any credit naming the source. If the download fails,
+   the item stays image-pending and retries next cycle; it never
+   ships as a hotlink. Phase 26 (owner order 2026-12-01): no
+   hotlink ships, ever. The 67 live Mode R images that were
+   hotlinked from publisher CDNs returned 200 from the VM but
+   were slow/failing on the owner's phone in Pakistan, so most
+   article images showed broken — re-hosting them on our own
+   server is the fix. Re-hosting a Mode R feed fallback is an
+   explicit, documented exception to image_store's
+   "measure-only for commercial publishers" gate, by owner
+   order; the gate itself is unchanged for everything else.
 
 NO AI-generated illustrations: the Pollinations AI leg was
 REMOVED on 2026-12-01 (owner order — the AI illustrations read
@@ -50,10 +61,13 @@ _WS_RE = re.compile(r"\s+")
 @dataclass
 class RewriteImage:
     kind: str  # "commons" | "openverse" | "feed"
-    # Stored file (commons / openverse): repo-relative path, e.g.
-    # "storage/images/rewrite-<hash>.jpg". Feed: None.
+    # Stored file (commons / openverse / feed): repo-relative
+    # path, e.g. "storage/images/rewrite-<hash>.jpg". A feed
+    # image is stored too (Phase 26: no hotlink ships, ever);
+    # None only when no image could be stored.
     local_path: str | None = None
-    # Remote URL (feed fallback only).
+    # Remote URL — the feed image's source URL, for reference
+    # only; never shipped as the image (Phase 26: no hotlinks).
     url: str | None = None
     # Where a stored image came from: the Commons/Openverse file
     # URL. The image rescue step stores this as the Image row's
@@ -102,15 +116,114 @@ def _measure_and_store(data: bytes, images_dir: Path, stem: str,
                         width=image.width, height=image.height)
 
 
+#: Feed-fallback width floor (Phase 26). Guardian's signed images
+#: are 700x560 and cannot be enlarged (any param change 401s), so
+#: the feed floor is 700, not the 1000 px ``rewrite_min_width_px``.
+FEED_MIN_WIDTH_PX = 700
+
+_FEED_UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+            "AppleWebKit/537.36 (KHTML, like Gecko) "
+            "Chrome/120.0 Safari/537.36")
+
+
+def _upgrade_feed_url(url: str) -> str:
+    """Best resolution the source URL allows. BBC ichef
+    ``/standard/<n>/`` -> ``/standard/1024/``; CNN ``q=w_<n>`` ->
+    ``q=w_1200``. Guardian is signed (any param change 401s) and
+    Al Jazeera is already large: unchanged."""
+    if "ichef.bbci.co.uk" in url:
+        return re.sub(r"/standard/\d+/", "/standard/1024/", url)
+    if "media.cnn.com" in url:
+        return re.sub(r"([?&]q=w_)\d+", r"\g<1>1200", url)
+    return url
+
+
+def _download_feed_image(url: str, timeout: float = 20.0) -> bytes | None:
+    """Download one image URL with a browser UA. None on any
+    failure (HTTP error, timeout, bad bytes)."""
+    import urllib.request
+    request = urllib.request.Request(url, headers={"User-Agent": _FEED_UA})
+    try:
+        with urllib.request.urlopen(request, timeout=timeout) as resp:
+            if resp.status != 200:
+                return None
+            return resp.read()
+    except Exception:
+        return None
+
+
+def _write_thumb(images_dir: Path, stem: str) -> None:
+    """Write the ``<stem>-thumb.jpg`` sibling (max 400 px wide,
+    JPEG q75), same convention as image_store. Best effort: a
+    missing thumb just means no srcset variant."""
+    from PIL import Image
+    src = images_dir / f"{stem}.jpg"
+    dest = images_dir / f"{stem}-thumb.jpg"
+    try:
+        image = Image.open(src)
+        image.load()
+        if image.width > 400:
+            ratio = 400 / image.width
+            image = image.resize((400, int(image.height * ratio)),
+                                 Image.LANCZOS)
+        image.save(dest, "JPEG", quality=75)
+    except Exception:
+        pass
+
+
+def store_feed_image(feed_image_url: str, images_dir: Path,
+                     min_width: int = FEED_MIN_WIDTH_PX,
+                     download=None) -> RewriteImage | None:
+    """Download a publisher feed image and store it locally
+    (Phase 26, owner order 2026-12-01: no hotlink ships, ever).
+
+    Tries the upgraded URL first (best resolution the source
+    allows), then the original. Validates with Pillow and stores
+    at native resolution (never upscales) via
+    :func:`_measure_and_store`, plus a ``-thumb`` sibling.
+    Returns the stored RewriteImage (kind "feed", local_path set)
+    or None when the image cannot be downloaded or is too narrow.
+    ``download`` is a test seam (defaults to the real download).
+
+    Re-hosting a Mode R feed fallback is an explicit, documented
+    exception to image_store's "measure-only for commercial
+    publishers" gate, by owner order — the gate itself is
+    unchanged for everything else.
+    """
+    import hashlib
+    download = download or _download_feed_image
+    stem = ("rewrite-feed-"
+            + hashlib.sha256(
+                feed_image_url.encode("utf-8")).hexdigest()[:16])
+    upgraded = _upgrade_feed_url(feed_image_url)
+    candidates = ([upgraded] if upgraded == feed_image_url
+                  else [upgraded, feed_image_url])
+    for url in candidates:
+        data = download(url)
+        if not data:
+            continue
+        stored = _measure_and_store(data, images_dir, stem, min_width)
+        if stored is None:
+            continue
+        stored.kind = "feed"
+        stored.source_url = feed_image_url
+        _write_thumb(images_dir, stem)
+        return stored
+    return None
+
+
 def fetch_rewrite_image(*, title: str, source_text: str = "",
                         published_at: datetime | None,
                         feed_image_url: str | None,
                         images_dir: Path, min_width: int,
                         search_commons=None,
-                        search_openverse=None) -> RewriteImage:
+                        search_openverse=None,
+                        download_feed=None) -> RewriteImage:
     """Run the image chain for one article. ``search_commons`` /
     ``search_openverse`` are test seams (defaults: the real Commons
-    event lookup and the real Openverse lookup)."""
+    event lookup and the real Openverse lookup); ``download_feed``
+    is the test seam for the feed-image download (defaults to the
+    real download)."""
     keywords = title_keywords(title)
     names = person_topic_names(title, source_text)
 
@@ -151,8 +264,15 @@ def fetch_rewrite_image(*, title: str, source_text: str = "",
                 stored.source_url = ov_photo.image_url
                 return stored
 
-    # (3) Feed image fallback (remote, no credit naming the source).
+    # (3) Feed image fallback — downloaded and stored locally
+    # (Phase 26, owner order 2026-12-01: no hotlink ships, ever).
+    # If the download fails, the job parks image_pending and
+    # retries next cycle; it never publishes with a hotlink.
     if feed_image_url:
-        return RewriteImage(kind="feed", url=feed_image_url)
+        stored = store_feed_image(feed_image_url, images_dir,
+                                  download=download_feed)
+        if stored is not None:
+            return stored
+        return RewriteImage(kind="", error="feed image download failed")
 
     return RewriteImage(kind="", error="no image available")

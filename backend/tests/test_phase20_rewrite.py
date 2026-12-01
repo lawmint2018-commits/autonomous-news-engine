@@ -414,7 +414,8 @@ def test_image_chain_prefers_commons(tmp_path, monkeypatch):
 def test_image_chain_openverse_then_feed(tmp_path, monkeypatch):
     """T20.6 (rewritten 2026-12-01): no AI illustrations — the chain
     is Commons real photo, then an Openverse real photo (free,
-    commercial use), then the publisher's feed image; no real photo
+    commercial use), then the publisher's feed image, downloaded
+    and stored (Phase 26: no hotlink ships, ever); no real photo
     anywhere leaves the job image-pending."""
     from backend.app.services.openverse_images import OpenversePhoto
     ov = OpenversePhoto(
@@ -438,8 +439,12 @@ def test_image_chain_openverse_then_feed(tmp_path, monkeypatch):
         feed_image_url="https://example.com/feed.jpg",
         images_dir=tmp_path, min_width=1000,
         search_commons=lambda names, kws, pub: None,
-        search_openverse=lambda kws, title, mw: None)
-    assert img2.kind == "feed" and img2.url == "https://example.com/feed.jpg"
+        search_openverse=lambda kws, title, mw: None,
+        download_feed=lambda url: _jpeg_bytes())
+    # Phase 26: the feed image is stored, never hotlinked.
+    assert img2.kind == "feed" and img2.local_path
+    assert img2.url is None
+    assert (tmp_path / Path(img2.local_path).name).is_file()
     img3 = fetch_rewrite_image(
         title=TITLE, published_at=datetime(2026, 11, 30),
         feed_image_url=None, images_dir=tmp_path, min_width=1000,
@@ -500,7 +505,9 @@ def test_worker_fresh_first_newest_only(tmp_path, monkeypatch):
         "backend.app.services.rewrite_worker.fetch_rewrite_image",
         lambda **k: __import__("backend.app.services.rewrite_images",
                                fromlist=["RewriteImage"]).RewriteImage(
-            kind="feed", url="https://example.com/feed.jpg"))
+            kind="feed",
+            local_path="storage/images/rewrite-feed-test.jpg",
+            width=1200, height=675))
     with get_session(engine) as session:
         src = Source(name="BBC News", slug="bbc-news",
                      feed_url="https://example.com/rss", is_active=True)

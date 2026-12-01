@@ -239,11 +239,18 @@ def _fake_extraction(monkeypatch, html=OG_HTML):
 
 def _fake_image(monkeypatch, kind="feed"):
     from backend.app.services.rewrite_images import RewriteImage
+
+    def _fake(**k):
+        if kind == "feed":
+            # Phase 26: a feed image is stored, never hotlinked.
+            return RewriteImage(
+                kind="feed",
+                local_path="storage/images/rewrite-feed-test.jpg",
+                width=1200, height=675)
+        return RewriteImage(kind=kind)
+
     monkeypatch.setattr(
-        "backend.app.services.rewrite_worker.fetch_rewrite_image",
-        lambda **k: RewriteImage(kind=kind,
-                                 url=k.get("feed_image_url")
-                                 or "https://example.com/feed.jpg"))
+        "backend.app.services.rewrite_worker.fetch_rewrite_image", _fake)
 
 
 # --- T22.1: GitHub Models via curl -----------------------------------------
@@ -556,7 +563,11 @@ def test_image_pending_retry_recovers_page_image(tmp_path, monkeypatch):
 
     def _capture_image(**k):
         seen["feed_image_url"] = k.get("feed_image_url")
-        return RewriteImage(kind="feed", url=k.get("feed_image_url"))
+        # Phase 26: a feed image is stored, never hotlinked.
+        return RewriteImage(
+            kind="feed",
+            local_path="storage/images/rewrite-feed-test.jpg",
+            width=1200, height=675)
 
     monkeypatch.setattr(
         "backend.app.services.rewrite_worker.fetch_rewrite_image",

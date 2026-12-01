@@ -344,11 +344,11 @@ def build_newsroom(articles: list[dict], copied: dict,
     Callers run the deploy-time gate on the articles BEFORE this, so
     every article here already meets its mode's bar: Mode A a full
     body and a stored HD image, Mode R a rewrite of at least
-    ``min_word_count`` words with a stored real photo (or a remote
-    feed image). Mode B excerpts never ship (owner order
-    2026-12-01: nothing short stays on the site). This function
-    only transforms, it never invents — and it never emits a
-    source name, link or byline anywhere.
+    ``min_word_count`` words with a stored real photo (Phase 26:
+    no hotlink ships, ever). Mode B excerpts never ship (owner
+    order 2026-12-01: nothing short stays on the site). This
+    function only transforms, it never invents — and it never
+    emits a source name, link or byline anywhere.
     """
     thumb_widths = thumb_widths or {}
     authors: dict[str, dict] = {NEWSROOM_AUTHOR_KEY: dict(NEWSROOM_AUTHOR)}
@@ -375,24 +375,27 @@ def build_newsroom(articles: list[dict], copied: dict,
             image_width = None
             image_credits = None
         elif mode == "R":
-            # Mode R: stored rewrite image served from the repo's raw
-            # host (live within one cycle, no deploy wait), or the
-            # remote feed image when the chain fell back to it.
+            # Mode R: stored rewrite image served from the repo's
+            # raw host (live within one cycle, no deploy wait).
+            # Phase 26 (owner order 2026-12-01): NO hotlink ships,
+            # ever — the feed fallback is downloaded and stored,
+            # so a remote feed image URL here is a legacy row and
+            # is ignored (the gates refuse it before the build).
             # Credit is the photo's own author/licence — never a
             # news source, never an AI illustration.
             image_credits = article.get("rewrite_image_credit")
-            remote = article.get("rewrite_image_url")
             local_path = image.get("local_path")
-            if remote:
-                image_url = remote
-                thumb_url = None
-                thumb_width = None
-                image_width = None
-            elif local_path:
+            if local_path:
                 image_url = RAW_IMAGES_BASE + local_path
                 thumb_url = None
                 thumb_width = None
                 image_width = image.get("width")
+                thumb_lp = _thumb_local_path(local_path)
+                thumb_rel = copied.get(thumb_lp)
+                width = thumb_widths.get(thumb_lp)
+                if thumb_rel and width:
+                    thumb_url = f"/{thumb_rel}"
+                    thumb_width = width
             else:
                 image_url = None
                 thumb_url = None
@@ -506,8 +509,7 @@ def verify_newsroom(newsroom: dict, articles: list[dict],
       image actually copied into dist/; Mode B the publisher's
       remote feed image when the feed supplied one, or none; Mode R
       a stored rewrite image served from the repo raw host with
-      measured width >= ``rewrite_min_width_px``, or a remote feed
-      image);
+      measured width >= 700 — Phase 26: no hotlink ships, ever);
     * every story has a real title, dek and parsable publication
       date;
     * every story's ``topics`` is a list of known war/conflict
@@ -558,18 +560,20 @@ def verify_newsroom(newsroom: dict, articles: list[dict],
                     ("http://", "https://")):
                 missing.append("image (Mode B image is not a remote URL)")
         elif mode == "R":
-            # Stored rewrite image (repo raw host, measured width)
-            # or a remote feed-image fallback URL.
-            if image_url and image_url.startswith("http"):
-                if not image_url.startswith(RAW_IMAGES_BASE) and not (
-                        image_url.startswith(("http://", "https://"))):
-                    missing.append("image (Mode R image is not a URL)")
-                elif (image_url.startswith(RAW_IMAGES_BASE)
-                        and image_width < settings.rewrite_min_width_px):
+            # Phase 26: no hotlink ships — a Mode R image must be
+            # a stored file served from the repo raw host, width
+            # >= 700 (700 for the feed fallback — Guardian's
+            # signed images are 700x560 and cannot be enlarged;
+            # Commons/Openverse are >= 1000). A remote
+            # non-raw-host URL is a legacy hotlink: an offender.
+            if image_url and image_url.startswith(RAW_IMAGES_BASE):
+                if image_width < 700:
                     missing.append(
                         f"image (Mode R stored image width "
-                        f"{image_width}, need "
-                        f">= {settings.rewrite_min_width_px})")
+                        f"{image_width}, need >= 700)")
+            elif image_url and image_url.startswith(
+                    ("http://", "https://")):
+                missing.append("image (Mode R image is not stored)")
             else:
                 missing.append("image (Mode R has no image URL)")
         elif (not image_url or not image_url.startswith("/images/")
@@ -668,9 +672,9 @@ def build_live_newsroom(newsroom: dict,
       (or there is no image); nothing is served from dist/, so no
       deploy is needed for it to render.
     * Mode R — always safe. A stored rewrite image is served from
-      the repo's raw host (committed by the same cycle that upgraded
-      the story), and a feed-fallback image is remote; nothing it
-      needs waits on a deploy.
+      the repo's raw host (committed by the same cycle that
+      upgraded the story); Phase 26: the feed fallback is stored
+      too, never hotlinked — nothing it needs waits on a deploy.
     * Mode A — safe only when published before the last deploy
       (``published`` < ``last_deploy_at``). Its stored image was in
       storage/images at deploy time, so it is in the live dist/; a
