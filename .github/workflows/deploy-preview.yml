@@ -49,5 +49,18 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CF_ACCOUNT_ID: ${{ vars.CF_ACCOUNT_ID }}
         run: |
+          # Capture output so a failure can be surfaced as check-run
+          # annotations (the VM cannot download Actions logs).
+          set +e
           python3 scripts/cf_pages_deploy.py --project usnews7-preview \
-            --site-dir preview-theme/dist --branch theme-preview
+            --site-dir preview-theme/dist --branch theme-preview \
+            > /tmp/preview-deploy.log 2>&1
+          rc=$?
+          tail -n 40 /tmp/preview-deploy.log
+          if [ $rc -ne 0 ]; then
+            while IFS= read -r line; do
+              line=$(printf '%s' "$line" | tr -d '\r' | head -c 400)
+              echo "::error::preview-deploy: $line"
+            done < <(tail -n 15 /tmp/preview-deploy.log)
+            exit $rc
+          fi
