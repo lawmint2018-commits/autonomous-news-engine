@@ -1,0 +1,35 @@
+# Cloudflare Pages redirects: the SPA's routes are hash routes
+# (#world, #story-<slug>, #saved), so a plain path such as /world
+# has no static file and would otherwise serve the 404 page. These
+# rules send each plain path to its hash route. Only paths with NO
+# static counterpart are listed here — /article/<slug>/,
+# /category/<section>/ and /topic/<id>/ are real static pages
+# written by the site generator and must keep serving as-is, so
+# they are deliberately NOT redirected.
+# (Vite copies frontend/public/ into frontend/dist/, and the deploy
+# workflow merges frontend/dist/ into dist/, so this file ships as
+# dist/_redirects, which Cloudflare Pages reads.)
+/world /#world 301
+/world/ /#world 301
+/us /#us 301
+/us/ /#us 301
+/politics /#politics 301
+/politics/ /#politics 301
+/business /#business 301
+/business/ /#business 301
+/tech /#tech 301
+/tech/ /#tech 301
+/science /#science 301
+/science/ /#science 301
+/health /#health 301
+/health/ /#health 301
+/sports /#sports 301
+/sports/ /#sports 301
+/culture /#culture 301
+/culture/ /#culture 301
+/opinion /#opinion 301
+/opinion/ /#opinion 301
+/section/* /#:splat 301
+/saved /#saved 301
+/saved/ /#saved 301
+/story/* /#story-:splat 301

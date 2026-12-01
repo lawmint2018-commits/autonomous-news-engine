@@ -17,15 +17,19 @@ function useScrolledPast(px) {
   );
 }
 
-// The primary nav row: Home + the first five populated sections, in BBC
-// News menu order. The remaining populated sections live in the "More" row
+// The primary nav row: Home + the first five sections, in BBC
+// News menu order. The remaining sections live in the "More" row
 // below (Masthead) and in the Sections sheet (TabBar) — never hidden,
 // never in a dropdown that swallows them.
+// Every section is linked, even one with no stories yet: its page
+// now has an honest empty state (Section.jsx), so a missing section
+// is a dead end in the navigation, not a page that must stay hidden.
+// (The nav used to list only sections that already had stories, which
+// hid World/U.S./Sports/Opinion from the menu while the homepage was
+// already labelling stories with those sections.)
 function NavLinks({ route, sections }) {
   const active = route.name === 'section' ? route.id : route.name === 'story' ? route.section : null;
-  // Only sections that actually have stories are linked; the rest stay
-  // out of the navigation until the engine publishes into them.
-  const shown = sections ? SECTIONS.filter((s) => sections.includes(s.id)) : SECTIONS;
+  const shown = SECTIONS;
   const primary = shown.slice(0, 5);
   return (
     <>
@@ -38,11 +42,17 @@ function NavLinks({ route, sections }) {
 }
 
 function shownSections(sections) {
-  return sections ? SECTIONS.filter((s) => sections.includes(s.id)) : SECTIONS;
+  // All sections, always — see NavLinks. The `sections` argument
+  // (sections that currently have stories) is kept for the call
+  // sites in App.jsx but no longer filters the menu.
+  return SECTIONS;
 }
 
 function shownTopics(topics) {
-  return topics ? TOPICS.filter((t) => topics.includes(t.id)) : TOPICS;
+  // All topics, always — a topic page with no stories yet has an
+  // honest empty state (Topic.jsx), so there is no empty page to
+  // hide from the menu.
+  return TOPICS;
 }
 
 function Tools({ liveId, compact }) {
@@ -153,7 +163,20 @@ export function TabBar({ route, liveId, sections, topics }) {
           <span>Home</span>
         </a>
         {liveId && (
-          <a href={to.story(liveId)} aria-current={route.name === 'story' && route.id === liveId ? 'page' : undefined}>
+          <a
+            href={to.story(liveId)}
+            aria-current={route.name === 'story' && route.id === liveId ? 'page' : undefined}
+            onClick={(e) => {
+              // Tapping "Latest" while already reading the latest
+              // story links to the same hash, so nothing happens.
+              // Scroll to the top of the story instead — a visible
+              // response, and the tab keeps its target.
+              if (route.name === 'story' && route.id === liveId) {
+                e.preventDefault();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }
+            }}
+          >
             <i className="pulse" aria-hidden="true" />
             <span>Latest</span>
           </a>

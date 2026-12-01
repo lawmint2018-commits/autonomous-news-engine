@@ -50,14 +50,31 @@ export function useHash() {
 
 export function parseRoute(hash) {
   if (!hash) return { name: 'home' };
-  if (hash.startsWith('story-')) return { name: 'story', id: hash.slice(6) };
-  if (hash === 'saved') return { name: 'saved' };
-  if (hash.startsWith('topic-')) {
-    const id = hash.slice(6);
+  // Normalise the hash so every reasonable spelling of a route lands
+  // on the same page instead of silently falling back to the
+  // homepage: a leading slash (#/world), a "section/" prefix
+  // (#section/world, #/section/world), a "story/" or "topic/" slash
+  // form (#/story-<id> is canonical; #/story/<id> also works), and
+  // #home. Anything still unrecognised is the homepage — there is no
+  // separate 404 route in the SPA; unknown paths are handled by the
+  // server-side _redirects (frontend/public/_redirects) and 404.html.
+  let h = hash.replace(/^\/+/, '');
+  if (h === '' || h === 'home') return { name: 'home' };
+  if (h.startsWith('section/')) h = h.slice(8);
+  if (h.startsWith('story/')) return { name: 'story', id: h.slice(6) };
+  if (h.startsWith('topic/')) {
+    const id = h.slice(6);
     if (TOPIC_IDS.includes(id)) return { name: 'topic', id };
     return { name: 'home' };
   }
-  if (SECTION_IDS.includes(hash)) return { name: 'section', id: hash };
+  if (h.startsWith('story-')) return { name: 'story', id: h.slice(6) };
+  if (h === 'saved') return { name: 'saved' };
+  if (h.startsWith('topic-')) {
+    const id = h.slice(6);
+    if (TOPIC_IDS.includes(id)) return { name: 'topic', id };
+    return { name: 'home' };
+  }
+  if (SECTION_IDS.includes(h)) return { name: 'section', id: h };
   return { name: 'home' };
 }
 

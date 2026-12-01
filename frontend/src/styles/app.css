@@ -51,7 +51,15 @@ kbd { font: 600 11.5px/1 var(--sans); padding: 4px 6px; border: 1px solid var(--
 
 /* ——— Shared pieces ——— */
 .photo { position: relative; overflow: hidden; background: var(--soft-2); border-radius: var(--radius); }
-.photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.8s var(--ease); }
+.photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 25%; display: block; transition: transform 0.8s var(--ease); }
+/* Failed-image placeholder (Photo.jsx): keeps the box and its aspect
+   so the layout never shifts, with a neutral glyph instead of a
+   broken-image icon or spilling alt text. object-position above is
+   biased to the top of the frame: heads sit at the top of most
+   source photos, and a centred vertical crop was cutting them
+   (Sports "Joshua" card, live screenshot 2026-12-01). */
+.photo-fallback { display: grid; place-items: center; }
+.photo-fallback-mark { width: 40px; height: 40px; color: var(--ink-3); opacity: 0.5; }
 
 .tag { display: inline-block; font: 600 13px/1.2 var(--sans); color: var(--red-ink); letter-spacing: 0.005em; }
 a.tag:hover { text-decoration: underline; text-underline-offset: 3px; }
@@ -141,8 +149,14 @@ a.tag:hover { text-decoration: underline; text-underline-offset: 3px; }
 .btn-live:hover { background: #c4122a; }
 .btn-live.is-compact { min-height: 38px; padding: 0 14px 0 12px; }
 
-/* Compact top bar */
-.topbar { position: fixed; inset: 0 0 auto; z-index: 50; background: rgb(255 255 255 / 0.94); backdrop-filter: blur(14px) saturate(1.4); -webkit-backdrop-filter: blur(14px) saturate(1.4); border-bottom: 1px solid var(--rule); transform: translateY(-101%); transition: transform 0.35s var(--ease); }
+/* Compact top bar — solid white, never translucent: the old
+   94%-white + blur let headlines from the page behind show through
+   the header (live screenshots 15:21–15:24 PKT: "Nvidia's Huang
+   faces…" visible behind the nav; confirmed in the live built CSS,
+   background #fffffff0). Legibility first; no blur needed on solid
+   white. (Header desk's fix, re-applied after the shared tree was
+   reset ~10:22 UTC and every uncommitted desk change was lost.) */
+.topbar { position: fixed; inset: 0 0 auto; z-index: 50; background: #fff; border-bottom: 1px solid var(--rule); transform: translateY(-101%); transition: transform 0.35s var(--ease); }
 .topbar.is-shown { transform: none; }
 .topbar-inner { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 24px; min-height: 62px; }
 .topbar-logo { display: inline-flex; }
@@ -199,7 +213,14 @@ a.tag:hover { text-decoration: underline; text-underline-offset: 3px; }
 .seven-list a:hover .seven-headline, .seven-list a:focus-visible .seven-headline { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; }
 .seven-thumb { display: none; }
 .seven-preview { position: sticky; top: 88px; padding-top: 20px; }
-.seven-stage { position: relative; aspect-ratio: 4 / 5; border-radius: var(--radius); overflow: hidden; background: var(--soft-2); }
+/* Today's 7 preview is 3 / 2, not 4 / 5: the source photos are
+   16:9 (35 stories), 5:4 (32) and 4:3 (10), and a 4 / 5 portrait box
+   showed only the middle ~35% of a 16:9 image — the CNN "Breaking
+   News" graphic lost its logo and read "REAKING NEWS" (live
+   screenshots 2026-12-01). At 3 / 2 a 16:9 source loses ~16% of its
+   height and a 5:4 source ~17% of its width; nothing loses an edge
+   of text. */
+.seven-stage { position: relative; aspect-ratio: 3 / 2; border-radius: var(--radius); overflow: hidden; background: var(--soft-2); }
 .seven-frame { position: absolute; inset: 0; opacity: 0; transition: opacity 0.45s var(--ease); }
 .seven-frame.is-active { opacity: 1; }
 .seven-art { position: absolute; inset: 0; border-radius: 0; }
@@ -216,6 +237,27 @@ a.tag:hover { text-decoration: underline; text-underline-offset: 3px; }
 .card-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: auto; padding-top: 2px; }
 .story-card.is-feature .card-title { font-size: clamp(32px, 3.2vw, 46px); line-height: 1.02; }
 .story-card.is-feature .card-dek { font-size: 18.5px; -webkit-line-clamp: 4; }
+
+/* Line clamps (Phase 27 design audit, re-applied): keep card, river,
+   palette and "up next" headlines and deks to a fixed number of
+   lines so cards stay even when a headline runs long (live-blog
+   titles reach 133 chars). .river-dek is deliberately left full —
+   the river is where the whole standfirst should be readable. */
+.card-title { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+.river-title { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.seven-headline { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.seven-caption { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.cover-live p { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.opinion h3 { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+.opinion-dek { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+.explainer h3, .explainer p { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.next-title { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+.next-dek { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.pal-title { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+/* "Follow the full coverage" (LivePanel rail variant) had no CSS
+   rule at all and rendered as plain body text. */
+.live-more { font: 600 14px/1.3 var(--sans); color: var(--red-ink); text-decoration: underline; text-decoration-color: var(--red); text-decoration-thickness: 2px; text-underline-offset: 5px; }
 .story-card.is-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 20px; align-items: start; }
 /* No-photo card (Mode B whose feed supplied no image): the empty
    media slot is hidden and a row card collapses to one column. */
@@ -428,6 +470,10 @@ body:has(.dock) .toasts { bottom: 96px; }
 
 .more { padding-top: 72px; }
 .more-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(24px, 3vw, 40px); }
+/* A block with only two stories fills two columns instead of leaving
+   a third of the row empty (a 4-in-3 grid left two blank slots in the
+   second row; a 2-in-3 grid would leave one). */
+.more-grid.cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .next { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(24px, 4vw, 64px); align-items: center; margin-block: 72px 120px; padding-block: 36px; border-top: 2px solid var(--ink); }
 .next-label { font: 600 13px/1 var(--sans); color: var(--red-ink); margin-bottom: 14px; }
 .next-title { font: 400 clamp(32px, 3.6vw, 50px)/1.02 var(--display); letter-spacing: -0.01em; text-wrap: balance; }
@@ -439,8 +485,23 @@ body:has(.dock) .toasts { bottom: 96px; }
 .next.is-no-media { grid-template-columns: minmax(0, 1fr); }
 .next-photo { aspect-ratio: 3 / 2; }
 
-/* Floating reader dock */
-.dock { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 70; display: flex; align-items: center; gap: 2px; padding: 5px; border-radius: 999px; background: rgb(255 255 255 / 0.94); border: 1px solid var(--rule); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: var(--shadow); animation: dockin 0.4s var(--ease); }
+/* Floating reader dock — solid white, never translucent: the old
+   94%-white + blur let body text show through underneath the
+   toolbar (live screenshots 15:21–15:24 PKT). The dock slides
+   away while the reader scrolls down (see Dock in Article.jsx)
+   and back on any upward scroll; .is-hidden drops it below the
+   viewport and inert (on the element) keeps it out of the tab
+   order while hidden. */
+.dock { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 70; display: flex; align-items: center; gap: 2px; padding: 5px; border-radius: 999px; background: #fff; border: 1px solid var(--rule); box-shadow: var(--shadow); animation: dockin 0.4s var(--ease); transition: transform 0.35s var(--ease); }
+.dock.is-hidden { transform: translate(-50%, calc(100% + 40px)); }
+/* The fixed dock sits over the page: give the article's last lines
+   room to scroll clear of it, so the end of a story is never trapped
+   underneath the toolbar when it is showing (e.g. while audio is
+   playing, when auto-hide stays off). Mid-scroll coverage is handled
+   by the auto-hide in Dock (Article.jsx); this padding frees the
+   tail. (Typography desk's rule, re-applied after the shared-tree
+   reset ~10:22 UTC.) */
+body:has(.dock) .story-layout { padding-bottom: 120px; }
 @keyframes dockin { from { transform: translate(-50%, 14px); opacity: 0; } }
 .dock-btn, .dock .btn-save { display: inline-flex; align-items: center; gap: 8px; min-height: 42px; padding: 0 16px; border: 0; border-radius: 999px; background: transparent; font: 600 14px/1 var(--sans); color: var(--ink); }
 .dock-btn:hover:not(:disabled), .dock .btn-save:hover { background: var(--soft); }
@@ -560,7 +621,11 @@ body:has(.dock) .toasts { bottom: 96px; }
   .story-figure figcaption { padding-inline: var(--gutter); }
   .footer-giant { margin-top: 40px; }
 
-  .tabbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 60; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); padding: 4px 8px calc(4px + env(safe-area-inset-bottom)); background: rgb(255 255 255 / 0.96); border-top: 1px solid var(--rule); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+  /* Mobile chrome is solid white, never translucent: the old 96%-white
+     + blur let page text show through the tab bar while scrolling —
+     the same bleed-through the top bar had (fixed globally by the
+     header desk). No blur needed on solid white. */
+  .tabbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 60; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); padding: 4px 8px calc(4px + env(safe-area-inset-bottom)); background: #fff; border-top: 1px solid var(--rule); }
   .tabbar a, .tabbar button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 54px; border: 0; background: none; font: 500 11px/1 var(--sans); color: var(--ink-3); }
   .tabbar svg { width: 21px; height: 21px; }
   .tabbar .pulse { width: 9px; height: 9px; margin: 6px 0; }
@@ -570,10 +635,78 @@ body:has(.dock) .toasts { bottom: 96px; }
   .dock { bottom: calc(76px + env(safe-area-inset-bottom)); }
   body:has(.dock) .toasts { bottom: calc(140px + env(safe-area-inset-bottom)); }
   .dock-btn span:not(.sr-only), .dock .btn-save span { display: none; }
-  .dock-btn, .dock .btn-save { width: 46px; padding: 0; justify-content: center; }
+  .dock-btn, .dock .btn-save { width: 46px; min-height: 44px; padding: 0; justify-content: center; }
   .palette-backdrop { padding-top: 12px; }
   .palette { max-height: calc(100dvh - 24px); }
   .palette-foot { display: none; }
+
+  /* ——— Mobile desk fixes (2026-12-01 audit; re-applied after the
+     shared-tree reset ~10:22 UTC wiped the first round) ——— */
+
+  /* Toasts must wrap: `white-space: nowrap` let a long toast
+     ("Couldn't copy. The link is in your address bar.", ~48 chars)
+     run past both edges of a 360px phone, clipped by overflow-x. */
+  .toast { white-space: normal; max-width: calc(100vw - 32px); text-align: center; }
+
+  /* The giant footer wordmark is 64px minimum: at a 320px viewport
+     it is ~290px wide against 284px available, so the mark clipped
+     at the right edge (overflow hidden). Let it shrink with the
+     viewport on phones. */
+  .footer-giant { font-size: clamp(44px, 13vw, 64px); }
+
+  /* Today's 7 rows are cramped on a phone: a 44px number + 92px
+     thumb left only ~160px for a 22px headline at 360px. Narrower
+     number and thumb give the headline ~190px. */
+  .seven-list a { grid-template-columns: 36px minmax(0, 1fr) 72px; gap: 12px; }
+  .seven-n { font-size: 32px; }
+
+  /* Broken thumbnails: imageAlt is the full headline (up to 133
+     chars, live data), so a failed thumb renders a long alt text
+     that the screenshots show spilling outside its grey box. Clip
+     the alt text to the image box on phones, where the thumb is
+     only 112px square and the spill is worst. The real fix is an
+     onError fallback to the full-size image (Photo.jsx, Photo
+     desk) — this only contains the damage. Implemented from CSS
+     reasoning; not visually verified (no 390px capture exists). */
+  .photo img { overflow: hidden; }
+
+  /* Tap targets: several phone controls sat under the ~44px bar —
+     filter chips and sort buttons (36px), compact save buttons
+     (38px), header icon buttons (38–42px), the compact Latest
+     button (38px), the dock buttons (42px), the size-menu rows
+     (40px), the palette Esc button (~26px), the live "Show new
+     updates" button (36px) and the footer links (~25px). All
+     raised to 44px on phones. */
+  .filter { min-height: 44px; }
+  .seg button { min-height: 44px; }
+  .btn-save.is-compact { width: 44px; height: 44px; }
+  .icon-btn { width: 44px; height: 44px; }
+  .topbar .icon-btn { width: 44px; height: 44px; }
+  .btn-live.is-compact { min-height: 44px; }
+  .size-menu button { min-height: 44px; }
+  .palette-esc { min-height: 44px; padding: 6px 14px; }
+  .live-new { min-height: 44px; }
+  .footer-col a, .footer-col .linklike { min-height: 44px; display: inline-flex; align-items: center; }
+}
+
+/* Very small phones (≤400px): the masthead logo (34px) + search +
+   Latest button measured ~313px against 284px available at a 320px
+   viewport, so the Latest button was cut off at the right edge
+   (hidden by overflow-x: clip, not scrollable). Smaller logo,
+   tighter gaps and slimmer chrome fit 320px with room to spare. */
+@media (max-width: 400px) {
+  .masthead-main { gap: 10px; padding-inline: 14px; }
+  .masthead-main .btn-live { padding: 0 12px 0 10px; }
+  .logo-xl { font-size: 30px; }
+  .topbar-inner { gap: 12px; }
+}
+
+/* Print: fixed chrome (tab bar, reader dock, top bar, toasts,
+   progress) repeats on every printed page — the article PDF from
+   the first browser pass showed the "Home Latest Saved" tab bar
+   on each page for this reason. Hide it when printing. */
+@media print {
+  .tabbar, .dock, .topbar, .toasts, .progress { display: none !important; }
 }
 
 @media (prefers-reduced-motion: reduce) {

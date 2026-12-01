@@ -10,6 +10,22 @@ export default function SectionPage({ id, data }) {
   const [first, second, ...rest] = all;
   const presentIds = new Set(data.latest.map((s) => s.section));
 
+  // A section with no stories yet (Opinion, in the live data) must
+  // say so honestly instead of rendering a giant title, "0 stories"
+  // and an empty grid with nowhere to go. (Sibling desk's fix,
+  // re-applied after the shared-tree reset ~10:22 UTC; the nav now
+  // links every section, so this page must handle the empty case.)
+  if (!all.length) {
+    return (
+      <div className="wrap empty">
+        <title>{`${section.name} news | USNews7`}</title>
+        <p className="empty-title">No {section.name} stories yet</p>
+        <p>{section.blurb} Stories will appear here as soon as they are collected, checked and published.</p>
+        <a className="btn-primary" href={to.home}>Go to the homepage</a>
+      </div>
+    );
+  }
+
   return (
     <div className={`section-page s-${id}`}>
       <title>{`${section.name} news | USNews7`}</title>

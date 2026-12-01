@@ -22,6 +22,11 @@ export function compact(n) {
 }
 
 export function initials(name) {
+  // A brand-style first word (e.g. "USNews7") supplies both initials:
+  // "USNews7 Newsroom" -> "US", not "UN". Normal names are unchanged
+  // ("John Smith" -> "JS").
+  const first = (name || '').split(' ')[0] || '';
+  if (/^[A-Z]{2}/.test(first)) return first.slice(0, 2);
   return name
     .split(' ')
     .map((p) => p[0])

@@ -85,10 +85,11 @@ function Site() {
   const story = route.name === 'story' ? data.byId[route.id] : null;
   if (story) route.section = story.section;
 
-  // The "latest" story is the freshest real article; sections and
-  // war/conflict topics shown in navigation are only the ones that
-  // actually have stories.
-  const lead = data.latest[0] || null;
+  // The "latest" story is the freshest MAJOR article — the same story
+  // the homepage cover leads with. data.latest[0] can be a minor piece
+  // (a Cyber Monday deal), which used to make the TopBar / masthead
+  // "Latest" link point at a deal while the cover showed something else.
+  const lead = data.latest.find((s) => s.major !== false) || data.latest[0] || null;
   const leadId = lead ? lead.id : null;
   const liveTitle = lead ? lead.title : 'USNews7';
   const presentIds = new Set(data.latest.map((s) => s.section));
@@ -105,7 +106,12 @@ function Site() {
       <a className="skip" href="#main" onClick={(e) => { e.preventDefault(); document.getElementById('main')?.focus(); }}>
         Skip to content
       </a>
-      <TopBar route={route} liveId={leadId} sections={presentSections} />
+      {/* No "Latest" button while reading the latest story itself:
+          it would link to the story already on screen, a dead tap.
+          (Sibling desk's fix, re-applied after the shared-tree reset
+          ~10:22 UTC. The mobile tab bar handles the same case by
+          scrolling to the top instead — see TabBar in Masthead.jsx.) */}
+      <TopBar route={route} liveId={route.name === 'story' && route.id === leadId ? null : leadId} sections={presentSections} />
       {route.name === 'home' && <Masthead route={route} liveId={leadId} liveTitle={liveTitle} sections={presentSections} topics={presentTopics} />}
       <main id="main" tabIndex={-1}>
         {/* React 19.2 Activity keeps the homepage mounted (live feed, filters, scroll) while you read. */}

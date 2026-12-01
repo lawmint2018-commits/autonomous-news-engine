@@ -58,10 +58,9 @@ function Palette({ data, onClose }) {
 
   const items = useMemo(() => {
     if (!terms.length) {
-      // Sections that actually have stories, then the latest stories.
-      const presentIds = new Set(data.latest.map((s) => s.section));
+      // Every section, then the latest stories.
       return [
-        ...SECTIONS.filter((s) => presentIds.has(s.id)).map((s) => ({ kind: 'section', id: s.id, href: to.section(s.id), label: s.name, hint: s.blurb })),
+        ...SECTIONS.map((s) => ({ kind: 'section', id: s.id, href: to.section(s.id), label: s.name, hint: s.blurb })),
         { kind: 'saved', id: 'saved', href: to.saved, label: 'Saved stories', hint: 'Everything you’ve bookmarked' },
         ...data.latest.slice(0, 4).map((st) => ({ kind: 'story', id: st.id, href: to.story(st.id), story: st })),
       ];
@@ -178,7 +177,7 @@ function Palette({ data, onClose }) {
           {items.length === 0 ? (
             <div className="palette-empty">
               <p>No stories match “{deferred}”.</p>
-              <p>Try a broader word, a section like Climate, or a writer’s name.</p>
+              <p>Try a broader word, a section like World, or a writer’s name.</p>
             </div>
           ) : (
             <ul id="palette-list" role="listbox" aria-label="Results">

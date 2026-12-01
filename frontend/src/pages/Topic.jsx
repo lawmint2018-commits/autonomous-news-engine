@@ -27,8 +27,10 @@ export default function TopicPage({ id, data }) {
     <div className={`section-page topic-page s-${id}`}>
       <title>{`${topic.name} | USNews7`}</title>
       <header className="section-head wrap">
-        <p className="eyebrow">War &amp; Conflicts</p>
-        <h1 className="section-title">{topic.name}</h1>
+        <div>
+          <p className="eyebrow">War &amp; Conflicts</p>
+          <h1 className="section-title">{topic.name}</h1>
+        </div>
         <div className="section-aside">
           <p className="section-blurb">{topic.blurb}</p>
           <div className="section-controls">

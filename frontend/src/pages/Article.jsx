@@ -52,12 +52,53 @@ function Progress() {
   return <div className="progress" aria-hidden="true"><i ref={bar} /></div>;
 }
 
-/** Floating reader toolbar: listen, save, share and text size. */
+/** Floating reader toolbar: listen, save, share and text size.
+ *
+ * The toolbar is fixed to the bottom of the viewport, so it sits
+ * over body text while the reader scrolls — the live screenshots
+ * show it covering words mid-article ("...played in doubles,
+ * pad...", "...keep the ball in play") and across the "Up next"
+ * boundary, and its old translucent background let text show
+ * through underneath. The 120px bottom padding on .story-layout
+ * only frees the END of the story. So the dock now auto-hides
+ * while the reader scrolls down through the story and slides back
+ * the moment they scroll up (or reach the top): the tools are
+ * there when reached for and never sit over text being read. It
+ * stays put while audio is playing or the text-size menu is open,
+ * so a control the reader is using never slides away under them.
+ * The background is solid white, never translucent, for the same
+ * legibility reason as the top bar. */
 function Dock({ story, size, setSize }) {
   const { toast } = useApp();
   const parts = [story.title, story.dek, ...story.body.map((b) => (typeof b === 'string' ? b : b.text))];
   const { playing, play, stop } = useSpeech(parts);
   const [sizeOpen, setSizeOpen] = useState(false);
+  const [hidden, setHidden] = useState(false);
+
+  useEffect(() => {
+    let lastY = window.scrollY;
+    let raf = 0;
+    const onScroll = () => {
+      if (raf) return;
+      raf = requestAnimationFrame(() => {
+        raf = 0;
+        const y = window.scrollY;
+        const dy = y - lastY;
+        lastY = y;
+        if (playing || sizeOpen) {
+          setHidden(false);
+          return;
+        }
+        if (y > 120 && dy > 0) setHidden(true);
+        else if (dy < 0 || y <= 120) setHidden(false);
+      });
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      cancelAnimationFrame(raf);
+    };
+  }, [playing, sizeOpen]);
 
   async function share() {
     try {
@@ -69,7 +110,7 @@ function Dock({ story, size, setSize }) {
   }
 
   return (
-    <div className="dock" role="toolbar" aria-label="Story tools">
+    <div className={`dock${hidden ? ' is-hidden' : ''}`} role="toolbar" aria-label="Story tools" inert={hidden ? true : undefined}>
       <button type="button" className={`dock-btn ${playing ? 'is-on' : ''}`} onClick={() => (playing ? stop() : play())} disabled={!speechSupported}>
         {playing ? <PauseIcon /> : <PlayIcon />}
         <span>{playing ? 'Stop' : 'Listen'}</span>
@@ -118,6 +159,25 @@ function Block({ block }) {
       </figure>
     );
   return null;
+}
+
+// Photo credits arrive as a licence dump (up to ~280 chars, e.g.
+// "... is licensed under CC BY 2.0. To view a copy of this license,
+// visit https://..."). Show the work + photographer only.
+function shortCredit(credit) {
+  const cut = credit.search(/\s+is (licensed under|marked with)\b/i);
+  return (cut === -1 ? credit : credit.slice(0, cut)).trim();
+}
+
+// Key points repeat the dek in most stories (the dek is also the
+// first summary item and the body's opening line). Drop any point
+// identical to the dek, plus exact duplicates; an empty list hides
+// the panel.
+function keyPoints(story) {
+  const seen = new Set();
+  return (story.summary || []).filter(
+    (s) => s !== story.dek && !seen.has(s) && seen.add(s),
+  );
 }
 
 export default function Article({ story, data }) {
@@ -175,17 +235,17 @@ export default function Article({ story, data }) {
       {story.image && (
         <figure className="wrap story-figure">
           <StoryPhoto story={story} className="story-photo" priority sizes="(max-width: 760px) 100vw, 1320px" />
-          {story.imageCredit && <figcaption>{story.imageCredit}</figcaption>}
+          {story.imageCredit && <figcaption>{shortCredit(story.imageCredit)}</figcaption>}
         </figure>
       )}
 
       <div className="story-layout wrap">
         <div className="story-body" style={{ '--read-size': `${px}px` }}>
-          {story.summary?.length > 0 && (
+          {keyPoints(story).length > 0 && (
             <aside className="keypoints" aria-label="Key points">
               <h2>Key points</h2>
               <ul>
-                {story.summary.map((s) => (
+                {keyPoints(story).map((s) => (
                   <li key={s}><CheckIcon />{s}</li>
                 ))}
               </ul>
@@ -210,6 +270,9 @@ export default function Article({ story, data }) {
         </div>
       </section>
 
+      {/* With a single story in the newsroom, "next" IS this story —
+          a link to itself that does nothing when tapped. Hide it. */}
+      {next.id !== story.id && (
       <a className={`next wrap${next.image ? '' : ' is-no-media'}`} href={to.story(next.id)}>
         <div className="next-text">
           <p className="next-label">Up next</p>
@@ -218,6 +281,7 @@ export default function Article({ story, data }) {
         </div>
         <StoryPhoto story={next} className="next-photo" sizes="(max-width: 760px) 100vw, 40vw" />
       </a>
+      )}
 
       <Dock story={story} size={size} setSize={setSize} />
     </article>

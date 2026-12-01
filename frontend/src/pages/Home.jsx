@@ -16,17 +16,46 @@ import { useNow } from '../lib/useNow.js';
 // section page. A story from an older JSON without the flag counts
 // as major, so a stale cache never empties the page. No invented
 // labels, no fake "breaking" badges.
+// Two different sources filing the same event produce near-identical
+// headlines on the homepage ("UK annual house price growth flatlines
+// in weakest performance…" beside "…stalls in November…", the same
+// Beijing arrival twice). The backend dedup is the real fix; on the
+// homepage we keep only the first of a near-duplicate pair so one
+// event never appears twice on the page. A pair counts as the same
+// event when the first five words of the normalised title match,
+// after stripping a short leading "Source:" label ("Chinese State
+// Media: Kim Jong Un…" and "Kim Jong-un arrives in Beijing…" share
+// the key "kim jong un arrives in").
+function dupKey(title) {
+  let t = title.toLowerCase().replace(/['’]/g, '');
+  const colon = t.indexOf(':');
+  if (colon > 0 && colon <= 24) {
+    const head = t.slice(0, colon).trim();
+    if (head.split(' ').filter(Boolean).length <= 4) t = t.slice(colon + 1);
+  }
+  return t
+    .replace(/[^a-z0-9 ]+/g, ' ')
+    .split(' ')
+    .filter(Boolean)
+    .slice(0, 5)
+    .join(' ');
+}
+
 function useFrontPage(data) {
   return useMemo(() => {
     const major = data.latest.filter((s) => s.major !== false);
     const lead = major[0] || null;
     const used = new Set(lead ? [lead.id] : []);
+    const usedKeys = new Set(lead ? [dupKey(lead.title)] : []);
     const take = (list, n) => {
       const out = [];
       for (const s of list) {
         if (out.length >= n) break;
         if (used.has(s.id)) continue;
+        const k = dupKey(s.title);
+        if (usedKeys.has(k)) continue;
         used.add(s.id);
+        usedKeys.add(k);
         out.push(s);
       }
       return out;
@@ -35,12 +64,15 @@ function useFrontPage(data) {
     // Section blocks: the freshest major stories in each block's
     // section (or, for War, in any war topic) not already on the
     // page above. Blocks share the exclusion set, so no story
-    // appears twice on the homepage.
+    // appears twice on the homepage. Three stories per block: the
+    // grid is three columns, and four stories wrapped a lone card
+    // onto a second row leaving two blank slots (live screenshots:
+    // Politics, World, Business and Sports all showed the gap).
     const blocks = HOMEPAGE_BLOCKS.map((block) => {
       const pool = block.kind === 'war'
         ? major.filter((s) => (s.topics || []).some((t) => block.topics.includes(t)))
         : major.filter((s) => s.section === block.id);
-      return { ...block, stories: take(pool, 4) };
+      return { ...block, stories: take(pool, 3) };
     });
     const shown = new Set([...used, ...seven.map((x) => x.id),
       ...blocks.flatMap((b) => b.stories.map((x) => x.id))]);
@@ -51,9 +83,9 @@ function useFrontPage(data) {
       // Opinion and explainers are their own labelled bands, not
       // news slots, so they draw from the full flow (opinion is
       // not a news section and never carries the major flag).
-      opinion: data.latest.filter((s) => s.section === 'opinion' && !shown.has(s.id)).slice(0, 3),
-      explainers: data.latest.filter((s) => s.format === 'explainer' && !shown.has(s.id)),
-      feed: major.filter((s) => !shown.has(s.id)),
+      opinion: data.latest.filter((s) => s.section === 'opinion' && !shown.has(s.id) && !usedKeys.has(dupKey(s.title))).slice(0, 3),
+      explainers: data.latest.filter((s) => s.format === 'explainer' && !shown.has(s.id) && !usedKeys.has(dupKey(s.title))),
+      feed: major.filter((s) => !shown.has(s.id) && !usedKeys.has(dupKey(s.title))),
       shown,
     };
   }, [data]);
@@ -80,7 +112,7 @@ function SectionBlock({ block }) {
           ))}
         </div>
       )}
-      <div className="more-grid">
+      <div className={`more-grid${block.stories.length === 2 ? ' cols-2' : ''}`}>
         {block.stories.map((s) => (
           <StoryCard key={s.id} story={s} variant="card" />
         ))}

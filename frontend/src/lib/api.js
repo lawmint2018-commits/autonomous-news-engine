@@ -18,6 +18,16 @@
 const RAW_NEWSROOM_URL =
   'https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/data/newsroom.json';
 
+// Same host, for thumbnails: the newsroom carries thumbnails as
+// deploy-relative /images/*-thumb.jpg, but the live Pages deploy
+// does not serve them (Visuals audit 2026-12-01: all 81 Mode R thumbs
+// 404 on usnews7.com, while the files exist in the repo and return
+// 200 from the raw host). Serve them from the raw host, exactly like
+// the full-size images already are. Revert to the relative path once
+// a deploy is verified to serve /images/*-thumb.jpg.
+const RAW_IMAGE_BASE =
+  'https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/';
+
 async function fetchJson(url, timeoutMs = 5000) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
@@ -46,6 +56,15 @@ async function loadRaw() {
 
 let newsroomPromise;
 
+// Rewrite-provider leak: a provider reply once opened with "The
+// requested body is below; I'll preserve the facts and avoid the
+// headline." — strip that exact prefix from the dek and body strings
+// at display time. The prompt must be fixed upstream so new leaks
+// don't appear in other wordings.
+const LEAK_PREFIX = "The requested body is below; I'll preserve the facts and avoid the headline.";
+const stripLeak = (t) =>
+  typeof t === 'string' && t.startsWith(LEAK_PREFIX) ? t.slice(LEAK_PREFIX.length).trimStart() : t;
+
 function hydrate(raw) {
   // No-source-mention rule: every story is by the USNews7 newsroom.
   // Older cached JSON may still carry per-publisher authors; fall
@@ -59,6 +78,22 @@ function hydrate(raw) {
     ...s,
     published: new Date(s.published),
     author: raw.authors[s.author] || fallbackAuthor,
+    dek: stripLeak(s.dek),
+    body: Array.isArray(s.body)
+      ? s.body.map((b) =>
+          typeof b === 'string'
+            ? stripLeak(b)
+            : b && typeof b.text === 'string'
+              ? { ...b, text: stripLeak(b.text) }
+              : b,
+        )
+      : s.body,
+    // Thumbnails arrive as /images/*-thumb.jpg (deploy-relative);
+    // re-host them to the raw host — see RAW_IMAGE_BASE above.
+    imageThumb:
+      typeof s.imageThumb === 'string' && s.imageThumb.startsWith('/images/')
+        ? RAW_IMAGE_BASE + s.imageThumb.slice('/images/'.length)
+        : s.imageThumb,
   }));
   const byId = Object.fromEntries(stories.map((s) => [s.id, s]));
   const latest = [...stories].sort((a, b) => b.published - a.published);
