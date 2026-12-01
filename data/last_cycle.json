@@ -1,26 +1,26 @@
 {
-  "discovered": 1,
+  "discovered": 0,
   "dry_run": false,
-  "duration_s": 132.654,
+  "duration_s": 135.435,
   "errors": {},
   "extracted": 0,
-  "finished_at": "2026-12-01T23:39:19+00:00",
+  "finished_at": "2026-12-01T23:43:21+00:00",
   "health": {
-    "checked_at": "2026-12-01T23:39:19Z",
+    "checked_at": "2026-12-01T23:43:21Z",
     "checks": {
       "database": {
         "integrity": "ok",
         "ok": true,
-        "size_bytes": 20668416,
+        "size_bytes": 20672512,
         "tables": 19
       },
       "disk": {
-        "free_mb": 88353.31,
+        "free_mb": 88352.52,
         "ok": true
       },
       "images": {
         "count": 330,
-        "dir_size_mb": 76.963,
+        "dir_size_mb": 77.968,
         "ok": true
       },
       "publishing": {
@@ -36,8 +36,8 @@
         "stuck": 0
       },
       "scheduler": {
-        "age_min": 0.0,
-        "last_cycle_at": "2026-12-01T23:39:19Z",
+        "age_min": 0.01,
+        "last_cycle_at": "2026-12-01T23:43:21Z",
         "ok": true
       },
       "sources": {
@@ -55,18 +55,18 @@
   "image_rescued": 0,
   "jobs_failed": 0,
   "migrations_applied": [],
-  "newest_story_latency_s": 1423.2,
+  "newest_story_latency_s": 1665.7,
   "published": 0,
   "refused": 0,
   "retired": 0,
   "retired_extracted": 0,
   "retired_old": 0,
   "rewritten": 0,
-  "rewritten_fresh": 1,
-  "sources_checked": 33,
-  "sources_failed": 1,
-  "sources_ok": 32,
-  "started_at": "2026-12-01T23:37:06+00:00",
+  "rewritten_fresh": 2,
+  "sources_checked": 0,
+  "sources_failed": 0,
+  "sources_ok": 0,
+  "started_at": "2026-12-01T23:41:06+00:00",
   "steps": {
     "image_rescue": {
       "attempted": 2,
@@ -86,11 +86,11 @@
       "status": "ok"
     },
     "monitor": {
-      "discovered": 1,
+      "discovered": 0,
       "jobs_enqueued": 0,
-      "sources_checked": 33,
-      "sources_failed": 1,
-      "sources_ok": 32,
+      "sources_checked": 0,
+      "sources_failed": 0,
+      "sources_ok": 0,
       "status": "ok"
     },
     "publish": {
@@ -118,29 +118,28 @@
       "by_kind": {
         "commons": 0,
         "feed": 1,
-        "openverse": 0
+        "openverse": 1
       },
       "by_source": {
         "Al Jazeera": 1,
-        "BBC World": 1,
-        "CNN Top Stories": 1
+        "BBC News": 1,
+        "BBC World": 1
       },
-      "done": 1,
-      "duration_s": 104.02,
+      "done": 2,
+      "duration_s": 120.78,
       "errors": [
-        "2597: fetch HTTP 404: fetch failed: HTTP 404; jina: Jina HTTP 403: AbuseAlleviationError: Anonymous access to domain www.aljazeera.com blocked until Tue Dec 01 2026 18:35:46 GMT-0600 (Central Standard Time) due to previous abuse found on https://www.aljazeera.com/new",
-        "2596: github-models: unexpected response shape: OK\r\n | github-models: github-models circuit open (repeated failures this cycle) | pollinations-text validation: too short (199 shipped words, need 200) | pollinations-text validation: too short (173 shipped words, need 200)"
+        "2597: fetch HTTP 404: fetch failed: HTTP 404; jina: Jina HTTP 403: AbuseAlleviationError: Anonymous access to domain www.aljazeera.com blocked until Tue Dec 01 2026 16:40:22 GMT-0800 (Pacific Standard Time) due to previous abuse found on https://www.aljazeera.com/fea"
       ],
-      "failed": 2,
+      "failed": 1,
       "image_pending": 0,
       "job_durations_s": [
-        0.42,
-        22.27,
-        103.98
+        0.72,
+        21.37,
+        120.7
       ],
-      "max_job_s": 103.98,
+      "max_job_s": 120.7,
       "pace_cap": 3,
-      "pace_capped": 184,
+      "pace_capped": 183,
       "status": "ok"
     },
     "sitegen": {
@@ -154,16 +153,16 @@
   },
   "storage": {
     "db_path": "data/ane.db",
-    "db_size_bytes": 20668416,
-    "db_size_mb": 19.711,
-    "disk_free_bytes": 92645187584,
-    "disk_free_mb": 88353.34,
+    "db_size_bytes": 20672512,
+    "db_size_mb": 19.715,
+    "disk_free_bytes": 92644352000,
+    "disk_free_mb": 88352.54,
     "disk_free_warn_mb": 500,
     "disk_total_bytes": 154993672192,
-    "images_count": 1200,
+    "images_count": 1204,
     "images_dir": "/home/runner/work/autonomous-news-engine/autonomous-news-engine/storage/images",
-    "images_size_bytes": 80701872,
-    "images_size_mb": 76.963,
+    "images_size_bytes": 81755571,
+    "images_size_mb": 77.968,
     "ok": true
   },
   "temp_cleaned": {
