@@ -91,7 +91,7 @@ export function Masthead({ route, liveId, liveTitle, sections, topics }) {
             <span>Latest: {liveTitle}</span>
           </a>
         )}
-        <p className="hide-sm">America’s news, around the clock</p>
+        <p className="hide-sm">News from around the world, as it happens</p>
       </div>
       <div className="masthead-main wrap">
         <div className="masthead-side" />
@@ -248,7 +248,7 @@ export function Footer({ sections, topics }) {
       <div className="wrap footer-grid">
         <div className="footer-about">
           <Mark size={44} />
-          <p className="footer-tagline">America’s news, around the clock. Seven stories to know, every morning.</p>
+          <p className="footer-tagline">News from around the world, as it happens. Seven stories to know, every morning.</p>
           <p className="footer-note">Every story on USNews7 is written by the USNews7 newsroom.</p>
         </div>
         <nav className="footer-col" aria-label="Sections">

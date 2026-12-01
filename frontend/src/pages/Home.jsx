@@ -251,7 +251,7 @@ export default function Home({ data }) {
 
   return (
     <>
-      <title>USNews7 — America’s news, around the clock</title>
+      <title>USNews7 — News from around the world, as it happens</title>
       <Cover lead={lead} live={data.live} />
       <TodaysSeven stories={seven} />
       <div className="wrap split">
