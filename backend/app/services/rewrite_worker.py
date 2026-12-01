@@ -219,7 +219,7 @@ def _feed_image_url(session: Session, article: Article) -> str | None:
 
 
 def _store_page_image(session: Session, article: Article,
-                      extraction_result: dict) -> None:
+                      extraction_result: dict) -> str | None:
     """Store the source page's best image URL on the metadata row
     (feed-image fallback for the rewrite image chain). Only fills
     a missing ``image_url``; never overwrites the feed's own. Pure
@@ -231,22 +231,33 @@ def _store_page_image(session: Session, article: Article,
     event and the AI-image cap is spent elsewhere. The page's own
     video still is the honest fallback, and storing it here means
     a later ``image_pending`` retry finds it without re-extracting.
+
+    Returns the image URL stored (or the feed's own, if one already
+    existed), else None. Phase 23 db-lock fix: this deliberately
+    does NOT flush — the write is deferred to the job's final
+    commit. A flush here would acquire the SQLite write lock for
+    the rest of the job's slow provider/image work, and concurrent
+    jobs would wait out the busy timeout and fail "database is
+    locked". The caller passes the returned URL to the image chain
+    directly instead of re-reading the row (an unflushed row is
+    invisible to a later query while autoflush is off).
     """
-    if _feed_image_url(session, article):
-        return
+    existing = _feed_image_url(session, article)
+    if existing:
+        return existing
     html = extraction_result.get("html") or ""
     url = article.original_url or article.canonical_url
     if not html or not url:
-        return
+        return None
     try:
         candidates = extraction_mod.image_candidates(html, url)
     except Exception:
-        return
+        return None
     if not candidates:
-        return
+        return None
     image_url = candidates[0][1]
     if not image_url:
-        return
+        return None
     metadata = (session.query(ArticleMetadata)
                 .filter(ArticleMetadata.article_id == article.id).first())
     if metadata is None:
@@ -254,10 +265,10 @@ def _store_page_image(session: Session, article: Article,
         session.add(metadata)
     extra = dict(metadata.extra or {})
     if extra.get("image_url"):
-        return
+        return extra["image_url"]
     extra["image_url"] = image_url
     metadata.extra = extra
-    session.flush()
+    return image_url
 
 
 def _select_fresh_jobs(session: Session) -> list[Article]:
@@ -395,6 +406,12 @@ def _run_one_job(session: Session, article: Article, settings: Settings,
     article.rewrite_attempts = (article.rewrite_attempts or 0) + 1
     article.rewrite_updated_at = _utcnow_naive()
     url = article.original_url or article.canonical_url
+    # Feed image URL as committed, read once up front. The job
+    # session runs with autoflush=False (see _run_job_thread), so
+    # a later re-read would not see the page image this job stores
+    # — the image chain below uses ``page_image_url or feed_url``.
+    feed_url = _feed_image_url(session, article)
+    page_image_url: str | None = None
 
     # Text already validated and stored (image_pending retry): skip
     # re-extraction and go straight to the image chain — except
@@ -408,12 +425,12 @@ def _run_one_job(session: Session, article: Article, settings: Settings,
     if article.rewrite_status == IMAGE_PENDING and article.rewrite_text:
         rewrite_text = article.rewrite_text
         model = article.rewrite_model or ""
-        if not _feed_image_url(session, article):
+        if not feed_url:
             try:
                 extraction_mod.configure(settings)
                 _page = extraction_mod.extract_url(
                     url, measure_images=False)
-                _store_page_image(session, article, _page)
+                page_image_url = _store_page_image(session, article, _page)
             except Exception:
                 pass
     else:
@@ -448,8 +465,9 @@ def _run_one_job(session: Session, article: Article, settings: Settings,
         except Exception:
             pass
         # Page image for the image chain (and for later
-        # image_pending retries): stored on the metadata row now.
-        _store_page_image(session, article, result)
+        # image_pending retries): stored on the metadata row now
+        # (deferred write — no flush until the final commit).
+        page_image_url = _store_page_image(session, article, result)
         rewrite_text, model, error = _rewrite_text(
             article, text, providers, settings)
         if rewrite_text is None:
@@ -467,7 +485,7 @@ def _run_one_job(session: Session, article: Article, settings: Settings,
         image = fetch_rewrite_image(
             title=article.title, source_text="",
             published_at=article.original_published_at or article.published_at,
-            feed_image_url=_feed_image_url(session, article),
+            feed_image_url=page_image_url or feed_url,
             images_dir=settings.images_dir,
             min_width=settings.rewrite_min_width_px,
             last_ai_called=state["last_ai_called"],
@@ -590,13 +608,26 @@ def run_rewrite_step(engine, settings: Settings,
 
     def _run_job_thread(article_id: int, source_name: str) -> dict:
         """One job on its own session (engines are thread-safe;
-        sessions are not shared across threads)."""
+        sessions are not shared across threads).
+
+        Phase 23 db-lock fix: the session runs with autoflush OFF
+        and _store_page_image does not flush, so NO write reaches
+        the database until the final commit. Before this, the first
+        autoflush (triggered by a read query early in the job)
+        acquired the SQLite write lock and held it for the job's
+        whole slow provider/image call (60-120 s); concurrent jobs
+        waited out the 30 s busy timeout and failed "database is
+        locked" (2 of 4 fresh jobs in the first fixed cycle). The
+        final commit is one fast transaction, so concurrent commits
+        serialise in milliseconds inside the busy timeout.
+        """
         job_started = time.monotonic()
         outcome = "failed"
         kind = ""
         error = ""
         try:
             with get_session(engine) as session:
+                session.autoflush = False
                 article = session.get(Article, article_id)
                 if article is None:
                     return {"outcome": "failed", "error": "article gone",

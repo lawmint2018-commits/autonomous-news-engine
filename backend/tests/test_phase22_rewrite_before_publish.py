@@ -36,6 +36,12 @@
   2), so the step budget is a real bound and the cycle process
   can exit on time; the cap applies to the real provider chain
   only, never to fake providers.
+* T23.2 — no "database is locked": a rewrite job holds its
+  session open for the whole slow provider/image call, so with
+  autoflush on the first query acquired the SQLite write lock for
+  the job's duration and concurrent jobs failed "database is
+  locked". With autoflush off and the page-image write deferred
+  to the final commit, slow concurrent jobs all succeed.
 """
 
 from __future__ import annotations
@@ -43,6 +49,7 @@ from __future__ import annotations
 import json
 import subprocess
 import threading
+import time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -669,6 +676,54 @@ def test_pace_cap_not_applied_to_fake_providers(tmp_path, monkeypatch):
     assert stats["done"] == 10, stats
     assert stats["pace_cap"] is None, stats
     assert stats["pace_capped"] == 0, stats
+    engine.dispose()
+
+
+# --- T23.2: no "database is locked" on slow concurrent jobs ----------------
+
+
+def test_slow_concurrent_jobs_do_not_hit_database_locked(tmp_path, monkeypatch):
+    """Phase 23 db-lock: a rewrite job holds its session open for
+    the whole slow provider/image call. Before the fix the first
+    autoflush (a read query early in the job) acquired the SQLite
+    write lock for the job's whole duration, so concurrent jobs
+    waited out the busy timeout and failed "database is locked"
+    (2 of 4 fresh jobs in the first fixed cycle). With autoflush
+    off and the page-image write deferred to the final commit, no
+    job holds the lock during slow work, so slow concurrent jobs
+    all succeed — even with a 100 ms busy timeout, which makes any
+    lingering lock fail fast instead of hiding behind the 30 s
+    production timeout."""
+    settings = load_settings(env={"ANE_SQLITE_BUSY_TIMEOUT_MS": "100"})
+    db = tmp_path / "ane.db"
+    migrate_mod.migrate(db)
+    engine = get_engine(settings, db_path=db)
+    _fake_extraction(monkeypatch)
+    _fake_image(monkeypatch)
+
+    class _SlowProvider:
+        name = "slow"
+
+        def rewrite(self, prompt):
+            # 5 s: far longer than any busy timeout, so a job that
+            # holds the SQLite write lock across this call makes
+            # every concurrent job fail "database is locked".
+            time.sleep(5.0)
+            return ProviderResult(ok=True, text=GOOD_REWRITE,
+                                  model="slow")
+
+    with get_session(engine) as session:
+        src = _add_source(session, "Al Jazeera", "aj")
+        for i in range(4):
+            _add_article(session, src.id, f"slow-{i}",
+                         rewrite_status="none",
+                         published_at=_now_minus(minutes=10))
+        session.commit()
+    stats = worker_mod.run_rewrite_step(
+        engine, settings, providers=[_SlowProvider()],
+        max_seconds=60, fresh=True)
+    assert stats["done"] == 4, stats
+    assert stats["failed"] == 0, stats
     engine.dispose()
 
 
