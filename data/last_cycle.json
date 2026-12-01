@@ -1,35 +1,35 @@
 {
-  "discovered": 0,
+  "discovered": 4,
   "dry_run": false,
-  "duration_s": 69.35,
+  "duration_s": 200.136,
   "errors": {},
-  "extracted": 0,
-  "finished_at": "2026-12-01T20:39:27+00:00",
+  "extracted": 2,
+  "finished_at": "2026-12-01T20:44:21+00:00",
   "health": {
-    "checked_at": "2026-12-01T20:39:27Z",
+    "checked_at": "2026-12-01T20:44:21Z",
     "checks": {
       "database": {
         "integrity": "ok",
         "ok": true,
-        "size_bytes": 19881984,
+        "size_bytes": 19886080,
         "tables": 19
       },
       "disk": {
-        "free_mb": 88384.34,
+        "free_mb": 88382.56,
         "ok": true
       },
       "images": {
         "count": 327,
-        "dir_size_mb": 68.27,
+        "dir_size_mb": 68.477,
         "ok": true
       },
       "publishing": {
-        "last_deploy_at": "2026-12-01T19:06:39.686457+00:00",
+        "last_deploy_at": "2026-12-01T20:37:25.441822+00:00",
         "ok": true,
         "published_total": 329
       },
       "queue": {
-        "failed": 461,
+        "failed": 463,
         "ok": true,
         "pending": 0,
         "processing": 0,
@@ -37,13 +37,13 @@
       },
       "scheduler": {
         "age_min": 0.0,
-        "last_cycle_at": "2026-12-01T20:39:27Z",
+        "last_cycle_at": "2026-12-01T20:44:21Z",
         "ok": true
       },
       "sources": {
         "active": 33,
-        "failed": 13,
-        "healthy": 50,
+        "failed": 15,
+        "healthy": 48,
         "never_checked": 0,
         "total": 63
       }
@@ -53,20 +53,20 @@
   },
   "health_path": "data/health.json",
   "image_rescued": 0,
-  "jobs_failed": 0,
+  "jobs_failed": 2,
   "migrations_applied": [],
-  "newest_story_latency_s": 551.8,
+  "newest_story_latency_s": 845.7,
   "published": 0,
   "refused": 0,
   "retired": 0,
   "retired_extracted": 0,
   "retired_old": 0,
   "rewritten": 0,
-  "rewritten_fresh": 0,
-  "sources_checked": 0,
-  "sources_failed": 0,
-  "sources_ok": 0,
-  "started_at": "2026-12-01T20:38:17+00:00",
+  "rewritten_fresh": 2,
+  "sources_checked": 33,
+  "sources_failed": 3,
+  "sources_ok": 30,
+  "started_at": "2026-12-01T20:41:01+00:00",
   "steps": {
     "image_rescue": {
       "attempted": 2,
@@ -79,18 +79,18 @@
       "status": "ok"
     },
     "jobs": {
-      "claimed": 0,
-      "completed": 0,
-      "failed": 0,
+      "claimed": 4,
+      "completed": 2,
+      "failed": 2,
       "recovered": 0,
       "status": "ok"
     },
     "monitor": {
-      "discovered": 0,
-      "jobs_enqueued": 0,
-      "sources_checked": 0,
-      "sources_failed": 0,
-      "sources_ok": 0,
+      "discovered": 4,
+      "jobs_enqueued": 4,
+      "sources_checked": 33,
+      "sources_failed": 3,
+      "sources_ok": 30,
       "status": "ok"
     },
     "publish": {
@@ -98,7 +98,7 @@
       "held_for_rewrite": 136,
       "published": 0,
       "refused": 0,
-      "skipped_no_image": 25,
+      "skipped_no_image": 27,
       "status": "ok"
     },
     "retire": {
@@ -117,29 +117,27 @@
       "attempted": 3,
       "by_kind": {
         "commons": 0,
-        "feed": 0,
+        "feed": 2,
         "openverse": 0
       },
       "by_source": {
         "Al Jazeera": 1,
         "BBC News": 1,
-        "BBC Technology": 1
+        "BBC World": 1
       },
-      "done": 0,
-      "duration_s": 57.01,
+      "done": 2,
+      "duration_s": 111.92,
       "errors": [
-        "2517: source text too short (131 words)",
-        "2431: source text too short (53 words)",
-        "2435: github-models: unexpected response shape: OK\r\n | github-models: unexpected response shape: OK\r\n | pollinations-text validation: too short (9 shipped words, need 200); opening paragraph lacks title key terms (found [], need >= 2 of ['drug', 'rape', 'husband', 'admits', 'ruined', 'family']); title key terms too rare in body (0 hits) | pollinations-text validation: too short (9 shipped words, need 200); opening paragraph lacks title key terms (found [], need >= 2 of ['drug', 'rape', 'husband', 'adm"
+        "2427: source text too short (198 words)"
       ],
-      "failed": 3,
+      "failed": 1,
       "image_pending": 0,
       "job_durations_s": [
-        0.99,
-        20.77,
-        56.92
+        19.04,
+        19.67,
+        111.87
       ],
-      "max_job_s": 56.92,
+      "max_job_s": 111.87,
       "pace_cap": 3,
       "pace_capped": 200,
       "status": "ok"
@@ -155,16 +153,16 @@
   },
   "storage": {
     "db_path": "data/ane.db",
-    "db_size_bytes": 19881984,
-    "db_size_mb": 18.961,
-    "disk_free_bytes": 92677726208,
-    "disk_free_mb": 88384.37,
+    "db_size_bytes": 19886080,
+    "db_size_mb": 18.965,
+    "disk_free_bytes": 92675862528,
+    "disk_free_mb": 88382.59,
     "disk_free_warn_mb": 500,
     "disk_total_bytes": 154993672192,
-    "images_count": 1074,
+    "images_count": 1078,
     "images_dir": "/home/runner/work/autonomous-news-engine/autonomous-news-engine/storage/images",
-    "images_size_bytes": 71586600,
-    "images_size_mb": 68.27,
+    "images_size_bytes": 71803261,
+    "images_size_mb": 68.477,
     "ok": true
   },
   "temp_cleaned": {
