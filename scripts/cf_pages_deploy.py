@@ -52,6 +52,7 @@ import json
 import mimetypes
 import os
 import sys
+import time
 import urllib.error
 import urllib.request
 from datetime import datetime, timezone
@@ -167,10 +168,21 @@ def deploy(project: str, site_dir: Path, account_id: str, token: str,
                      f"{API}/accounts/{account_id}/pages/projects/{project}",
                      token)
     if not proj.get("success"):
-        created = _api_call(
-            "POST", f"{API}/accounts/{account_id}/pages/projects",
-            token, json.dumps({"name": project,
-                               "production_branch": branch}).encode())
+        # Project creation intermittently fails with Cloudflare's
+        # opaque error 8000000 ("An unknown error occurred") — retry
+        # a few times before giving up.
+        created: dict = {"success": False}
+        for attempt in range(1, 4):
+            created = _api_call(
+                "POST", f"{API}/accounts/{account_id}/pages/projects",
+                token, json.dumps({"name": project,
+                                   "production_branch": branch}).encode())
+            if created.get("success"):
+                break
+            print(f"project create attempt {attempt} failed: "
+                  f"{json.dumps(created)[:300]}")
+            if attempt < 3:
+                time.sleep(15)
         if not created.get("success"):
             raise DeployError(
                 "could not create Pages project "
