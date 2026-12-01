@@ -1,12 +1,12 @@
 {
-  "discovered": 34,
+  "discovered": 12,
   "dry_run": false,
-  "duration_s": 218.694,
+  "duration_s": 144.328,
   "errors": {},
-  "extracted": 3,
-  "finished_at": "2026-12-01T09:15:17+00:00",
+  "extracted": 0,
+  "finished_at": "2026-12-01T09:19:25+00:00",
   "health": {
-    "checked_at": "2026-12-01T09:15:17Z",
+    "checked_at": "2026-12-01T09:19:25Z",
     "checks": {
       "database": {
         "integrity": "ok",
@@ -15,7 +15,7 @@
         "tables": 19
       },
       "disk": {
-        "free_mb": 88541.09,
+        "free_mb": 92038.39,
         "ok": true
       },
       "images": {
@@ -26,7 +26,7 @@
       "publishing": {
         "last_deploy_at": "2026-12-01T07:54:40.066315+00:00",
         "ok": true,
-        "published_total": 65
+        "published_total": 67
       },
       "queue": {
         "failed": 258,
@@ -36,8 +36,8 @@
         "stuck": 0
       },
       "scheduler": {
-        "age_min": 0.0,
-        "last_cycle_at": "2026-12-01T09:15:17Z",
+        "age_min": 0.01,
+        "last_cycle_at": "2026-12-01T09:19:25Z",
         "ok": true
       },
       "sources": {
@@ -53,20 +53,20 @@
   },
   "health_path": "data/health.json",
   "image_rescued": 0,
-  "jobs_failed": 21,
+  "jobs_failed": 0,
   "migrations_applied": [],
-  "newest_story_latency_s": 899.2,
-  "published": 1,
+  "newest_story_latency_s": 981.8,
+  "published": 2,
   "refused": 0,
   "retired": 0,
-  "retired_extracted": 34,
+  "retired_extracted": 12,
   "retired_old": 0,
   "rewritten": 0,
-  "rewritten_fresh": 1,
+  "rewritten_fresh": 2,
   "sources_checked": 8,
   "sources_failed": 0,
   "sources_ok": 8,
-  "started_at": "2026-12-01T09:11:38+00:00",
+  "started_at": "2026-12-01T09:17:01+00:00",
   "steps": {
     "image_rescue": {
       "attempted": 0,
@@ -76,14 +76,14 @@
       "status": "ok"
     },
     "jobs": {
-      "claimed": 24,
-      "completed": 3,
-      "failed": 21,
+      "claimed": 0,
+      "completed": 0,
+      "failed": 0,
       "recovered": 0,
       "status": "ok"
     },
     "monitor": {
-      "discovered": 34,
+      "discovered": 12,
       "jobs_enqueued": 0,
       "sources_checked": 8,
       "sources_failed": 0,
@@ -92,8 +92,8 @@
     },
     "publish": {
       "failed": 0,
-      "held_for_rewrite": 174,
-      "published": 1,
+      "held_for_rewrite": 172,
+      "published": 2,
       "refused": 0,
       "skipped_no_image": 0,
       "status": "ok"
@@ -105,7 +105,7 @@
       "status": "ok"
     },
     "retire_old": {
-      "retired_extracted": 34,
+      "retired_extracted": 12,
       "retired_old": 0,
       "slugs": [],
       "status": "ok"
@@ -114,35 +114,35 @@
       "attempted": 3,
       "by_kind": {
         "commons": 0,
-        "feed": 1,
+        "feed": 2,
         "openverse": 0
       },
       "by_source": {
         "Al Jazeera": 1,
-        "The Guardian World": 2
+        "CNN Top Stories": 1,
+        "The Guardian World": 1
       },
-      "done": 1,
-      "duration_s": 141.83,
+      "done": 2,
+      "duration_s": 111.66,
       "errors": [
-        "1610: github-models: unexpected response shape: OK\r\n | github-models: unexpected response shape: OK\r\n | pollinations-text: Pollinations text HTTP 503: {'status': 503, 'success': False, 'error': {'code': 'SERVICE_UNAVAILABLE', 'message': 'The Classic API is at its limit right now. Retry after 10s, or get full access to every model with a Pollinations",
-        "1590: github-models: unexpected response shape: OK\r\n | github-models: unexpected response shape: OK\r\n | pollinations-text: Pollinations text HTTP 402: Free limit reached: 1 reply every 45 seconds per IP. Please wait 1 seconds or [get unlimited replies](https://enter.pollinations.ai/?ref=text), then try again.\n\nIf you're using someone else's app, ask | pollinations-text: Pollinations text HTTP 402: Free limit reached: 1 reply every 45 seconds per IP. Please wait 1 seconds or [get unlimited replies](htt"
+        "1509: fetch HTTP 403: fetch failed: HTTP 403; jina: Jina HTTP 401: AuthenticationRequiredError: You have been blocked from performing anonymous queries due to bad IP reputation. Please authenticate.\n"
       ],
-      "failed": 2,
+      "failed": 1,
       "image_pending": 0,
       "job_durations_s": [
-        22.87,
-        99.55,
-        141.78
+        0.31,
+        22.88,
+        111.62
       ],
-      "max_job_s": 141.78,
+      "max_job_s": 111.62,
       "pace_cap": 3,
-      "pace_capped": 171,
+      "pace_capped": 170,
       "status": "ok"
     },
     "sitegen": {
-      "articles": 65,
+      "articles": 67,
       "gate_excluded": [],
-      "pages": 78,
+      "pages": 80,
       "status": "ok"
     }
   },
@@ -150,8 +150,8 @@
     "db_path": "data/ane.db",
     "db_size_bytes": 16449536,
     "db_size_mb": 15.688,
-    "disk_free_bytes": 92842082304,
-    "disk_free_mb": 88541.11,
+    "disk_free_bytes": 96509267968,
+    "disk_free_mb": 92038.41,
     "disk_free_warn_mb": 500,
     "disk_total_bytes": 154993672192,
     "images_count": 418,
