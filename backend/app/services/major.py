@@ -25,6 +25,10 @@ non-commerce titles that must stay major:
 * "Man injured by 'explosive device' near Northern Ireland shopping
   centre" — shopping = a place.
 * "ICE agent drags man out of shop in Minneapolis" — shop = a store.
+* "Discount retailer Poundstretcher up for sale, boss tells
+  staff" — a business story about a retailer being sold, not a
+  shopping story: "discount" is the retailer's type and "up for
+  sale" is a company being sold, not products discounted.
 
 Known commerce titles it must catch:
 
@@ -78,6 +82,18 @@ WAR_TOPICS = ("iran-us", "iran-israel", "ukraine-russia",
               "yemen-houthis", "syria-rebels")
 
 # --- commerce detection ---------------------------------------------------
+
+#: Business-sale idiom, not shopping: a company / retailer being
+#: sold ("Discount retailer Poundstretcher up for sale") is business
+#: news, even though it contains "discount" (the retailer's type)
+#: and "sale". Checked before any title signal, after the
+#: shopping-URL rule (a shopping-vertical URL stays commerce
+#: whatever the title says).
+_NOT_COMMERCE_RE = re.compile(
+    r"discount (?:retailer|chain|store|supermarket|grocer)"
+    r"|\bup for sale\b",
+    re.I,
+)
 
 #: URL fragments that only a shopping vertical carries.
 _SHOPPING_URL_MARKERS = ("underscored", "thefilter", "/deals/", "/shopping/")
@@ -142,6 +158,13 @@ def is_commerce(title: str, url: str | None = None) -> bool:
         lowered = url.lower()
         if any(marker in lowered for marker in _SHOPPING_URL_MARKERS):
             return True
+
+    # A business being sold is news, not shopping — "discount" is
+    # the retailer's type and "up for sale" is the company, not a
+    # price cut. Guarded before the title signals so a business
+    # story is never rejected as commerce at ingest.
+    if _NOT_COMMERCE_RE.search(text):
+        return False
 
     # One strong shopping signal is enough on its own.
     if _SINGLE_SIGNAL_RE.search(text):

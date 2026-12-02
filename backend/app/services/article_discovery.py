@@ -67,6 +67,7 @@ from backend.app.models import (
 from backend.app.services import duplicate_detector
 from backend.app.services.feed_parser import FeedItem
 from backend.app.services.fingerprints import exact_fingerprint
+from backend.app.services.major import is_commerce
 from backend.app.services.permission_manager import apply_mode, mode_for
 from backend.app.services.source_scrub import scrub_dek_leaks
 from backend.app.services.url_normalizer import normalize_url
@@ -161,7 +162,8 @@ def discover(item: FeedItem | dict, source: Source, session: Session, *,
     """Discover one feed item. Returns a result dict::
 
         {"outcome": "new" | "exact_duplicate" | "updated_headline"
-                    | "skipped_cap" | "skipped_no_link",
+                    | "skipped_cap" | "skipped_no_link"
+                    | "skipped_commerce",
          "article": Article | None,   # the new or the existing row
          "is_new": bool,              # True only when a row was (or,
                                       # in dry-run, would be) inserted
@@ -202,6 +204,14 @@ def discover(item: FeedItem | dict, source: Source, session: Session, *,
       either budget.
     * ``skipped_no_link`` — the item has no link, so it has no stable
       identity; nothing is inserted.
+    * ``skipped_commerce`` — the item is a shopping / deals /
+      gift-guide story (Fix 1, owner order 2026-12-03): commerce is
+      rejected at ingest, before the duplicate check and before any
+      budget is consumed, so it is never stored, never enqueued and
+      never published. A headline update that would turn a stored
+      story's title into a commerce title is likewise refused — the
+      stored (news) title stays. The caller (feed_monitor) ignores
+      this outcome: it counts neither as new nor as skipped-by-cap.
 
     In dry-run mode nothing is written: ``new`` means "would insert",
     ``article``/``job``/``story`` are None, and no story grouping
@@ -220,6 +230,22 @@ def discover(item: FeedItem | dict, source: Source, session: Session, *,
 
     normalized, _fingerprint_input = normalize_url(link)
     fingerprint = exact_fingerprint(normalized, title)
+
+    # Commerce filter (Fix 1, owner order 2026-12-03): a shopping /
+    # deals / gift-guide item is rejected at ingest — before the
+    # duplicate check, before any budget is consumed and before any
+    # row is inserted — so it can never be published. The check
+    # runs on the feed title + URL (the same
+    # :func:`backend.app.services.major.is_commerce` rule the
+    # news-sitemap exclusion and the purge script use), so the
+    # three agree on what "commerce" means. Checked here, not in
+    # the monitor, because discover() is the single entry point
+    # for turning a feed item into a stored article.
+    if is_commerce(title, url=link):
+        return {"outcome": "skipped_commerce", "article": None,
+                "is_new": False, "job": None, "story": None,
+                "near_duplicates": [], "public_id": None,
+                "normalized_url": normalized}
     published_at = _naive(_coerce_item_datetime(
         _item_field(item, "published_at")))
     updated_at = _naive(_coerce_item_datetime(
@@ -279,6 +305,16 @@ def discover(item: FeedItem | dict, source: Source, session: Session, *,
         new_title = title or "(untitled)"
         if _normalize_headline(new_title) != _normalize_headline(
                 existing.title or ""):
+            # Commerce filter (Fix 1): a headline update that would
+            # turn a stored story into a commerce title is refused
+            # — the stored (news) title stays, nothing is written.
+            if is_commerce(new_title, url=link):
+                return {"outcome": "skipped_commerce",
+                        "article": existing, "is_new": False,
+                        "job": None, "story": None,
+                        "near_duplicates": [],
+                        "public_id": existing.public_id,
+                        "normalized_url": normalized}
             if dry_run:
                 return {"outcome": "updated_headline", "article": existing,
                         "is_new": False, "job": None, "story": None,
