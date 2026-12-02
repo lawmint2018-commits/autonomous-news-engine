@@ -21,12 +21,23 @@ What a build writes (Phase 15 — the site's frontend is the React
 app in ``frontend/``; this module generates only the data and the
 small static files the app cannot):
 
+* ``index.html`` — a real pre-rendered homepage (Phase 40, E3):
+  the shared masthead (two-line menu), the lead story as a feature
+  card and the latest major stories as a card grid, every title
+  linked to its static article page, and the shared footer — so a
+  no-JS fetch (or a crawler) sees the stories and links in the raw
+  HTML instead of the empty Vite shell. The page still carries the
+  SPA bundle (see ``--vite-dist``): with JS, React's ``createRoot``
+  clears ``#root`` on first render (React docs) and the app takes
+  over from the same ``newsroom.json`` data. The deploy workflow
+  re-generates this file AFTER merging the Vite build (which
+  overwrites ``index.html`` with the shell) — see
+  ``--homepage-only``.
 * ``data/newsroom.json`` — every published article as a story for the
   React app (see :mod:`backend.app.sitegen.newsroom`). The app's
-  ``index.html`` + assets are built by Vite and merged into the
-  deploy by the deploy workflow; this module does NOT write a
-  homepage or a stylesheet (article pages are self-contained,
-  inline styles only).
+  assets are built by Vite and merged into the deploy by the deploy
+  workflow; this module does NOT write a stylesheet (static pages
+  are self-contained, inline styles only).
 * ``article/<slug>/index.html`` — a real static article page
   (Phase 8, restored 2026-12-01 as the P0 indexing fix): the full
   on-site body, hero image, publish date, self-canonical,
@@ -184,6 +195,13 @@ TOPIC_PAGES: dict[str, tuple[str, str, str]] = {
 #: first). A section can hold hundreds of stories; 50 keeps the
 #: page fast while giving crawlers the section's freshest links.
 SECTION_PAGE_MAX_STORIES = 50
+
+#: Stories on the pre-rendered homepage (Phase 40, E3): the lead
+#: story as a feature card plus this many more as a card grid
+#: (lead + 20). Same major-only rule as the SPA homepage (owner
+#: order 2026-11-30): major stories only, falling back to all
+#: stories when a build somehow ships zero major ones.
+HOMEPAGE_MAX_STORIES = 21
 
 #: Related-story links on one static article page (Phase 30, E5).
 RELATED_MAX_LINKS = 5
@@ -1023,6 +1041,16 @@ _CHROME_CSS = (
     "font-size:clamp(30px,3vw,40px);line-height:1;margin:0 0 8px;font-weight:400;}"
     ".section-head .blurb{font-size:19px;line-height:1.5;color:#444;margin:0 0 14px;}"
     ".section-head .count{font-size:13px;color:#5a5a5a;margin:0;}"
+    # Homepage head (Phase 40, E3): the same ruled head as a
+    # section page, with the slogan as the blurb. The lead story
+    # reuses .story-feature and the rest reuse .section-grid /
+    # .section-card, so the homepage reads like a section page
+    # with the whole front page in it.
+    ".home-head{border-top:2px solid #111216;padding-top:14px;margin-top:28px;}"
+    ".home-head h1{font-family:'Instrument Serif','Times New Roman',Georgia,serif;"
+    "font-size:clamp(34px,4vw,52px);line-height:1;font-weight:400;margin:0 0 8px;}"
+    ".home-head .blurb{font-size:19px;line-height:1.5;color:#444;margin:0 0 14px;}"
+    ".home-head .count{font-size:13px;color:#5a5a5a;margin:0;}"
     ".story-feature{margin:26px 0 8px;}"
     ".story-feature img{width:100%;aspect-ratio:16/9;object-fit:cover;"
     "object-position:center 25%;border-radius:4px;}"
@@ -1136,13 +1164,14 @@ def _static_masthead(active_kind=None, active_slug=None) -> str:
     the "War & Conflicts" label + every war topic — all real static
     URLs, never hash anchors. ``active_kind`` / ``active_slug``
     mark the current page's link (``aria-current="page"``):
-    ("section", sid), ("topic", slug), or None. Mirrors the SPA
+    ("section", sid), ("topic", slug), ("home", None) for the
+    homepage, or None. Mirrors the SPA
     Masthead (frontend/src/components/Masthead.jsx)."""
     def _link(url, label, current):
         cur = " aria-current=\"page\"" if current else ""
         return f"<a href=\"{esc(url)}\"{cur}>{esc(label)}</a>"
 
-    line1 = ["<a href=\"/\">Home</a>"]
+    line1 = [_link("/", "Home", active_kind == "home")]
     for sid in SECTION_ORDER:
         line1.append(_link(f"/{sid}/", SECTION_INFO[sid][0],
                            active_kind == "section"
@@ -1717,6 +1746,237 @@ def _render_section_page(*, kind: str, page_slug: str, label: str,
     return "\n".join(head + body) + "\n"
 
 
+#: The Vite build's asset tags in a built ``index.html`` — only
+#: tags pointing at the build's own ``./assets/`` files are ever
+#: lifted into the pre-rendered homepage (never an arbitrary tag
+#: from the file).
+_VITE_SCRIPT_RE = re.compile(
+    r"<script[^>]+type=\"module\"[^>]+src=\"([^\"]+)\"[^>]*>"
+    r"\s*</script>", re.IGNORECASE)
+_VITE_STYLE_RE = re.compile(
+    r"<link[^>]+rel=\"stylesheet\"[^>]+href=\"([^\"]+)\"[^>]*>",
+    re.IGNORECASE)
+_VITE_ASSET_RE = re.compile(r"^\.?/assets/[^\"<>]+\.(js|css)$")
+
+
+def _spa_tags(vite_dist: str | Path | None) -> str:
+    """The SPA bundle tags to carry on the pre-rendered homepage
+    (Phase 40, E3): the ``<script type="module">`` and
+    ``<link rel="stylesheet">`` tags from a Vite build's
+    ``index.html`` (``vite_dist`` — e.g. ``frontend/dist``), rebuilt
+    from the matched asset paths so only the build's own
+    ``./assets/`` files are ever referenced. Returns ``""`` when
+    there is no Vite build to read (a plain sitegen run): the
+    homepage is still a complete static page, it just does not
+    boot the SPA. The tags go in ``<head>``, exactly where Vite
+    puts them in its own shell; module scripts are deferred, so
+    they run after the static content is parsed."""
+    if vite_dist is None:
+        return ""
+    shell = Path(vite_dist) / "index.html"
+    if not shell.is_file():
+        return ""
+    try:
+        text = shell.read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError):
+        return ""
+    tags = []
+    for match in _VITE_SCRIPT_RE.finditer(text):
+        src = match.group(1)
+        if _VITE_ASSET_RE.match(src):
+            tags.append(f"<script type=\"module\" crossorigin "
+                        f"src=\"{esc(src)}\"></script>")
+    for match in _VITE_STYLE_RE.finditer(text):
+        href = match.group(1)
+        if _VITE_ASSET_RE.match(href):
+            tags.append(f"<link rel=\"stylesheet\" crossorigin "
+                        f"href=\"{esc(href)}\">")
+    return "\n".join(tags)
+
+
+#: The brand favicon (same inline SVG tile as the SPA shell's
+#: ``frontend/index.html``), so the pre-rendered homepage keeps
+#: the red 7 tab icon instead of falling back to a missing
+#: ``/favicon.ico``.
+_FAVICON_HREF = (
+    "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' "
+    "viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='11' "
+    "fill='%23E0182D'/%3E%3Cpath d='M9.5 9.2H30.8V14.1L20.6 31.2H14.3L24.3 "
+    "14.6H9.5Z' fill='%23fff'/%3E%3Crect x='17' y='19.6' width='15' "
+    "height='1.7' fill='%23E0182D'/%3E%3Crect x='17' y='24.2' width='15' "
+    "height='1.7' fill='%23E0182D'/%3E%3Cpolygon points='12.40,21.50 "
+    "13.31,23.95 15.92,24.06 13.87,25.68 14.57,28.19 12.40,26.75 10.23,"
+    "28.19 10.93,25.68 8.88,24.06 11.49,23.95' fill='%23fff'/%3E%3C/svg%3E")
+
+
+def _render_homepage(*, stories: list[dict], site_url: str,
+                     brand: str, spa_tags: str = "") -> str:
+    """The pre-rendered homepage (Phase 40, E3) — the fix for the
+    JS-only shell: the raw HTML of ``dist/index.html`` carries the
+    stories and links, so a no-JS fetch or a crawler sees the front
+    page without running any JavaScript.
+
+    ``stories`` are the homepage stories, newest first (capped by
+    the caller), each a dict with ``title``, ``url`` (absolute
+    static article URL), ``published`` (human date string or None),
+    ``dek``, ``image`` (story photo URL or None) and the story's
+    section label/url — the same shape as the section-page entries.
+    Titles are used word-for-word (owner law: never shortened).
+    The page is the shared masthead (big wordmark, two-line menu),
+    a "Latest news" head with the slogan, the lead story as a
+    feature card, the rest as a uniform card grid, and the shared
+    four-column footer. Self-canonical, title + meta description,
+    OG + Twitter tags (the brand image). No source name appears
+    anywhere (no-source-mention rule, owner 2026-11-30); no
+    newsletter/signup, no RSS button.
+
+    SPA compatibility: the whole page sits inside ``<div
+    id="root">`` and ``spa_tags`` (from :func:`_spa_tags`) carries
+    the Vite bundle into ``<head>``. With JavaScript, React's
+    ``createRoot`` clears ``#root`` on first render (React docs)
+    and the app takes over from the same ``newsroom.json`` data —
+    the static page is the no-JS/crawler fallback, not a second
+    app. Without ``spa_tags`` the page is pure static HTML and
+    still complete. All values are escaped; the page is
+    self-contained (inline styles only, plus the SPA assets when
+    given)."""
+    canonical = f"{site_url.rstrip('/')}/"
+    page_title = f"{brand} — News from around the world, as it happens"
+    description = (f"{brand} — News from around the world, as it "
+                   "happens. Full stories, updated as they publish.")
+    image_abs = f"{site_url.rstrip('/')}/og-image.png"
+
+    head = ["<!DOCTYPE html>", "<html lang=\"en\">", "<head>",
+            "<meta charset=\"utf-8\">",
+            "<meta name=\"viewport\" content=\"width=device-width, "
+            "initial-scale=1, viewport-fit=cover\">",
+            "<meta name=\"color-scheme\" content=\"light only\">",
+            "<meta name=\"theme-color\" content=\"#ffffff\">",
+            f"<title>{esc(page_title)}</title>",
+            f"<meta name=\"description\" content=\"{esc(description)}\">",
+            f"<link rel=\"canonical\" href=\"{esc(canonical)}\">",
+            "<meta name=\"robots\" content=\"index, follow, "
+            "max-image-preview:large\">",
+            "<meta property=\"og:type\" content=\"website\">",
+            f"<meta property=\"og:title\" content=\"{esc(page_title)}\">",
+            "<meta property=\"og:description\" "
+            f"content=\"{esc(description)}\">",
+            f"<meta property=\"og:url\" content=\"{esc(canonical)}\">",
+            "<meta property=\"og:site_name\" "
+            f"content=\"{esc(brand)}\">",
+            "<meta property=\"og:image\" "
+            f"content=\"{esc(image_abs)}\">",
+            "<meta name=\"twitter:card\" content=\"summary_large_image\">",
+            f"<meta name=\"twitter:title\" content=\"{esc(page_title)}\">",
+            "<meta name=\"twitter:description\" "
+            f"content=\"{esc(description)}\">",
+            "<meta name=\"twitter:image\" "
+            f"content=\"{esc(image_abs)}\">",
+            f"<link rel=\"icon\" href=\"{_FAVICON_HREF}\">",
+            f"<style>{_CHROME_CSS}</style>"]
+    if spa_tags:
+        head.append(spa_tags)
+    head.append("</head>")
+
+    body = ["<body>", "<div id=\"root\">",
+            _static_masthead("home"),
+            "<main class=\"section-main\">",
+            "<div class=\"home-head\">",
+            "<h1>Latest news</h1>",
+            "<p class=\"blurb\">News from around the world, "
+            "as it happens.</p>"]
+    count = len(stories)
+    body.append(f"<p class=\"count\">{count} "
+                f"{'story' if count == 1 else 'stories'}</p>")
+    body.append("</div>")
+    if not stories:
+        body.append("<p class=\"empty\">No stories yet. Stories will "
+                    "appear here as soon as they are collected, "
+                    "checked and published.</p>")
+    else:
+        # Lead story as a full-width feature card, the rest as a
+        # uniform card grid — the same shapes as the section pages.
+        body.append(_story_feature(stories[0], site_url))
+        if len(stories) > 1:
+            body.append("<div class=\"section-grid\">")
+            for story in stories[1:]:
+                body.append(_story_card(story, site_url))
+            body.append("</div>")
+    body.append("</main>")
+    body.append(_static_footer())
+    body.append("</div>")
+    body.append("</body>")
+    body.append("</html>")
+    return "\n".join(head + body) + "\n"
+
+
+def _homepage_entry_from_story(story: dict, site_url: str,
+                               brand: str) -> dict:
+    """One homepage entry from a ``newsroom.json`` story dict
+    (used by the ``--homepage-only`` rebuild): the story's title
+    word-for-word, its static article URL, a human publish date,
+    its dek and photo, and its section label/url. ``major`` is
+    carried through so the caller can apply the homepage's
+    major-only rule."""
+    slug = story.get("id") or ""
+    section = story.get("section") or "world"
+    published = None
+    raw = story.get("published")
+    if raw:
+        try:
+            dt = datetime.fromisoformat(str(raw).replace("Z", "+00:00"))
+            published = _fmt_date(dt)
+        except ValueError:
+            published = None
+    return {
+        "title": clean_text(story.get("title")) or slug,
+        "url": _article_page_url(site_url, slug),
+        "published": published,
+        "dek": clean_text(story.get("dek")),
+        "image": story.get("image"),
+        "image_alt": story.get("imageAlt"),
+        "section": section,
+        "section_label": SECTION_INFO.get(section, (section, ""))[0],
+        "section_url": f"/{section}/",
+        "major": story.get("major", True),
+    }
+
+
+def build_homepage_only(out_dir: str | Path,
+                        site_url: str = "https://usnews7.com",
+                        brand: str = "USNews7",
+                        vite_dist: str | Path | None = None) -> dict:
+    """Regenerate ONLY ``index.html`` in an already-built ``out_dir``
+    (Phase 40, E3): the deploy workflow merges the Vite build into
+    ``dist/`` AFTER the full sitegen run, and that merge overwrites
+    ``index.html`` with the JS-only shell — this step runs last and
+    writes the pre-rendered homepage back, with the SPA bundle tags
+    from the fresh Vite build (``vite_dist``) so the app still boots.
+
+    The stories come from ``out_dir/data/newsroom.json`` (written by
+    the full build just before): no database access, no migrations,
+    deterministic — the same newsroom rebuilds the same homepage.
+    Raises :class:`FileNotFoundError` when the newsroom file is
+    missing (run the full build first)."""
+    out_dir = Path(out_dir)
+    newsroom_path = out_dir / "data" / "newsroom.json"
+    if not newsroom_path.is_file():
+        raise FileNotFoundError(
+            "homepage-only rebuild needs a built site: "
+            f"{newsroom_path} is missing — run the full build first")
+    newsroom = json.loads(newsroom_path.read_text(encoding="utf-8"))
+    entries = [_homepage_entry_from_story(story, site_url, brand)
+               for story in newsroom.get("stories", [])]
+    major = [e for e in entries if e.get("major", True)] or entries
+    stories = major[:HOMEPAGE_MAX_STORIES]
+    _write(out_dir / "index.html",
+           _render_homepage(stories=stories, site_url=site_url,
+                            brand=brand,
+                            spa_tags=_spa_tags(vite_dist)))
+    return {"homepage_stories": len(stories),
+            "out_dir": str(out_dir)}
+
+
 # ---------------------------------------------------------------------------
 # Build
 # ---------------------------------------------------------------------------
@@ -1772,7 +2032,8 @@ def build_site(db_path: str | Path, out_dir: str | Path,
                images_dir: str | Path | None = None,
                settings: Settings | None = None,
                with_admin: bool = False,
-               live_json_path: str | Path | None = None) -> dict:
+               live_json_path: str | Path | None = None,
+               vite_dist: str | Path | None = None) -> dict:
     """Generate the whole site from ``db_path`` into ``out_dir``.
 
     Returns a stats dict (article/page/sitemap/feed counts). The
@@ -1784,7 +2045,9 @@ def build_site(db_path: str | Path, out_dir: str | Path,
     guarantee). With ``live_json_path`` set, the live (fast-path)
     newsroom — the subset of stories safe to serve before the next
     deploy — is also written there (the collect cycle asks for it;
-    the deploy does not).
+    the deploy does not). With ``vite_dist`` set (a Vite build dir,
+    e.g. ``frontend/dist``), the pre-rendered homepage also carries
+    the SPA bundle tags from that build (see :func:`_spa_tags`).
     """
     settings = settings or load_settings()
     site_url = (site_url or settings.site_url).rstrip("/")
@@ -2062,6 +2325,48 @@ def build_site(db_path: str | Path, out_dir: str | Path,
         pages += 1
         section_pages += 1
 
+    # Pre-rendered homepage (Phase 40, E3): the raw HTML of
+    # ``index.html`` carries the lead story + the latest stories
+    # with links to their static article pages, so a no-JS fetch
+    # or a crawler sees the front page instead of the empty Vite
+    # shell. Same major-only rule as the SPA homepage (owner order
+    # 2026-11-30): major stories only, falling back to all stories
+    # when a build somehow ships zero major ones. Articles are
+    # newest-first, so the homepage list is too. Written here, in
+    # the full build, so a plain local build ships a complete site;
+    # the deploy workflow re-generates it AFTER the Vite merge
+    # (``--homepage-only``) because that merge overwrites
+    # ``index.html`` with the shell.
+    home_entries = []
+    for article in articles:
+        story = by_slug.get(article["slug"])
+        if story is None:
+            continue
+        pub_dt = (article["published_at"]
+                  or article["original_published_at"]
+                  or article["discovered_at"])
+        section = story.get("section") or "world"
+        home_entries.append({
+            "title": clean_text(article["title"]) or article["slug"],
+            "url": _article_page_url(site_url, article["slug"]),
+            "published": _fmt_date(pub_dt),
+            "dek": clean_text(story.get("dek")),
+            "image": story.get("image"),
+            "image_alt": story.get("imageAlt"),
+            "section": section,
+            "section_label": SECTION_INFO.get(
+                section, (section, ""))[0],
+            "section_url": f"/{section}/",
+            "major": story.get("major", True),
+        })
+    home_major = ([e for e in home_entries if e.get("major", True)]
+                  or home_entries)
+    home_stories = home_major[:HOMEPAGE_MAX_STORIES]
+    _write(out_dir / "index.html",
+           _render_homepage(stories=home_stories, site_url=site_url,
+                            brand=brand,
+                            spa_tags=_spa_tags(vite_dist)))
+
     # sitemap.xml — homepage + articles + the real section/topic
     # pages (Phase 30, E6). Article URLs are the full static pages
     # above (real URLs that resolve); SPA fragment routes
@@ -2237,6 +2542,7 @@ def build_site(db_path: str | Path, out_dir: str | Path,
     return {"articles": len(articles),
             "pages": pages,
             "section_pages": section_pages,
+            "homepage_stories": len(home_stories),
             "categories": sorted(categories, key=slugify),
             "newsroom_stories": len(newsroom["stories"]),
             "sitemap_entries": len(sitemap_urls),
@@ -2257,7 +2563,15 @@ def main(argv: list[str] | None = None) -> int:
     :func:`build_site`); prints the build stats as JSON. Articles
     that fail their mode's bar are excluded from the build (logged
     as JSON ERROR lines, listed under ``gate_excluded`` in the
-    stats) instead of failing it."""
+    stats) instead of failing it.
+
+    ``--homepage-only`` regenerates ONLY ``index.html`` from the
+    already-built ``<out>/data/newsroom.json`` (no database
+    access): the deploy workflow runs it after merging the Vite
+    build, because that merge overwrites ``index.html`` with the
+    JS-only shell. ``--vite-dist`` points at a Vite build dir
+    (e.g. ``frontend/dist``) whose bundle tags are carried onto the
+    pre-rendered homepage so the SPA still boots."""
     parser = argparse.ArgumentParser(
         description="Generate the USNews7 static site data + article "
                     "pages (Phase 8; React frontend in Phase 15).")
@@ -2274,14 +2588,33 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--with-admin", action="store_true",
                         help="Also generate the admin dashboard into "
                              "<out>/admin/ (Phase 10)")
+    parser.add_argument("--vite-dist", type=Path, default=None,
+                        help="Vite build dir (e.g. frontend/dist): its "
+                             "bundle tags are carried onto the "
+                             "pre-rendered homepage (Phase 40, E3)")
+    parser.add_argument("--homepage-only", action="store_true",
+                        help="Regenerate ONLY index.html from the "
+                             "already-built <out>/data/newsroom.json "
+                             "(no database access; Phase 40, E3)")
     args = parser.parse_args(argv)
     settings = load_settings()
-    db_path = args.db or settings.db_path
     out_dir = args.out or settings.dist_dir
+    if args.homepage_only:
+        try:
+            stats = build_homepage_only(
+                out_dir, site_url=args.site_url, brand=args.brand,
+                vite_dist=args.vite_dist)
+        except FileNotFoundError as exc:
+            print(str(exc), file=sys.stderr)
+            return 2
+        print(json.dumps(stats, indent=2, sort_keys=True))
+        return 0
+    db_path = args.db or settings.db_path
     try:
         stats = build_site(db_path, out_dir, site_url=args.site_url,
                            brand=args.brand, images_dir=args.images_dir,
-                           settings=settings, with_admin=args.with_admin)
+                           settings=settings, with_admin=args.with_admin,
+                           vite_dist=args.vite_dist)
     except SiteGateError as exc:
         print(str(exc), file=sys.stderr)
         return 2

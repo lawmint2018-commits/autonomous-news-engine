@@ -75,8 +75,16 @@
 #   + assets/ at the site root) BEFORE the change-detection hash, so
 #   the hash covers the whole shipped site. The app fetches
 #   /data/newsroom.json (written by the sitegen step) for every
-#   story — no sample content ships. The merge cannot collide with
-#   sitegen outputs: sitegen writes data/, images/, article/,
+#   story — no sample content ships. The merge DOES collide with
+#   one sitegen output on purpose: sitegen writes the pre-rendered
+#   homepage (Phase 40, E3 — real stories + links in the raw HTML,
+#   not the JS shell) to dist/index.html, and the Vite merge
+#   overwrites it with the shell. The "Regenerate the pre-rendered
+#   homepage" step below runs LAST and writes the pre-rendered
+#   homepage back (with the SPA bundle tags from the fresh Vite
+#   build, so the app still boots) — the shipped index.html is
+#   always the pre-rendered one. Every other merge path is
+#   collision-free: sitegen writes data/, images/, article/,
 #   category/, topic/, the real section pages (<section>/) and
 #   topic pages (topic/<slug>/, Phase 30), sitemap.xml, feed.xml,
 #   robots.txt, 404.html and api/status.json; the Vite build
@@ -184,10 +192,28 @@ jobs:
           cd ..
           # Vite writes index.html + assets/; sitegen wrote data/,
           # images/, article/, category/, sitemap.xml, feed.xml,
-          # robots.txt, 404.html and api/status.json — no collisions.
+          # robots.txt, 404.html and api/status.json — no collisions
+          # except index.html itself: this merge OVERWRITES the
+          # pre-rendered homepage sitegen wrote with the JS-only
+          # Vite shell, and the next step writes it back.
           cp -r frontend/dist/. dist/
           test -f dist/index.html
           test -f dist/data/newsroom.json
+
+      - name: Regenerate the pre-rendered homepage (last writer of index.html)
+        if: steps.throttle.outputs.throttled != 'true'
+        run: |
+          # Phase 40 (E3): the Vite merge above overwrote
+          # dist/index.html with the JS-only shell. Re-generate the
+          # pre-rendered homepage from the just-built newsroom.json
+          # (no database access), carrying the SPA bundle tags from
+          # the fresh Vite build so the app still boots with JS.
+          # This step runs last, so the shipped index.html is
+          # always the pre-rendered one and the change-detection
+          # hash below covers it.
+          python -m backend.app.sitegen.build --out dist \
+            --homepage-only --vite-dist frontend/dist
+          test -f dist/index.html
 
       - name: Check whether dist/ changed since the last deploy
         id: changed
