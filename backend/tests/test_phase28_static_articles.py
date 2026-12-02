@@ -525,5 +525,8 @@ def test_t28_9_page_self_contained_no_js_required(tmp_path):
         assert "<link rel=\"stylesheet\"" not in page
         assert "<script src=" not in page
         assert "<title>" in page and "</title>" in page
-        assert "<h1>" in page
-        assert "<article>" in page
+        # The <h1> carries the story-title class (Phase 34: the
+        # SPA's giant centred Instrument Serif title).
+        assert '<h1 class="story-title">' in page
+        # The <article> carries the story class (Phase 34).
+        assert '<article class="story">' in page

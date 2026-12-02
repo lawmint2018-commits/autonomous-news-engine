@@ -255,7 +255,9 @@ def test_t30_1_full_title_in_head_and_stored_seo(tmp_path):
     assert "Nidal Hasan" in _title_tag(page)
     assert "…" not in _title_tag(page)
     # The <h1> and og:title agree with the full headline.
-    assert f"<h1>{LONG_TITLE}</h1>" in page
+    # (Phase 34: the <h1> carries the story-title class — the
+    # SPA's giant centred Instrument Serif title.)
+    assert f"<h1 class=\"story-title\">{LONG_TITLE}</h1>" in page
 
 
 # ---------------------------------------------------------------------------
@@ -273,16 +275,19 @@ def test_t30_2_related_links_section_link_breadcrumb(tmp_path):
     ]
     _, out_dir, slugs = _publish_set(tmp_path, specs)
     page = _read(out_dir, "article", slugs[0], "index.html")
-    # Breadcrumb: Home › World › (article title).
+    # Breadcrumb: Home / World.
     assert '<nav class="crumbs"' in page
     assert '<a href="/">Home</a>' in page
     assert '<a href="/world/">World</a>' in page
-    # Section link in the kicker and in the footer.
-    assert '<p class="kicker"><a href="/world/">World</a></p>' in page
-    assert '<a href="/world/">More World news</a>' in page
-    # Related coverage: the other three same-section stories, as
-    # links to their static article pages.
-    assert "Related coverage" in page
+    # Section link in the story-tags tag and in the More band.
+    # (Phase 34: the kicker is gone — the SPA's article page uses
+    # a SectionTag link, and the "More World news" tools nav is
+    # replaced by the "More in World" photo cards + "See all".)
+    assert '<a class="tag" href="/world/">World</a>' in page
+    assert '<a href="/world/">See all</a>' in page
+    # More in World: the other three same-section stories, as
+    # photo cards linking to their static article pages.
+    assert "More in World" in page
     for slug in slugs[1:]:
         assert f'href="{SITE_URL}/article/{slug}/"' in page
     # No link to itself.

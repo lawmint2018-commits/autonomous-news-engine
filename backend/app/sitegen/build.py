@@ -865,29 +865,122 @@ _CHROME_CSS = (
     "left:0;right:0;bottom:-1px;height:2px;background:#e0182d;}"
     ".nav-row-label{flex:none;align-self:center;font-size:12px;font-weight:600;"
     "line-height:1;color:#74777f;text-transform:uppercase;letter-spacing:.06em;}"
-    "main.article-main{max-width:680px;margin:0 auto;padding:28px 20px 48px;}"
+    # Compact top bar (Phase 34): static article pages use the SPA
+    # TopBar (small logo + two-line menu), not the big homepage
+    # masthead — the old article layout the owner screenshotted is
+    # the SPA article page, and its header is the TopBar. Sticky,
+    # white, solid — never translucent.
+    ".topbar{position:sticky;top:0;z-index:60;background:#fff;"
+    "border-bottom:1px solid #e3e3df;}"
+    ".topbar-inner{display:grid;grid-template-columns:auto minmax(0,1fr) auto;"
+    "align-items:center;gap:24px;max-width:1360px;margin:0 auto;"
+    "padding:0 max(4vw,18px);min-height:78px;}"
+    ".topbar-logo{display:inline-flex;}"
+    ".topbar-logo .logo{font-size:23px;}"
+    ".topbar-navs{display:flex;flex-direction:column;min-width:0;}"
+    ".topbar-nav,.topbar-nav-war{display:flex;justify-content:center;"
+    "gap:4px clamp(10px,1.2vw,20px);overflow-x:auto;scrollbar-width:none;}"
+    ".topbar-nav::-webkit-scrollbar,.topbar-nav-war::-webkit-scrollbar{display:none;}"
+    ".topbar-nav a,.topbar-nav-war a{position:relative;flex:none;"
+    "padding:11px 2px;font-size:13.5px;font-weight:500;color:#464953;"
+    "text-decoration:none;white-space:nowrap;}"
+    ".topbar-nav a:hover,.topbar-nav-war a:hover{color:#111216;}"
+    ".topbar-nav a[aria-current='page'],"
+    ".topbar-nav-war a[aria-current='page']{color:#111216;font-weight:600;}"
+    ".topbar-nav a[aria-current='page']::after,"
+    ".topbar-nav-war a[aria-current='page']::after{content:'';position:absolute;"
+    "left:0;right:0;bottom:-1px;height:2px;background:#e0182d;}"
+    ".topbar-latest{flex:none;font-size:13.5px;font-weight:600;color:#111216;"
+    "text-decoration:none;padding:8px 14px;border:1px solid #e3e3df;border-radius:999px;}"
+    ".topbar-latest:hover{border-color:#111216;}"
     "main.section-main{width:100%;max-width:1360px;margin:0 auto;"
     "padding:0 max(4vw,18px) 48px;}"
-    ".kicker{font-size:13px;font-weight:700;letter-spacing:.08em;"
-    "text-transform:uppercase;color:#e0182d;margin:0 0 10px;}"
-    ".kicker a{text-decoration:none;}"
-    "article h1{font-family:'Instrument Serif','Times New Roman',Georgia,serif;"
-    "font-size:32px;line-height:1.25;margin:0 0 12px;font-weight:400;}"
-    ".dek{font-family:'Newsreader','Iowan Old Style',Georgia,serif;font-size:19px;"
-    "line-height:1.5;color:#444;margin:0 0 14px;}"
-    ".byline{font-size:13px;color:#5a5a5a;margin:0 0 20px;}"
-    "figure{margin:0 0 20px;}"
-    "figure img{width:100%;height:auto;}"
-    "figcaption{font-size:12px;color:#5a5a5a;margin-top:6px;}"
-    "article p{margin:0 0 16px;}"
-    "article h2{font-family:'Instrument Serif','Times New Roman',Georgia,serif;"
-    "font-size:22px;line-height:1.35;margin:28px 0 10px;font-weight:400;}"
-    ".crumbs{font-size:13px;color:#5a5a5a;margin:0 0 18px;}"
-    ".crumbs a{color:#e0182d;}"
-    ".related{border-top:1px solid #e3e3df;margin-top:28px;padding-top:16px;}"
-    ".related h2{font-size:15px;margin:0 0 8px;}"
-    ".related ul{margin:0;padding-left:20px;}"
-    ".related li{margin:4px 0;}"
+    # Article head (Phase 34): mirrors the SPA Article.jsx /
+    # app.css — centred 940px head, giant Instrument Serif title,
+    # centred italic Newsreader dek, monogram byline.
+    ".story-head{max-width:940px;margin:0 auto;padding:48px 20px 8px;text-align:center;}"
+    ".crumbs{display:flex;justify-content:center;gap:10px;font-size:13px;"
+    "color:#74777f;margin:0 0 26px;}"
+    ".crumbs a{color:#74777f;text-decoration:none;}"
+    ".crumbs a:hover{color:#111216;text-decoration:underline;}"
+    ".story-tags{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 16px;"
+    "align-items:center;margin:0 0 18px;}"
+    ".story-title{font-family:'Instrument Serif','Times New Roman',Georgia,serif;"
+    "font-size:clamp(40px,5.6vw,78px);line-height:1;font-weight:400;"
+    "letter-spacing:-.015em;margin:0;}"
+    ".story-dek{margin:22px auto 0;max-width:44ch;"
+    "font-family:'Newsreader','Iowan Old Style',Georgia,serif;font-style:italic;"
+    "font-size:clamp(19px,1.7vw,23px);line-height:1.45;color:#464953;}"
+    ".byline{display:inline-flex;align-items:center;gap:12px;margin-top:28px;text-align:left;}"
+    ".monogram{display:inline-grid;place-items:center;width:44px;height:44px;flex:none;"
+    "border-radius:50%;background:#111216;color:#fff;"
+    "font-family:'Instrument Serif','Times New Roman',Georgia,serif;font-size:19px;}"
+    ".byline-name{font-weight:600;font-size:14.5px;margin:0;}"
+    ".byline-role{display:flex;flex-wrap:wrap;gap:2px 12px;font-size:13px;color:#74777f;margin:0;}"
+    ".story-figure{max-width:1320px;margin:0 auto;padding:36px 20px 0;}"
+    ".story-figure img{width:100%;aspect-ratio:16/8;max-height:760px;object-fit:cover;}"
+    ".story-figure figcaption{margin-top:10px;font-size:13px;color:#74777f;}"
+    # Article body (Phase 34): Newsreader 19px/1.7, drop cap, 34px
+    # subheads — the SPA's reading text, NOT the Inter Tight sans
+    # Phase 33 put here. The 680px column is the reading measure;
+    # the 120px bottom padding frees the tail from the fixed dock.
+    ".story-layout{max-width:680px;margin:0 auto;padding:40px 20px 120px;}"
+    ".story-body{font-family:'Newsreader','Iowan Old Style',Georgia,serif;"
+    "font-size:19px;line-height:1.7;color:#1d1f24;}"
+    ".story-body>p{margin:0 0 1.15em;}"
+    ".story-body>p:first-of-type::first-letter{float:left;"
+    "font-family:'Instrument Serif','Times New Roman',Georgia,serif;"
+    "font-size:4.2em;line-height:.8;margin:.06em .1em 0 0;color:#111216;}"
+    ".story-body>h2{font-family:'Instrument Serif','Times New Roman',Georgia,serif;"
+    "font-size:34px;line-height:1.1;font-weight:400;margin:1.5em 0 .5em;}"
+    ".keypoints{margin:0 0 40px;padding:18px 0 8px;border-top:2px solid #111216;"
+    "border-bottom:1px solid #e3e3df;font-family:'Inter Tight','Helvetica Neue',Arial,"
+    "system-ui,sans-serif;}"
+    ".keypoints h2{font-size:13px;font-weight:600;color:#c8102a;margin:0 0 8px;}"
+    ".keypoints ul{margin:0;padding:0;list-style:none;}"
+    ".keypoints li{display:grid;grid-template-columns:24px minmax(0,1fr);gap:8px;"
+    "padding:8px 0;font-size:16px;line-height:1.5;}"
+    ".keypoints li::before{content:'✓';color:#0a7a52;font-weight:700;}"
+    # More in section + Up next (Phase 34): the SPA's card rows,
+    # replacing the Phase 30 text "Related coverage" list.
+    ".more{max-width:1320px;margin:0 auto;padding:72px 20px 0;}"
+    ".band-head{display:flex;align-items:baseline;justify-content:space-between;"
+    "gap:16px;padding-top:14px;border-top:2px solid #111216;margin-bottom:26px;}"
+    ".band-head h2{font-family:'Instrument Serif','Times New Roman',Georgia,serif;"
+    "font-size:clamp(30px,3vw,40px);line-height:1;font-weight:400;margin:0;}"
+    ".band-head a{font-size:14px;font-weight:600;color:#111216;text-decoration:none;}"
+    ".band-head a:hover{color:#c8102a;}"
+    ".more-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));"
+    "gap:clamp(24px,3vw,40px);}"
+    ".more-card img{width:100%;aspect-ratio:16/9;object-fit:cover;"
+    "object-position:center 25%;border-radius:4px;}"
+    ".more-card h3{font-family:'Instrument Serif','Times New Roman',Georgia,serif;"
+    "font-size:22px;line-height:1.35;font-weight:400;margin:12px 0 6px;}"
+    ".more-card h3 a{color:#111216;text-decoration:none;}"
+    ".more-card h3 a:hover{color:#e0182d;text-decoration:underline;}"
+    ".more-card .meta{font-size:13px;color:#74777f;margin:0;}"
+    ".next{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);"
+    "gap:clamp(24px,4vw,64px);align-items:center;max-width:1320px;"
+    "margin:72px auto 120px;padding:36px 20px 0;border-top:2px solid #111216;}"
+    ".next-label{font-size:13px;font-weight:600;color:#c8102a;margin:0 0 14px;}"
+    ".next-title{font-family:'Instrument Serif','Times New Roman',Georgia,serif;"
+    "font-size:clamp(32px,3.6vw,50px);line-height:1.02;font-weight:400;margin:0;}"
+    ".next-title a{color:#111216;text-decoration:none;}"
+    ".next-title a:hover{text-decoration:underline;}"
+    ".next-dek{margin-top:14px;font-family:'Newsreader','Iowan Old Style',Georgia,serif;"
+    "font-size:18px;line-height:1.5;color:#464953;}"
+    ".next-photo img{width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:4px;}"
+    # Reader dock (Phase 34): the SPA's fixed Listen / Save /
+    # Share pill. On a static page the tools live in the app, so
+    # each button links to the SPA story where it works.
+    ".dock{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);"
+    "z-index:70;display:flex;align-items:center;gap:2px;padding:5px;"
+    "border-radius:999px;background:#fff;border:1px solid #e3e3df;"
+    "box-shadow:0 24px 60px -28px rgb(17 18 22/.4),0 2px 6px rgb(17 18 22/.06);}"
+    ".dock a{display:inline-flex;align-items:center;gap:8px;min-height:42px;"
+    "padding:0 16px;border:0;border-radius:999px;background:transparent;"
+    "font-size:14px;font-weight:600;color:#111216;text-decoration:none;}"
+    ".dock a:hover{background:#f5f5f3;}"
     ".section-head{border-top:2px solid #111216;padding-top:14px;margin-top:28px;}"
     ".section-head h1{font-family:'Instrument Serif','Times New Roman',Georgia,serif;"
     "font-size:clamp(30px,3vw,40px);line-height:1;margin:0 0 8px;font-weight:400;}"
@@ -920,14 +1013,10 @@ _CHROME_CSS = (
     ".story-row .thumb img{width:160px;aspect-ratio:4/3;object-fit:cover;"
     "object-position:center 25%;border-radius:4px;}"
     ".empty{color:#5a5a5a;}"
-    # Article tools nav (Phase 33): the two functional links from
-    # the old footer — "More <Section> news" and "Read this story
-    # in the app" — kept above the site footer.
-    ".article-tools{text-align:center;padding:20px 20px 0;"
-    "font:500 14px/1.6 'Inter Tight','Helvetica Neue',Arial,"
-    "system-ui,sans-serif;color:#74777f;}"
-    ".article-tools a{color:#464953;text-decoration:none;}"
-    ".article-tools a:hover{color:#e0182d;text-decoration:underline;}"
+    # Reader dock (Phase 34): the SPA's fixed Listen / Save /
+    # Share pill — on a static page the tools live in the app, so
+    # each button links to the SPA story where it works. This
+    # replaces the Phase 33 article-tools text nav.
     ".site-footer{border-top:1px solid #e3e3df;background:#f5f5f3;"
     "padding:48px 0 24px;margin-top:48px;}"
     ".footer-grid{width:100%;max-width:1360px;margin:0 auto;"
@@ -955,11 +1044,16 @@ _CHROME_CSS = (
     "font-size:13px;color:#74777f;}"
     "@media (max-width:1100px){"
     ".masthead-nav,.masthead-nav-war{justify-content:flex-start;}"
-    ".footer-grid{grid-template-columns:repeat(2,minmax(0,1fr));}}"
+    ".footer-grid{grid-template-columns:repeat(2,minmax(0,1fr));}"
+    ".topbar-nav,.topbar-nav-war{display:none;}"
+    ".topbar-inner{grid-template-columns:auto auto;justify-content:space-between;"
+    "min-height:62px;}}"
     "@media (max-width:640px){"
     ".story-row{grid-template-columns:minmax(0,1fr);}"
     ".story-row .thumb img{width:100%;aspect-ratio:16/9;}"
-    ".footer-grid{grid-template-columns:minmax(0,1fr);}}"
+    ".footer-grid{grid-template-columns:minmax(0,1fr);}"
+    ".more-grid{grid-template-columns:minmax(0,1fr);}"
+    ".next{grid-template-columns:minmax(0,1fr);}}"
 )
 
 
@@ -1013,6 +1107,43 @@ def _static_masthead(active_kind=None, active_slug=None) -> str:
             + "".join(line2) + "</nav></header>")
 
 
+def _static_topbar(active_kind=None, active_slug=None) -> str:
+    """Compact top bar for static article pages (Phase 34): the
+    SPA TopBar (frontend/src/components/TopBar.jsx) — the small
+    23px wordmark, the same TWO-LINE menu as the masthead (line 1
+    Home + every section, line 2 War & Conflicts + every war
+    topic), and a Latest pill linking back to the app homepage.
+    The old article layout the owner screenshotted is the SPA
+    article page, whose header is this TopBar — not the big
+    masthead, which belongs to the homepage. Section/topic pages
+    keep the big masthead (Phase 33, owner-accepted)."""
+    def _link(url, label, current):
+        cur = " aria-current=\"page\"" if current else ""
+        return f"<a href=\"{esc(url)}\"{cur}>{esc(label)}</a>"
+
+    line1 = ["<a href=\"/\">Home</a>"]
+    for sid in SECTION_ORDER:
+        line1.append(_link(f"/{sid}/", SECTION_INFO[sid][0],
+                           active_kind == "section"
+                           and active_slug == sid))
+    line2 = ["<span class=\"nav-row-label\">War &amp; Conflicts</span>"]
+    for slug, (_, label, _) in TOPIC_PAGES.items():
+        line2.append(_link(f"/topic/{slug}/", label,
+                           active_kind == "topic"
+                           and active_slug == slug))
+    return ("<header class=\"topbar\">"
+            "<div class=\"topbar-inner\">"
+            "<a class=\"topbar-logo\" href=\"/\" aria-label=\"USNews7 home\">"
+            "<span class=\"logo\"><span class=\"logo-us\">US</span>"
+            f"<span class=\"logo-news\">News</span>{_mark_svg('logo-mark')}</span></a>"
+            "<nav class=\"topbar-navs\" aria-label=\"Sections and war topics\">"
+            "<span class=\"topbar-nav\">" + "".join(line1) + "</span>"
+            "<span class=\"topbar-nav-war\">" + "".join(line2) + "</span>"
+            "</nav>"
+            "<a class=\"topbar-latest\" href=\"/\">Latest</a>"
+            "</div></header>")
+
+
 def _static_footer() -> str:
     """Shared footer for every static page (Phase 33): four columns
     (About, Sections, War & Conflicts, Your news), the normal-sized
@@ -1053,8 +1184,25 @@ def _static_footer() -> str:
             "</div></footer>")
 
 
+def _key_points(story: dict) -> list[str]:
+    """The story's Key points (Phase 34): the SPA Article.jsx
+    ``keyPoints()`` — the summary items, with the dek dropped
+    (``summary[0]`` is the dek) and exact duplicates removed.
+    Empty when the summary is empty or only repeats the dek."""
+    summary = story.get("summary") or []
+    dek = (story.get("dek") or "").strip()
+    points: list[str] = []
+    for item in summary:
+        text = (item or "").strip()
+        if not text or text == dek or text in points:
+            continue
+        points.append(text)
+    return points
+
+
 def _render_article_page(article: dict, story: dict, *,
-                         site_url: str, brand: str) -> str:
+                         site_url: str, brand: str,
+                         next_up: dict | None = None) -> str:
     """One full static article page (P0 indexing fix, 2026-12-01;
     head markup per ``~/workspace/usnews7-p0-seo-spec.md``): the
     complete on-site body, hero image, visible publish date,
@@ -1149,13 +1297,15 @@ def _render_article_page(article: dict, story: dict, *,
                                  image_abs))
     head.append("</head>")
 
-    # Shared masthead (Phase 33): the two-line menu, with the
-    # article's own section marked current. The article body below
-    # is unchanged — only the chrome around it is the site's own.
+    # Compact top bar (Phase 34): the SPA article page's header —
+    # the small wordmark + two-line menu — replaces the big
+    # homepage masthead on article pages, so the static article
+    # matches the old (SPA) article layout the owner screenshotted.
+    # Section/topic pages keep the big masthead (Phase 33).
     body = ["<body>",
-            _static_masthead("section", section),
-            "<main class=\"article-main\">",
-            "<article>"]
+            _static_topbar("section", section),
+            "<main>",
+            "<article class=\"story\">"]
     # Breadcrumb + section link (Phase 30, E5): the article page
     # links up to its section page, so it is no longer an orphan.
     # The section id comes from the newsroom story; an unknown id
@@ -1166,26 +1316,39 @@ def _render_article_page(article: dict, story: dict, *,
                      or (section or "").replace("-", " ").title()
                      or "News")
     section_url = f"/{(section or 'world')}/"
+    # Head (Phase 34): the SPA Article.jsx head — centred 940px,
+    # giant Instrument Serif title, centred italic Newsreader dek,
+    # monogram byline with publish date and read time. The crumbs
+    # are Home / Section (the SPA's), not the old Home › Section ›
+    # Title. The section tag is the SPA's SectionTag link.
+    body.append("<header class=\"story-head\">")
     body.append("<nav class=\"crumbs\" aria-label=\"Breadcrumb\">"
-                f"<a href=\"/\">Home</a> › "
-                f"<a href=\"{esc(section_url)}\">{esc(section_label)}</a> › "
-                f"<span>{esc(title)}</span></nav>")
+                f"<a href=\"/\">Home</a> / "
+                f"<a href=\"{esc(section_url)}\">{esc(section_label)}</a></nav>")
     if section:
-        body.append(f"<p class=\"kicker\"><a href=\"{esc(section_url)}\">"
-                    f"{esc(section_label)}</a></p>")
-    body.append(f"<h1>{esc(title)}</h1>")
+        body.append(f"<div class=\"story-tags\"><a class=\"tag\" "
+                    f"href=\"{esc(section_url)}\">{esc(section_label)}</a></div>")
+    body.append(f"<h1 class=\"story-title\">{esc(title)}</h1>")
     if story.get("dek"):
-        body.append(f"<p class=\"dek\">{esc(story['dek'])}</p>")
-    byline = "By USNews7 Newsroom"
+        body.append(f"<p class=\"story-dek\">{esc(story['dek'])}</p>")
+    role_parts = ["Newsroom"]
     if published_human:
         time_tag = (f"<time datetime=\"{esc(published_iso)}\">"
                     f"{esc(published_human)}</time>"
                     if published_iso else esc(published_human))
-        byline += f" · Published {time_tag}"
-    body.append(f"<p class=\"byline\">{byline}</p>")
+        role_parts.append(f"Published {time_tag}")
+    read_mins = story.get("readMins")
+    if read_mins:
+        role_parts.append(f"{read_mins} min read")
+    body.append("<div class=\"byline\"><span class=\"monogram\" "
+                "aria-hidden=\"true\">US</span><div>"
+                "<p class=\"byline-name\">By USNews7 Newsroom</p>"
+                f"<p class=\"byline-role\">{' · '.join(role_parts)}</p>"
+                "</div></div>")
+    body.append("</header>")
     if image_url:
         alt = story.get("imageAlt") or title
-        figure = (f"<figure><img src=\"{esc(image_url)}\" "
+        figure = (f"<figure class=\"story-figure\"><img src=\"{esc(image_url)}\" "
                    f"alt=\"{esc(alt)}\">")
         credit = story.get("imageCredit")
         if credit:
@@ -1193,28 +1356,69 @@ def _render_article_page(article: dict, story: dict, *,
                        "</figcaption>")
         figure += "</figure>"
         body.append(figure)
+    # Body (Phase 34): the SPA's reading text — Newsreader
+    # 19px/1.7 with a drop cap and 34px subheads — in a 680px
+    # column, with the Key points panel on top (the SPA's summary
+    # panel; the dek is its first item, so it is deduped).
+    body.append("<div class=\"story-layout\"><div class=\"story-body\">")
+    key_points = _key_points(story)
+    if key_points:
+        items = "".join(f"<li>{esc(point)}</li>" for point in key_points)
+        body.append("<aside class=\"keypoints\" aria-label=\"Key points\">"
+                    f"<h2>Key points</h2><ul>{items}</ul></aside>")
     body.append(_article_body_html(story.get("body") or []))
+    body.append("</div></div>")
+    # More in this section (Phase 34): the SPA's three photo
+    # cards, replacing the Phase 30 text "Related coverage" list.
+    # The related links carry image/dek (enriched by
+    # _fill_related) so the cards show photos, as the SPA does.
+    more = (article.get("related") or [])[:3]
+    if more:
+        cards = []
+        for rel in more:
+            card = ["<article class=\"more-card\">"]
+            img = _absolute_url(site_url, rel.get("image"))
+            if img:
+                card.append(f"<a href=\"{esc(rel['url'])}\">"
+                            f"<img src=\"{esc(img)}\" "
+                            f"alt=\"{esc(rel.get('image_alt') or rel['title'])}\" "
+                            "loading=\"lazy\"></a>")
+            card.append(f"<h3><a href=\"{esc(rel['url'])}\">"
+                        f"{esc(rel['title'])}</a></h3>")
+            if rel.get("published"):
+                card.append(f"<p class=\"meta\">{esc(rel['published'])}</p>")
+            cards.append("".join(card) + "</article>")
+        body.append("<section class=\"more\" aria-label=\"More in this section\">"
+                    "<div class=\"band-head\">"
+                    f"<h2>More in {esc(section_label)}</h2>"
+                    f"<a href=\"{esc(section_url)}\">See all</a></div>"
+                    "<div class=\"more-grid\">"
+                    + "".join(cards) + "</div></section>")
+    # Up next (Phase 34): the SPA's full-width next story — the
+    # next-newest article overall — under the More band.
+    if next_up:
+        nxt = [f"<a class=\"next\" href=\"{esc(next_up['url'])}\">"
+               "<div><p class=\"next-label\">Up next</p>"
+               f"<h2 class=\"next-title\">{esc(next_up['title'])}</h2>"]
+        if next_up.get("dek"):
+            nxt.append(f"<p class=\"next-dek\">{esc(next_up['dek'])}</p>")
+        nxt.append("</div>")
+        img = _absolute_url(site_url, next_up.get("image"))
+        if img:
+            nxt.append(f"<div class=\"next-photo\"><img src=\"{esc(img)}\" "
+                       f"alt=\"{esc(next_up.get('image_alt') or next_up['title'])}\" "
+                       "loading=\"lazy\"></div>")
+        body.append("".join(nxt) + "</a>")
     body.append("</article>")
-    if article.get("related"):
-        items = "".join(
-            f"<li><a href=\"{esc(r['url'])}\">{esc(r['title'])}</a></li>"
-            for r in article["related"])
-        body.append("<div class=\"related\"><h2>Related coverage</h2>"
-                    f"<ul>{items}</ul></div>")
     body.append("</main>")
-    # The two functional links from the old footer survive as a
-    # small tools nav above the site footer (Phase 33): "More
-    # <Section> news" is the section link T30.2 pins down, and
-    # "Read this story in the app" is the SPA anchor the P0
-    # indexing tests (T8.14/15/32) pin down — the static page
-    # still connects to the interactive reading experience. The
-    # "Back to the homepage" link is gone (the masthead logo and
-    # Home link cover it).
-    body.append("<nav class=\"article-tools\" aria-label=\"More\">"
-                f"<a href=\"{esc(section_url)}\">More "
-                f"{esc(section_label)} news</a> · "
-                f"<a href=\"/#story-{esc(slug)}\">Read this story in "
-                "the app</a></nav>")
+    # Reader dock (Phase 34): the SPA's fixed Listen / Save /
+    # Share pill. The tools themselves live in the app, so each
+    # button links to the SPA story — the P0 indexing tests
+    # (T8.14/15/32) pin that anchor down.
+    body.append("<div class=\"dock\" role=\"toolbar\" aria-label=\"Story tools\">"
+                f"<a href=\"/#story-{esc(slug)}\">Listen</a>"
+                f"<a href=\"/#story-{esc(slug)}\">Save</a>"
+                f"<a href=\"/#story-{esc(slug)}\">Share</a></div>")
     body.append(_static_footer())
     body.append("</body>")
     body.append("</html>")
@@ -1225,8 +1429,9 @@ def _fill_related(articles: list[dict], by_slug: dict,
                   site_url: str) -> None:
     """Related-story links for every article page (Phase 30, E5),
     written back into each article dict's ``related`` list (the
-    template renders it as "Related coverage"). Three tiers, in
-    order, up to :data:`RELATED_MAX_LINKS` links:
+    template renders it as the \"More in <Section>\" photo cards,
+    Phase 34). Three tiers, in order, up to :data:`RELATED_MAX_LINKS`
+    links:
 
     1. story-cluster peers (same event, from ``_load_published``),
        filtered to articles that survived the gate — a related link
@@ -1235,11 +1440,13 @@ def _fill_related(articles: list[dict], by_slug: dict,
     3. the newest stories overall, so a small section still gets
        3–5 links instead of one.
 
-    Every link is the static article page (absolute URL). The
-    article itself is never linked. Mutates ``articles`` in place;
-    the input order (newest first) is preserved, so tiers 2–3 are
-    newest-first."""
+    Every link is the static article page (absolute URL), enriched
+    with the peer story's image, alt text, dek and publish date
+    for the photo cards. The article itself is never linked.
+    Mutates ``articles`` in place; the input order (newest first)
+    is preserved, so tiers 2–3 are newest-first."""
     kept = {a["slug"] for a in articles}
+    by_slug_article = {a["slug"]: a for a in articles}
     by_section: dict[str, list[dict]] = {}
     for article in articles:
         story = by_slug.get(article["slug"]) or {}
@@ -1282,6 +1489,19 @@ def _fill_related(articles: list[dict], by_slug: dict,
                           "url": _article_page_url(site_url,
                                                    other["slug"])})
         article["related"] = links
+        # Enrich each link for the "More in <Section>" photo cards
+        # (Phase 34): the peer story's photo, alt text, dek and
+        # publish date — the SPA's cards show photos, not text.
+        for link in links:
+            peer = by_slug_article.get(link["slug"]) or {}
+            peer_story = by_slug.get(link["slug"]) or {}
+            link["image"] = peer_story.get("image")
+            link["image_alt"] = peer_story.get("imageAlt")
+            link["dek"] = peer_story.get("dek")
+            published_dt = (peer.get("original_published_at")
+                            or peer.get("published_at")
+                            or peer.get("discovered_at"))
+            link["published"] = _fmt_datetime(published_dt)
 
 
 def _story_feature(story: dict, site_url: str) -> str:
@@ -1639,7 +1859,7 @@ def build_site(db_path: str | Path, out_dir: str | Path,
     # so a related link never points at an excluded article.
     _fill_related(articles, by_slug, site_url)
     pages = 0
-    for article in articles:
+    for index, article in enumerate(articles):
         story = by_slug.get(article["slug"])
         if story is None:
             # Cannot happen after the newsroom gate above (every
@@ -1652,9 +1872,21 @@ def build_site(db_path: str | Path, out_dir: str | Path,
                        note="This story has moved."))
             pages += 1
             continue
+        # Up next (Phase 34): the next-newest article overall —
+        # the SPA's full-width next story under the body. None for
+        # the oldest article.
+        next_up = None
+        if index + 1 < len(articles):
+            nxt = articles[index + 1]
+            nxt_story = by_slug.get(nxt["slug"]) or {}
+            next_up = {"title": nxt.get("title") or nxt["slug"],
+                       "url": _article_page_url(site_url, nxt["slug"]),
+                       "dek": nxt_story.get("dek"),
+                       "image": nxt_story.get("image"),
+                       "image_alt": nxt_story.get("imageAlt")}
         _write(out_dir / "article" / article["slug"] / "index.html",
                _render_article_page(article, story, site_url=site_url,
-                                    brand=brand))
+                                    brand=brand, next_up=next_up))
         pages += 1
     # Redirect pages for the old category/topic URLs (unchanged
     # by the P0 fix). The SPA serves every section at /#<section>;

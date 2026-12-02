@@ -22,9 +22,11 @@ inner page) as one crammed combined row.
   thumbnails; title, date and dek on every card.
 * T33.3 — section page carries the full footer: four columns,
   normal-sized wordmark, © line.
-* T33.4 — article page carries the two-line masthead + full footer
-  and its BODY is unchanged (breadcrumb, kicker, h1, dek, byline,
-  hero image, body, related links all still present).
+* T33.4 — article page carries the compact top bar (Phase 34: the
+  SPA TopBar, not the big masthead) + full footer and its BODY is
+  the SPA article structure (centred head, giant title, italic
+  dek, monogram byline, hero image, body, More cards, Up next,
+  reader dock).
 * T33.5 — SPA TopBar is two rows (sections, then war) with matching
   CSS; the one combined row is gone.
 * T33.6 — empty section page: masthead + footer + honest empty
@@ -191,36 +193,57 @@ def test_t33_3_section_page_full_footer(tmp_path):
 
 
 # ---------------------------------------------------------------------------
-# T33.4 — the article page: shared chrome, body unchanged.
+# T33.4 — the article page: compact top bar + SPA article structure.
+# (Phase 34: the article page no longer carries the big masthead —
+# the old article layout the owner screenshotted is the SPA article
+# page, whose header is the compact TopBar. The two-line menu and
+# the full footer are unchanged; the body is the SPA's article
+# structure — centred head, giant title, italic dek, monogram
+# byline, Key points, drop-cap body, More cards, Up next, Dock.)
 # ---------------------------------------------------------------------------
 
 def test_t33_4_article_page_shared_chrome_body_unchanged(tmp_path):
     _, out_dir, slugs = _world_fixture(tmp_path)
     page = _read(out_dir, "article", slugs[0], "index.html")
-    # Two-line masthead + full footer, section marked current.
-    assert '<nav class="masthead-nav" aria-label="Sections">' in page
-    assert ('<nav class="masthead-nav-war" '
-            'aria-label="War and conflicts">') in page
+    # Compact top bar (Phase 34): small logo + the same two-line
+    # menu as the masthead, section marked current; the big
+    # masthead belongs to the homepage and section pages only.
+    assert '<header class="topbar">' in page
+    assert '<a class="topbar-logo" href="/" aria-label="USNews7 home">' in page
+    assert '<span class="topbar-nav">' in page
+    assert '<span class="topbar-nav-war">' in page
     assert '<a href="/world/" aria-current="page">World</a>' in page
+    assert '<a class="topbar-latest" href="/">Latest</a>' in page
+    assert '<header class="masthead">' not in page
     assert '<footer class="site-footer">' in page
     assert "© 2026 USNews7.com" in page
-    # The body is unchanged: breadcrumb, kicker, h1, dek, byline,
-    # hero image, body text, related links.
+    # The body is the SPA article structure: centred head, giant
+    # title, italic dek, monogram byline, hero image, body text,
+    # More cards, Up next, reader dock.
+    assert '<article class="story">' in page
+    assert '<header class="story-head">' in page
     assert '<nav class="crumbs"' in page
-    assert '<p class="kicker">' in page
-    assert "<h1>World story one</h1>" in page
-    assert "Dek for World story one." in page
+    assert '<h1 class="story-title">World story one</h1>' in page
+    assert '<p class="story-dek">Dek for World story one.</p>' in page
+    assert '<span class="monogram" aria-hidden="true">US</span>' in page
     assert "By USNews7 Newsroom" in page
-    assert "<figure>" in page
+    assert '<figure class="story-figure">' in page
     assert "Marker 0 alpha" in page
-    assert "Related coverage" in page
-    # The two functional links from the old footer survive as a
-    # small tools nav above the site footer (T30.2 + T8.14/15/32
-    # pin them down): "More World news" and the SPA anchor.
-    assert '<nav class="article-tools" aria-label="More">' in page
-    assert '<a href="/world/">More World news</a>' in page
-    assert 'href="/#story-' in page
-    assert "Read this story in the app" in page
+    assert "More in World" in page
+    assert '<a class="next"' in page
+    assert "Up next" in page
+    assert '<div class="dock" role="toolbar" aria-label="Story tools">' in page
+    assert "Listen" in page and "Save" in page and "Share" in page
+    # The SPA anchor survives (P0 indexing tests pin it down):
+    # the dock links to the app story.
+    assert f'href="/#story-{slugs[0]}"' in page
+    # The old Phase 30/33 article chrome is gone: no big masthead,
+    # no kicker, no "Related coverage" text list, no article-tools
+    # nav, no "Read this story in the app" text link.
+    assert '<p class="kicker">' not in page
+    assert "Related coverage" not in page
+    assert '<nav class="article-tools"' not in page
+    assert "Read this story in the app" not in page
     # The old bare header/footer are gone.
     assert '<a class="brand" href="/">USNews7</a>' not in page
     assert "Back to the USNews7 homepage" not in page
