@@ -83,8 +83,13 @@ from backend.worker.extractor import word_count
 #: Pre-publish statuses accepted by the publisher.
 PUBLISHABLE_STATUSES = ("extracted", "ready")
 
-#: SEO limits (spec section 19).
-MAX_SEO_TITLE_CHARS = 60
+#: SEO description limit (spec section 19). There is deliberately
+#: NO title limit any more: Phase 30 (E4, owner order 2026-12-02)
+#: stopped the 60-char title cut — it dropped the key name from
+#: 308 of 332 live titles (e.g. the Fort Hood title lost "Nidal
+#: Hasan"). The full headline + brand suffix is stored; Google
+#: truncates in the SERP itself, so the stored title must not be
+#: pre-cut.
 MAX_SEO_DESCRIPTION_CHARS = 160
 
 #: Brand suffix appended to short SEO titles.
@@ -356,16 +361,15 @@ def _find_published_duplicate(article: Article,
 
 def build_seo(article: Article, slug: str, site_root: str,
               mode: str, summary_text: str | None = None) -> dict:
-    """SEO metadata for an article. Title <= 60 chars (brand suffix
-    appended when it fits), description <= 160 chars from the excerpt
-    (Mode B/C) or the body lead (Mode A), canonical URL from the
-    slug. Author/dates are never invented — they come from the stored
-    metadata / source dates, or are omitted."""
+    """SEO metadata for an article. Title: the FULL headline plus
+    the brand suffix, never truncated (Phase 30, E4 — the old
+    60-char cut dropped the key name from 93% of live titles);
+    description <= 160 chars from the excerpt (Mode B/C) or the
+    body lead (Mode A), canonical URL from the slug. Author/dates
+    are never invented — they come from the stored metadata /
+    source dates, or are omitted."""
     title = " ".join((article.title or "").split())
-    if len(title) + len(BRAND_SUFFIX) <= MAX_SEO_TITLE_CHARS:
-        seo_title = title + BRAND_SUFFIX
-    else:
-        seo_title = _truncate(title, MAX_SEO_TITLE_CHARS)
+    seo_title = title + BRAND_SUFFIX
     if mode == "A":
         lead = (article.body_text or "").strip()
     elif mode == "C":

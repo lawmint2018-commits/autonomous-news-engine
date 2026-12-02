@@ -33,6 +33,16 @@ small static files the app cannot):
   NewsArticle JSON-LD and Open Graph tags, so crawlers can index
   the article at its own URL. It also links back to the homepage
   and to the SPA story route (``/#story-<slug>``) for readers.
+  Phase 30 (E4/E5/W2): the ``<title>`` carries the FULL headline
+  (never truncated), the page links 3–5 related stories plus its
+  section page, carries a breadcrumb, and adds Twitter Card tags.
+* ``<section>/index.html`` and ``topic/<slug>/index.html`` —
+  real static section / war-topic pages (Phase 30, E6): the plain
+  ``/world``, ``/us``, ... and ``/topic/iran-vs-america`` ...
+  URLs were 404s (SPA hash anchors) and Google refused to index
+  them (2026-12-02). Each page lists its section's / topic's
+  stories with links to the static article pages, self-canonical,
+  title + meta description, and is listed in ``sitemap.xml``.
 * ``category/<slug>/index.html`` and ``topic/<id>/index.html`` —
   tiny redirect pages sending the reader of an old
   ``/category/<slug>/`` / ``/topic/<id>/`` URL to the matching SPA
@@ -108,6 +118,60 @@ _TAG_RE = re.compile(r"<[^>]*>")
 
 #: Whitespace collapsing for excerpts / descriptions.
 _WS_RE = re.compile(r"\s+")
+
+
+#: Section id -> (display label, blurb), mirroring
+#: ``frontend/src/data/sections.js`` (BBC menu order). Used for the
+#: static section pages (Phase 30, E6) and the article-page
+#: breadcrumb / kicker link (Phase 30, E5). The blurbs are the
+#: site's own words, reused verbatim for the section pages' meta
+#: descriptions — never invented.
+SECTION_INFO: dict[str, tuple[str, str]] = {
+    "world": ("World",
+              "Borders, journeys and news from every continent."),
+    "us": ("U.S.", "Cities, states and the people shaping them."),
+    "politics": ("Politics",
+                 "Power, elections and the people who hold it."),
+    "business": ("Business",
+                 "Money, work and the companies changing both."),
+    "tech": ("Tech", "The machines we build, and what they do back."),
+    "science": ("Science", "Discoveries, measured carefully."),
+    "health": ("Health", "Medicine, bodies and how we stay well."),
+    "sports": ("Sports", "Games, players and the scores that matter."),
+    "culture": ("Culture",
+                "Books, buildings, museums and how we spend our time."),
+    "opinion": ("Opinion", "Arguments worth having."),
+}
+
+#: Section ids in menu order (same order as SECTION_INFO above).
+SECTION_ORDER = tuple(SECTION_INFO)
+
+#: Static topic-page URL slug -> (classifier topic id, display
+#: label, blurb), mirroring ``frontend/src/data/sections.js``
+#: TOPICS. The URL slug is the LABEL slugified
+#: (``iran-vs-america``), NOT the classifier id (``iran-us``) —
+#: the plain ``/topic/iran-vs-america/`` URL is the one Google
+#: tried to index (2026-12-02) and refused as a 404. The old
+#: ``/topic/<id>/`` redirect pages (``iran-us`` etc.) are kept
+#: for legacy links; the real pages live at these slugs.
+TOPIC_PAGES: dict[str, tuple[str, str, str]] = {
+    "iran-vs-america": (
+        "iran-us", "Iran vs America",
+        "Tensions and talks between Iran and the United States."),
+    "iran-israel": (
+        "iran-israel", "Iran vs Israel",
+        "The conflict between Iran and Israel."),
+    "ukraine-vs-russia": (
+        "ukraine-russia", "Ukraine vs Russia", "The war in Ukraine."),
+}
+
+#: Stories listed on one static section / topic page (newest
+#: first). A section can hold hundreds of stories; 50 keeps the
+#: page fast while giving crawlers the section's freshest links.
+SECTION_PAGE_MAX_STORIES = 50
+
+#: Related-story links on one static article page (Phase 30, E5).
+RELATED_MAX_LINKS = 5
 
 
 def esc(value: object) -> str:
@@ -649,17 +713,19 @@ def _story_body_text(story: dict) -> str:
 
 
 def _seo_title(article: dict, brand: str) -> str:
-    """``<title>`` (SEO spec §2): the stored ``seo_title`` when
-    present, truncated to 60 chars at a word boundary when longer
-    (same rule as ``build_seo`` — ``excerpt_of`` mirrors its
-    ``_truncate``); else ``title + " | USNews7"`` truncated to 60;
-    the brand alone when the title itself is empty. Never empty."""
+    """``<title>`` (Phase 30, E4): the FULL headline + brand suffix
+    — never truncated. The old 60-char cut (``excerpt_of``) dropped
+    the key name from 308 of 332 live titles (e.g. the Fort Hood
+    title lost "Nidal Hasan"); Google truncates in the SERP itself,
+    so the HTML title must not be pre-cut. The stored
+    ``seo_title`` is deliberately NOT used: it was itself
+    truncated to 60 chars at publish time (``build_seo``), so
+    preferring it would keep the cut on every already-published
+    article. The headline is the source of truth (keep-the-same-
+    title rule, owner law). Never empty."""
     title = clean_text(article.get("title"))
-    seo = clean_text(article.get("seo_title"))
-    if seo:
-        return excerpt_of(seo, 60)
     if title:
-        return excerpt_of(title + " | USNews7", 60)
+        return title + " | USNews7"
     return brand
 
 
@@ -767,6 +833,10 @@ _ARTICLE_CSS = (
     "article p{margin:0 0 16px;}"
     "article h2{font-size:22px;line-height:1.35;margin:28px 0 10px;}"
     "a{color:#e0182d;}"
+    ".crumbs{font-family:Arial,Helvetica,sans-serif;font-size:13px;"
+    "color:#5a5a5a;margin:0 0 18px;}"
+    ".crumbs a{color:#e0182d;}"
+    ".kicker a{text-decoration:none;}"
     ".related{border-top:1px solid #ddd;margin-top:28px;padding-top:16px;}"
     ".related h2{font-family:Arial,Helvetica,sans-serif;font-size:15px;"
     "margin:0 0 8px;}"
@@ -858,6 +928,17 @@ def _render_article_page(article: dict, story: dict, *,
         if tag.get("name"):
             head.append("<meta property=\"article:tag\" "
                         f"content=\"{esc(tag['name'])}\">")
+    # Twitter Card (Phase 30, W2) — mirrors the OG values so a
+    # shared link renders a large preview card on X.
+    head.append("<meta name=\"twitter:card\" "
+                "content=\"summary_large_image\">")
+    head.append(f"<meta name=\"twitter:title\" content=\"{esc(title)}\">")
+    if description:
+        head.append("<meta name=\"twitter:description\" "
+                    f"content=\"{esc(description)}\">")
+    if image_abs:
+        head.append("<meta name=\"twitter:image\" "
+                    f"content=\"{esc(image_abs)}\">")
     head.append(f"<style>{_ARTICLE_CSS}</style>")
     head.append(_article_json_ld(article, story, site_url, brand,
                                  image_abs))
@@ -871,8 +952,23 @@ def _render_article_page(article: dict, story: dict, *,
             "</header>",
             "<main>",
             "<article>"]
+    # Breadcrumb + section link (Phase 30, E5): the article page
+    # links up to its section page, so it is no longer an orphan.
+    # The section id comes from the newsroom story; an unknown id
+    # falls back to its title-cased form (the classifier only ever
+    # produces the ten SECTION_INFO ids).
+    section = story.get("section")
+    section_label = (SECTION_INFO.get(section, (None, ""))[0]
+                     or (section or "").replace("-", " ").title()
+                     or "News")
+    section_url = f"/{(section or 'world')}/"
+    body.append("<nav class=\"crumbs\" aria-label=\"Breadcrumb\">"
+                f"<a href=\"/\">Home</a> › "
+                f"<a href=\"{esc(section_url)}\">{esc(section_label)}</a> › "
+                f"<span>{esc(title)}</span></nav>")
     if section:
-        body.append(f"<p class=\"kicker\">{esc(section)}</p>")
+        body.append(f"<p class=\"kicker\"><a href=\"{esc(section_url)}\">"
+                    f"{esc(section_label)}</a></p>")
     body.append(f"<h1>{esc(title)}</h1>")
     if story.get("dek"):
         body.append(f"<p class=\"dek\">{esc(story['dek'])}</p>")
@@ -904,8 +1000,217 @@ def _render_article_page(article: dict, story: dict, *,
     body.append("</main>")
     body.append("<footer class=\"site\">"
                 f"<a href=\"/\">Back to the {esc(brand)} homepage</a> · "
+                f"<a href=\"{esc(section_url)}\">More "
+                f"{esc(section_label)} news</a> · "
                 f"<a href=\"/#story-{esc(slug)}\">Read this story in "
                 "the app</a></footer>")
+    body.append("</body>")
+    body.append("</html>")
+    return "\n".join(head + body) + "\n"
+
+
+def _fill_related(articles: list[dict], by_slug: dict,
+                  site_url: str) -> None:
+    """Related-story links for every article page (Phase 30, E5),
+    written back into each article dict's ``related`` list (the
+    template renders it as "Related coverage"). Three tiers, in
+    order, up to :data:`RELATED_MAX_LINKS` links:
+
+    1. story-cluster peers (same event, from ``_load_published``),
+       filtered to articles that survived the gate — a related link
+       must never point at an article with no page;
+    2. same-section stories, newest first;
+    3. the newest stories overall, so a small section still gets
+       3–5 links instead of one.
+
+    Every link is the static article page (absolute URL). The
+    article itself is never linked. Mutates ``articles`` in place;
+    the input order (newest first) is preserved, so tiers 2–3 are
+    newest-first."""
+    kept = {a["slug"] for a in articles}
+    by_section: dict[str, list[dict]] = {}
+    for article in articles:
+        story = by_slug.get(article["slug"]) or {}
+        section = story.get("section") or "world"
+        by_section.setdefault(section, []).append(article)
+    for article in articles:
+        seen: set[str] = set()
+        links: list[dict] = []
+        for peer in (article.get("related") or []):
+            slug = peer.get("slug")
+            if (not slug or slug in seen or slug == article["slug"]
+                    or slug not in kept):
+                continue
+            seen.add(slug)
+            links.append({"title": peer.get("title") or slug,
+                          "slug": slug,
+                          "url": _article_page_url(site_url, slug)})
+        story = by_slug.get(article["slug"]) or {}
+        section = story.get("section") or "world"
+        for other in by_section.get(section, []):
+            if len(links) >= RELATED_MAX_LINKS:
+                break
+            if (other["slug"] in seen
+                    or other["slug"] == article["slug"]):
+                continue
+            seen.add(other["slug"])
+            links.append({"title": other.get("title") or other["slug"],
+                          "slug": other["slug"],
+                          "url": _article_page_url(site_url,
+                                                   other["slug"])})
+        for other in articles:
+            if len(links) >= RELATED_MAX_LINKS:
+                break
+            if (other["slug"] in seen
+                    or other["slug"] == article["slug"]):
+                continue
+            seen.add(other["slug"])
+            links.append({"title": other.get("title") or other["slug"],
+                          "slug": other["slug"],
+                          "url": _article_page_url(site_url,
+                                                   other["slug"])})
+        article["related"] = links
+
+
+#: Inline stylesheet for static section / topic pages (same
+#: self-contained approach as the article pages: no stylesheet
+#: dependency, no SPA bundle).
+_SECTION_CSS = (
+    "body{margin:0;background:#fff;color:#1a1a1a;"
+    "font-family:Georgia,'Times New Roman',serif;line-height:1.65;}"
+    "header.site{border-bottom:3px solid #e0182d;padding:14px 20px;"
+    "font-family:Arial,Helvetica,sans-serif;}"
+    "header.site a.brand{font-weight:800;font-size:22px;color:#e0182d;"
+    "text-decoration:none;}"
+    "header.site nav{float:right;font-size:14px;line-height:26px;}"
+    "header.site nav a{color:#e0182d;}"
+    "main{max-width:680px;margin:0 auto;padding:28px 20px 48px;}"
+    ".crumbs{font-family:Arial,Helvetica,sans-serif;font-size:13px;"
+    "color:#5a5a5a;margin:0 0 18px;}"
+    ".crumbs a{color:#e0182d;}"
+    "h1{font-size:32px;line-height:1.25;margin:0 0 8px;}"
+    ".blurb{font-size:19px;line-height:1.5;color:#444;margin:0 0 14px;}"
+    ".count{font-family:Arial,Helvetica,sans-serif;font-size:13px;"
+    "color:#5a5a5a;margin:0 0 20px;}"
+    ".story{border-top:1px solid #ddd;padding:16px 0;}"
+    ".story h2{font-size:22px;line-height:1.35;margin:0 0 6px;}"
+    ".story h2 a{color:#1a1a1a;text-decoration:none;}"
+    ".story h2 a:hover{color:#e0182d;text-decoration:underline;}"
+    ".story .meta{font-family:Arial,Helvetica,sans-serif;font-size:13px;"
+    "color:#5a5a5a;margin:0 0 6px;}"
+    ".story .dek{margin:0;color:#444;}"
+    ".empty{color:#5a5a5a;}"
+    "a{color:#e0182d;}"
+    "nav.sections{border-top:1px solid #ddd;margin-top:28px;"
+    "padding-top:16px;font-family:Arial,Helvetica,sans-serif;"
+    "font-size:14px;}"
+    "nav.sections h2{font-size:15px;margin:0 0 8px;}"
+    "nav.sections ul{margin:0;padding-left:20px;}"
+    "nav.sections li{margin:4px 0;}"
+    "footer.site{border-top:1px solid #ddd;padding:20px;"
+    "font-family:Arial,Helvetica,sans-serif;font-size:14px;color:#5a5a5a;"
+    "text-align:center;}"
+)
+
+
+def _render_section_page(*, kind: str, page_slug: str, label: str,
+                         blurb: str, stories: list[dict],
+                         site_url: str, brand: str) -> str:
+    """One real static section / topic page (Phase 30, E6).
+
+    ``kind`` is ``"section"`` (URL ``/<page_slug>/``) or ``"topic"``
+    (URL ``/topic/<page_slug>/``). ``stories`` are the section's /
+    topic's stories, newest first (capped by the caller), each a
+    dict with ``title``, ``url`` (absolute static article URL),
+    ``published`` (human date string or None) and ``dek``. The
+    page lists every story with a link to its static article page,
+    self-canonical, title + meta description, OG + Twitter tags
+    (the brand image — the same ``og-image.png`` as the homepage
+    shell), a breadcrumb and a nav of all sections + topics. A
+    section/topic with no stories yet shows the same honest empty
+    state as the SPA (``Section.jsx`` / ``Topic.jsx``) instead of
+    a bare page. No source name appears anywhere (no-source-
+    mention rule, owner 2026-11-30). All values are escaped; the
+    page is self-contained (inline styles only)."""
+    if kind == "topic":
+        path = f"/topic/{page_slug}/"
+        page_title = f"{label} — {brand}"
+    else:
+        path = f"/{page_slug}/"
+        page_title = f"{label} news — {brand}"
+    canonical = f"{site_url.rstrip('/')}{path}"
+    description = f"{blurb} Latest {label} news from {brand}."
+    image_abs = f"{site_url.rstrip('/')}/og-image.png"
+
+    head = ["<!DOCTYPE html>", "<html lang=\"en\">", "<head>",
+            "<meta charset=\"utf-8\">",
+            "<meta name=\"viewport\" content=\"width=device-width, "
+            "initial-scale=1\">",
+            f"<title>{esc(page_title)}</title>",
+            f"<meta name=\"description\" content=\"{esc(description)}\">",
+            f"<link rel=\"canonical\" href=\"{esc(canonical)}\">",
+            "<meta name=\"robots\" content=\"index, follow, "
+            "max-image-preview:large\">",
+            "<meta property=\"og:type\" content=\"website\">",
+            f"<meta property=\"og:title\" content=\"{esc(page_title)}\">",
+            "<meta property=\"og:description\" "
+            f"content=\"{esc(description)}\">",
+            f"<meta property=\"og:url\" content=\"{esc(canonical)}\">",
+            "<meta property=\"og:site_name\" "
+            f"content=\"{esc(brand)}\">",
+            "<meta property=\"og:image\" "
+            f"content=\"{esc(image_abs)}\">",
+            "<meta name=\"twitter:card\" content=\"summary\">",
+            f"<meta name=\"twitter:title\" content=\"{esc(page_title)}\">",
+            "<meta name=\"twitter:description\" "
+            f"content=\"{esc(description)}\">",
+            "<meta name=\"twitter:image\" "
+            f"content=\"{esc(image_abs)}\">",
+            f"<style>{_SECTION_CSS}</style>",
+            "</head>"]
+
+    nav_items = "".join(
+        f"<li><a href=\"/{esc(sid)}/\">{esc(SECTION_INFO[sid][0])}</a></li>"
+        for sid in SECTION_ORDER)
+    topic_items = "".join(
+        f"<li><a href=\"/topic/{esc(slug)}/\">{esc(label)}</a></li>"
+        for slug, (_, label, _) in TOPIC_PAGES.items())
+
+    body = ["<body>",
+            "<header class=\"site\">",
+            f"<a class=\"brand\" href=\"/\">{esc(brand)}</a>",
+            "<nav><a href=\"/\">Latest news</a></nav>",
+            "</header>",
+            "<main>",
+            "<nav class=\"crumbs\" aria-label=\"Breadcrumb\">"
+            f"<a href=\"/\">Home</a> › <span>{esc(label)}</span></nav>",
+            f"<h1>{esc(label)}</h1>",
+            f"<p class=\"blurb\">{esc(blurb)}</p>"]
+    count = len(stories)
+    body.append(f"<p class=\"count\">{count} "
+                f"{'story' if count == 1 else 'stories'}</p>")
+    if not stories:
+        body.append(f"<p class=\"empty\">No {esc(label)} stories yet. "
+                    "Stories will appear here as soon as they are "
+                    "collected, checked and published.</p>")
+    for story in stories:
+        item = (f"<div class=\"story\"><h2><a href=\"{esc(story['url'])}\">"
+                f"{esc(story['title'])}</a></h2>")
+        if story.get("published"):
+            item += (f"<p class=\"meta\">{esc(story['published'])}</p>")
+        if story.get("dek"):
+            item += f"<p class=\"dek\">{esc(story['dek'])}</p>"
+        item += "</div>"
+        body.append(item)
+    body.append("<nav class=\"sections\" aria-label=\"Other sections\">"
+                "<h2>Sections</h2>"
+                f"<ul>{nav_items}</ul>"
+                "<h2>War topics</h2>"
+                f"<ul>{topic_items}</ul></nav>")
+    body.append("</main>")
+    body.append("<footer class=\"site\">"
+                f"<a href=\"/\">Back to the {esc(brand)} homepage</a>"
+                "</footer>")
     body.append("</body>")
     body.append("</html>")
     return "\n".join(head + body) + "\n"
@@ -1115,6 +1420,9 @@ def build_site(db_path: str | Path, out_dir: str | Path,
     # old meta-refresh stubs are gone. Category/topic URLs below
     # stay redirects — only article pages change.
     by_slug = {story["id"]: story for story in newsroom["stories"]}
+    # Related-story links (Phase 30, E5) — computed after the gate
+    # so a related link never points at an excluded article.
+    _fill_related(articles, by_slug, site_url)
     pages = 0
     for article in articles:
         story = by_slug.get(article["slug"])
@@ -1173,19 +1481,111 @@ def build_site(db_path: str | Path, out_dir: str | Path,
                    note="This topic has moved."))
         pages += 1
 
-    # sitemap.xml — homepage + articles. Article URLs are the
-    # full static pages above (real URLs that resolve); SPA fragment
-    # routes (/#story-<slug>) are not sitemap entries — fragments
-    # are not separate URLs for crawlers. Category URLs are gone:
-    # the sections live inside the SPA.
-    sitemap_urls: list[tuple[str, str | None]] = [
-        (site_url + "/", None)]
+    # Real section + topic pages (Phase 30, E6): the plain
+    # /world, /us, ... and /topic/iran-vs-america ... URLs were
+    # 404s (SPA hash anchors) and Google refused to index them
+    # (2026-12-02). Each is now a real static page listing its
+    # section's / topic's stories with links to the static article
+    # pages. Generated on every build like the article pages, so
+    # they deploy automatically and regenerate with the site. All
+    # ten sections and all three war topics get a page, even one
+    # with no stories yet (same honest empty state as the SPA).
+    # Articles are newest-first, so each group's list is too.
+    # (The old /topic/<id>/ redirect pages above are kept for
+    # legacy links — the real topic pages live at the label slugs
+    # below, e.g. /topic/iran-vs-america/, not /topic/iran-us/.)
+    section_groups: dict[str, list[dict]] = {
+        sid: [] for sid in SECTION_ORDER}
+    topic_groups: dict[str, list[dict]] = {
+        slug: [] for slug in TOPIC_PAGES}
     for article in articles:
-        lastmod = _iso_date(article["published_at"]
-                            or article["original_published_at"]
-                            or article["discovered_at"])
+        story = by_slug.get(article["slug"])
+        if story is None:
+            continue
+        pub_dt = (article["published_at"]
+                  or article["original_published_at"]
+                  or article["discovered_at"])
+        entry = {
+            "title": clean_text(article["title"]) or article["slug"],
+            "url": _article_page_url(site_url, article["slug"]),
+            "published": _fmt_date(pub_dt),
+            "published_dt": pub_dt,
+            "dek": clean_text(story.get("dek")),
+        }
+        section = story.get("section") or "world"
+        if section in section_groups:
+            section_groups[section].append(entry)
+        for topic_id in (story.get("topics") or []):
+            for slug, (tid, _, _) in TOPIC_PAGES.items():
+                if tid == topic_id:
+                    topic_groups[slug].append(entry)
+    section_pages = 0
+    for sid in SECTION_ORDER:
+        label, blurb = SECTION_INFO[sid]
+        _write(out_dir / sid / "index.html",
+               _render_section_page(
+                   kind="section", page_slug=sid, label=label,
+                   blurb=blurb,
+                   stories=section_groups[sid][:SECTION_PAGE_MAX_STORIES],
+                   site_url=site_url, brand=brand))
+        pages += 1
+        section_pages += 1
+    for slug, (topic_id, label, blurb) in TOPIC_PAGES.items():
+        _write(out_dir / "topic" / slug / "index.html",
+               _render_section_page(
+                   kind="topic", page_slug=slug, label=label,
+                   blurb=blurb,
+                   stories=topic_groups[slug][:SECTION_PAGE_MAX_STORIES],
+                   site_url=site_url, brand=brand))
+        pages += 1
+        section_pages += 1
+
+    # sitemap.xml — homepage + articles + the real section/topic
+    # pages (Phase 30, E6). Article URLs are the full static pages
+    # above (real URLs that resolve); SPA fragment routes
+    # (/#story-<slug>) are not sitemap entries — fragments are not
+    # separate URLs for crawlers. Category URLs are gone: the
+    # sections live inside the SPA.
+    # W1 (Phase 30): <lastmod> is a FULL ISO datetime, never
+    # date-only — the site publishes a new story every few minutes
+    # and Google could not tell which entries were newest. The
+    # homepage lastmod is the newest go-live time across articles
+    # (the homepage changes whenever a story publishes); a section
+    # / topic lastmod is its newest story's go-live time.
+    homepage_lastmod = None
+    for article in articles:
+        dt = (article["published_at"]
+              or article["original_published_at"]
+              or article["discovered_at"])
+        if dt is not None and (homepage_lastmod is None
+                               or dt > homepage_lastmod):
+            homepage_lastmod = dt
+    sitemap_urls: list[tuple[str, str | None]] = [
+        (site_url + "/", _iso_dt(homepage_lastmod))]
+    for article in articles:
+        lastmod = _iso_dt(article["published_at"]
+                          or article["original_published_at"]
+                          or article["discovered_at"])
         sitemap_urls.append((_article_page_url(site_url, article["slug"]),
                              lastmod))
+    # A section / topic page joins the sitemap only once it has a
+    # story to list — an empty page is a real page (direct loads
+    # work, same honest empty state as the SPA) but there is
+    # nothing for Google to index on it yet; the next build adds
+    # it automatically once its first story publishes.
+    for sid in SECTION_ORDER:
+        group = section_groups[sid]
+        if not group:
+            continue
+        sitemap_urls.append(
+            (f"{site_url}/{sid}/", _iso_dt(group[0]["published_dt"])))
+    for slug in TOPIC_PAGES:
+        group = topic_groups[slug]
+        if not group:
+            continue
+        sitemap_urls.append(
+            (f"{site_url}/topic/{slug}/",
+             _iso_dt(group[0]["published_dt"])))
     sitemap = ("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"
                "<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n")
     for url, lastmod in sitemap_urls:
@@ -1314,6 +1714,7 @@ def build_site(db_path: str | Path, out_dir: str | Path,
 
     return {"articles": len(articles),
             "pages": pages,
+            "section_pages": section_pages,
             "categories": sorted(categories, key=slugify),
             "newsroom_stories": len(newsroom["stories"]),
             "sitemap_entries": len(sitemap_urls),

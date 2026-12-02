@@ -261,7 +261,10 @@ def test_t8_5_publish_mode_a_happy_path(tmp_path):
             metadata = session.query(ArticleMetadata).filter(
                 ArticleMetadata.article_id == article.id).first()
             assert metadata.seo_title is not None
-            assert len(metadata.seo_title) <= 60
+            # Phase 30 (E4): the stored seo_title is the FULL
+            # headline + brand — never truncated to 60 chars.
+            assert metadata.seo_title == (
+                "Government announces new climate plan | USNews7")
             assert metadata.seo_description is not None
             assert len(metadata.seo_description) <= 160
             logs = session.query(PublicationLog).filter(
@@ -749,16 +752,22 @@ def test_t8_16_mode_b_has_newsroom_story(tmp_path):
 def test_t8_17_sitemap_feed_robots_status(tmp_path):
     db_path = _migrated_db(tmp_path)
     stats, out_dir, _, _ = _publish_two(db_path, tmp_path)
-    # sitemap.xml: valid XML, homepage + all published article URLs.
-    # (No /category/ entries: sections live inside the SPA now.)
+    # sitemap.xml: valid XML, homepage + all published article URLs
+    # + the non-empty section pages (Phase 30, E6). (No /category/
+    # entries: sections live inside the SPA now.)
     sitemap = ET.parse(str(out_dir / "sitemap.xml"))
     locs = [el.text for el in sitemap.getroot().iter(
         "{http://www.sitemaps.org/schemas/sitemap/0.9}loc")]
     assert f"{SITE_URL}/" in locs
     assert f"{SITE_URL}/article/government-announces-new-climate-plan/" in locs
     assert f"{SITE_URL}/article/markets-rally-after-rate-decision/" in locs
+    # The climate story files under Politics; the markets story
+    # files under Business (its body scores business keywords) —
+    # both section pages are in the sitemap.
+    assert f"{SITE_URL}/politics/" in locs
+    assert f"{SITE_URL}/business/" in locs
     assert f"{SITE_URL}/category/world/" not in locs
-    assert len(locs) == 3
+    assert len(locs) == 5
     assert stats["sitemap_entries"] == len(locs)
     # feed.xml: valid RSS, newest first, <= 50 items.
     feed = ET.parse(str(out_dir / "feed.xml"))
@@ -808,8 +817,8 @@ def test_t8_18_feed_capped_at_50_and_sitemap_complete(tmp_path):
     sitemap = ET.parse(str(out_dir / "sitemap.xml"))
     locs = [el.text for el in sitemap.getroot().iter(
         "{http://www.sitemaps.org/schemas/sitemap/0.9}loc")]
-    assert len(locs) == 1 + 55  # homepage + 55 articles (no categories)
-    assert stats["sitemap_entries"] == 56
+    assert len(locs) == 1 + 55 + 1  # homepage + 55 articles + world section
+    assert stats["sitemap_entries"] == 57
 
 
 def test_t8_19_empty_db_honest_empty_newsroom(tmp_path):

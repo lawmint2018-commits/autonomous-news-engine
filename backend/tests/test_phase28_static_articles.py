@@ -433,9 +433,14 @@ def test_t28_6_sitemap_lists_article_urls(tmp_path):
     sitemap = ET.parse(str(out_dir / "sitemap.xml"))
     locs = [el.text for el in sitemap.getroot().iter(
         "{http://www.sitemaps.org/schemas/sitemap/0.9}loc")]
-    assert locs == [f"{SITE_URL}/"] + [
+    assert locs[:4] == [f"{SITE_URL}/"] + [
         f"{SITE_URL}/article/{slug}/" for slug in reversed(slugs)]
-    # No fragment routes in the sitemap.
+    # Phase 30 (E6): the non-empty section + topic pages are in
+    # the sitemap too — world + politics sections (SECTION_ORDER),
+    # and the ukraine-vs-russia topic (the ceasefire story matches
+    # it). No fragment routes in the sitemap.
+    assert locs[4:] == [f"{SITE_URL}/world/", f"{SITE_URL}/politics/",
+                        f"{SITE_URL}/topic/ukraine-vs-russia/"]
     assert not any("#" in loc for loc in locs)
 
 

@@ -497,9 +497,14 @@ def test_t15_6_build_writes_newsroom_redirects_and_thumbs(tmp_path):
     sitemap = ET.parse(str(out_dir / "sitemap.xml"))
     locs = [el.text for el in sitemap.getroot().iter(
         "{http://www.sitemaps.org/schemas/sitemap/0.9}loc")]
+    # Phase 30 (E6): the non-empty section pages are in the sitemap
+    # too (world for the wire story, politics for the climate story,
+    # in SECTION_ORDER).
     assert locs == [f"{SITE_URL}/",
                     f"{SITE_URL}/article/wire-story-with-summary-ready/",
-                    f"{SITE_URL}/article/government-announces-new-climate-plan/"]
+                    f"{SITE_URL}/article/government-announces-new-climate-plan/",
+                    f"{SITE_URL}/world/",
+                    f"{SITE_URL}/politics/"]
 
 
 def test_t15_6b_build_excludes_story_with_missing_image_file(tmp_path):

@@ -68,8 +68,10 @@
 #   /data/newsroom.json (written by the sitegen step) for every
 #   story — no sample content ships. The merge cannot collide with
 #   sitegen outputs: sitegen writes data/, images/, article/,
-#   category/, sitemap.xml, feed.xml, robots.txt, 404.html and
-#   api/status.json; the Vite build writes index.html + assets/.
+#   category/, topic/, the real section pages (<section>/) and
+#   topic pages (topic/<slug>/, Phase 30), sitemap.xml, feed.xml,
+#   robots.txt, 404.html and api/status.json; the Vite build
+#   writes index.html + assets/.
 # - Soft-404 note (2026-11-29, verified by curl): unknown article
 #   URLs return HTTP 200 with the homepage content — Cloudflare
 #   serves the homepage for ANY unknown path. NOTHING in this repo
