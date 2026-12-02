@@ -8,6 +8,46 @@
   },
   "stories": [
     {
+      "id": "us-appeals-court-allows-execution-of-fort-hood-shooter-to-proceed",
+      "section": "politics",
+      "topics": [],
+      "major": true,
+      "title": "US appeals court allows execution of Fort Hood shooter to proceed",
+      "dek": "A federal appeals court has allowed the execution of Fort Hood shooter Nidal Hasan to proceed, overturning a lower court ruling issued earlier this week.",
+      "author": "usnews7-newsroom",
+      "mode": "R",
+      "published": "2026-12-02T22:47:16Z",
+      "readMins": 2,
+      "summary": [
+        "A federal appeals court has allowed the execution of Fort Hood shooter Nidal Hasan to proceed, overturning a lower court ruling issued earlier this week.",
+        "The 10th US Circuit Court of Appeals’ decision clears the way for the military to carry out Hasan’s execution.",
+        "Hasan, a former Army psychiatrist, opened fire with a laser-sighted handgun inside a medical facility at the base."
+      ],
+      "body": [
+        "A federal appeals court has allowed the execution of Fort Hood shooter Nidal Hasan to proceed, overturning a lower court ruling issued earlier this week. The former US Army major was convicted of killing 13 people at Fort Hood, Texas, in 2009. The decision could be appealed to the US Supreme Court.",
+        {
+          "type": "h",
+          "text": "The case returns to the execution plan"
+        },
+        "The 10th US Circuit Court of Appeals’ decision clears the way for the military to carry out Hasan’s execution. If it goes ahead, it would be the first US military execution following a court-martial conviction since 1961.",
+        "Hasan, a former Army psychiatrist, opened fire with a laser-sighted handgun inside a medical facility at the base. Military police shot him, ending the attack and leaving him paralyzed from the chest down. He admitted at the start of his trial that he was responsible for the killings. The judge barred him from arguing that he had acted to defend the Taliban in Afghanistan against the US military.",
+        {
+          "type": "h",
+          "text": "A challenge to the order"
+        },
+        "A military jury convicted Hasan of 13 counts of premeditated murder in 2013. He represented himself at trial and is now receiving help from federal defenders and lawyers with the American Civil Liberties Union of Kansas. He is held at Fort Leavenworth, a military base in Kansas.",
+        "In October, Donald Trump approved a plan to execute Hasan by firing squad at Fort Hood. Trump described him as “a very bad and evil man.” Defense Secretary Pete Hegseth later said the death would be livestreamed, but Trump abandoned that plan after widespread criticism.",
+        "On Monday, US District Judge Anthony Mattivi said Hasan had a “significant possibility of success” in his legal challenge to Trump and Hegseth’s actions. Mattivi ruled that Hasan could suffer irreparable harm if he could not pursue his case, writing that the rule of law must be guarded and that cases like Hasan’s put it to the test."
+      ],
+      "image": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-appeals-court-fe53d7988d20493c.jpg",
+      "imageThumb": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-appeals-court-fe53d7988d20493c-thumb.jpg",
+      "imageWidth": 1280,
+      "thumbWidth": 400,
+      "imageAlt": "William Antrim and William Smith Investigating the Murder of William Lindstrom, December 1926 - Hebron, Indiana (9402510071)",
+      "imageCredit": "\"William Antrim and William Smith Investigating the Murder of William Lindstrom, December 1926 - Hebron, Indiana (9402510071)\" by Steve Shook from Moscow, Idaho, USA is licensed under CC BY 2.0. To view a copy of this license, visit https://creativecommons.org/licenses/by/2.0/.",
+      "live": false
+    },
+    {
       "id": "nursery-cctv-pilot-to-begin-next-year-as-part-of-broader-safeguarding-reforms",
       "section": "world",
       "topics": [],
@@ -11825,7 +11865,7 @@
       "section": "politics",
       "topics": [],
       "major": true,
-      "title": "Lutnick reschedules congressional testimony after GOP chairman blasts him for withdrawing",
+      "title": "Lutnick reschedules Senate testimony after GOP blowback and signals he’s willing to make it public",
       "dek": "White House official says Lutnick will reschedule congressional testimony after GOP chairman blasts him for withdrawing",
       "author": "usnews7-newsroom",
       "mode": "R",
@@ -11870,7 +11910,7 @@
       "imageThumb": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-a9ea1eade09397a9-thumb.jpg",
       "imageWidth": 1280,
       "thumbWidth": 400,
-      "imageAlt": "Lutnick reschedules congressional testimony after GOP chairman blasts him for withdrawing",
+      "imageAlt": "Lutnick reschedules Senate testimony after GOP blowback and signals he’s willing to make it public",
       "imageCredit": "\"Treppe, Ugocsastrasse 5, 2026 Krisztinaváros\" by Globetrotter19 is licensed under CC BY-SA 4.0. To view a copy of this license, visit https://creativecommons.org/licenses/by-sa/4.0/.",
       "live": false
     },
@@ -31780,10 +31820,16 @@
   ],
   "live": [
     {
+      "text": "US appeals court allows execution of Fort Hood shooter to proceed",
+      "at": "2026-12-02T22:47:16Z",
+      "story": "us-appeals-court-allows-execution-of-fort-hood-shooter-to-proceed",
+      "key": true
+    },
+    {
       "text": "Nursery CCTV pilot to begin next year as part of broader safeguarding reforms",
       "at": "2026-12-02T22:32:59Z",
       "story": "nursery-cctv-pilot-to-begin-next-year-as-part-of-broader-safeguarding-reforms",
-      "key": true
+      "key": false
     },
     {
       "text": "Burnham to use £20m from forgotten bank accounts and assets to help homeless families in England",
@@ -31814,16 +31860,14 @@
       "at": "2026-12-02T22:20:14Z",
       "story": "dango-ouattara-stuns-arsenal-and-ruins-artetas-view-as-brentford-earn-draw",
       "key": false
-    },
-    {
-      "text": "Barnes double piles on Manchester United misery for Pochettino in Newcastle win",
-      "at": "2026-12-02T22:18:21Z",
-      "story": "barnes-double-piles-on-manchester-united-misery-for-pochettino-in-newcastle-win",
-      "key": false
     }
   ],
   "liveQueued": [],
   "ticker": [
+    {
+      "text": "US appeals court allows execution of Fort Hood shooter to proceed",
+      "story": "us-appeals-court-allows-execution-of-fort-hood-shooter-to-proceed"
+    },
     {
       "text": "Nursery CCTV pilot to begin next year as part of broader safeguarding reforms",
       "story": "nursery-cctv-pilot-to-begin-next-year-as-part-of-broader-safeguarding-reforms"
@@ -31839,10 +31883,6 @@
     {
       "text": "Flock lays off hundreds after nationwide backlash to AI-powered surveillance cameras",
       "story": "flock-lays-off-hundreds-after-nationwide-backlash-to-ai-powered-surveillance"
-    },
-    {
-      "text": "US Supreme Court weighs state bans on assault-style rifles",
-      "story": "us-supreme-court-weighs-state-bans-on-assault-style-rifles"
     }
   ]
 }
