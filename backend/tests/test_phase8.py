@@ -628,9 +628,15 @@ def test_t8_14_newsroom_newest_first_and_redirect_pages(tmp_path):
         assert f'href="/#story-{slug}"' in page  # SPA route link stays
     assert "First paragraph of the climate story." in _read(
         out_dir, "article/government-announces-new-climate-plan/index.html")
-    # No homepage or stylesheet from sitegen: the SPA build provides
-    # them (deploy workflow merges frontend/dist/ into dist/).
-    assert not (out_dir / "index.html").is_file()
+    # Phase 40 (E3): sitegen DOES write the pre-rendered homepage
+    # now — both stories, titles + links in the raw HTML — while the
+    # stylesheet still comes from the SPA build (deploy workflow
+    # merges frontend/dist/ into dist/).
+    home = _read(out_dir, "index.html")
+    assert "Government announces new climate plan" in home
+    assert "Markets rally after rate decision" in home
+    assert "/article/government-announces-new-climate-plan/" in home
+    assert "/article/markets-rally-after-rate-decision/" in home
     assert not (out_dir / "styles.css").is_file()
 
 
@@ -828,13 +834,14 @@ def test_t8_19_empty_db_honest_empty_newsroom(tmp_path):
                        settings=SETTINGS)
     assert stats["articles"] == 0
     # An empty newsroom (the SPA renders its honest empty state from
-    # this); no homepage from sitegen, no article redirects.
+    # this); the pre-rendered homepage exists too, with its own
+    # honest empty state (Phase 40, E3) — no article redirects.
     newsroom = json.loads(_read(out_dir, "data/newsroom.json"))
     assert newsroom["stories"] == []
     assert newsroom["live"] == []
     assert newsroom["ticker"] == []
     assert set(newsroom["authors"]) == {"usnews7-newsroom"}
-    assert not (out_dir / "index.html").is_file()
+    assert "No stories yet." in _read(out_dir, "index.html")
     assert not (out_dir / "article").exists()
     assert "<article" not in json.dumps(newsroom)
     sitemap = ET.parse(str(out_dir / "sitemap.xml"))
@@ -1035,9 +1042,16 @@ def test_t8_25_integration_build_from_real_db_copy(tmp_path):
     assert (out_dir / "feed.xml").is_file()
     assert (out_dir / "robots.txt").is_file()
     assert (out_dir / "api" / "status.json").is_file()
-    # No homepage or stylesheet from sitegen: the SPA build provides
-    # them (deploy workflow merges frontend/dist/ into dist/).
-    assert not (out_dir / "index.html").is_file()
+    # Phase 40 (E3): sitegen DOES write the pre-rendered homepage
+    # now (the SPA build still provides the stylesheet). With
+    # articles it carries their links; with none it carries the
+    # honest empty state.
+    home = _read(out_dir, "index.html")
+    if stats["articles"]:
+        assert "/article/" in home
+        assert '<div id="root"></div>' not in home
+    else:
+        assert "No stories yet." in home
     assert not (out_dir / "styles.css").is_file()
     ET.parse(str(out_dir / "sitemap.xml"))
     ET.parse(str(out_dir / "feed.xml"))

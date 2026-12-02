@@ -491,8 +491,15 @@ def test_t15_6_build_writes_newsroom_redirects_and_thumbs(tmp_path):
     assert newsroom["live"][1]["key"] is False
     assert newsroom["live"][0]["at"] == "2026-12-01T09:00:00Z"
     assert newsroom["ticker"][0]["story"] == "wire-story-with-summary-ready"
-    # No homepage/stylesheet from sitegen; sitemap has no categories.
-    assert not (out_dir / "index.html").is_file()
+    # Phase 40 (E3): sitegen DOES write the pre-rendered homepage
+    # now (both stories, titles + links in the raw HTML); the
+    # stylesheet still comes from the SPA build. Sitemap has no
+    # categories.
+    home = (out_dir / "index.html").read_text(encoding="utf-8")
+    assert "Government announces new climate plan" in home
+    assert "Wire story with summary ready" in home
+    assert "/article/government-announces-new-climate-plan/" in home
+    assert "/article/wire-story-with-summary-ready/" in home
     assert not (out_dir / "styles.css").is_file()
     sitemap = ET.parse(str(out_dir / "sitemap.xml"))
     locs = [el.text for el in sitemap.getroot().iter(

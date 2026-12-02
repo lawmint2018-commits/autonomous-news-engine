@@ -445,13 +445,23 @@ def test_t28_6_sitemap_lists_article_urls(tmp_path):
 
 
 # ---------------------------------------------------------------------------
-# T28.7 — the SPA is untouched: no homepage/stylesheet from sitegen,
-# and newsroom.json still ships full bodies
+# T28.7 — the SPA is untouched: no stylesheet/assets from sitegen,
+# and newsroom.json still ships full bodies. (Phase 40, E3: the
+# homepage IS written by sitegen now — pre-rendered, with the three
+# stories in the raw HTML — so this test asserts that, not its
+# absence.)
 # ---------------------------------------------------------------------------
 
 def test_t28_7_spa_untouched(tmp_path):
     _, out_dir, slugs = _publish_three(tmp_path)
-    assert not (out_dir / "index.html").is_file()
+    home = (out_dir / "index.html").read_text(encoding="utf-8")
+    for slug, title in zip(slugs, [
+            "Government announces new climate plan",
+            "Senate passes infrastructure bill",
+            "Ukraine and Russia agree ceasefire talks"]):
+        assert title in home, title
+        assert f"/article/{slug}/" in home, slug
+    assert '<div id="root"></div>' not in home
     assert not (out_dir / "styles.css").is_file()
     assert not (out_dir / "assets").exists()
     newsroom = json.loads(
