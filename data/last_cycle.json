@@ -1,12 +1,12 @@
 {
   "discovered": 0,
   "dry_run": false,
-  "duration_s": 175.453,
+  "duration_s": 41.868,
   "errors": {},
   "extracted": 0,
-  "finished_at": "2026-12-02T05:44:49+00:00",
+  "finished_at": "2026-12-02T05:47:05+00:00",
   "health": {
-    "checked_at": "2026-12-02T05:44:49Z",
+    "checked_at": "2026-12-02T05:47:05Z",
     "checks": {
       "database": {
         "integrity": "ok",
@@ -15,7 +15,7 @@
         "tables": 19
       },
       "disk": {
-        "free_mb": 88291.82,
+        "free_mb": 88291.96,
         "ok": true
       },
       "images": {
@@ -37,7 +37,7 @@
       },
       "scheduler": {
         "age_min": 0.01,
-        "last_cycle_at": "2026-12-02T05:44:49Z",
+        "last_cycle_at": "2026-12-02T05:47:05Z",
         "ok": true
       },
       "sources": {
@@ -55,7 +55,7 @@
   "image_rescued": 0,
   "jobs_failed": 0,
   "migrations_applied": [],
-  "newest_story_latency_s": 1019.0,
+  "newest_story_latency_s": 1154.9,
   "published": 0,
   "refused": 1,
   "retired": 0,
@@ -63,10 +63,10 @@
   "retired_old": 0,
   "rewritten": 0,
   "rewritten_fresh": 0,
-  "sources_checked": 33,
-  "sources_failed": 1,
-  "sources_ok": 32,
-  "started_at": "2026-12-02T05:41:54+00:00",
+  "sources_checked": 0,
+  "sources_failed": 0,
+  "sources_ok": 0,
+  "started_at": "2026-12-02T05:46:23+00:00",
   "steps": {
     "image_rescue": {
       "attempted": 2,
@@ -88,9 +88,9 @@
     "monitor": {
       "discovered": 0,
       "jobs_enqueued": 0,
-      "sources_checked": 33,
-      "sources_failed": 1,
-      "sources_ok": 32,
+      "sources_checked": 0,
+      "sources_failed": 0,
+      "sources_ok": 0,
       "status": "ok"
     },
     "publish": {
@@ -121,27 +121,26 @@
         "openverse": 0
       },
       "by_source": {
-        "Al Jazeera": 1,
-        "BBC News": 1,
-        "CNN Top Stories": 1
+        "Al Jazeera": 2,
+        "BBC News": 1
       },
       "done": 0,
-      "duration_s": 143.65,
+      "duration_s": 28.86,
       "errors": [
-        "2437: source text too short (66 words)",
-        "2461: github-models: unexpected response shape: OK\r\n | github-models: unexpected response shape: OK\r\n | pollinations-text validation: too short (150 shipped words, need 200) | pollinations-text validation: too short (170 shipped words, need 200)",
-        "2435: github-models: unexpected response shape: OK\r\n | github-models: unexpected response shape: OK\r\n | pollinations-text validation: too short (9 shipped words, need 200); opening paragraph lacks title key terms (found [], need >= 2 of ['drug', 'rape', 'husband', 'admits', 'ruined', 'family']); title key terms too rare in body (0 hits) | pollinations-text validation: too short (9 shipped words, need 200); opening paragraph lacks title key terms (found [], need >= 2 of ['drug', 'rape', 'husband', 'adm"
+        "2431: source text too short (53 words)",
+        "2427: source text too short (198 words)",
+        "2416: source text too short (140 words)"
       ],
       "failed": 3,
       "image_pending": 0,
       "job_durations_s": [
-        1.96,
-        107.74,
-        143.61
+        0.44,
+        20.48,
+        28.83
       ],
-      "max_job_s": 143.61,
+      "max_job_s": 28.83,
       "pace_cap": 3,
-      "pace_capped": 85,
+      "pace_capped": 82,
       "status": "ok"
     },
     "sitegen": {
@@ -157,8 +156,8 @@
     "db_path": "data/ane.db",
     "db_size_bytes": 22040576,
     "db_size_mb": 21.02,
-    "disk_free_bytes": 92580700160,
-    "disk_free_mb": 88291.84,
+    "disk_free_bytes": 92580843520,
+    "disk_free_mb": 88291.97,
     "disk_free_warn_mb": 500,
     "disk_total_bytes": 154993672192,
     "images_count": 1454,
