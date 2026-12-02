@@ -135,6 +135,8 @@ SECTION_INFO: dict[str, tuple[str, str]] = {
     "business": ("Business",
                  "Money, work and the companies changing both."),
     "tech": ("Tech", "The machines we build, and what they do back."),
+    "ai": ("AI", "Artificial intelligence — the models, the makers "
+           "and what comes next."),
     "science": ("Science", "Discoveries, measured carefully."),
     "health": ("Health", "Medicine, bodies and how we stay well."),
     "sports": ("Sports", "Games, players and the scores that matter."),

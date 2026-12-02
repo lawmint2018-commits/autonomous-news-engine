@@ -12,6 +12,13 @@ facts:
   keyword phrases in the headline and body, matched on word
   boundaries, scored (strong 2, weak 1, threshold 2). Ties resolve
   to the earlier section in ``SECTION_PRIORITY``.
+* AI is a beat, not a bucket: an article unambiguously about AI
+  (a distinctive AI term, or "AI" in the headline) files under
+  the AI section even when its feed bucket says Technology —
+  "technology" is a broad bucket and AI is the specific beat the
+  owner carved out (Phase 31, 2026-12-02; see
+  :func:`_ai_override`). A bare "ai" in the body alone does not
+  trigger it: too many tech stories merely mention AI in passing.
 * An article that fits no section stays in World. A topic is
   attached only when the headline/body names BOTH sides of the
   conflict.
@@ -31,7 +38,7 @@ import re
 
 #: Sections in menu order (BBC News order, adapted: World first, then
 #: the home-country section U.S. — BBC puts World before UK — then
-#: Business, Tech, Science, Health, Sports, Politics, Culture,
+#: Business, Tech, AI, Science, Health, Sports, Politics, Culture,
 #: Opinion). ``world`` is the fallback, so it is last in the
 #: tie-break priority but first in the menu.
 SECTIONS = (
@@ -40,6 +47,7 @@ SECTIONS = (
     "politics",
     "business",
     "tech",
+    "ai",
     "science",
     "health",
     "sports",
@@ -48,11 +56,14 @@ SECTIONS = (
 )
 
 #: Tie-break order when two sections score equally: the earlier
-#: section wins. World is the fallback and never wins a tie.
+#: section wins. World is the fallback and never wins a tie. AI
+#: sits before Tech so an AI story that also names a tech company
+#: files under AI, not Tech.
 SECTION_PRIORITY = (
     "sports",
     "politics",
     "business",
+    "ai",
     "tech",
     "science",
     "health",
@@ -65,6 +76,8 @@ SECTION_PRIORITY = (
 #: section information (world, general, news, empty) map to None and
 #: fall through to the content signals.
 _METADATA_SECTION = {
+    "ai": "ai",
+    "artificial intelligence": "ai",
     "sports": "sports",
     "sport": "sports",
     "politics": "politics",
@@ -128,14 +141,20 @@ STRONG_KEYWORDS: dict[str, tuple[str, ...]] = {
         "mortgage", "pension", "pensions", "tax",
     ),
     "tech": (
-        "artificial intelligence", "machine learning", "chatgpt",
-        "openai", "nvidia", "semiconductor", "smartphone", "iphone",
+        "nvidia", "semiconductor", "smartphone", "iphone",
         "android", "software", "cyberattack", "cyber attack",
         "hackers", "hacking", "data breach", "spacex", "starlink",
-        "robot", "robots", "robotics", "huawei", "deepseek",
-        "anthropic", "tiktok", "samsung", "google", "quantum",
+        "robot", "robots", "robotics", "huawei",
+        "tiktok", "samsung", "google", "quantum",
         "blockchain", "crypto", "bitcoin", "5g", "smart glasses",
-        "data centre", "data center", "ai",
+        "data centre", "data center",
+    ),
+    "ai": (
+        "artificial intelligence", "machine learning", "chatgpt",
+        "openai", "deepseek", "anthropic", "llm",
+        "large language model", "neural network", "generative ai",
+        "deep learning", "chatbot", "chatbots", "gpt",
+        "foundation model", "ai",
     ),
     "science": (
         "nasa", "climate change", "global warming", "researchers",
@@ -217,6 +236,7 @@ WEAK_KEYWORDS: dict[str, tuple[str, ...]] = {
         "app", "apps", "algorithm", "satellite", "satellites",
         "apple",
     ),
+    "ai": (),
     "science": (
         "science", "scientific", "discovery", "discoveries",
         "study", "experiment", "laboratory", "lab", "space",
@@ -336,6 +356,16 @@ _TOPIC_RES = {
     for topic, spec in TOPICS.items()
 }
 
+#: AI beat override (Phase 31): the distinctive AI terms — the ai
+#: STRONG list minus the bare word "ai" — plus the bare word "AI"
+#: in the headline. A story matching one of these is unambiguously
+#: about AI, so it files under AI even when its feed bucket says
+#: Technology. "gemini" is deliberately NOT an AI term: the
+#: constellation (NASA skywatching) would false-positive.
+_AI_OVERRIDE_RES = [_boundary_re(t) for t in STRONG_KEYWORDS["ai"]
+                    if t != "ai"]
+_AI_TITLE_RE = _boundary_re("ai")
+
 
 def _text(article: dict) -> str:
     """Headline + body text for content signals: the Mode A full
@@ -350,6 +380,17 @@ def _text(article: dict) -> str:
         article.get("summary") or "",
     ]
     return " ".join(p for p in parts if p)
+
+
+def _ai_override(article: dict) -> bool:
+    """True when the article is unambiguously about AI: a
+    distinctive AI term anywhere in the headline/body, or the bare
+    word "AI" in the headline. A bare "ai" in the body alone does
+    not trigger it — too many tech stories merely mention AI in
+    passing (a datacentre campaign, a word-of-the-year piece)."""
+    if any(rx.search(_text(article)) for rx in _AI_OVERRIDE_RES):
+        return True
+    return bool(_AI_TITLE_RE.search(article.get("title") or ""))
 
 
 def _metadata_section(article: dict) -> str | None:
@@ -391,8 +432,11 @@ def _content_scores(text: str, title: str) -> dict[str, int]:
 # ---------------------------------------------------------------------------
 
 def classify_section(article: dict) -> str:
-    """The menu section for one article dict. Metadata first, then
-    content signals, else World."""
+    """The menu section for one article dict. The AI beat override
+    fires first (see :func:`_ai_override`); then feed/category
+    metadata, then content signals, else World."""
+    if _ai_override(article):
+        return "ai"
     section = _metadata_section(article)
     if section is not None:
         return section

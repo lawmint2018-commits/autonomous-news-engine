@@ -662,13 +662,17 @@ def test_t18_8_build_live_newsroom_filtering(tmp_path):
 # ---------------------------------------------------------------------------
 
 def test_t18_9_classifier_mode_b_title_and_excerpt():
-    tech = classify({
+    # Phase 31b: AI is its own section now, so an "AI chip" headline
+    # files under AI (the title carries the bare word "AI" — the AI
+    # beat override), not Tech. The test's intent is unchanged:
+    # classification works from title + excerpt with no body.
+    ai = classify({
         "title": "New AI chip promises faster phones",
         "summary": "The chipmaker says its latest processor doubles "
                    "on-device AI speed while using less power.",
         "body_text": None, "feed_categories": ["Technology"],
         "category": "world"})
-    assert tech["section"] == "tech", tech
+    assert ai["section"] == "ai", ai
     conflict = classify({
         "title": "Iran and US hold indirect nuclear talks",
         "summary": "Iran and the United States resumed indirect "

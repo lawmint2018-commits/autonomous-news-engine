@@ -65,6 +65,7 @@ HOMEPAGE_NEWS_SECTIONS = (
     "politics",
     "business",
     "tech",
+    "ai",
     "science",
     "health",
     "sports",

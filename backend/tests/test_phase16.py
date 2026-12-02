@@ -153,7 +153,7 @@ def test_t16_2_classifier_content_signals():
         ("France beat the Springboks in a rugby classic", "sports"),
         ("Parliament votes as the election campaign begins", "politics"),
         ("Central bank raises interest rates as inflation climbs", "business"),
-        ("Artificial intelligence helps doctors read scans faster", "tech"),
+        ("Artificial intelligence helps doctors read scans faster", "ai"),
         ("NASA researchers find a new species in the deep ocean", "science"),
         ("Hospitals trial a new vaccine for patients with cancer", "health"),
         ("California wildfires force thousands to leave their homes", "us"),

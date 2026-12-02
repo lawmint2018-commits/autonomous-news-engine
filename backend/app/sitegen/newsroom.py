@@ -115,6 +115,8 @@ SECTION_MAP = {
     "business": "business",
     "science": "science",
     "technology": "tech",
+    "ai": "ai",
+    "artificial intelligence": "ai",
     "politics": "politics",
     "health": "health",
     "sports": "sports",

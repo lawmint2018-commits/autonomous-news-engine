@@ -165,7 +165,7 @@ def test_t31_3_new_topic_pages_and_sitemap(tmp_path):
          "body": "Syria rebel fighters clashed with forces in Aleppo."},
     ]
     stats, out_dir, slugs = _publish_set(tmp_path, specs)
-    assert stats["section_pages"] == 18  # 10 sections + 8 topics
+    assert stats["section_pages"] == 19  # 11 sections + 8 topics
 
     for i, (topic_id, slug, label) in enumerate(NEW_TOPICS):
         page = _read(out_dir, "topic", slug, "index.html")
