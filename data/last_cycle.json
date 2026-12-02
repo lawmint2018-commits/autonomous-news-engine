@@ -1,21 +1,21 @@
 {
   "discovered": 0,
   "dry_run": false,
-  "duration_s": 71.47,
+  "duration_s": 34.589,
   "errors": {},
   "extracted": 0,
-  "finished_at": "2026-12-02T04:40:54+00:00",
+  "finished_at": "2026-12-02T04:43:05+00:00",
   "health": {
-    "checked_at": "2026-12-02T04:40:54Z",
+    "checked_at": "2026-12-02T04:43:05Z",
     "checks": {
       "database": {
         "integrity": "ok",
         "ok": true,
-        "size_bytes": 21708800,
+        "size_bytes": 21712896,
         "tables": 19
       },
       "disk": {
-        "free_mb": 88301.27,
+        "free_mb": 88394.71,
         "ok": true
       },
       "images": {
@@ -36,8 +36,8 @@
         "stuck": 0
       },
       "scheduler": {
-        "age_min": 0.01,
-        "last_cycle_at": "2026-12-02T04:40:54Z",
+        "age_min": 0.0,
+        "last_cycle_at": "2026-12-02T04:43:05Z",
         "ok": true
       },
       "sources": {
@@ -55,7 +55,7 @@
   "image_rescued": 0,
   "jobs_failed": 0,
   "migrations_applied": [],
-  "newest_story_latency_s": 1751.4,
+  "newest_story_latency_s": 1882.0,
   "published": 0,
   "refused": 1,
   "retired": 0,
@@ -63,10 +63,10 @@
   "retired_old": 0,
   "rewritten": 0,
   "rewritten_fresh": 0,
-  "sources_checked": 8,
+  "sources_checked": 0,
   "sources_failed": 0,
-  "sources_ok": 8,
-  "started_at": "2026-12-02T04:39:43+00:00",
+  "sources_ok": 0,
+  "started_at": "2026-12-02T04:42:30+00:00",
   "steps": {
     "image_rescue": {
       "attempted": 2,
@@ -88,9 +88,9 @@
     "monitor": {
       "discovered": 0,
       "jobs_enqueued": 0,
-      "sources_checked": 8,
+      "sources_checked": 0,
       "sources_failed": 0,
-      "sources_ok": 8,
+      "sources_ok": 0,
       "status": "ok"
     },
     "publish": {
@@ -121,25 +121,26 @@
         "openverse": 0
       },
       "by_source": {
-        "Al Jazeera": 3
+        "Al Jazeera": 2,
+        "BBC News": 1
       },
       "done": 0,
-      "duration_s": 48.88,
+      "duration_s": 20.51,
       "errors": [
-        "2608: source text too short (56 words)",
-        "2610: source text too short (70 words)",
-        "2609: github-models: unexpected response shape: OK\r\n | github-models: unexpected response shape: OK\r\n | pollinations-text validation: verbatim sentence from source: 'Can Germany\u2019s skills programme offer Namibia\u2019s young people a way forward?' | pollinations-text validation: opening paragraph lacks title key terms (found ['germany'], need >= 2 of ['germany', 'skills', 'programme', 'offer', 'namibia', 'young'])"
+        "2605: source text too short (87 words)",
+        "2600: source text too short (61 words)",
+        "2597: fetch HTTP 404: fetch failed: HTTP 404; jina: Jina HTTP 403: AbuseAlleviationError: Anonymous access to domain www.aljazeera.com blocked until Tue Dec 01 2026 23:42:44 GMT-0600 (Central Standard Time) due to previous abuse found on https://www.aljazeera.com/new"
       ],
       "failed": 3,
       "image_pending": 0,
       "job_durations_s": [
-        0.73,
-        20.55,
-        48.83
+        7.24,
+        20.42,
+        20.46
       ],
-      "max_job_s": 48.83,
+      "max_job_s": 20.46,
       "pace_cap": 3,
-      "pace_capped": 111,
+      "pace_capped": 108,
       "status": "ok"
     },
     "sitegen": {
@@ -153,10 +154,10 @@
   },
   "storage": {
     "db_path": "data/ane.db",
-    "db_size_bytes": 21708800,
-    "db_size_mb": 20.703,
-    "disk_free_bytes": 92590620672,
-    "disk_free_mb": 88301.3,
+    "db_size_bytes": 21712896,
+    "db_size_mb": 20.707,
+    "disk_free_bytes": 92688605184,
+    "disk_free_mb": 88394.74,
     "disk_free_warn_mb": 500,
     "disk_total_bytes": 154993672192,
     "images_count": 1424,
