@@ -8,6 +8,51 @@
   },
   "stories": [
     {
+      "id": "syrian-ex-general-accused-over-chemical-weapons-use-held-in-france",
+      "section": "world",
+      "topics": [],
+      "major": true,
+      "title": "Syrian ex-general accused over chemical weapons use held in France",
+      "dek": "Former Syrian general Bassam al-Hassan is in French custody after being extradited from Lebanon over alleged chemical weapons attacks in Syria in 2013.",
+      "author": "usnews7-newsroom",
+      "mode": "R",
+      "published": "2026-12-02T22:56:58Z",
+      "readMins": 2,
+      "summary": [
+        "Former Syrian general Bassam al-Hassan is in French custody after being extradited from Lebanon over alleged chemical weapons attacks in Syria in 2013.",
+        "Al-Hassan was arrested in Beirut on 18 November under an international warrant issued by France and circulated through Interpol.",
+        "The French unit responsible for crimes against humanity took al-Hassan into custody at the airport."
+      ],
+      "body": [
+        "Former Syrian general Bassam al-Hassan is in French custody after being extradited from Lebanon over alleged chemical weapons attacks in Syria in 2013. French anti-terror prosecutors said he was transferred to French authorities on Wednesday and detained when he arrived at Charles de Gaulle airport near Paris.",
+        {
+          "type": "h",
+          "text": "The arrest and transfer"
+        },
+        "Al-Hassan was arrested in Beirut on 18 November under an international warrant issued by France and circulated through Interpol. French prosecutors had asked Lebanon to extradite him on 5 October, after police cooperation channels indicated he was likely in the country. Lebanon’s general security agency later handed him to a French police team in Beirut, a Lebanese security source said.",
+        "The French unit responsible for crimes against humanity took al-Hassan into custody at the airport. He is accused, along with Bashar al-Assad, Assad’s brother Maher and another general, Ghassan Abbas, of complicity in crimes against humanity and war crimes linked to chemical attacks in August 2013. France issued international warrants for the four in November 2023.",
+        {
+          "type": "h",
+          "text": "Allegations from the civil war"
+        },
+        "Al-Hassan, who is from Homs province in central Syria, was a senior adviser to Assad and served as a link between the presidency and the Syrian Scientific Studies and Research Centre. The centre was responsible for developing chemical weapons. He also helped establish the pro-government National Defence Forces after the civil war began in 2011 and was subject to US and EU sanctions.",
+        "US intelligence agencies and human rights groups have said Assad’s forces used chemical weapons against areas near Damascus then held by rebels. More than 1,400 people, including women and children, were killed, they said. The original complaint in France was brought by the Syrian Centre for Media and Freedom of Expression, the Open Society Justice Initiative and the Syrian Archive.",
+        {
+          "type": "h",
+          "text": "Al-Hassan’s public claims"
+        },
+        "Last year, al-Hassan said that Assad had ordered the execution of US journalist Austin Tice, who disappeared after being detained at a Syrian checkpoint in August 2012. The broadcaster reported that several sources disputed the credibility of his account. A and investigation in October said al-Hassan had been allowed to stay in Lebanon under an arrangement involving US authorities, in light of his alleged willingness to provide information, including about Tice’s abduction.",
+        "Many former Syrian officials and other figures are believed to have gone to Lebanon after Assad was ousted in December 2024. Lebanese authorities have denied specific knowledge of their presence."
+      ],
+      "image": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-syrian-general-05987354b1fddfa2.jpg",
+      "imageThumb": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-syrian-general-05987354b1fddfa2-thumb.jpg",
+      "imageWidth": 700,
+      "thumbWidth": 400,
+      "imageAlt": "Syrian ex-general accused over chemical weapons use held in France",
+      "imageCredit": null,
+      "live": false
+    },
+    {
       "id": "us-appeals-court-allows-execution-of-fort-hood-shooter-to-proceed",
       "section": "politics",
       "topics": [],
@@ -259,7 +304,7 @@
       "section": "politics",
       "topics": [],
       "major": true,
-      "title": "US Supreme Court weighs state bans on assault-style rifles",
+      "title": "US Supreme Court divided over bans on assault-style rifles used in many mass shootings",
       "dek": "The US Supreme Court heard arguments Wednesday over whether state and local bans on assault-style rifles violate the Constitution.",
       "author": "usnews7-newsroom",
       "mode": "R",
@@ -31820,10 +31865,16 @@
   ],
   "live": [
     {
+      "text": "Syrian ex-general accused over chemical weapons use held in France",
+      "at": "2026-12-02T22:56:58Z",
+      "story": "syrian-ex-general-accused-over-chemical-weapons-use-held-in-france",
+      "key": true
+    },
+    {
       "text": "US appeals court allows execution of Fort Hood shooter to proceed",
       "at": "2026-12-02T22:47:16Z",
       "story": "us-appeals-court-allows-execution-of-fort-hood-shooter-to-proceed",
-      "key": true
+      "key": false
     },
     {
       "text": "Nursery CCTV pilot to begin next year as part of broader safeguarding reforms",
@@ -31850,20 +31901,18 @@
       "key": false
     },
     {
-      "text": "US Supreme Court weighs state bans on assault-style rifles",
+      "text": "US Supreme Court divided over bans on assault-style rifles used in many mass shootings",
       "at": "2026-12-02T22:20:42Z",
       "story": "us-supreme-court-weighs-state-bans-on-assault-style-rifles",
-      "key": false
-    },
-    {
-      "text": "Dango Ouattara stuns Arsenal and ruins Arteta’s view as Brentford earn draw",
-      "at": "2026-12-02T22:20:14Z",
-      "story": "dango-ouattara-stuns-arsenal-and-ruins-artetas-view-as-brentford-earn-draw",
       "key": false
     }
   ],
   "liveQueued": [],
   "ticker": [
+    {
+      "text": "Syrian ex-general accused over chemical weapons use held in France",
+      "story": "syrian-ex-general-accused-over-chemical-weapons-use-held-in-france"
+    },
     {
       "text": "US appeals court allows execution of Fort Hood shooter to proceed",
       "story": "us-appeals-court-allows-execution-of-fort-hood-shooter-to-proceed"
@@ -31879,10 +31928,6 @@
     {
       "text": "Ministers announce CCTV camera trial in nurseries in England",
       "story": "ministers-announce-cctv-camera-trial-in-nurseries-in-england"
-    },
-    {
-      "text": "Flock lays off hundreds after nationwide backlash to AI-powered surveillance cameras",
-      "story": "flock-lays-off-hundreds-after-nationwide-backlash-to-ai-powered-surveillance"
     }
   ]
 }
