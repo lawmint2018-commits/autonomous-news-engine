@@ -68,9 +68,9 @@ function Progress() {
  * so a control the reader is using never slides away under them.
  * The background is solid white, never translucent, for the same
  * legibility reason as the top bar. */
-function Dock({ story, size, setSize }) {
+function Dock({ story, body, size, setSize }) {
   const { toast } = useApp();
-  const parts = [story.title, story.dek, ...story.body.map((b) => (typeof b === 'string' ? b : b.text))];
+  const parts = [story.title, story.dek, ...body.map((b) => (typeof b === 'string' ? b : b.text))];
   const { playing, play, stop } = useSpeech(parts);
   const [sizeOpen, setSizeOpen] = useState(false);
   const [hidden, setHidden] = useState(false);
@@ -180,6 +180,69 @@ function keyPoints(story) {
   );
 }
 
+// Remove `sentence` from the start of `block` when it is the
+// block's leading sentence (whitespace/case-insensitive match).
+// Returns the remainder, null when the block was exactly the
+// sentence, or the block unchanged when it does not open with it
+// (including when the sentence is only a prefix of a longer word).
+function stripLeadingSentence(block, sentence) {
+  const words = (sentence || '').trim().split(/\s+/).filter(Boolean);
+  if (!words.length) return block;
+  const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const re = new RegExp(`^\\s*${words.map(esc).join('\\s+')}`, 'i');
+  const m = block.match(re);
+  if (!m) return block;
+  const rest = block.slice(m[0].length);
+  if (rest && !/^\s/.test(rest)) return block;
+  const trimmed = rest.trim();
+  return trimmed || null;
+}
+
+// Body blocks with the dek and Key points stripped from the body
+// text (Fix 4, 2026-12-03): the dek is the body's first sentence
+// and each Key point is the first sentence of a body paragraph, so
+// rendering the dek + Key points panel above the full body repeats
+// them verbatim (Semrush confirmed site-wide). The dek and Key
+// points still render in their own places; only the repetition
+// inside the body goes away, at render time. The stored body is
+// untouched. A block that IS the dek / a Key point is dropped; a
+// paragraph that merely OPENS with one keeps its remaining
+// sentences. Subheads are never touched, and each sentence is
+// stripped at most once, from the first block that opens with it.
+function dedupBody(story) {
+  const remaining = [...keyPoints(story)];
+  const dek = (story.dek || '').trim();
+  const out = [];
+  let firstTextSeen = false;
+  for (const block of story.body || []) {
+    if (typeof block !== 'string') {
+      out.push(block);
+      continue;
+    }
+    let text = block;
+    if (!firstTextSeen) {
+      firstTextSeen = true;
+      if (dek) {
+        const stripped = stripLeadingSentence(text, dek);
+        if (stripped === null) continue;
+        text = stripped;
+      }
+    }
+    for (const point of [...remaining]) {
+      const stripped = stripLeadingSentence(text, point);
+      if (stripped === text) continue;
+      remaining.splice(remaining.indexOf(point), 1);
+      if (stripped === null) {
+        text = null;
+        break;
+      }
+      text = stripped;
+    }
+    if (text) out.push(text);
+  }
+  return out;
+}
+
 export default function Article({ story, data }) {
   const [size, setSizeState] = useState(readSize);
   const now = useNow();
@@ -200,6 +263,10 @@ export default function Article({ story, data }) {
   }
 
   const px = SIZES.find((s) => s.id === size)?.px ?? 19;
+  // Fix 4: the body rendered below (and read aloud by Listen) is
+  // the deduped body — the dek and Key points appear once, in
+  // their own places above, not again as body paragraphs.
+  const body = dedupBody(story);
 
   return (
     <article className={`story s-${story.section}`}>
@@ -251,7 +318,7 @@ export default function Article({ story, data }) {
               </ul>
             </aside>
           )}
-          {story.body.map((b, i) => (
+          {body.map((b, i) => (
             <Block key={i} block={b} />
           ))}
           {story.live && <LivePanel data={data} storyId={story.id} title={story.title} variant="inline" />}
@@ -283,7 +350,7 @@ export default function Article({ story, data }) {
       </a>
       )}
 
-      <Dock story={story} size={size} setSize={setSize} />
+      <Dock story={story} body={body} size={size} setSize={setSize} />
     </article>
   );
 }
