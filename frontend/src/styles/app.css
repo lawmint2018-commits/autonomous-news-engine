@@ -121,21 +121,26 @@ a.tag:hover { text-decoration: underline; text-underline-offset: 3px; }
 .masthead-main { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 16px; padding-block: 26px 22px; }
 .masthead-side.is-end { display: flex; justify-content: flex-end; }
 .masthead-logo { display: inline-flex; }
-/* The menu bar: ONE horizontal row (Home, every section, the
-   "War & Conflicts" label, every war topic — owner order
-   2026-12-02). It never wraps: flex is nowrap by default and the
-   row scrolls horizontally on narrow screens instead of spilling
-   to a second line. Compact gaps and type so all twenty items fit
-   a desktop width. The "War & Conflicts" label carries a left
-   rule to set the war group apart from the sections. */
-.masthead-nav { display: flex; justify-content: center; gap: 4px clamp(10px, 1.3vw, 22px); border-top: 1px solid var(--rule); border-bottom: 1px solid var(--ink); overflow-x: auto; scrollbar-width: none; }
-.masthead-nav::-webkit-scrollbar { display: none; }
-.masthead-nav a, .topbar-nav a { position: relative; flex: none; padding: 13px 2px; font-size: 13.5px; font-weight: 500; color: var(--ink-2); }
-.masthead-nav a:hover, .topbar-nav a:hover { color: var(--ink); }
-.masthead-nav a[aria-current='page'], .topbar-nav a[aria-current='page'] { color: var(--ink); font-weight: 600; }
-.masthead-nav a[aria-current='page']::after, .topbar-nav a[aria-current='page']::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--red); }
+/* The menu bar: TWO rows, never wrapped (owner correction
+   2026-12-02 ~11:28 PKT — Phase 31 wrongly put everything on
+   one line). LINE 1 is the main menu (Home + every section);
+   LINE 2 is the war row ("War & Conflicts" label + every war
+   topic). Each row never wraps: flex is nowrap by default and
+   the row scrolls horizontally on narrow screens instead of
+   spilling. Line 1 carries the top rule, line 2 the heavy
+   bottom rule. In the war row the label leads the row, so it
+   has no left rule; in the compact top bar (one combined row)
+   the label keeps its left rule to set the war group apart. */
+.masthead-nav, .masthead-nav-war { display: flex; justify-content: center; gap: 4px clamp(10px, 1.3vw, 22px); overflow-x: auto; scrollbar-width: none; }
+.masthead-nav::-webkit-scrollbar, .masthead-nav-war::-webkit-scrollbar { display: none; }
+.masthead-nav { border-top: 1px solid var(--rule); }
+.masthead-nav-war { border-bottom: 1px solid var(--ink); }
+.masthead-nav a, .masthead-nav-war a, .topbar-nav a { position: relative; flex: none; padding: 13px 2px; font-size: 13.5px; font-weight: 500; color: var(--ink-2); }
+.masthead-nav a:hover, .masthead-nav-war a:hover, .topbar-nav a:hover { color: var(--ink); }
+.masthead-nav a[aria-current='page'], .masthead-nav-war a[aria-current='page'], .topbar-nav a[aria-current='page'] { color: var(--ink); font-weight: 600; }
+.masthead-nav a[aria-current='page']::after, .masthead-nav-war a[aria-current='page']::after, .topbar-nav a[aria-current='page']::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--red); }
 .nav-row-label { flex: none; align-self: center; font: 600 12px/1 var(--sans); color: var(--ink-3); text-transform: uppercase; letter-spacing: 0.06em; }
-.masthead-nav .nav-row-label, .topbar-nav .nav-row-label { border-left: 1px solid var(--rule); padding-left: 14px; margin-left: 8px; }
+.topbar-nav .nav-row-label { border-left: 1px solid var(--rule); padding-left: 14px; margin-left: 8px; }
 
 /* Latest empty state: honest, not a dressed-up stale list. */
 .empty-note { padding: 18px 0; font-size: 15px; color: var(--ink-2); max-width: 60ch; }
@@ -594,7 +599,7 @@ body:has(.dock) .story-layout { padding-bottom: 120px; }
   .masthead-main { grid-template-columns: auto auto; justify-content: space-between; padding-block: 18px 14px; }
   .masthead-main > .masthead-side:first-child { display: none; }
   .logo-xl { font-size: 34px; }
-  .masthead-nav { justify-content: flex-start; padding-inline: var(--gutter); gap: 18px; }
+  .masthead-nav, .masthead-nav-war { justify-content: flex-start; padding-inline: var(--gutter); gap: 18px; }
   .cover { padding-top: 0; padding-inline: 0; }
   .cover-photo { aspect-ratio: 4 / 5; min-height: 0; border-radius: 0; }
   .cover-scrim { border-radius: 0; }

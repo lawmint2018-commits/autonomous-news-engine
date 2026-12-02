@@ -17,32 +17,55 @@ function useScrolledPast(px) {
   );
 }
 
-// The menu bar: ONE horizontal row, never wrapped — Home, every
-// section, the "War & Conflicts" label, then every war topic, in
-// that order (owner order 2026-12-02, from a screenshot of the
-// three-row menu). The row scrolls horizontally on narrow screens
-// instead of wrapping to a second line (see .masthead-nav in
-// app.css). Section and topic links are the real static page URLs
-// (/world/, /topic/iran-vs-america/) — never hash anchors.
+// The menu bar: TWO rows, never wrapped (owner correction
+// 2026-12-02 ~11:28 PKT — Phase 31 wrongly put everything on
+// one line; the owner clearly ordered the war row on the second
+// line). LINE 1 is the main menu — Home + every section (World,
+// U.S., Politics, Business, Tech, AI, Science, Health, Sports,
+// Culture, Opinion). LINE 2 is the war row — the "War &
+// Conflicts" label + every war topic, in that order. Each row
+// scrolls horizontally on narrow screens instead of wrapping
+// (see .masthead-nav / .masthead-nav-war in app.css). Section
+// and topic links are the real static page URLs (/world/,
+// /topic/iran-vs-america/) — never hash anchors.
 // Every section is linked, even one with no stories yet: its page
 // now has an honest empty state (Section.jsx), so a missing section
 // is a dead end in the navigation, not a page that must stay hidden.
 // (The nav used to list only sections that already had stories, which
 // hid World/U.S./Sports/Opinion from the menu while the homepage was
 // already labelling stories with those sections.)
-function NavLinks({ route }) {
+function SectionLinks({ route }) {
   const activeSection = route.name === 'section' ? route.id : route.name === 'story' ? route.section : null;
-  const activeTopic = route.name === 'topic' ? route.id : null;
   return (
     <>
       <a href={to.home} aria-current={route.name === 'home' ? 'page' : undefined}>Home</a>
       {SECTIONS.map((s) => (
         <a key={s.id} href={to.section(s.id)} aria-current={activeSection === s.id ? 'page' : undefined}>{s.name}</a>
       ))}
+    </>
+  );
+}
+
+function WarLinks({ route }) {
+  const activeTopic = route.name === 'topic' ? route.id : null;
+  return (
+    <>
       <span className="nav-row-label">War &amp; Conflicts</span>
       {TOPICS.map((t) => (
         <a key={t.id} href={to.topic(t.id)} aria-current={activeTopic === t.id ? 'page' : undefined}>{t.name}</a>
       ))}
+    </>
+  );
+}
+
+function NavLinks({ route }) {
+  // The compact top bar keeps both rows in one line — it has no
+  // room for a second row, and the full two-row menu lives in the
+  // masthead below.
+  return (
+    <>
+      <SectionLinks route={route} />
+      <WarLinks route={route} />
     </>
   );
 }
@@ -105,8 +128,11 @@ export function Masthead({ route, liveId, liveTitle, sections, topics }) {
           <Tools liveId={liveId} />
         </div>
       </div>
-      <nav className="masthead-nav wrap" aria-label="Sections and war topics">
-        <NavLinks route={route} />
+      <nav className="masthead-nav wrap" aria-label="Sections">
+        <SectionLinks route={route} />
+      </nav>
+      <nav className="masthead-nav-war wrap" aria-label="War and conflicts">
+        <WarLinks route={route} />
       </nav>
     </header>
   );

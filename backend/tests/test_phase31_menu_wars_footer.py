@@ -1,13 +1,15 @@
-"""Phase 31 tests — one-line menu bar, five new war topics, footer fix.
+"""Phase 31 tests — two-row menu bar, five new war topics, footer fix.
 
 Owner orders 2026-12-02 (from a screenshot of the homepage):
 
-* MENU ONE LINE — the menu bar wrapped onto three rows (Home +
-  first sections / MORE + rest / WAR & CONFLICTS + topics). It is
-  now a single horizontal row: Home, every section, the "War &
-  Conflicts" label, every war topic. Section and topic links are
-  the real static page URLs (/world/, /topic/iran-vs-america/) —
-  never hash anchors.
+* MENU TWO ROWS — the menu bar wrapped onto three rows (Home +
+  first sections / MORE + rest / WAR & CONFLICTS + topics).
+  Phase 31 wrongly put everything on one line; the owner
+  corrected it 2026-12-02 ~11:28 PKT: LINE 1 is the main menu
+  (Home + every section), LINE 2 is the war row ("War &
+  Conflicts" label + every war topic). Each row never wraps.
+  Section and topic links are the real static page URLs
+  (/world/, /topic/iran-vs-america/) — never hash anchors.
 * MORE WARS — five new war topics for ongoing conflicts, in the
   same "X vs Y" style: Israel vs Gaza, Sudan vs RSF, Myanmar vs
   Rebels, Yemen vs Houthis, Syria vs Rebels. Each is wired fully:
@@ -219,35 +221,50 @@ def test_t31_4_frontend_and_backend_topic_lists_agree():
 
 
 # ---------------------------------------------------------------------------
-# T31.5 — the menu bar is one row of real static URLs.
+# T31.5 — the menu bar is two rows of real static URLs (owner
+# correction 2026-12-02 ~11:28 PKT: Phase 31 wrongly put
+# everything on one line; the war row belongs on line 2).
 # ---------------------------------------------------------------------------
 
 def _read_frontend(*parts):
     return (FRONTEND_DIR.joinpath(*parts)).read_text(encoding="utf-8")
 
 
-def test_t31_5_menu_is_one_row_of_real_urls():
+def test_t31_5_menu_is_two_rows_of_real_urls():
     masthead = _read_frontend("src", "components", "Masthead.jsx")
-    # The three-row menu is gone: no "More" row, no separate war row.
+    # The three-row menu is gone: no "More" row.
     assert "nav-more" not in masthead
-    assert "nav-war" not in masthead
-    # One nav: sections + war topics together, with the label.
-    assert 'aria-label="Sections and war topics"' in masthead
+    # Two nav rows in the masthead: sections on line 1, war on line 2.
+    assert 'className="masthead-nav wrap" aria-label="Sections"' in masthead
+    assert ('className="masthead-nav-war wrap" '
+            'aria-label="War and conflicts"') in masthead
+    assert "<SectionLinks route={route} />" in masthead
+    assert "<WarLinks route={route} />" in masthead
+    # The war row comes after the main menu row.
+    assert (masthead.index('aria-label="War and conflicts"')
+            > masthead.index('aria-label="Sections"'))
+    # The "War & Conflicts" label lives in the war row, not the main menu.
     assert "War &amp; Conflicts" in masthead
     assert "TOPICS.map" in masthead
     # Section/topic links are the real static URLs, never hash anchors.
     router = _read_frontend("src", "lib", "router.js")
     assert "section: (id) => `/${id}/`" in router
     assert "topic: (id) => `/topic/${topicById[id].slug}/`" in router
-    # The menu CSS: one row that scrolls instead of wrapping; the
-    # old two-row rules are gone.
+    # The menu CSS: two rows, each scrolling instead of wrapping;
+    # the old standalone .nav-war rule is gone.
     css = _read_frontend("src", "styles", "app.css")
     assert ".nav-more" not in css
-    assert ".nav-war" not in css
-    match = re.search(r"\.masthead-nav \{[^}]*\}", css)
-    assert match, ".masthead-nav rule missing"
+    assert ".nav-war {" not in css
+    match = re.search(r"\.masthead-nav, \.masthead-nav-war \{[^}]*\}", css)
+    assert match, ".masthead-nav/.masthead-nav-war rule missing"
     assert "overflow-x: auto" in match.group(0)
     assert "display: flex" in match.group(0)
+    # Line 1 carries the top rule, line 2 the heavy bottom rule.
+    assert re.search(r"\.masthead-nav \{ border-top: 1px solid var\(--rule\); \}",
+                     css)
+    assert re.search(
+        r"\.masthead-nav-war \{ border-bottom: 1px solid var\(--ink\); \}",
+        css)
 
 
 # ---------------------------------------------------------------------------
