@@ -1210,6 +1210,21 @@ _CHROME_CSS = (
     ".footer-grid{grid-template-columns:minmax(0,1fr);}"
     ".more-grid{grid-template-columns:minmax(0,1fr);}"
     ".next{grid-template-columns:minmax(0,1fr);}}"
+    # Hub outline + coverage data (site-hubs, #4/#12): prose
+    # sections under the blurb and the "coverage at a glance" box.
+    ".hub-outline{max-width:760px;margin:28px 0 8px;"
+    "border-top:1px solid #e3e3df;padding-top:20px;}"
+    ".hub-outline h2{font-family:'Instrument Serif','Times New Roman',"
+    "Georgia,serif;font-size:26px;line-height:1.25;margin:18px 0 6px;}"
+    ".hub-outline h2:first-child{margin-top:0;}"
+    ".hub-outline p{margin:0 0 14px;color:#333;}"
+    ".hub-data{max-width:760px;margin:24px 0 28px;padding:16px 18px;"
+    "border:1px solid #e3e3df;background:#fafaf7;}"
+    ".hub-data h2{font-family:'Instrument Serif','Times New Roman',"
+    "Georgia,serif;font-size:24px;line-height:1.25;margin:0 0 8px;}"
+    ".hub-data p{margin:0 0 10px;color:#333;}"
+    ".hub-data ul{margin:0;padding-left:20px;}"
+    ".hub-data li{margin:0 0 6px;}"
 )
 
 
@@ -1736,6 +1751,604 @@ def _story_card(story: dict, site_url: str) -> str:
     return "".join(parts)
 
 
+#: Hub page title heads (#6 TITLE-CHECK, site-hubs). Every hub page
+#: carries a unique title with its keyword, 50-60 chars, brand at
+#: the end. Keyed by (kind, page_slug); the value is the title head
+#: WITHOUT the brand suffix — :func:`_hub_title` appends
+#: ``" | {brand}"``. Lengths below were measured with
+#: brand="USNews7" (the production brand): world 52, us 53,
+#: politics 60, business 60, tech 55, ai 60, science 59,
+#: health 57, sports 60, culture 58, opinion 59, iran-vs-america
+#: 59, iran-israel 59, ukraine-vs-russia 58, israel-vs-gaza 60,
+#: sudan-vs-rsf 59, myanmar-vs-rebels 58, yemen-vs-houthis 59,
+#: syria-vs-rebels 56. No "&" in any head: "&" would render as
+#: "&amp;" in the escaped <title>. Article titles are NEVER touched by this
+#: map — it applies to hub pages only (owner law).
+HUB_TITLE_HEADS: dict[tuple[str, str], str] = {
+    ("section", "world"):
+        "World News Today — Breaking Global Stories",
+    ("section", "us"):
+        "U.S. News Today — Breaking American Stories",
+    ("section", "politics"):
+        "Politics News Today — Power, Elections and Leaders",
+    ("section", "business"):
+        "Business News Today — Markets, Money and Companies",
+    ("section", "tech"):
+        "Tech News Today — Gadgets, Chips and Big Tech",
+    ("section", "ai"):
+        "AI News Today — Models, Makers and What Comes Next",
+    ("section", "science"):
+        "Science News Today — Discoveries and New Research",
+    ("section", "health"):
+        "Health News Today — Medicine, NHS and Wellbeing",
+    ("section", "sports"):
+        "Sports News Today — Football, F1, Cricket and More",
+    ("section", "culture"):
+        "Culture News Today — Film, Books, Music and Arts",
+    ("section", "opinion"):
+        "Opinion News Today — Arguments Worth Having Daily",
+    ("topic", "iran-vs-america"):
+        "Iran vs America — Tensions, Talks, Sanctions News",
+    ("topic", "iran-israel"):
+        "Iran vs Israel — Conflict, Diplomacy and Security",
+    ("topic", "ukraine-vs-russia"):
+        "Ukraine vs Russia — War News, Strikes, Diplomacy",
+    ("topic", "israel-vs-gaza"):
+        "Israel vs Gaza — War News, Aid and Ceasefire Talks",
+    ("topic", "sudan-vs-rsf"):
+        "Sudan vs RSF — War News, Aid, Humanitarian Crisis",
+    ("topic", "myanmar-vs-rebels"):
+        "Myanmar vs Rebels — Conflict News and Resistance",
+    ("topic", "yemen-vs-houthis"):
+        "Yemen vs Houthis — Conflict, Strikes and Aid News",
+    ("topic", "syria-vs-rebels"):
+        "Syria vs Rebels — Civil War News and Aftermath",
+}
+
+
+def _hub_title(*, kind: str, page_slug: str, label: str,
+               brand: str) -> str:
+    """Hub page ``<title>`` (#6 TITLE-CHECK): the mapped head for
+    this hub plus ``" | {brand}"`` — 50-60 chars with the keyword
+    first and the brand at the end. Unknown hubs (future sections,
+    test fixtures) fall back to the old short pattern so the page
+    still renders a sane title."""
+    head = HUB_TITLE_HEADS.get((kind, page_slug))
+    if head is None:
+        if kind == "topic":
+            return f"{label} — {brand}"
+        return f"{label} news — {brand}"
+    return f"{head} | {brand}"
+
+
+#: Per-hub outline (#4 GAP-MINE, #12 MAGNET-LINK, site-hubs).
+#: Each hub gets 3-6 subtopic H2s with 2-3 sentences each,
+#: rendered by :func:`_hub_outline_html` right after the blurb.
+#: The prose is built ONLY from the site's own published stories
+#: (titles/deks in the 2026-11-30 → 2026-12-02 newsroom snapshot
+#: that this branch was written against) and true, verifiable
+#: general context — no invented casualty figures, timelines or
+#: statistics, no third-party source names. Paragraphs describe
+#: the coverage on the page ("Coverage on this page follows ...")
+#: so every claim is checkable against the hub's own story cards.
+#: Subtopics with no published stories behind them are NOT
+#: invented: the three empty war topics (sudan-vs-rsf,
+#: myanmar-vs-rebels, syria-vs-rebels) carry general-context
+#: entries only, and say plainly that no stories are published
+#: yet. The SEM Keyword-Gap output (owner's browser) does not
+#: exist yet — when it lands, gap-driven subtopics can be added
+#: here under the same key without touching the renderer.
+HUB_OUTLINES: dict[tuple[str, str], tuple[tuple[str, str], ...]] = {
+    ("section", "world"): (
+        ("Wars and conflicts",
+         "Coverage on this page follows the wars and conflicts "
+         "shaping the world, including the war in Ukraine and the "
+         "war in Gaza. Stories report strikes, diplomacy and the "
+         "impact on civilians as events unfold."),
+        ("Politics beyond borders",
+         "World coverage also follows elections, governments and "
+         "court cases outside the United States, from Latin America "
+         "to Europe and Asia. Recent stories include a former first "
+         "lady charged over alleged money laundering and police "
+         "arrests linked to suspected Iranian intelligence work."),
+        ("People and places",
+         "The page also carries stories about communities and the "
+         "land they live on, from a vast stretch of Australian "
+         "outback set to become a wildlife sanctuary to a king "
+         "speaking out against attacks on churches. These are the "
+         "slower stories behind the headlines."),
+        ("Law, justice and accountability",
+         "Court cases, investigations and official inquiries feature "
+         "through the page, including convictions, reviews of media "
+         "coverage and claims about documentaries being paused under "
+         "pressure. Each story is rewritten from the published "
+         "reporting, keeping the facts as reported."),
+        ("Money and power",
+         "Business and wealth cross into world news here, most "
+         "visibly in the death of the investor Warren Buffett and "
+         "the debate over his fortune. Coverage follows how the "
+         "world's richest people give, keep and argue over their "
+         "money."),
+    ),
+    ("section", "us"): (
+        ("Storms and severe weather",
+         "The heaviest recent coverage on this page is the storm "
+         "battering California, with flooding across Southern "
+         "California and a scenic coastal road being pushed inland "
+         "before it is swallowed by the sea. The page follows the "
+         "storm's path and its aftermath as new reports arrive."),
+        ("Crime and the courts",
+         "Coverage includes major criminal cases and their outcomes, "
+         "from a shooting in New Jersey to the identification of "
+         "remains found in a Michigan home and executions in "
+         "Florida. Stories report what police and courts say, and "
+         "what happens next."),
+        ("States and cities",
+         "The page follows daily life and disruption across American "
+         "states and cities, including families displaced by a "
+         "building collapse in New York. It also follows a teenager's "
+         "long recovery after a grizzly bear attack in Montana."),
+        ("Health and safety in America",
+         "Health stories on this page include deaths from measles in "
+         "Wisconsin and the threats and violence aimed at public "
+         "officials. The page tracks how these incidents are "
+         "investigated and answered."),
+    ),
+    ("section", "politics"): (
+        ("The White House and the presidency",
+         "Coverage follows the president and his administration, "
+         "including Senate hearings, testimony from cabinet "
+         "officials and the administration's dealings with foreign "
+         "leaders. The page tracks decisions as they are announced "
+         "and challenged."),
+        ("Congress and the Senate",
+         "The Senate and the House feature heavily, from a new "
+         "transparency bill sent to the president's desk to the "
+         "choice of a Senate majority leader. Stories report votes, "
+         "debates and the arguments behind them."),
+        ("Politics in Britain",
+         "British politics is a steady thread here, including union "
+         "leaders urging changes to strike ballot rules and a ban on "
+         "smart glasses in Parliament. The page also follows "
+         "questions over a documentary facing political pressure."),
+        ("Israel and the wider world",
+         "The page follows Israeli politics closely, including the "
+         "choices facing political leaders over forming a government "
+         "and the views of campaign groups on the country's future. "
+         "International courts and trials, including the case "
+         "against Rodrigo Duterte, are covered too."),
+        ("Elections and public voice",
+         "The page also carries what voters and readers are asked, "
+         "from opinion pieces on leadership choices to the views of "
+         "campaigners and commentators. These stories show where "
+         "public argument is heading, not just where power sits."),
+    ),
+    ("section", "business"): (
+        ("Warren Buffett and the markets",
+         "The death of the investor Warren Buffett dominates recent "
+         "business coverage here, from how he changed the economy to "
+         "his best-known advice about money. The page follows the "
+         "reaction and the debate over his fortune."),
+        ("Jobs and layoffs",
+         "Coverage follows job losses and the changing workplace, "
+         "including a media company cutting a quarter of its staff "
+         "as artificial intelligence disrupts its traffic. Stories "
+         "report who is affected and what employers say."),
+        ("Homes and the cost of living",
+         "Households under pressure feature through the page, from "
+         "house builders warning of a difficult market to "
+         "electricity disconnections rising as families struggle "
+         "with bills. The page tracks prices, wages and the cost of "
+         "everyday life."),
+        ("Companies and the media business",
+         "The page follows the companies behind the news, including "
+         "a sweeping overhaul at a flagship television programme and "
+         "car makers whose new models resemble European brands. "
+         "Chip makers and their leaders also cross into business "
+         "coverage here."),
+    ),
+    ("section", "tech"): (
+        ("Nvidia, chips and Congress",
+         "The biggest technology thread on this page is the chip "
+         "maker Nvidia and its chief executive's testimony before "
+         "Congress, including questions about chip smuggling and the "
+         "company's dealings in China. Coverage follows the "
+         "hearings, the denials and the lawmakers' response."),
+        ("Cyberattacks and security",
+         "The page reports cyberattacks and their fallout, including "
+         "a six-day outage that took a government benefits system "
+         "offline and the question of whether hackers could take "
+         "control of a car. Stories cover what was hit, what was "
+         "fixed and what remains unknown."),
+        ("Online safety and misinformation",
+         "Coverage includes the spread of false claims online, "
+         "including teenagers paid to spread misinformation about "
+         "the contraceptive pill, and a new inquiry into systemic "
+         "sexual violence in the military. The page follows "
+         "investigations as they publish their findings."),
+        ("Sanctions and the technology race",
+         "The page also follows governments using sanctions and "
+         "strategy against rival technology, including action "
+         "against a satellite system described as Russia's answer "
+         "to Starlink. A new Arctic strategy pressing allies to "
+         "spend more on security is covered too."),
+    ),
+    ("section", "ai"): (
+        ("AI and the encryption debate",
+         "The most-read AI thread here began with a claim that an AI "
+         "system had cracked encryption, and the careful correction "
+         "that followed. Coverage explains what was actually shown, "
+         "what it means for online security and why experts urged "
+         "calm rather than panic."),
+        ("AI in politics",
+         "Politicians are treating artificial intelligence as a "
+         "national question, from a senator calling it a national "
+         "emergency to a mayor warning about its risks and a "
+         "minister advising people to open a second bank account in "
+         "case of cyberattacks. The page follows the policies "
+         "proposed and the warnings given."),
+        ("AI at work",
+         "The page reports how artificial intelligence is changing "
+         "jobs, including a media company cutting a quarter of its "
+         "staff as AI disrupts website traffic and the debate over "
+         "whether AI-assisted work can claim a major prize. Stories "
+         "cover both the disruption and the rules being written "
+         "around it."),
+        ("AI in everyday life",
+         "Coverage also follows artificial intelligence at home and "
+         "online, from a pop star speaking out against AI to "
+         "relationships strained by AI companions and the flood of "
+         "low-quality AI content filling the web. These stories show "
+         "how the technology is landing in ordinary lives."),
+    ),
+    ("section", "science"): (
+        ("Climate and a warming planet",
+         "Climate coverage leads this page, including new data "
+         "showing the planet passing a temperature milestone and a "
+         "month in which average temperatures ran two degrees above "
+         "the preindustrial era. The page follows the measurements "
+         "and what scientists say they mean."),
+        ("Space and the sky",
+         "The page follows space science, from a vast haul of data "
+         "from the Gaia telescope unravelling the Milky Way to "
+         "reports of a weapons test in Earth orbit. These stories "
+         "report what instruments and governments reveal about the "
+         "space above us."),
+        ("Water and the environment",
+         "Water runs through recent science coverage, from research "
+         "into keeping communities supplied to the finding that "
+         "trees planted in the wrong places can leave people short "
+         "of water. The page also follows practical science, "
+         "including a forecasting app that warns beachgoers about "
+         "bluebottles."),
+        ("Safety, testing and new ideas",
+         "The page reports independent testing and official "
+         "strategy, including the finding that a detonation in Iowa "
+         "left no toxic dust and a new Arctic strategy pressing "
+         "allies to spend more on security. These stories show how "
+         "evidence is checked before conclusions are drawn."),
+    ),
+    ("section", "health"): (
+        ("The NHS under pressure",
+         "Health coverage here follows the National Health Service, "
+         "including avoidable deaths in overwhelmed hospitals and a "
+         "change to transplant rules that had placed adults before "
+         "children. Stories report what inspectors, politicians and "
+         "patients say about the service."),
+        ("Outbreaks and infections",
+         "The page tracks outbreaks as they develop, from a second "
+         "bird flu case in Oregon to fears of disease spreading "
+         "among displaced families in Gaza. Coverage follows "
+         "official reports and the response on the ground."),
+        ("Research that changes care",
+         "The page carries studies with direct consequences for "
+         "patients, including research finding that pre-eclampsia in "
+         "pregnancy doubles the later risk of heart attack. Stories "
+         "explain what was studied and what it means for care."),
+        ("Health in everyday life",
+         "Coverage also follows health beyond hospitals, from how to "
+         "tell if you are the friend others warn about to surgery "
+         "for a sports star and the prison infirmary care of a "
+         "death-row prisoner. These stories show health as people "
+         "actually live it."),
+    ),
+    ("section", "sports"): (
+        ("Football, live",
+         "Football dominates this page, with live coverage of "
+         "Premier League matches involving Manchester United, "
+         "Manchester City, Arsenal and Liverpool, plus appeals, "
+         "dismissals and the business of the game. The page follows "
+         "results, controversies and the clubs' finances."),
+        ("Chess at the top",
+         "The world chess championship is a running thread here, "
+         "with game-by-game reports as the challenger holds his lead "
+         "through tense draws. Coverage follows the moves and the "
+         "minds behind them."),
+        ("Motorsport and the Olympics",
+         "The page follows racing and the Olympic movement, from a "
+         "Formula 1 champion's plans to race the Daytona 24 Hours "
+         "to organisers of the Los Angeles Games facing criticism "
+         "over a fossil fuel sponsor. Stories report the sport and "
+         "the money around it."),
+        ("Records and other sports",
+         "Coverage reaches beyond football, including world records "
+         "in the swimming pool, the arrest of an American football "
+         "hall of famer and a rugby union facing a third straight "
+         "year of financial losses. The page follows athletes, "
+         "records and the institutions behind them."),
+    ),
+    ("section", "culture"): (
+        ("Film and television",
+         "Reviews lead culture coverage here, from a Christmas film "
+         "that comes up empty to documentaries about war and the "
+         "debate over what schoolchildren should read. The page also "
+         "follows the business of television and the programmes "
+         "under pressure."),
+        ("Music and listening",
+         "Music coverage ranges from the year's streaming round-ups "
+         "to the pleasures of a wandering mind at a classical "
+         "concert. Stories report what people are listening to and "
+         "why it matters to them."),
+        ("Books and ideas",
+         "The page follows books and the ideas in them, including "
+         "the best graphic novels of the year and the argument over "
+         "which classics stay on the school curriculum. Coverage "
+         "reports what critics recommend and what readers are "
+         "arguing about."),
+        ("Art, photography and play",
+         "Culture here also means photographs, games and design, "
+         "from a photographer's best image of a revolution to the "
+         "simple idea that helped a games console change how "
+         "families play. These stories show culture as it is made "
+         "and remembered."),
+    ),
+    ("section", "opinion"): (
+        ("What this page is",
+         "Opinion on USNews7 is argument, not news: pieces that take "
+         "a position and defend it. Coverage is just beginning here, "
+         "with a single story so far — a review of broadcast "
+         "coverage of the Israeli-Palestinian conflict, to be "
+         "chaired by a former top civil servant."),
+        ("Arguments worth having",
+         "The page will gather opinion that earns its space: clear "
+         "claims, honest reasoning and subjects readers actually "
+         "disagree about. As new opinion pieces publish, they will "
+         "be collected here."),
+        ("How opinion differs from news",
+         "News pages on this site report what happened; this page "
+         "carries what people think should happen next. Opinion "
+         "pieces are labelled as such and kept separate from the "
+         "news sections."),
+    ),
+    ("topic", "ukraine-vs-russia"): (
+        ("Strikes on Kyiv",
+         "The heaviest recent coverage follows Russian strikes on "
+         "Kyiv, including attacks that damaged the German embassy "
+         "and the British ambassador's residence and left people "
+         "dead in the capital. Stories report the damage, the "
+         "casualties as officially stated and the response."),
+        ("The wider war",
+         "Coverage follows the war beyond the capital, including a "
+         "strike on a key bridge in a major daytime attack and "
+         "fighting in Kharkiv. The page also reports warnings that "
+         "the war could spread beyond Ukraine's borders."),
+        ("Sanctions and support",
+         "The page tracks the measures taken against Russia and the "
+         "support given to Ukraine, including sanctions on a "
+         "satellite system described as Russia's answer to Starlink. "
+         "Stories report what governments announce and what it is "
+         "meant to achieve."),
+        ("Life under attack",
+         "Coverage also follows what the war does to daily life, "
+         "from fears of a hidden health crisis after strikes to "
+         "damage, displacement and the strain on cities. These "
+         "stories report the war as people in Ukraine are living "
+         "it."),
+    ),
+    ("topic", "israel-vs-gaza"): (
+        ("Aid and the humanitarian situation",
+         "Coverage follows the humanitarian situation in Gaza, "
+         "including calls for more aid to enter and reports of "
+         "damage to schools. Stories report what aid agencies and "
+         "officials say is needed and what is getting through."),
+        ("Ceasefire and the fighting",
+         "The page follows the fighting and the ceasefire around it, "
+         "including a hospital bombed during a ceasefire and Israeli "
+         "attacks reported in Gaza. Coverage reports what each side "
+         "says happened and what independent observers find."),
+        ("Culture, media and memory",
+         "The war is also covered through film and media, including "
+         "a Gaza documentary streaming free and a broadcaster's "
+         "review of its own coverage of the conflict. These stories "
+         "show how the war is told and remembered."),
+        ("Politics and accountability",
+         "The page follows the political arguments around the war, "
+         "from calls for international prosecutions to a progressive "
+         "candidate born in Gaza challenging a sitting senator and "
+         "the question of when Palestinians might vote. Stories "
+         "report the claims made and the answers given."),
+    ),
+    ("topic", "iran-vs-america"): (
+        ("The siege and its cost",
+         "Coverage follows the American economic siege on Iran and "
+         "what it costs ordinary people, who describe the pressure "
+         "as humiliating. Stories report how the siege works, who "
+         "it hits and how Iranians are coping."),
+        ("The naval standoff",
+         "The page tracks the confrontation at sea, including "
+         "Iranian leaders vowing to break a naval blockade and "
+         "warnings about Gulf oil exports. Coverage follows the "
+         "threats made and the forces ranged on each side."),
+        ("Diplomacy and a possible deal",
+         "Despite the standoff, the page follows the diplomacy "
+         "around it, including assessments that a deal is still "
+         "possible and a review of the economic campaign at one "
+         "hundred days. Stories report what negotiators and "
+         "analysts say could come next."),
+        ("Security and intelligence",
+         "Security stories feature through the page, from arrests in "
+         "Britain on suspicion of aiding Iranian intelligence to "
+         "warnings about attacks on data centres, a claim experts "
+         "dispute. Coverage reports what police and experts say, "
+         "and where they disagree."),
+    ),
+    ("topic", "iran-israel"): (
+        ("Government and diplomacy",
+         "Coverage here is just beginning, with a single story so "
+         "far: an Israeli political leader speaking with the "
+         "American president as a new government is formed. The "
+         "page will follow the talks and the choices behind them as "
+         "more stories publish."),
+        ("The wider conflict",
+         "Iran and Israel have confronted each other across the "
+         "region for years, through strikes, proxies and public "
+         "threats. This page follows that confrontation as new "
+         "reporting arrives."),
+        ("What this page will follow",
+         "As stories publish, this page will collect them here: "
+         "diplomacy, security decisions and the human cost of the "
+         "conflict. Until then, the single story below is the whole "
+         "of the coverage so far."),
+    ),
+    ("topic", "yemen-vs-houthis"): (
+        ("Battles spreading",
+         "Coverage follows fighting across Yemen, including "
+         "government forces attacking Houthi-held territory as "
+         "battles spread. Stories report where the fighting is and "
+         "who holds the ground."),
+        ("Strikes and the wider region",
+         "The page tracks strikes beyond Yemen's borders, including "
+         "a Houthi strike on a gas station in Saudi Arabia and a "
+         "strike reported to have killed Yemeni soldiers. Coverage "
+         "follows the attacks and the response from the region."),
+        ("Displacement and the human cost",
+         "The war's human cost runs through the coverage, including "
+         "fighting that has displaced people from their homes and "
+         "setbacks for the council meant to lead the country. "
+         "Stories report what is happening to Yemenis caught in the "
+         "war."),
+        ("The south and the future of Yemen",
+         "The page also follows the south of the country, where "
+         "separatists see an opening for resurgence after Houthi "
+         "gains. Coverage tracks the competing claims over Yemen's "
+         "future as the war grinds on."),
+    ),
+    ("topic", "sudan-vs-rsf"): (
+        ("What this conflict is",
+         "Sudan has been at war since 2023, between the Sudanese "
+         "army and the Rapid Support Forces, the paramilitary group "
+         "known as the RSF. The fighting began in the capital, "
+         "Khartoum, and spread across the country."),
+        ("What this page will follow",
+         "No stories in this topic have been published on USNews7 "
+         "yet. When they are, this page will collect them here: the "
+         "fighting, the humanitarian crisis and the search for a "
+         "settlement."),
+    ),
+    ("topic", "myanmar-vs-rebels"): (
+        ("What this conflict is",
+         "Myanmar has been in conflict since the military seized "
+         "power in 2021, with armed resistance groups fighting the "
+         "military across the country. The war has displaced large "
+         "numbers of people and drawn in neighbouring countries."),
+        ("What this page will follow",
+         "No stories in this topic have been published on USNews7 "
+         "yet. When they are, this page will collect them here: the "
+         "fighting, the resistance and the lives of people caught in "
+         "the war."),
+    ),
+    ("topic", "syria-vs-rebels"): (
+        ("What this conflict is",
+         "Syria's civil war began in 2011 and has drawn in regional "
+         "powers, rebel groups and the government in Damascus. The "
+         "country remains divided, with different forces holding "
+         "different regions."),
+        ("What this page will follow",
+         "No stories in this topic have been published on USNews7 "
+         "yet. When they are, this page will collect them here: the "
+         "fighting, the politics and the aftermath for Syrians."),
+    ),
+}
+
+
+def _hub_outline_html(*, kind: str, page_slug: str) -> str:
+    """Hub outline block (#4 GAP-MINE): the hub's subtopic H2s with
+    2-3 sentences each, from :data:`HUB_OUTLINES`. Returns ``""``
+    for a hub with no outline entry (the page keeps its blurb and
+    cards). All text is the site's own copy, escaped on render."""
+    entries = HUB_OUTLINES.get((kind, page_slug))
+    if not entries:
+        return ""
+    parts = ['<section class="hub-outline" '
+             'aria-label="What this page covers">']
+    for heading, text in entries:
+        parts.append(f"<h2>{esc(heading)}</h2>")
+        parts.append(f"<p>{esc(text)}</p>")
+    parts.append("</section>")
+    return "\n".join(parts)
+
+
+def _hub_data_html(*, kind: str, page_slug: str,
+                   stories: list[dict], label: str) -> str:
+    """Hub coverage data block (#12 MAGNET-LINK): a citable
+    "coverage at a glance" box built ONLY from the stories passed
+    to the hub page — the number of newest stories shown, the date
+    range they cover, the sections they are filed under (topics
+    span sections), and a linked list of the main stories. Nothing
+    is invented: with no stories the block renders nothing (the
+    page's honest empty state speaks instead), and with stories
+    lacking dates the range sentence is omitted rather than
+    guessed. ``published_dt`` may be a datetime or an ISO string;
+    unparseable values are skipped."""
+    if not stories:
+        return ""
+    dates: list[datetime] = []
+    for story in stories:
+        dt = story.get("published_dt")
+        if dt is None:
+            continue
+        if isinstance(dt, str):
+            try:
+                dt = datetime.fromisoformat(
+                    dt.replace("Z", "+00:00"))
+            except ValueError:
+                continue
+        if isinstance(dt, datetime):
+            dates.append(dt)
+    count = len(stories)
+    noun = "story" if count == 1 else "stories"
+    summary = (f"This page shows the {count} newest {label} "
+               f"{noun}")
+    if dates:
+        oldest = min(dates)
+        newest = max(dates)
+        summary += (f", covering {_fmt_date(oldest)} to "
+                    f"{_fmt_date(newest)}")
+    summary += "."
+    sections = sorted({s.get("section_label") for s in stories
+                       if s.get("section_label")})
+    parts = ['<section class="hub-data" '
+             'aria-label="Coverage on this page">',
+             "<h2>Coverage on this page</h2>",
+             f"<p>{esc(summary)}</p>"]
+    if kind == "topic" and len(sections) > 1:
+        parts.append(
+            "<p>These stories are filed under: "
+            f"{esc(', '.join(sections))}.</p>")
+    parts.append("<ul>")
+    for story in stories[:8]:
+        title = story.get("title") or ""
+        url = story.get("url") or ""
+        item = f'<li><a href="{esc(url)}">{esc(title)}</a>'
+        if story.get("published"):
+            item += f" — {esc(story['published'])}"
+        item += "</li>"
+        parts.append(item)
+    parts.append("</ul>")
+    parts.append("</section>")
+    return "\n".join(parts)
+
+
 def _render_section_page(*, kind: str, page_slug: str, label: str,
                          blurb: str, stories: list[dict],
                          site_url: str, brand: str) -> str:
@@ -1762,10 +2375,13 @@ def _render_section_page(*, kind: str, page_slug: str, label: str,
     styles only)."""
     if kind == "topic":
         path = f"/topic/{page_slug}/"
-        page_title = f"{label} — {brand}"
     else:
         path = f"/{page_slug}/"
-        page_title = f"{label} news — {brand}"
+    # Hub titles (#6 TITLE-CHECK, site-hubs): 50-60 chars, keyword
+    # first, brand at the end — see HUB_TITLE_HEADS. Article
+    # titles are never touched: this line is hub pages only.
+    page_title = _hub_title(kind=kind, page_slug=page_slug,
+                            label=label, brand=brand)
     canonical = f"{site_url.rstrip('/')}{path}"
     description = f"{blurb} Latest {label} news from {brand}."
     image_abs = f"{site_url.rstrip('/')}/og-image.png"
@@ -1810,6 +2426,14 @@ def _render_section_page(*, kind: str, page_slug: str, label: str,
     body.append(f"<p class=\"count\">{count} "
                 f"{'story' if count == 1 else 'stories'}</p>")
     body.append("</div>")
+    # Hub outline + coverage data (#4/#12, site-hubs): rendered
+    # right after the blurb, before the story cards (and before the
+    # empty state on a hub with no stories yet). The outline call
+    # sits here, near the top; the pagination region at the END of
+    # this function is untouched.
+    body.append(_hub_outline_html(kind=kind, page_slug=page_slug))
+    body.append(_hub_data_html(kind=kind, page_slug=page_slug,
+                               stories=stories, label=label))
     if not stories:
         body.append(f"<p class=\"empty\">No {esc(label)} stories yet. "
                     "Stories will appear here as soon as they are "

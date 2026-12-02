@@ -352,7 +352,7 @@ def test_t30_3_section_and_topic_pages(tmp_path):
 
     # /world/ — real page, lists its stories, self-canonical.
     world = _read(out_dir, "world", "index.html")
-    assert _title_tag(world) == "World news — USNews7"
+    assert _title_tag(world) == ("World News Today — Breaking Global Stories | USNews7")
     assert ('<link rel="canonical" '
             f'href="{SITE_URL}/world/">') in world
     assert 'name="description"' in world
@@ -367,7 +367,7 @@ def test_t30_3_section_and_topic_pages(tmp_path):
     # /topic/iran-vs-america/ — the war story is listed; the page
     # is a real page, not a redirect.
     topic = _read(out_dir, "topic", "iran-vs-america", "index.html")
-    assert _title_tag(topic) == "Iran vs America — USNews7"
+    assert _title_tag(topic) == ("Iran vs America — Tensions, Talks, Sanctions News | USNews7")
     assert ('<link rel="canonical" '
             f'href="{SITE_URL}/topic/iran-vs-america/">') in topic
     assert f'href="{SITE_URL}/article/{slugs[2]}/"' in topic
@@ -379,14 +379,14 @@ def test_t30_3_section_and_topic_pages(tmp_path):
     # "United States"), so it is listed here as well as on the
     # topic page.
     us = _read(out_dir, "us", "index.html")
-    assert _title_tag(us) == "U.S. news — USNews7"
+    assert _title_tag(us) == ("U.S. News Today — Breaking American Stories | USNews7")
     assert f'href="{SITE_URL}/article/{slugs[2]}/"' in us
     assert "1 story" in us
 
     # /opinion/ — no Opinion stories in this fixture: honest empty
     # state, still a real page (same as the SPA's Section.jsx).
     opinion = _read(out_dir, "opinion", "index.html")
-    assert _title_tag(opinion) == "Opinion news — USNews7"
+    assert _title_tag(opinion) == ("Opinion News Today — Arguments Worth Having Daily | USNews7")
     assert "No Opinion stories yet" in opinion
     assert "0 stories" in opinion
 

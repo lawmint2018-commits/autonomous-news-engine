@@ -296,7 +296,7 @@ def test_t33_5_topbar_is_two_rows():
 def test_t33_6_empty_section_page_chrome_and_empty_state(tmp_path):
     _, out_dir, _ = _world_fixture(tmp_path)
     opinion = _read(out_dir, "opinion", "index.html")
-    assert _title_tag(opinion) == "Opinion news — USNews7"
+    assert _title_tag(opinion) == ("Opinion News Today — Arguments Worth Having Daily | USNews7")
     assert "No Opinion stories yet" in opinion
     assert "0 stories" in opinion
     # Still a real site page: masthead, footer, no story cards.

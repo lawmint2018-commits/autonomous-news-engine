@@ -160,7 +160,7 @@ def test_t31b_3_ai_section_page_and_sitemap(tmp_path):
     # The technology-feed Anthropic story is there too: the AI
     # override filed it under AI at build time (the backfill).
     page = _read(out_dir, "ai", "index.html")
-    assert "<title>AI news — USNews7</title>" in page
+    assert "<title>AI News Today — Models, Makers and What Comes Next | USNews7</title>" in page
     assert ('<link rel="canonical" '
             f'href="{SITE_URL}/ai/">') in page
     assert f'href="{SITE_URL}/article/{slugs[0]}/"' in page
