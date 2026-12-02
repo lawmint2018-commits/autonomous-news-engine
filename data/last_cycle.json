@@ -1,32 +1,32 @@
 {
-  "discovered": 5,
+  "discovered": 3,
   "dry_run": false,
-  "duration_s": 182.695,
+  "duration_s": 202.992,
   "errors": {},
   "extracted": 0,
-  "finished_at": "2026-12-02T15:06:13+00:00",
+  "finished_at": "2026-12-02T15:11:48+00:00",
   "health": {
-    "checked_at": "2026-12-02T15:06:13Z",
+    "checked_at": "2026-12-02T15:11:48Z",
     "checks": {
       "database": {
         "integrity": "ok",
         "ok": true,
-        "size_bytes": 24363008,
+        "size_bytes": 24391680,
         "tables": 19
       },
       "disk": {
-        "free_mb": 88196.07,
+        "free_mb": 88195.47,
         "ok": true
       },
       "images": {
         "count": 346,
-        "dir_size_mb": 116.799,
+        "dir_size_mb": 117.156,
         "ok": true
       },
       "publishing": {
         "last_deploy_at": "2026-12-02T14:09:15.609110+00:00",
         "ok": true,
-        "published_total": 708
+        "published_total": 709
       },
       "queue": {
         "failed": 508,
@@ -37,13 +37,13 @@
       },
       "scheduler": {
         "age_min": 0.0,
-        "last_cycle_at": "2026-12-02T15:06:13Z",
+        "last_cycle_at": "2026-12-02T15:11:48Z",
         "ok": true
       },
       "sources": {
         "active": 33,
-        "failed": 13,
-        "healthy": 50,
+        "failed": 14,
+        "healthy": 49,
         "never_checked": 0,
         "total": 63
       }
@@ -55,7 +55,7 @@
   "image_rescued": 0,
   "jobs_failed": 0,
   "migrations_applied": [],
-  "newest_story_latency_s": 356.0,
+  "newest_story_latency_s": 691.1,
   "published": 1,
   "refused": 1,
   "retired": 0,
@@ -63,10 +63,10 @@
   "retired_old": 0,
   "rewritten": 0,
   "rewritten_fresh": 1,
-  "sources_checked": 8,
-  "sources_failed": 0,
-  "sources_ok": 8,
-  "started_at": "2026-12-02T15:03:10+00:00",
+  "sources_checked": 33,
+  "sources_failed": 2,
+  "sources_ok": 31,
+  "started_at": "2026-12-02T15:08:25+00:00",
   "steps": {
     "image_rescue": {
       "attempted": 2,
@@ -86,19 +86,19 @@
       "status": "ok"
     },
     "monitor": {
-      "discovered": 5,
+      "discovered": 3,
       "jobs_enqueued": 0,
-      "sources_checked": 8,
-      "sources_failed": 0,
-      "sources_ok": 8,
+      "sources_checked": 33,
+      "sources_failed": 2,
+      "sources_ok": 31,
       "status": "ok"
     },
     "publish": {
       "failed": 0,
-      "held_for_rewrite": 106,
+      "held_for_rewrite": 104,
       "published": 1,
       "refused": 1,
-      "skipped_no_image": 56,
+      "skipped_no_image": 55,
       "status": "ok"
     },
     "retire": {
@@ -117,49 +117,46 @@
       "attempted": 3,
       "by_kind": {
         "commons": 0,
-        "feed": 1,
-        "openverse": 0
+        "feed": 0,
+        "openverse": 1
       },
       "by_source": {
-        "CNN Top Stories": 2
+        "Al Jazeera": 1
       },
       "done": 1,
       "duration_s": 150.0,
-      "errors": [
-        "2935: github-models: unexpected response shape: OK\r\n | github-models: github-models circuit open (repeated failures this cycle) | pollinations-text: Pollinations text HTTP 402: Free limit reached: 1 reply every 45 seconds per IP. Please wait 1 seconds or [get unlimited replies](https://enter.pollinations.ai/?ref=text), then try again.\n\nIf you're using someone else's app, ask | pollinations-text: Pollinations text HTTP 402: Free limit reached: 1 reply every 45 seconds per IP. Please wait 1 seconds or ["
-      ],
-      "failed": 1,
+      "errors": [],
+      "failed": 0,
       "image_pending": 0,
       "job_durations_s": [
-        15.72,
-        140.27
+        11.28
       ],
-      "max_job_s": 140.27,
+      "max_job_s": 11.28,
       "pace_cap": 3,
-      "pace_capped": 20,
+      "pace_capped": 21,
       "status": "ok"
     },
     "sitegen": {
-      "articles": 707,
+      "articles": 708,
       "gate_excluded": [
         "celebrity-backed-protesters-march-to-protect-adelaide-parklands-as-motogp-tree"
       ],
-      "pages": 742,
+      "pages": 743,
       "status": "ok"
     }
   },
   "storage": {
     "db_path": "data/ane.db",
-    "db_size_bytes": 24363008,
-    "db_size_mb": 23.234,
-    "disk_free_bytes": 92480303104,
-    "disk_free_mb": 88196.09,
+    "db_size_bytes": 24391680,
+    "db_size_mb": 23.262,
+    "disk_free_bytes": 92479692800,
+    "disk_free_mb": 88195.51,
     "disk_free_warn_mb": 500,
     "disk_total_bytes": 154993672192,
-    "images_count": 1812,
+    "images_count": 1816,
     "images_dir": "/home/runner/work/autonomous-news-engine/autonomous-news-engine/storage/images",
-    "images_size_bytes": 122472294,
-    "images_size_mb": 116.799,
+    "images_size_bytes": 122847335,
+    "images_size_mb": 117.156,
     "ok": true
   },
   "temp_cleaned": {
