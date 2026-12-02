@@ -438,9 +438,13 @@ def test_t28_6_sitemap_lists_article_urls(tmp_path):
     # Phase 30 (E6): the non-empty section + topic pages are in
     # the sitemap too — world + politics sections (SECTION_ORDER),
     # and the ukraine-vs-russia topic (the ceasefire story matches
-    # it). No fragment routes in the sitemap.
-    assert locs[4:] == [f"{SITE_URL}/world/", f"{SITE_URL}/politics/",
+    # it). No fragment routes in the sitemap. The 5 trust pages
+    # (Fix #60) come last.
+    assert locs[4:7] == [f"{SITE_URL}/world/", f"{SITE_URL}/politics/",
                         f"{SITE_URL}/topic/ukraine-vs-russia/"]
+    assert locs[7:] == [f"{SITE_URL}/{slug}/" for slug in
+                        ("about", "newsroom", "contact", "corrections",
+                         "privacy")]
     assert not any("#" in loc for loc in locs)
 
 
@@ -494,29 +498,26 @@ def test_t28_7b_frontend_source_unchanged(tmp_path):
 
 
 # ---------------------------------------------------------------------------
-# T28.8 — category/topic pages STAY redirects (only articles change)
+# T28.8 — category/topic pages are real 301s now (Fix #63, CANON-301):
+# the old meta-refresh redirect pages are gone; the legacy URLs
+# 301 to the real section/topic pages via _redirects.
 # ---------------------------------------------------------------------------
 
 def test_t28_8_category_pages_still_redirect(tmp_path):
     _, out_dir, _ = _publish_three(tmp_path)
-    world = (out_dir / "category" / "world" / "index.html").read_text(
-        encoding="utf-8")
-    assert "url=/#world" in world
-    assert 'href="/#world"' in world
-    assert '<link rel="canonical" href="/#world">' in world
-    assert "http-equiv=\"refresh\"" in world
-    politics = (out_dir / "category" / "politics" / "index.html").read_text(
-        encoding="utf-8")
-    assert "url=/#politics" in politics
+    redirects = (out_dir / "_redirects").read_text(encoding="utf-8")
+    assert "/category/world /world/ 301" in redirects
+    assert "/category/world/ /world/ 301" in redirects
+    assert "/category/politics /politics/ 301" in redirects
+    assert "http-equiv" not in redirects
+    assert not (out_dir / "category").exists()
 
 
 def test_t28_8b_topic_page_still_redirects(tmp_path):
     _, out_dir, _ = _publish_three(tmp_path)
-    topic = (out_dir / "topic" / "ukraine-russia" / "index.html").read_text(
-        encoding="utf-8")
-    assert "url=/#topic-ukraine-russia" in topic
-    assert 'href="/#topic-ukraine-russia"' in topic
-    assert "http-equiv=\"refresh\"" in topic
+    redirects = (out_dir / "_redirects").read_text(encoding="utf-8")
+    assert "/topic/ukraine-russia /topic/ukraine-vs-russia/ 301" in redirects
+    assert not (out_dir / "topic" / "ukraine-russia").exists()
 
 
 # ---------------------------------------------------------------------------
@@ -527,9 +528,10 @@ def test_t28_9_page_self_contained_no_js_required(tmp_path):
     _, out_dir, slugs = _publish_three(tmp_path)
     for slug in slugs:
         page = _article_page(out_dir, slug)
-        assert "<script" not in page or \
-            page.count("<script") == 1  # only the JSON-LD block
-        assert "<script type=\"application/ld+json\">" in page
+        # No executable JS: the only <script> blocks are the two
+        # JSON-LD data blocks (Fix #64: NewsArticle + BreadcrumbList).
+        assert page.count("<script") == 2
+        assert page.count("<script type=\"application/ld+json\">") == 2
         # No external stylesheet or script dependency: a crawler
         # with JS disabled still gets title, body and image.
         assert "<link rel=\"stylesheet\"" not in page

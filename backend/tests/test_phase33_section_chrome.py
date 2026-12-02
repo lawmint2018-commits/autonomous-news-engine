@@ -189,7 +189,9 @@ def test_t33_3_section_page_full_footer(tmp_path):
     # Normal-sized wordmark (the giant 64–214px banner is gone).
     assert 'class="footer-giant"' in world
     assert "© 2026 USNews7.com" in world
-    assert "Photos are credited to their photographers" in world
+    # Fix #25: the footer no longer over-claims photo credits.
+    assert ("Photos carry a credit line where one was supplied "
+            "with the image.") in world
     # Footer links reach every section and war topic.
     assert '<a href="/ai/">AI</a>' in world
     assert '<a href="/topic/israel-vs-gaza/">Israel vs Gaza</a>' in world

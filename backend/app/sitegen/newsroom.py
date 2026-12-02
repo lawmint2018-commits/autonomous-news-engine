@@ -483,7 +483,8 @@ def build_newsroom(articles: list[dict], copied: dict,
             "imageThumb": thumb_url,
             "imageWidth": image_width,
             "thumbWidth": thumb_width,
-            "imageAlt": _plain(article.get("title")),
+            "imageAlt": (_plain(article.get("image_alt"))
+                         or _plain(article.get("title"))),
             "imageCredit": image_credits,
             "live": False,
         })

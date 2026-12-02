@@ -1,14 +1,27 @@
-# Cloudflare Pages redirects: the SPA's routes are hash routes
-# (#world, #story-<slug>, #saved), so a plain path such as /world
-# has no static file and would otherwise serve the 404 page. These
-# rules send each plain path to its hash route. Only paths with NO
-# static counterpart are listed here — /article/<slug>/,
-# /category/<section>/ and /topic/<id>/ are real static pages
-# written by the site generator and must keep serving as-is, so
-# they are deliberately NOT redirected.
-# (Vite copies frontend/public/ into frontend/dist/, and the deploy
-# workflow merges frontend/dist/ into dist/, so this file ships as
-# dist/_redirects, which Cloudflare Pages reads.)
+# Cloudflare Pages redirects for usnews7.com.
+# GENERATED — do not hand-edit. Regenerate with:
+#   python scripts/build_redirects.py
+# (it reads data/redirects.json and the legacy mappings
+# in backend/app/sitegen/build.py). build_site writes the
+# same text to dist/_redirects on every build; the copy
+# that actually ships is frontend/public/_redirects,
+# because the deploy merges the Vite build (which carries
+# frontend/public/) into dist/ AFTER sitegen runs and
+# overwrites dist/_redirects with it. Keep the two in
+# sync by regenerating the committed file whenever the
+# rules change.
+#
+# Rules, in order (first match wins):
+# - the SPA's hash routes (plain paths, no static file)
+# - legacy /category/<slug>/ URLs -> real section pages
+# - legacy /topic/<id>/ URLs -> real topic pages
+# - extra rules from data/redirects.json (purged URLs)
+# No rule redirects to the homepage. Cloudflare Pages
+# _redirects has no 410 status: a purged URL that should
+# be "gone" is left without a rule, so it serves the
+# real 404 page (filed for removal in Search Console).
+
+# SPA hash routes
 /world /#world 301
 /world/ /#world 301
 /us /#us 301
@@ -33,3 +46,49 @@
 /saved /#saved 301
 /saved/ /#saved 301
 /story/* /#story-:splat 301
+
+# Legacy category URLs -> real section pages
+/category/ai /ai/ 301
+/category/ai/ /ai/ 301
+/category/artificial-intelligence /ai/ 301
+/category/artificial-intelligence/ /ai/ 301
+/category/business /business/ 301
+/category/business/ /business/ 301
+/category/culture /culture/ 301
+/category/culture/ /culture/ 301
+/category/health /health/ 301
+/category/health/ /health/ 301
+/category/opinion /opinion/ 301
+/category/opinion/ /opinion/ 301
+/category/politics /politics/ 301
+/category/politics/ /politics/ 301
+/category/science /science/ 301
+/category/science/ /science/ 301
+/category/sport /sports/ 301
+/category/sport/ /sports/ 301
+/category/sports /sports/ 301
+/category/sports/ /sports/ 301
+/category/tech /tech/ 301
+/category/tech/ /tech/ 301
+/category/technology /tech/ 301
+/category/technology/ /tech/ 301
+/category/us /us/ 301
+/category/us/ /us/ 301
+/category/world /world/ 301
+/category/world/ /world/ 301
+
+# Legacy topic ids -> real topic pages
+/topic/iran-us /topic/iran-vs-america/ 301
+/topic/iran-us/ /topic/iran-vs-america/ 301
+/topic/israel-gaza /topic/israel-vs-gaza/ 301
+/topic/israel-gaza/ /topic/israel-vs-gaza/ 301
+/topic/myanmar-rebels /topic/myanmar-vs-rebels/ 301
+/topic/myanmar-rebels/ /topic/myanmar-vs-rebels/ 301
+/topic/sudan-rsf /topic/sudan-vs-rsf/ 301
+/topic/sudan-rsf/ /topic/sudan-vs-rsf/ 301
+/topic/syria-rebels /topic/syria-vs-rebels/ 301
+/topic/syria-rebels/ /topic/syria-vs-rebels/ 301
+/topic/ukraine-russia /topic/ukraine-vs-russia/ 301
+/topic/ukraine-russia/ /topic/ukraine-vs-russia/ 301
+/topic/yemen-houthis /topic/yemen-vs-houthis/ 301
+/topic/yemen-houthis/ /topic/yemen-vs-houthis/ 301

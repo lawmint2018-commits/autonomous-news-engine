@@ -185,6 +185,7 @@ def test_t31_3_new_topic_pages_and_sitemap(tmp_path):
     stats, out_dir, slugs = _publish_set(tmp_path, specs)
     assert stats["section_pages"] == 19  # 11 sections + 8 topics
 
+    redirects = _read(out_dir, "_redirects")
     for i, (topic_id, slug, label) in enumerate(NEW_TOPICS):
         page = _read(out_dir, "topic", slug, "index.html")
         assert (f"<title>{NEW_TOPIC_TITLES[slug]}</title>" in page)
@@ -193,10 +194,13 @@ def test_t31_3_new_topic_pages_and_sitemap(tmp_path):
         assert f'href="{SITE_URL}/article/{slugs[i]}/"' in page
         assert "1 story" in page
         assert 'http-equiv="refresh"' not in page
-        # The old /topic/<classifier-id>/ redirect page is kept
-        # for legacy links; the real page lives at the label slug.
-        redirect = _read(out_dir, "topic", topic_id, "index.html")
-        assert 'http-equiv="refresh"' in redirect
+        # The old /topic/<classifier-id>/ page is gone (Fix #63,
+        # CANON-301): legacy links 301 to the real page via
+        # _redirects instead of a meta-refresh page.
+        if topic_id != slug:
+            assert (f"/topic/{topic_id} /topic/{slug}/ 301"
+                    in redirects)
+            assert not (out_dir / "topic" / topic_id).exists()
 
     # The static section-page nav lists all eight war topics.
     world = _read(out_dir, "world", "index.html")
@@ -204,12 +208,13 @@ def test_t31_3_new_topic_pages_and_sitemap(tmp_path):
         assert f'<a href="/topic/{slug}/">{label}</a>' in world
 
     # The sitemap carries the five non-empty new topic pages
-    # (homepage + 5 articles + world + 5 topics = 12 URLs).
+    # (homepage + 5 articles + world + 5 topics + 5 trust pages
+    # (Fix #60) = 17 URLs).
     import xml.etree.ElementTree as ET
     root = ET.fromstring(_read(out_dir, "sitemap.xml"))
     locs = {e.find(f"{{{NS}}}loc").text
             for e in root.iter(f"{{{NS}}}url")}
-    assert len(locs) == 12
+    assert len(locs) == 17
     for _, slug, _ in NEW_TOPICS:
         assert f"{SITE_URL}/topic/{slug}/" in locs
 

@@ -465,7 +465,9 @@ def test_t15_6_build_writes_newsroom_redirects_and_thumbs(tmp_path):
     assert second["imageThumb"] is None
     assert second["thumbWidth"] is None
     # Full static article pages for every published article (P0
-    # indexing fix, 2026-12-01) + a redirect for the category.
+    # indexing fix, 2026-12-01) + a 301 for the legacy category URL
+    # (Fix #63, CANON-301: real HTTP 301 in _redirects, not a
+    # meta-refresh page pointing at a SPA hash fragment).
     for slug in ("government-announces-new-climate-plan",
                  "wire-story-with-summary-ready"):
         page = (out_dir / "article" / slug / "index.html").read_text(
@@ -482,9 +484,10 @@ def test_t15_6_build_writes_newsroom_redirects_and_thumbs(tmp_path):
     assert "First paragraph of the wire story." in (
         out_dir / "article" / "wire-story-with-summary-ready"
         / "index.html").read_text(encoding="utf-8")
-    cat = (out_dir / "category" / "world" / "index.html").read_text(
-        encoding="utf-8")
-    assert "url=/#world" in cat
+    redirects = (out_dir / "_redirects").read_text(encoding="utf-8")
+    assert "/category/world /world/ 301" in redirects
+    assert "/category/world/ /world/ 301" in redirects
+    assert not (out_dir / "category").exists()
     # Live updates + ticker: freshest headlines, absolute times.
     assert len(newsroom["live"]) == 2
     assert newsroom["live"][0]["key"] is True
@@ -506,12 +509,17 @@ def test_t15_6_build_writes_newsroom_redirects_and_thumbs(tmp_path):
         "{http://www.sitemaps.org/schemas/sitemap/0.9}loc")]
     # Phase 30 (E6): the non-empty section pages are in the sitemap
     # too (world for the wire story, politics for the climate story,
-    # in SECTION_ORDER).
+    # in SECTION_ORDER). The 5 trust pages (Fix #60) come last.
     assert locs == [f"{SITE_URL}/",
                     f"{SITE_URL}/article/wire-story-with-summary-ready/",
                     f"{SITE_URL}/article/government-announces-new-climate-plan/",
                     f"{SITE_URL}/world/",
-                    f"{SITE_URL}/politics/"]
+                    f"{SITE_URL}/politics/",
+                    f"{SITE_URL}/about/",
+                    f"{SITE_URL}/newsroom/",
+                    f"{SITE_URL}/contact/",
+                    f"{SITE_URL}/corrections/",
+                    f"{SITE_URL}/privacy/"]
 
 
 def test_t15_6b_build_excludes_story_with_missing_image_file(tmp_path):
@@ -568,7 +576,8 @@ def test_t15_8_no_sample_strings_in_built_site(tmp_path):
     forbidden = [s.lower() for s in _SAMPLE_STRINGS] + [
         "most read", "fictional", "sample story"]
     for path in sorted(out_dir.rglob("*")):
-        if not path.is_file() or path.suffix.lower() in {".jpg", ".jpeg"}:
+        if not path.is_file() or path.suffix.lower() in {
+                ".jpg", ".jpeg", ".png"}:
             continue
         text = path.read_text(encoding="utf-8", errors="strict").lower()
         for needle in forbidden:
