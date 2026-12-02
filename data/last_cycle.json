@@ -1,21 +1,21 @@
 {
-  "discovered": 3,
+  "discovered": 0,
   "dry_run": false,
-  "duration_s": 140.829,
+  "duration_s": 163.882,
   "errors": {},
   "extracted": 0,
-  "finished_at": "2026-12-02T07:46:35+00:00",
+  "finished_at": "2026-12-02T07:50:57+00:00",
   "health": {
-    "checked_at": "2026-12-02T07:46:35Z",
+    "checked_at": "2026-12-02T07:50:57Z",
     "checks": {
       "database": {
         "integrity": "ok",
         "ok": true,
-        "size_bytes": 22392832,
+        "size_bytes": 22417408,
         "tables": 19
       },
       "disk": {
-        "free_mb": 88268.1,
+        "free_mb": 88361.73,
         "ok": true
       },
       "images": {
@@ -37,7 +37,7 @@
       },
       "scheduler": {
         "age_min": 0.0,
-        "last_cycle_at": "2026-12-02T07:46:35Z",
+        "last_cycle_at": "2026-12-02T07:50:57Z",
         "ok": true
       },
       "sources": {
@@ -53,20 +53,20 @@
   },
   "health_path": "data/health.json",
   "image_rescued": 0,
-  "jobs_failed": 1,
+  "jobs_failed": 0,
   "migrations_applied": [],
-  "newest_story_latency_s": 1249.2,
-  "published": 2,
+  "newest_story_latency_s": 1511.1,
+  "published": 0,
   "refused": 1,
   "retired": 0,
   "retired_extracted": 0,
   "retired_old": 0,
   "rewritten": 0,
-  "rewritten_fresh": 2,
-  "sources_checked": 33,
-  "sources_failed": 1,
-  "sources_ok": 32,
-  "started_at": "2026-12-02T07:44:14+00:00",
+  "rewritten_fresh": 0,
+  "sources_checked": 0,
+  "sources_failed": 0,
+  "sources_ok": 0,
+  "started_at": "2026-12-02T07:48:13+00:00",
   "steps": {
     "image_rescue": {
       "attempted": 2,
@@ -79,24 +79,24 @@
       "status": "ok"
     },
     "jobs": {
-      "claimed": 1,
+      "claimed": 0,
       "completed": 0,
-      "failed": 1,
+      "failed": 0,
       "recovered": 0,
       "status": "ok"
     },
     "monitor": {
-      "discovered": 3,
-      "jobs_enqueued": 1,
-      "sources_checked": 33,
-      "sources_failed": 1,
-      "sources_ok": 32,
+      "discovered": 0,
+      "jobs_enqueued": 0,
+      "sources_checked": 0,
+      "sources_failed": 0,
+      "sources_ok": 0,
       "status": "ok"
     },
     "publish": {
       "failed": 0,
-      "held_for_rewrite": 104,
-      "published": 2,
+      "held_for_rewrite": 103,
+      "published": 0,
       "refused": 1,
       "skipped_no_image": 45,
       "status": "ok"
@@ -117,29 +117,25 @@
       "attempted": 3,
       "by_kind": {
         "commons": 0,
-        "feed": 2,
+        "feed": 0,
         "openverse": 0
       },
       "by_source": {
-        "Al Jazeera": 1,
-        "BBC News": 1,
-        "The Guardian US": 1
+        "CNN Top Stories": 1
       },
-      "done": 2,
-      "duration_s": 107.0,
+      "done": 0,
+      "duration_s": 150.0,
       "errors": [
-        "2153: source text too short (54 words)"
+        "2147: github-models: unexpected response shape: OK\r\n | github-models: unexpected response shape: OK\r\n | pollinations-text validation: too short (180 shipped words, need 200); opening paragraph lacks title key terms (found ['storm'], need >= 2 of ['ground', 'malibu', 'storm', 'conditions', 'worsen']) | pollinations-text validation: too short (127 shipped words, need 200)"
       ],
       "failed": 1,
       "image_pending": 0,
       "job_durations_s": [
-        17.07,
-        18.76,
-        106.97
+        147.74
       ],
-      "max_job_s": 106.97,
+      "max_job_s": 147.74,
       "pace_cap": 3,
-      "pace_capped": 54,
+      "pace_capped": 51,
       "status": "ok"
     },
     "sitegen": {
@@ -153,10 +149,10 @@
   },
   "storage": {
     "db_path": "data/ane.db",
-    "db_size_bytes": 22392832,
-    "db_size_mb": 21.355,
-    "disk_free_bytes": 92555825152,
-    "disk_free_mb": 88268.11,
+    "db_size_bytes": 22417408,
+    "db_size_mb": 21.379,
+    "disk_free_bytes": 92654010368,
+    "disk_free_mb": 88361.75,
     "disk_free_warn_mb": 500,
     "disk_total_bytes": 154993672192,
     "images_count": 1532,
