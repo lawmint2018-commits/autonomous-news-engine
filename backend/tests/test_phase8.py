@@ -823,8 +823,12 @@ def test_t8_18_feed_capped_at_50_and_sitemap_complete(tmp_path):
     sitemap = ET.parse(str(out_dir / "sitemap.xml"))
     locs = [el.text for el in sitemap.getroot().iter(
         "{http://www.sitemaps.org/schemas/sitemap/0.9}loc")]
-    assert len(locs) == 1 + 55 + 1  # homepage + 55 articles + world section
-    assert stats["sitemap_entries"] == 57
+    # 55 world stories paginate the hub (site-links #5): page 2 is a
+    # real indexable page and belongs in the sitemap.
+    assert len(locs) == 1 + 55 + 1 + 1  # homepage + 55 articles
+    #   + world section + world page 2
+    assert "https://usnews7.com/world/page/2/" in locs
+    assert stats["sitemap_entries"] == 58
 
 
 def test_t8_19_empty_db_honest_empty_newsroom(tmp_path):

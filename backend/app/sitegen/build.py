@@ -79,6 +79,7 @@ import json
 import re
 import shutil
 import sys
+import zlib
 from datetime import datetime, timedelta, timezone
 from email.utils import format_datetime
 from pathlib import Path
@@ -722,11 +723,137 @@ def _absolute_url(site_url: str, url: str | None) -> str | None:
     return f"{site_url.rstrip('/')}/{url.lstrip('/')}"
 
 
-def _article_body_html(blocks: list) -> str:
+#: Lead-ins for in-body link paragraphs (BODY-LINK #11). The anchor
+#: itself is always descriptive — never "click here" or any other
+#: generic text — so the lead-in is only a sentence starter.
+_BODY_LINK_LEAD_INS = ("Further coverage:", "More on this story:",
+                       "Also:", "See also:")
+
+#: Anchor-kind rotation (ANCHOR-MIX #21): a 20-link cycle weighted
+#: exact 9 / partial 3 / short 8 — full headlines are the primary
+#: anchor form, keyword-phrase partials are used sparingly — so the
+#: site-wide mix lands near the map split (30–40 exact / 10–15
+#: partial / 10 brand / <5 generic) on a 100-link sample. Brand is
+#: structurally ~20% (one hub link per 4–5 in-body links) and
+#: generic is zero by construction (no generic anchor exists).
+_ANCHOR_KIND_CYCLE = ("exact", "short", "exact", "partial",
+                      "short", "exact", "short", "exact", "short",
+                      "partial", "exact", "short", "exact", "short",
+                      "exact", "partial", "short", "exact", "short",
+                      "exact")
+
+#: Stopwords trimmed from the end of a shortened headline anchor.
+_ANCHOR_STOPWORDS = frozenset(
+    "a an the and or of to in on at for with as by from is are was were "
+    "be been has have had it its this that these those".split())
+
+_CLAUSE_SPLIT_RE = re.compile(r"[,;:—–]")
+
+
+def _anchor_partial(title: str) -> str:
+    """Descriptive keyword phrase drawn from a headline (ANCHOR-MIX
+    #21, "partial"): the headline's first clause (up to a comma,
+    colon, semicolon or dash) when it is 2–4 words and a strict
+    prefix, else the first three words. Always 2–4 words and
+    always shorter than the headline — never the whole headline."""
+    text = clean_text(title)
+    words_all = text.split()
+    if len(words_all) <= 2:
+        return text
+    first = _CLAUSE_SPLIT_RE.split(text, maxsplit=1)[0].strip()
+    words = first.split()
+    if 2 <= len(words) <= 4 and len(words) < len(words_all):
+        return first
+    if len(words_all) > 3:
+        return " ".join(words_all[:3])
+    return " ".join(words_all[:2])
+
+
+def _anchor_short(title: str) -> str:
+    """Shortened headline (ANCHOR-MIX #21, "short"): the first
+    eight words for long headlines, five for 6–8-word headlines,
+    four for a 5-word headline, three for a 4-word one — always a
+    strict prefix in the 5–8-word band (3–4 words for the shortest
+    headlines), longer than the partial phrase, with trailing
+    stopwords trimmed so the anchor never ends on "the" / "as" /
+    "of"."""
+    words = clean_text(title).split()
+    if len(words) > 8:
+        short = words[:8]
+    elif len(words) >= 6:
+        short = words[:5]
+    elif len(words) == 5:
+        short = words[:4]
+    elif len(words) == 4:
+        short = words[:3]
+    else:
+        short = words[:2]
+    while (len(short) > 5
+           and short[-1].lower().rstrip(",.") in _ANCHOR_STOPWORDS):
+        short.pop()
+    return " ".join(short)
+
+
+def _body_link_anchor(title: str, kind: str) -> str:
+    """Anchor text for an in-body link to an article (ANCHOR-MIX
+    #21): ``exact`` is the full headline, ``partial`` a 2–4-word
+    keyword phrase from it, ``short`` the headline cut to 5–8
+    words. The three kinds are disjoint by construction (exact ==
+    headline, partial 2–4 words, short 5–8 words) so the site-wide
+    anchor mix is measurable."""
+    text = clean_text(title) or ""
+    if kind == "exact" or not text:
+        return text
+    if kind == "partial":
+        return _anchor_partial(text)
+    return _anchor_short(text)
+
+
+def _body_links(article: dict, story: dict, site_url: str,
+                section_label: str) -> list:
+    """In-body links for one article page (BODY-LINK #11, ANCHOR-MIX
+    #21): 3–5 links inside the body — the section hub (brand
+    anchor) plus the article's related stories (descriptive anchors
+    drawn from their headlines). Anchor kinds rotate
+    deterministically by slug hash so the site-wide mix lands near
+    the ANCHOR-MIX split (exact / partial / short / brand, zero
+    generic). The hub link goes last. Targets are real article/hub
+    URLs only — never the article itself. Returns a list of
+    ``(url, anchor, kind)`` tuples."""
+    related = [rel for rel in (article.get("related") or [])
+               if rel.get("slug") != article.get("slug")]
+    # Three article links normally; a fourth when the rotation
+    # filled more (RELATED_MAX_LINKS is 5, cards render three).
+    targets = related[:4] if len(related) >= 4 else related[:3]
+    offset = zlib.crc32(
+        (article.get("slug") or "").encode("utf-8")) % len(_ANCHOR_KIND_CYCLE)
+    links = []
+    for pos, rel in enumerate(targets):
+        kind = _ANCHOR_KIND_CYCLE[(offset + pos) % len(_ANCHOR_KIND_CYCLE)]
+        links.append((rel["url"],
+                      _body_link_anchor(rel.get("title") or rel["slug"],
+                                        kind),
+                      kind))
+    section = story.get("section") or "world"
+    links.append((f"/{section}/",
+                  f"More {section_label} news from USNews7", "brand"))
+    return links
+
+
+def _article_body_html(blocks: list, links: list | None = None) -> str:
     """Render newsroom body blocks as HTML. Blocks are plain text
     (the newsroom already tag-stripped them): a string is a
     paragraph, a ``{"type": "h", "text": ...}`` dict is a subhead.
-    Everything is escaped — nothing here is trusted HTML."""
+    Everything is escaped — nothing here is trusted HTML.
+
+    ``links`` (BODY-LINK #11) is the article's in-body links from
+    :func:`_body_links` — ``(url, anchor, kind)`` tuples, rendered
+    as their own ``<p class="body-link">`` paragraphs inserted
+    after body paragraphs spread evenly through the body. They are
+    never appended inside an existing paragraph (Fix 4 tests pin
+    exact paragraph text) and never wrap body text (the anchors
+    are the descriptive phrases themselves). No links are inserted
+    when the body has no paragraphs."""
     out: list[str] = []
     for block in blocks or []:
         if isinstance(block, dict) and block.get("type") == "h":
@@ -737,6 +864,37 @@ def _article_body_html(blocks: list) -> str:
             text = clean_text(block)
             if text:
                 out.append(f"<p>{esc(text)}</p>")
+    if links:
+        para_idx = [i for i, item in enumerate(out)
+                    if item.startswith("<p>")]
+        if para_idx:
+            total = len(para_idx)
+            slots: list[int] = []
+            for pos in range(len(links)):
+                slot = para_idx[min(
+                    total - 1, int((pos + 0.5) * total / len(links)))]
+                if slot not in slots:
+                    slots.append(slot)
+            inserts: dict[int, list[str]] = {}
+            for j, (url, anchor, kind) in enumerate(links):
+                # Each link goes after its own spread-out paragraph;
+                # links left over when slots deduped (a very short
+                # body) follow the last paragraph instead.
+                slot = slots[j] if j < len(slots) else para_idx[-1]
+                if kind == "brand":
+                    item = (f"<p class=\"body-link\"><a href=\"{esc(url)}\">"
+                            f"{esc(anchor)}</a></p>")
+                else:
+                    lead = _BODY_LINK_LEAD_INS[
+                        j % len(_BODY_LINK_LEAD_INS)]
+                    item = (f"<p class=\"body-link\">{esc(lead)} "
+                            f"<a href=\"{esc(url)}\">{esc(anchor)}</a></p>")
+                inserts.setdefault(slot, []).append(item)
+            rebuilt: list[str] = []
+            for i, item in enumerate(out):
+                rebuilt.append(item)
+                rebuilt.extend(inserts.get(i, []))
+            out = rebuilt
     return "\n".join(out)
 
 
@@ -1548,8 +1706,12 @@ def _render_article_page(article: dict, story: dict, *,
                     f"<h2>Key points</h2><ul>{items}</ul></aside>")
     # Fix 4: the body here is already deduped (see the top of this
     # function) — the dek and Key points appear once, in their own
-    # places above, not again as body paragraphs.
-    body.append(_article_body_html(story.get("body") or []))
+    # places above, not again as body paragraphs. BODY-LINK #11:
+    # the body also carries its in-body links (hub + related
+    # stories, descriptive anchors).
+    body.append(_article_body_html(
+        story.get("body") or [],
+        links=_body_links(article, story, site_url, section_label)))
     body.append("</div></div>")
     # More in this section (Phase 34): the SPA's three photo
     # cards, replacing the Phase 30 text "Related coverage" list.
@@ -1612,22 +1774,42 @@ def _fill_related(articles: list[dict], by_slug: dict,
                   site_url: str) -> None:
     """Related-story links for every article page (Phase 30, E5),
     written back into each article dict's ``related`` list (the
-    template renders it as the \"More in <Section>\" photo cards,
-    Phase 34). Three tiers, in order, up to :data:`RELATED_MAX_LINKS`
-    links:
+    template renders it as the "More in <Section>" photo cards,
+    Phase 34 — only the first three render). Five tiers, in order,
+    up to :data:`RELATED_MAX_LINKS` links:
 
     1. story-cluster peers (same event, from ``_load_published``),
        filtered to articles that survived the gate — a related link
        must never point at an article with no page;
-    2. same-section stories, newest first;
-    3. the newest stories overall, so a small section still gets
-       3–5 links instead of one.
+    2. the next-older story sharing a topic with this article
+       (same war/conflict coverage), wrapping to the newest
+       same-topic story when there is no older one;
+    3. rotating same-section picks — deterministic shifts of the
+       article's position in its section's newest-first list
+       (next-older, one-third and two-thirds down the section),
+       with global-list shifts filling the slots a section too
+       small to yield three cannot provide.
+       Each shift is a permutation of the section, so the picks
+       spread evenly over the whole section instead of piling
+       onto the newest stories: every article accumulates
+       incoming related links over builds, and a new article
+       lands on 5–10 pages, not dozens (LINK-EQUITY #10,
+       FAST-INDEX-5-10 #26 count half);
+    4. the newest stories overall, only until the list reaches
+       three links, so a small section still gets 3–5 links
+       instead of one — capped at three so this tier cannot
+       re-create the newest-article pile-up tier 3 removed;
+    5. one global rotation pick (a permutation shift over the
+       whole newest-first list), inserted at position 3 so it
+       never renders as a "More in" card but does render as an
+       in-body link — every article gains exactly one more
+       incoming link, including one-story sections.
 
     Every link is the static article page (absolute URL), enriched
     with the peer story's image, alt text, dek and publish date
     for the photo cards. The article itself is never linked.
     Mutates ``articles`` in place; the input order (newest first)
-    is preserved, so tiers 2–3 are newest-first."""
+    is preserved. Deterministic: same articles, same links."""
     kept = {a["slug"] for a in articles}
     by_slug_article = {a["slug"]: a for a in articles}
     by_section: dict[str, list[dict]] = {}
@@ -1635,43 +1817,107 @@ def _fill_related(articles: list[dict], by_slug: dict,
         story = by_slug.get(article["slug"]) or {}
         section = story.get("section") or "world"
         by_section.setdefault(section, []).append(article)
+    # Position of each article inside its section's newest-first
+    # list, and its position in the whole newest-first list.
+    section_index: dict[str, int] = {}
+    for sec_list in by_section.values():
+        for pos, art in enumerate(sec_list):
+            section_index[art["slug"]] = pos
+    global_index = {a["slug"]: i for i, a in enumerate(articles)}
+    # Same-topic articles, newest first (global order).
+    by_topic: dict[str, list[dict]] = {}
+    for article in articles:
+        story = by_slug.get(article["slug"]) or {}
+        for topic in story.get("topics") or []:
+            by_topic.setdefault(topic, []).append(article)
     for article in articles:
         seen: set[str] = set()
         links: list[dict] = []
-        for peer in (article.get("related") or []):
-            slug = peer.get("slug")
+
+        def _add(slug: str, title: str | None = None) -> None:
             if (not slug or slug in seen or slug == article["slug"]
                     or slug not in kept):
-                continue
+                return
             seen.add(slug)
-            links.append({"title": peer.get("title") or slug,
+            links.append({"title": title or slug,
                           "slug": slug,
                           "url": _article_page_url(site_url, slug)})
+
+        for peer in (article.get("related") or []):
+            _add(peer.get("slug"), peer.get("title"))
         story = by_slug.get(article["slug"]) or {}
         section = story.get("section") or "world"
-        for other in by_section.get(section, []):
-            if len(links) >= RELATED_MAX_LINKS:
-                break
-            if (other["slug"] in seen
-                    or other["slug"] == article["slug"]):
-                continue
-            seen.add(other["slug"])
-            links.append({"title": other.get("title") or other["slug"],
-                          "slug": other["slug"],
-                          "url": _article_page_url(site_url,
-                                                   other["slug"])})
-        for other in articles:
-            if len(links) >= RELATED_MAX_LINKS:
-                break
-            if (other["slug"] in seen
-                    or other["slug"] == article["slug"]):
-                continue
-            seen.add(other["slug"])
-            links.append({"title": other.get("title") or other["slug"],
-                          "slug": other["slug"],
-                          "url": _article_page_url(site_url,
-                                                   other["slug"])})
-        article["related"] = links
+        # Tier 2 — same-topic next-older: the first same-topic
+        # article older than this one (later in the newest-first
+        # list); when this article is the oldest of its topic,
+        # wrap to the topic's newest article.
+        for topic in story.get("topics") or []:
+            peers = by_topic.get(topic) or []
+            older = [p for p in peers
+                     if global_index[p["slug"]] > global_index[article["slug"]]]
+            pick = older[0] if older else (peers[0] if peers else None)
+            if pick is not None:
+                _add(pick["slug"], pick.get("title"))
+            break
+        # Tier 3 — rotating picks. Same-section shifts first: they
+        # spread across the section so old stories get linked as
+        # well as new ones; each shift maps every article to
+        # exactly one target, so inlinks distribute evenly by
+        # construction. A section too small to yield three distinct
+        # shifts (fewer than six stories) fills its remaining
+        # rotation slots from the whole newest-first list (global
+        # shifts) — otherwise a one-story section's article would
+        # never be anyone's related link and would starve at two
+        # inlinks (hub + Up-next) however old it gets.
+        sec_list = by_section.get(section, [])
+        count = len(sec_list)
+        rot_targets: list[dict] = []
+        if count > 1:
+            pos = section_index[article["slug"]]
+            shifts = {1, count // 3, (2 * count) // 3}
+            for shift in sorted(shifts):
+                if shift <= 0 or shift >= count:
+                    continue
+                rot_targets.append(sec_list[(pos + shift) % count])
+        if len(rot_targets) < 3:
+            total = len(articles)
+            gpos = global_index[article["slug"]]
+            for shift in sorted({1, total // 3, (2 * total) // 3}):
+                if len(rot_targets) >= 3:
+                    break
+                if shift <= 0 or shift >= total:
+                    continue
+                other = articles[(gpos + shift) % total]
+                if other not in rot_targets:
+                    rot_targets.append(other)
+        for other in rot_targets:
+            _add(other["slug"], other.get("title"))
+        # Tier 4 — newest overall, only to reach three links.
+        if len(links) < 3:
+            for other in articles:
+                if len(links) >= 3:
+                    break
+                _add(other["slug"], other.get("title"))
+        # Global rotation pick (LINK-EQUITY #10): one cross-section
+        # link per article, inserted at position 3 — after the
+        # three rendered "More in" cards, so the cards stay
+        # same-section, but inside the in-body links (which use
+        # related[:4]). The shift is a permutation of the whole
+        # newest-first list, so every article gains exactly one
+        # more incoming link — including one-story sections, whose
+        # articles no same-section rotation can ever reach (the
+        # opinion article sat at two inlinks: hub + Up-next).
+        total = len(articles)
+        if total > 1:
+            gpos = global_index[article["slug"]]
+            pick = articles[(gpos + total // 3) % total]
+            if (pick["slug"] != article["slug"]
+                    and pick["slug"] not in seen):
+                links.insert(3, {"title": pick.get("title") or pick["slug"],
+                                 "slug": pick["slug"],
+                                 "url": _article_page_url(site_url,
+                                                          pick["slug"])})
+        article["related"] = links[:RELATED_MAX_LINKS]
         # Enrich each link for the "More in <Section>" photo cards
         # (Phase 34): the peer story's photo, alt text, dek and
         # publish date — the SPA's cards show photos, not text.
@@ -1685,6 +1931,7 @@ def _fill_related(articles: list[dict], by_slug: dict,
                             or peer.get("published_at")
                             or peer.get("discovered_at"))
             link["published"] = _fmt_datetime(published_dt)
+
 
 
 def _story_feature(story: dict, site_url: str) -> str:
@@ -2347,11 +2594,65 @@ def _hub_data_html(*, kind: str, page_slug: str,
     parts.append("</ul>")
     parts.append("</section>")
     return "\n".join(parts)
+def _hub_page_chunks(stories: list[dict]) -> list[list[dict]]:
+    """Split a hub's stories (newest first) into pages of
+    :data:`SECTION_PAGE_MAX_STORIES`. An empty hub still yields one
+    (empty) page — the honest empty state. Page 1 is the first
+    chunk; later chunks are the pagination pages."""
+    if not stories:
+        return [[]]
+    return [stories[i:i + SECTION_PAGE_MAX_STORIES]
+            for i in range(0, len(stories), SECTION_PAGE_MAX_STORIES)]
+
+
+def _hub_page_url(kind: str, page_slug: str, page: int) -> str:
+    """Relative URL of one hub page: page 1 is the hub itself
+    (``/world/``, ``/topic/iran-vs-america/``); page 2+ lives at
+    ``/<hub>/page/<n>/``."""
+    base = (f"/topic/{page_slug}/" if kind == "topic"
+            else f"/{page_slug}/")
+    return base if page <= 1 else f"{base}page/{page}/"
+
+
+def _render_hub_pagination(*, kind: str, page_slug: str, label: str,
+                           page: int, total_pages: int) -> str:
+    """Pagination nav for a hub page (GRAPE #5): previous / page
+    numbers / next. Page 1 links to EVERY later page by number —
+    not just the next one — so each pagination page (and every
+    story on it) stays within 3 clicks of home (FLAT-3 #62):
+    home → hub → page N → article. Empty when there is only one
+    page. Anchors are descriptive ("Older World stories",
+    "Page 2") — never "click here"."""
+    if total_pages <= 1:
+        return ""
+    parts = ['<nav class="pagination" aria-label="More stories">']
+    if page > 1:
+        parts.append(
+            f"<a class=\"page-prev\" "
+            f"href=\"{esc(_hub_page_url(kind, page_slug, page - 1))}\">"
+            f"Newer {esc(label)} stories</a>")
+    for num in range(1, total_pages + 1):
+        if num == page:
+            parts.append(f"<span class=\"page-current\" "
+                         f"aria-current=\"page\">{num}</span>")
+        else:
+            parts.append(
+                f"<a class=\"page-num\" "
+                f"href=\"{esc(_hub_page_url(kind, page_slug, num))}\">"
+                f"Page {num}</a>")
+    if page < total_pages:
+        parts.append(
+            f"<a class=\"page-next\" "
+            f"href=\"{esc(_hub_page_url(kind, page_slug, page + 1))}\">"
+            f"Older {esc(label)} stories</a>")
+    parts.append("</nav>")
+    return "".join(parts)
 
 
 def _render_section_page(*, kind: str, page_slug: str, label: str,
                          blurb: str, stories: list[dict],
-                         site_url: str, brand: str) -> str:
+                         site_url: str, brand: str,
+                         page: int = 1, total_pages: int = 1) -> str:
     """One real static section / topic page (Phase 30, E6).
 
     ``kind`` is ``"section"`` (URL ``/<page_slug>/``) or ``"topic"``
@@ -2360,6 +2661,11 @@ def _render_section_page(*, kind: str, page_slug: str, label: str,
     dict with ``title``, ``url`` (absolute static article URL),
     ``published`` (human date string or None), ``dek``, ``image``
     (story photo URL or None) and the story's section label/url.
+    ``page`` / ``total_pages`` (GRAPE #5) paginate a hub over
+    ``/<hub>/page/<n>/`` — page 1 is the hub itself and keeps its
+    URL, title and canonical; page 2+ carries a page suffix in its
+    title/description and its own canonical, and every page links
+    every other page so all spokes stay hub-linked.
     The page is a real site page (Phase 33): the shared masthead
     (big wordmark, two-line menu), a section head, the lead story
     as a feature card with its photo and the rest as a uniform
@@ -2384,6 +2690,15 @@ def _render_section_page(*, kind: str, page_slug: str, label: str,
                             label=label, brand=brand)
     canonical = f"{site_url.rstrip('/')}{path}"
     description = f"{blurb} Latest {label} news from {brand}."
+    # Hub pagination (GRAPE #5, site-links): page 2+ is its own
+    # URL with its own canonical, and its title/description carry
+    # the page number so paginated hubs never share a title or
+    # meta description with page 1.
+    if page > 1:
+        path = _hub_page_url(kind, page_slug, page)
+        page_title = f"{page_title} — Page {page}"
+        description = f"{description} Page {page}."
+        canonical = f"{site_url.rstrip('/')}{path}"
     image_abs = f"{site_url.rstrip('/')}/og-image.png"
 
     head = ["<!DOCTYPE html>", "<html lang=\"en\">", "<head>",
@@ -2447,6 +2762,13 @@ def _render_section_page(*, kind: str, page_slug: str, label: str,
             for story in stories[1:]:
                 body.append(_story_card(story, site_url))
             body.append("</div>")
+    # Hub pagination (GRAPE #5, site-links): the nav goes at the
+    # END of the hub page, after the story cards — page 1 links
+    # every later page, so every spoke is hub-linked.
+    if total_pages > 1:
+        body.append(_render_hub_pagination(
+            kind=kind, page_slug=page_slug, label=label,
+            page=page, total_pages=total_pages))
     body.append("</main>")
     body.append(_static_footer())
     body.append("</body>")
@@ -3012,25 +3334,55 @@ def build_site(db_path: str | Path, out_dir: str | Path,
             for slug, (tid, _, _) in TOPIC_PAGES.items():
                 if tid == topic_id:
                     topic_groups[slug].append(entry)
+    # Real section + topic pages (Phase 30, E6), paginated (GRAPE
+    # #5, site-links): a hub with more than SECTION_PAGE_MAX_STORIES
+    # stories spills onto /<hub>/page/2/ … so every spoke is
+    # hub-linked; page 1 keeps the hub URL. ``section_pages``
+    # still counts base hub pages only (11 + 8 = 19 — pinned by
+    # T30.3); pagination pages are counted separately.
     section_pages = 0
+    hub_pagination_pages = 0
+    # Lastmod per pagination page (page 2+ only — page 1 joins the
+    # sitemap with the other hubs below): newest story ON THAT PAGE.
+    hub_page_lastmods: dict[str, object] = {}
+
+    def _write_hub(kind: str, page_slug: str, label: str, blurb: str,
+                   group: list[dict]) -> None:
+        nonlocal pages, hub_pagination_pages
+        chunks = _hub_page_chunks(group)
+        total = len(chunks)
+        for page_no, chunk in enumerate(chunks, start=1):
+            if page_no == 1:
+                hub_path = (out_dir / page_slug / "index.html"
+                            if kind == "section"
+                            else out_dir / "topic" / page_slug
+                            / "index.html")
+            else:
+                hub_path = (out_dir / page_slug / "page"
+                            / str(page_no) / "index.html"
+                            if kind == "section"
+                            else out_dir / "topic" / page_slug / "page"
+                            / str(page_no) / "index.html")
+                hub_pagination_pages += 1
+                if chunk:
+                    hub_page_lastmods[
+                        f"{site_url}"
+                        f"{_hub_page_url(kind, page_slug, page_no)}"] = \
+                        chunk[0]["published_dt"]
+            _write(hub_path,
+                   _render_section_page(
+                       kind=kind, page_slug=page_slug, label=label,
+                       blurb=blurb, stories=chunk,
+                       site_url=site_url, brand=brand,
+                       page=page_no, total_pages=total))
+            pages += 1
+
     for sid in SECTION_ORDER:
         label, blurb = SECTION_INFO[sid]
-        _write(out_dir / sid / "index.html",
-               _render_section_page(
-                   kind="section", page_slug=sid, label=label,
-                   blurb=blurb,
-                   stories=section_groups[sid][:SECTION_PAGE_MAX_STORIES],
-                   site_url=site_url, brand=brand))
-        pages += 1
+        _write_hub("section", sid, label, blurb, section_groups[sid])
         section_pages += 1
     for slug, (topic_id, label, blurb) in TOPIC_PAGES.items():
-        _write(out_dir / "topic" / slug / "index.html",
-               _render_section_page(
-                   kind="topic", page_slug=slug, label=label,
-                   blurb=blurb,
-                   stories=topic_groups[slug][:SECTION_PAGE_MAX_STORIES],
-                   site_url=site_url, brand=brand))
-        pages += 1
+        _write_hub("topic", slug, label, blurb, topic_groups[slug])
         section_pages += 1
 
     # Pre-rendered homepage (Phase 40, E3): the raw HTML of
@@ -3121,6 +3473,11 @@ def build_site(db_path: str | Path, out_dir: str | Path,
         sitemap_urls.append(
             (f"{site_url}/topic/{slug}/",
              _iso_dt(group[0]["published_dt"])))
+    # Hub pagination pages (GRAPE #5): every paginated hub page is
+    # a real indexable page, listed with the newest story ON THAT
+    # PAGE as lastmod (recorded when the pages were written above).
+    for url in sorted(hub_page_lastmods):
+        sitemap_urls.append((url, _iso_dt(hub_page_lastmods[url])))
     sitemap = ("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"
                "<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n")
     for url, lastmod in sitemap_urls:
@@ -3250,6 +3607,7 @@ def build_site(db_path: str | Path, out_dir: str | Path,
     return {"articles": len(articles),
             "pages": pages,
             "section_pages": section_pages,
+            "hub_pagination_pages": hub_pagination_pages,
             "homepage_stories": len(home_stories),
             "categories": sorted(categories, key=slugify),
             "newsroom_stories": len(newsroom["stories"]),
