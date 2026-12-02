@@ -73,6 +73,8 @@ from backend.app.models import (
     Source,
     SystemLog,
 )
+from backend.app.services import duplicate_detector
+from backend.app.services.fingerprints import normalize_title
 from backend.app.services.newest import is_too_old
 from backend.app.services.rewrite import BIG4_SOURCE_NAMES
 from backend.app.services.slugify import slugify, unique_slug
@@ -338,6 +340,20 @@ def _find_published_duplicate(article: Article,
     Near-duplicates are NOT refused here: they are different articles
     about the same event and stay published under their own publisher
     (Phase 4 rule).
+
+    #51 CLUSTER-1PAGE (2026-12-03) extends this check with the
+    one-page-per-cluster rule, WITHOUT touching the Phase 4 rule
+    above: an already-published article with an IDENTICAL
+    normalised title, or about the SAME EVENT (see
+    :func:`duplicate_detector.find_published_same_event`), is
+    also a duplicate for publish purposes — the candidate must
+    not publish as a second page for that cluster. The two
+    checks are distinguished by the refusal reason the caller
+    reports (see :func:`_publish`): an exact duplicate is
+    ``duplicate_of_published``; an identical title is
+    ``duplicate_title_of_published``; a same-event article is
+    ``same_event_as_published``. A tribute, profile or analysis
+    of the same person is NOT the same event and is unaffected.
     """
     session.flush()
     query = session.query(Article).filter(
@@ -354,6 +370,183 @@ def _find_published_duplicate(article: Article,
         if hit is not None:
             return hit
     return None
+
+
+def _find_published_same_title(article: Article,
+                               session: Session) -> Article | None:
+    """An already-published article with an identical normalised
+    title (#51 same-title guard), or None. Case, whitespace and
+    punctuation differences do not save a duplicate title —
+    ``normalize_title`` is the comparison form."""
+    session.flush()
+    title = normalize_title(article.title or "")
+    if not title:
+        return None
+    for other in session.query(Article).filter(
+            Article.processing_status == "published",
+            Article.id != article.id).all():
+        if normalize_title(other.title or "") == title:
+            return other
+    return None
+
+
+def _first_sentence(text: str | None) -> str:
+    """First sentence of a text (for the dek/body duplication
+    check), plain and stripped."""
+    if not text:
+        return ""
+    import re as _re
+    plain = _re.sub(r"\s+", " ", str(text)).strip()
+    match = _re.search(r"[.!?](?=\s|$)", plain)
+    return (plain[:match.end()] if match else plain).strip()
+
+
+#: Rewriter-preamble phrases the pre-publish gate rejects
+#: outright (#36 BULK-AI): meta-commentary about the rewriting
+#: task, never news. Checked on the dek + body + rewrite text
+#: after the scrub has run, so a draft that still carries one
+#: is refused, not shipped.
+PREAMBLE_PHRASES = (
+    "the source provides",
+    "i'll keep the rewrite",
+    "i will keep the rewrite",
+    "here is a rewrite",
+    "here's a rewrite",
+    "here is the rewrite",
+    "here's the rewrite",
+    "as an ai",
+    "as a language model",
+)
+
+#: Every Nth article (by id) is sampled into the human-review
+#: log at publish time (#36). The sample is a LOG entry, not a
+#: publish blocker: the pipeline must never stall waiting for a
+#: human, but a sampled article must leave a review record a
+#: human can work through.
+HUMAN_REVIEW_SAMPLE_EVERY = 20
+
+
+def run_prepublish_gate(article: Article, session: Session,
+                        settings: Settings | None = None) -> dict:
+    """Pre-publish gate (#36 BULK-AI, #17/#57/#59 review half).
+
+    Runs in :func:`_publish` before the publish gate, so nothing
+    ships without passing it. Returns::
+
+        {"passed": bool, "checks": [{"name", "passed", "detail"}],
+         "refusal": dict | None, "review_sampled": bool}
+
+    Checks (a REFUSAL on any failing check — the gate REJECTS,
+    it never silently fixes):
+
+    * ``preamble`` — no rewriter preamble in the dek (summary),
+      the body, or the rewrite text: a ``rewrite_meta`` dek leak
+      or any of :data:`PREAMBLE_PHRASES`. Article 2348 shipped
+      exactly this failure.
+    * ``dek_duplication`` — the dek (summary) must not open the
+      rewrite verbatim: the first sentence of the summary must
+      not equal the first sentence of the rewrite text. (The
+      Mode R dek is derived FROM the body by the sitegen, so
+      for Mode R this compares the stored feed summary against
+      the rewrite — a rewrite that opens with the feed excerpt
+      sentence is a verbatim copy, not a rewrite. The extracted
+      Mode A body is NOT checked: it legitimately opens with
+      the excerpt sentence.)
+    * ``human_review_sample`` — every 20th article (by id) is
+      logged for human review (a ``SystemLog`` row + a
+      ``human_review_sample`` marker in metadata ``extra``);
+      informational, never a refusal.
+
+    Pure refusals only: this function writes nothing except the
+    review-sample log entries. Flushes; the caller commits.
+    """
+    _settings = settings or load_settings()
+    checks: list[dict] = []
+    refusal: dict | None = None
+
+    # --- preamble: dek + body + rewrite text.
+    preamble_hit: str | None = None
+    for field in ("summary", "body_text", "rewrite_text"):
+        value = getattr(article, field, None) or ""
+        if not value:
+            continue
+        if "rewrite_meta" in find_dek_leaks(
+                value, title=article.title
+                if field == "rewrite_text" else None):
+            preamble_hit = f"rewrite_meta in {field}"
+            break
+        lowered = value.lower()
+        for phrase in PREAMBLE_PHRASES:
+            if phrase in lowered:
+                preamble_hit = f"{phrase!r} in {field}"
+                break
+        if preamble_hit:
+            break
+    checks.append({"name": "preamble",
+                   "passed": preamble_hit is None,
+                   "detail": preamble_hit or "no rewriter preamble"})
+    if preamble_hit is not None:
+        refusal = _refused("rewrite_preamble", article_id=article.id,
+                           detail=preamble_hit)
+
+    # --- dek/body duplication: the dek must not open the rewrite.
+    # Only the REWRITE is checked, not the extracted Mode A body:
+    # an extracted body legitimately opens with the same sentence
+    # as the feed excerpt (the excerpt IS the article's opening),
+    # while a rewrite that opens with the publisher's excerpt
+    # sentence verbatim is a copy, not a rewrite (validate_rewrite
+    # already rejects verbatim sentences >= 8 words at draft time;
+    # this is the defence in depth for stored rows). The Mode R
+    # dek is derived FROM the rewrite body by the sitegen, so the
+    # comparison here is the stored feed summary vs the rewrite.
+    dek_first = _first_sentence(article.summary)
+    dup_detail: str | None = None
+    if dek_first:
+        value = getattr(article, "rewrite_text", None) or ""
+        if value and _first_sentence(value) == dek_first:
+            dup_detail = (f"dek opens rewrite_text verbatim: "
+                          f"{dek_first[:80]!r}")
+    checks.append({"name": "dek_duplication",
+                   "passed": dup_detail is None,
+                   "detail": dup_detail or "dek does not open the rewrite"})
+    if dup_detail is not None and refusal is None:
+        refusal = _refused("dek_duplicated_in_body",
+                           article_id=article.id, detail=dup_detail)
+
+    # --- sampled human-review log (never a refusal).
+    sampled = bool(article.id is not None
+                   and article.id % HUMAN_REVIEW_SAMPLE_EVERY == 0)
+    if sampled:
+        try:
+            # SAVEPOINT, not a session rollback: the log writes
+            # must never undo the scrub passes _publish ran
+            # before this gate (a rollback here would revert the
+            # article to its unscrubbed text and still publish
+            # it). A failure logs nothing and samples nothing.
+            with session.begin_nested():
+                session.add(SystemLog(
+                    level="INFO", component="prepublish_gate",
+                    message=f"human-review sample: article "
+                            f"{article.id} queued for human review",
+                    context={"article_id": article.id,
+                             "title": (article.title or "")[:120]}))
+                metadata = _ensure_metadata(article, session)
+                extra = dict(metadata.extra or {})
+                extra["human_review_sample"] = {
+                    "sampled_at": _utcnow_naive().isoformat() + "Z",
+                    "reviewed": False,
+                }
+                metadata.extra = extra
+                session.flush()
+        except Exception:
+            # Logging must never block a publish.
+            sampled = False
+    checks.append({"name": "human_review_sample",
+                   "passed": True,
+                   "detail": ("sampled for human review"
+                              if sampled else "not sampled")})
+    return {"passed": refusal is None, "checks": checks,
+            "refusal": refusal, "review_sampled": sampled}
 
 
 # ---------------------------------------------------------------------------
@@ -570,6 +763,36 @@ def _publish(article: Article, source: Source | None, session: Session,
         return _refused("duplicate_of_published",
                         article_id=article.id,
                         existing_article_id=duplicate.id,
+                        existing_url=existing_url)
+    # --- 2.1. Pre-publish gate (#36 BULK-AI, #17/#57/#59 review
+    # half): rewriter preamble + dek/rewrite duplication refuse
+    # the publish outright (the gate REJECTS, it never silently
+    # fixes), and every 20th article is logged for human review.
+    prepublish = run_prepublish_gate(article, session, settings)
+    if not prepublish["passed"]:
+        return prepublish["refusal"]
+    # --- 2.2. One page per cluster (#51 CLUSTER-1PAGE): an
+    # already-published article with an identical title, or about
+    # the same event, blocks this publish — the second page for
+    # the cluster must not ship. (Phase 4 story grouping is
+    # untouched: the articles stay grouped for coverage; only
+    # the second PUBLISH is refused.)
+    same_title = _find_published_same_title(article, session)
+    if same_title is not None:
+        existing_url = (same_title.published_url
+                        or _article_url(site_root, same_title.slug))
+        return _refused("duplicate_title_of_published",
+                        article_id=article.id,
+                        existing_article_id=same_title.id,
+                        existing_url=existing_url)
+    same_event_hit = duplicate_detector.find_published_same_event(
+        article, session)
+    if same_event_hit is not None:
+        existing_url = (same_event_hit.published_url
+                        or _article_url(site_root, same_event_hit.slug))
+        return _refused("same_event_as_published",
+                        article_id=article.id,
+                        existing_article_id=same_event_hit.id,
                         existing_url=existing_url)
 
     # --- 3. The publish gate (permanent enforcement, owner order

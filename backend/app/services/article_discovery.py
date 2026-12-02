@@ -34,6 +34,12 @@ produced by Phase 3's parser) into a stored article. The pipeline:
    (:func:`duplicate_detector.check_and_link`): a near hit links the
    articles into a story group; both articles are kept, nothing is
    deleted or merged.
+7. Same-event fingerprint (#51 CLUSTER-1PAGE): the dated (names,
+   verbs) core of the headline is stored in
+   ``article_metadata.extra["event_fingerprint"]`` at ingest, so
+   the publish gate can refuse a second page for the same event
+   and the duplicate purge can group one event's stories. It is
+   grouping metadata only — it never changes the title or slug.
 
 ``discover()`` is idempotent: calling it twice with the same item
 (even with different tracking parameters on the URL) inserts one
@@ -66,7 +72,10 @@ from backend.app.models import (
 )
 from backend.app.services import duplicate_detector
 from backend.app.services.feed_parser import FeedItem
-from backend.app.services.fingerprints import exact_fingerprint
+from backend.app.services.fingerprints import (
+    event_fingerprint,
+    exact_fingerprint,
+)
 from backend.app.services.major import is_commerce
 from backend.app.services.permission_manager import apply_mode, mode_for
 from backend.app.services.source_scrub import scrub_dek_leaks
@@ -385,6 +394,15 @@ def discover(item: FeedItem | dict, source: Source, session: Session, *,
     session.add(transient)
     session.flush()  # assigns transient.id
     extra: dict[str, Any] = {}
+    # Same-event fingerprint (#51 CLUSTER-1PAGE): the dated
+    # (names, verbs) core of the headline, stored at ingest so
+    # the publish gate and the duplicate purge can group one
+    # event's stories without recomputing it — and so a second
+    # story on the same event is recognisable before it ships.
+    # It never changes the title or the slug; it is grouping
+    # metadata only.
+    extra["event_fingerprint"] = event_fingerprint(
+        title, published_at)
     categories = _item_field(item, "categories") or []
     if categories:
         extra["categories"] = list(categories)

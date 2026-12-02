@@ -656,6 +656,25 @@ _FEED_FOOTER_RE = re.compile(
 #: is NOT stripped: it marks our own truncation, not a leak.
 _TRAILING_EXCERPT_RE = re.compile(r"\s*\[(?:\u2026|\.\.\.)\]\s*$")
 
+#: Trailing "Continue reading…" feed tail (#54 META-160,
+#: 2026-12-03): the Guardian's Photos-of-the-day feed ends its
+#: description with "Continue reading…" after the real dek, and
+#: the Phase 38 scrub missed it — two live deks (and their meta
+#: descriptions) ended with it. Position-locked at the very end
+#: of the text, like the feed footer: a "Continue reading" in
+#: the middle of real news is never touched.
+_CONTINUE_READING_RE = re.compile(
+    r"\s*Continue reading(?:\.\.\.|\u2026)?\s*$", re.IGNORECASE)
+
+#: A feed description that is a stub, not a dek (#54): "This is
+#: a breaking news story." carries no news, and using it as a
+#: meta description duplicated it across pages. Only the whole
+#: text matches (after stripping) — a sentence that merely
+#: contains the phrase inside a real dek is untouched.
+_STUB_DEK_RE = re.compile(
+    r"^(?:this is a breaking news story|breaking news story"
+    r"|breaking news|more to follow)\.?\s*$", re.IGNORECASE)
+
 #: Rewriter preamble markers — the model's own words about the
 #: rewriting task. Only ever matched in the FIRST sentence
 #: (see :func:`_strip_leading_meta`): "rewrite" as a news noun
@@ -671,6 +690,12 @@ _META_MARKERS = (
     r"the following is (?:a )?rewrit(?:e|ten)\b",
     r"rewrite to the supplied facts\b",
     r"supplied facts\b",
+    # #36 pre-publish gate phrase: the fallback model opens with
+    # "The source provides only a brief description..." — the
+    # 2348 preamble (which also matches "I'll keep the rewrite",
+    # so this is the belt-and-braces leg for variants that do
+    # not carry the keep-the-rewrite clause).
+    r"the source provides\b",
     r"announcement is the focus\b",
 )
 
@@ -700,8 +725,11 @@ def find_dek_leaks(text: str | None,
     ``feed_footer`` — a "The post ... appeared first on ..."
     tail at the end; ``rewrite_meta`` — a rewriter preamble
     (meta sentence) at the start; ``trailing_ellipsis`` — a
-    "[…]" excerpt marker at the end. Returns ``[]`` for clean
-    text. ``None`` in gives ``[]``.
+    "[…]" excerpt marker at the end; ``continue_reading`` — a
+    "Continue reading…" feed tail at the end (#54); ``stub_dek``
+    — the whole text is a stub ("This is a breaking news
+    story.", #54). Returns ``[]`` for clean text. ``None`` in
+    gives ``[]``.
 
     A bare title echo (the text starting with its own title
     on a line) is deliberately NOT reported: the dek is
@@ -718,6 +746,10 @@ def find_dek_leaks(text: str | None,
         found.add("trailing_ellipsis")
     if _META_LEAD_RE.search(text):
         found.add("rewrite_meta")
+    if _CONTINUE_READING_RE.search(text):
+        found.add("continue_reading")
+    if _STUB_DEK_RE.search(text.strip()):
+        found.add("stub_dek")
     return sorted(found)
 
 
@@ -765,17 +797,23 @@ def scrub_dek_leaks(text: str | None,
 
     Removes, in order: a WordPress feed footer tail
     ("The post ... appeared first on ...") at the end, the
-    "[…]" excerpt marker it leaves behind, and a rewriter
-    preamble (meta sentences + title echo) at the start. When
-    a strip leaves the text ending mid-sentence it is trimmed
-    back to its last complete sentence. A text with no leak
-    comes back unchanged (``None`` in gives ``None``).
+    "[…]" excerpt marker it leaves behind, a "Continue
+    reading…" feed tail at the end (#54), and a rewriter
+    preamble (meta sentences + title echo) at the start. A text
+    that IS a stub dek ("This is a breaking news story.") comes
+    back empty (#54) — the dek derivation falls back to the
+    first real body sentence instead of shipping the stub.
+    When a strip leaves the text ending mid-sentence it is
+    trimmed back to its last complete sentence. A text with no
+    leak comes back unchanged (``None`` in gives ``None``).
 
     ``title`` is the article's title: only used to recognise
     a leading title echo in a rewrite. It is never written
     into the text."""
     if not text:
         return text
+    if _STUB_DEK_RE.search(text.strip()):
+        return ""
     out = text
     stripped = False
     new = _FEED_FOOTER_RE.sub("", out)
@@ -783,6 +821,10 @@ def scrub_dek_leaks(text: str | None,
         stripped = True
         out = new
     new = _TRAILING_EXCERPT_RE.sub("", out)
+    if new != out:
+        stripped = True
+        out = new
+    new = _CONTINUE_READING_RE.sub("", out)
     if new != out:
         stripped = True
         out = new

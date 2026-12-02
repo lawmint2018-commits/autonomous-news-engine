@@ -78,6 +78,13 @@ class RewriteImage:
     # Minimal photo credit (Commons author/licence, or the
     # Openverse photographer attribution). Never a news source.
     credit: str | None = None
+    # Descriptive alt text (#56 IMG-ALT): one sentence describing
+    # the PHOTO, from the photo's own source record (Commons
+    # description / Openverse title) — never the headline, never
+    # invented. None when the source record describes nothing
+    # (feed images): the caller stores nothing rather than a
+    # guessed description.
+    alt_text: str | None = None
     error: str = ""
 
 
@@ -85,6 +92,44 @@ def _plain(text: str | None) -> str:
     if not text:
         return ""
     return _WS_RE.sub(" ", _TAG_RE.sub(" ", text)).strip()
+
+
+#: Maximum alt-text length (#56: one sentence, not a paragraph).
+ALT_MAX_CHARS = 160
+
+
+def photo_alt_text(description: str | None) -> str | None:
+    """Descriptive alt text from a photo's own source record
+    (#56 IMG-ALT): the first sentence of the record's
+    description/title, plain text, at most 160 chars. Returns
+    None when the record says nothing usable — the caller then
+    stores no alt text rather than guessing what the photo
+    shows. The headline is never used here: alt text describes
+    the photo, not the story."""
+    text = _plain(description)
+    if not text:
+        return None
+    # First sentence only (a Commons description can run long).
+    match = re.search(r"[.!?](?=\s|$)", text)
+    first = text[:match.end()] if match else text
+    first = first.strip()
+    if not first:
+        return None
+    if len(first) > ALT_MAX_CHARS:
+        cut = first[:ALT_MAX_CHARS].rsplit(" ", 1)[0].strip()
+        first = (cut + "…") if cut else first[:ALT_MAX_CHARS]
+    return first or None
+
+
+def keyword_filename_slug(title: str) -> str:
+    """Keyword slug for a new image filename (#56 IMG-ALT):
+    the first two title key terms, slugified
+    (``"warren-buffett"``). "" when the title yields no key
+    term — the caller then keeps the bare hash stem."""
+    words = [w for w in title_keywords(title) if w][:2]
+    slug = "-".join(words)
+    slug = re.sub(r"[^a-z0-9]+", "-", slug.lower()).strip("-")
+    return slug[:40].strip("-")
 
 
 def _measure_and_store(data: bytes, images_dir: Path, stem: str,
@@ -173,7 +218,8 @@ def _write_thumb(images_dir: Path, stem: str) -> None:
 
 def store_feed_image(feed_image_url: str, images_dir: Path,
                      min_width: int = FEED_MIN_WIDTH_PX,
-                     download=None) -> RewriteImage | None:
+                     download=None, keyword_slug: str | None = None,
+                     ) -> RewriteImage | None:
     """Download a publisher feed image and store it locally
     (Phase 26, owner order 2026-12-01: no hotlink ships, ever).
 
@@ -184,6 +230,9 @@ def store_feed_image(feed_image_url: str, images_dir: Path,
     Returns the stored RewriteImage (kind "feed", local_path set)
     or None when the image cannot be downloaded or is too narrow.
     ``download`` is a test seam (defaults to the real download).
+    ``keyword_slug`` (#56) is prepended to the filename
+    (``rewrite-feed-<keyword>-<hash>.jpg``); None keeps the
+    legacy bare-hash stem.
 
     Re-hosting a Mode R feed fallback is an explicit, documented
     exception to image_store's "measure-only for commercial
@@ -193,6 +242,7 @@ def store_feed_image(feed_image_url: str, images_dir: Path,
     import hashlib
     download = download or _download_feed_image
     stem = ("rewrite-feed-"
+            + (keyword_slug + "-" if keyword_slug else "")
             + hashlib.sha256(
                 feed_image_url.encode("utf-8")).hexdigest()[:16])
     upgraded = _upgrade_feed_url(feed_image_url)
@@ -226,6 +276,8 @@ def fetch_rewrite_image(*, title: str, source_text: str = "",
     real download)."""
     keywords = title_keywords(title)
     names = person_topic_names(title, source_text)
+    # #56 IMG-ALT: keyword slug for new image filenames.
+    filename_kw = keyword_filename_slug(title)
 
     # (1) Openly licensed real photo — same event/period only.
     commons_search = search_commons or commons_images.find_event_photo
@@ -237,12 +289,16 @@ def fetch_rewrite_image(*, title: str, source_text: str = "",
         download = commons_images.download_photo
         data = download(photo)
         if data:
-            stem = "rewrite-" + commons_images.photo_cache_key(photo.image_url)
+            stem = ("rewrite-"
+                    + (filename_kw + "-" if filename_kw else "")
+                    + commons_images.photo_cache_key(photo.image_url))
             stored = _measure_and_store(data, images_dir, stem, min_width)
             if stored is not None:
                 stored.kind = "commons"
                 stored.credit = photo.credit
                 stored.source_url = photo.image_url
+                stored.alt_text = photo_alt_text(
+                    getattr(photo, "description", None))
                 # Phase 26b: the lists pick the 400w thumb variant,
                 # so a stored photo without a thumb ships no srcset
                 # variant at all.
@@ -260,12 +316,15 @@ def fetch_rewrite_image(*, title: str, source_text: str = "",
         data = openverse_images.download_photo(ov_photo)
         if data:
             stem = ("rewrite-"
+                    + (filename_kw + "-" if filename_kw else "")
                     + openverse_images.photo_cache_key(ov_photo.image_url))
             stored = _measure_and_store(data, images_dir, stem, min_width)
             if stored is not None:
                 stored.kind = "openverse"
                 stored.credit = ov_photo.credit
                 stored.source_url = ov_photo.image_url
+                stored.alt_text = photo_alt_text(
+                    getattr(ov_photo, "title", None))
                 # Phase 26b: the lists pick the 400w thumb variant,
                 # so a stored photo without a thumb ships no srcset
                 # variant at all.
@@ -276,9 +335,13 @@ def fetch_rewrite_image(*, title: str, source_text: str = "",
     # (Phase 26, owner order 2026-12-01: no hotlink ships, ever).
     # If the download fails, the job parks image_pending and
     # retries next cycle; it never publishes with a hotlink.
+    # A feed image carries no source description, so alt_text
+    # stays None (never guessed) and credit stays None (no
+    # photographer record exists for it — #25).
     if feed_image_url:
         stored = store_feed_image(feed_image_url, images_dir,
-                                  download=download_feed)
+                                  download=download_feed,
+                                  keyword_slug=filename_kw or None)
         if stored is not None:
             return stored
         return RewriteImage(kind="", error="feed image download failed")

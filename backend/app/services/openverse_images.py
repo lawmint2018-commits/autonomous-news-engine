@@ -59,6 +59,10 @@ class OpenversePhoto:
     #: CC BY-SA 2.0 …"); never a news-source name.
     credit: str | None = None
     foreign_landing_url: str | None = None
+    #: The photo's own title from the API (#56 IMG-ALT): the
+    #: source record's description of the photo, used as the
+    #: descriptive alt text. Never the article headline.
+    title: str = ""
 
 
 def photo_cache_key(url: str) -> str:
@@ -121,6 +125,7 @@ def search_openverse(query: str, *, limit: int = 5,
             licence=str(row.get("license") or ""),
             credit=(row.get("attribution") or None),
             foreign_landing_url=row.get("foreign_landing_url"),
+            title=str(row.get("title") or ""),
         ))
     return photos
 
