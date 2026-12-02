@@ -821,46 +821,236 @@ def _article_json_ld(article: dict, story: dict, site_url: str,
     return f"<script type=\"application/ld+json\">\n{safe}\n</script>"
 
 
-#: Inline stylesheet for static article pages (self-contained: no
-#: stylesheet dependency, no SPA bundle — the page must render for
-#: a crawler and for a reader whose JS never runs).
-_ARTICLE_CSS = (
-    "body{margin:0;background:#fff;color:#1a1a1a;"
-    "font-family:Georgia,'Times New Roman',serif;line-height:1.65;}"
-    "header.site{border-bottom:3px solid #e0182d;padding:14px 20px;"
-    "font-family:Arial,Helvetica,sans-serif;}"
-    "header.site a.brand{font-weight:800;font-size:22px;color:#e0182d;"
-    "text-decoration:none;}"
-    "header.site nav{float:right;font-size:14px;line-height:26px;}"
-    "header.site nav a{color:#e0182d;}"
-    "main{max-width:680px;margin:0 auto;padding:28px 20px 48px;}"
-    ".kicker{font-family:Arial,Helvetica,sans-serif;font-size:13px;"
-    "font-weight:700;letter-spacing:.08em;text-transform:uppercase;"
-    "color:#e0182d;margin:0 0 10px;}"
-    "h1{font-size:32px;line-height:1.25;margin:0 0 12px;}"
-    ".dek{font-size:19px;line-height:1.5;color:#444;margin:0 0 14px;}"
-    ".byline{font-family:Arial,Helvetica,sans-serif;font-size:13px;"
-    "color:#5a5a5a;margin:0 0 20px;}"
-    "figure{margin:0 0 20px;}"
-    "figure img{width:100%;height:auto;display:block;}"
-    "figcaption{font-family:Arial,Helvetica,sans-serif;font-size:12px;"
-    "color:#5a5a5a;margin-top:6px;}"
-    "article p{margin:0 0 16px;}"
-    "article h2{font-size:22px;line-height:1.35;margin:28px 0 10px;}"
+#: Shared inline stylesheet for every static page (Phase 33):
+#: the section/topic pages shipped in Phase 30 as bare documents
+#: (a text brand link, a plain-text story list, one footer link)
+#: and the owner rightly called them messed up. Every static page
+#: now carries the site's own chrome — the masthead (big USNews7
+#: wordmark + red 7 tile, the two-line menu: sections on line 1,
+#: War & Conflicts on line 2), story cards with photos, and the
+#: four-column footer — mirroring the SPA's Masthead/Footer
+#: (frontend/src/components/Masthead.jsx, app.css). Self-contained:
+#: no stylesheet dependency, no SPA bundle. Design tokens match
+#: app.css (:root): Instrument Serif headlines, Inter Tight
+#: interface, Newsreader reading text, red #e0182d, 1320px grid.
+_CHROME_CSS = (
+    "body{margin:0;background:#fff;color:#111216;"
+    "font-family:'Inter Tight','Helvetica Neue',Arial,system-ui,sans-serif;"
+    "font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased;}"
     "a{color:#e0182d;}"
-    ".crumbs{font-family:Arial,Helvetica,sans-serif;font-size:13px;"
-    "color:#5a5a5a;margin:0 0 18px;}"
-    ".crumbs a{color:#e0182d;}"
+    "img{display:block;max-width:100%;}"
+    ".masthead{background:#fff;}"
+    ".masthead-logo{display:flex;justify-content:center;padding:26px 20px 22px;"
+    "text-decoration:none;}"
+    ".logo{display:inline-flex;align-items:center;gap:.08em;color:#111216;"
+    "line-height:1;font-size:clamp(40px,6vw,70px);}"
+    ".logo-us{font-weight:800;font-size:1em;letter-spacing:-.05em;}"
+    ".logo-news{font-family:'Instrument Serif','Times New Roman',Georgia,serif;"
+    "font-style:italic;font-size:1.14em;letter-spacing:-.01em;margin-left:.04em;}"
+    ".logo-mark{width:1.08em;height:1.08em;margin-left:.12em;}"
+    ".masthead-nav,.masthead-nav-war{display:flex;justify-content:center;"
+    "gap:4px clamp(10px,1.3vw,22px);overflow-x:auto;scrollbar-width:none;"
+    "width:100%;max-width:1360px;margin:0 auto;padding:0 max(4vw,18px);}"
+    ".masthead-nav::-webkit-scrollbar,.masthead-nav-war::-webkit-scrollbar{display:none;}"
+    ".masthead-nav{border-top:1px solid #e3e3df;}"
+    ".masthead-nav-war{border-bottom:1px solid #111216;}"
+    ".masthead-nav a,.masthead-nav-war a{position:relative;flex:none;"
+    "padding:13px 2px;font-size:13.5px;font-weight:500;color:#464953;"
+    "text-decoration:none;white-space:nowrap;}"
+    ".masthead-nav a:hover,.masthead-nav-war a:hover{color:#111216;}"
+    ".masthead-nav a[aria-current='page'],"
+    ".masthead-nav-war a[aria-current='page']{color:#111216;font-weight:600;}"
+    ".masthead-nav a[aria-current='page']::after,"
+    ".masthead-nav-war a[aria-current='page']::after{content:'';position:absolute;"
+    "left:0;right:0;bottom:-1px;height:2px;background:#e0182d;}"
+    ".nav-row-label{flex:none;align-self:center;font-size:12px;font-weight:600;"
+    "line-height:1;color:#74777f;text-transform:uppercase;letter-spacing:.06em;}"
+    "main.article-main{max-width:680px;margin:0 auto;padding:28px 20px 48px;}"
+    "main.section-main{width:100%;max-width:1360px;margin:0 auto;"
+    "padding:0 max(4vw,18px) 48px;}"
+    ".kicker{font-size:13px;font-weight:700;letter-spacing:.08em;"
+    "text-transform:uppercase;color:#e0182d;margin:0 0 10px;}"
     ".kicker a{text-decoration:none;}"
-    ".related{border-top:1px solid #ddd;margin-top:28px;padding-top:16px;}"
-    ".related h2{font-family:Arial,Helvetica,sans-serif;font-size:15px;"
-    "margin:0 0 8px;}"
+    "article h1{font-family:'Instrument Serif','Times New Roman',Georgia,serif;"
+    "font-size:32px;line-height:1.25;margin:0 0 12px;font-weight:400;}"
+    ".dek{font-family:'Newsreader','Iowan Old Style',Georgia,serif;font-size:19px;"
+    "line-height:1.5;color:#444;margin:0 0 14px;}"
+    ".byline{font-size:13px;color:#5a5a5a;margin:0 0 20px;}"
+    "figure{margin:0 0 20px;}"
+    "figure img{width:100%;height:auto;}"
+    "figcaption{font-size:12px;color:#5a5a5a;margin-top:6px;}"
+    "article p{margin:0 0 16px;}"
+    "article h2{font-family:'Instrument Serif','Times New Roman',Georgia,serif;"
+    "font-size:22px;line-height:1.35;margin:28px 0 10px;font-weight:400;}"
+    ".crumbs{font-size:13px;color:#5a5a5a;margin:0 0 18px;}"
+    ".crumbs a{color:#e0182d;}"
+    ".related{border-top:1px solid #e3e3df;margin-top:28px;padding-top:16px;}"
+    ".related h2{font-size:15px;margin:0 0 8px;}"
     ".related ul{margin:0;padding-left:20px;}"
     ".related li{margin:4px 0;}"
-    "footer.site{border-top:1px solid #ddd;padding:20px;"
-    "font-family:Arial,Helvetica,sans-serif;font-size:14px;color:#5a5a5a;"
-    "text-align:center;}"
+    ".section-head{border-top:2px solid #111216;padding-top:14px;margin-top:28px;}"
+    ".section-head h1{font-family:'Instrument Serif','Times New Roman',Georgia,serif;"
+    "font-size:clamp(30px,3vw,40px);line-height:1;margin:0 0 8px;font-weight:400;}"
+    ".section-head .blurb{font-size:19px;line-height:1.5;color:#444;margin:0 0 14px;}"
+    ".section-head .count{font-size:13px;color:#5a5a5a;margin:0;}"
+    ".story-feature{margin:26px 0 8px;}"
+    ".story-feature img{width:100%;aspect-ratio:16/9;object-fit:cover;"
+    "object-position:center 25%;border-radius:4px;}"
+    ".story-feature h2{font-family:'Instrument Serif','Times New Roman',Georgia,serif;"
+    "font-size:clamp(26px,3vw,34px);line-height:1.2;margin:16px 0 8px;font-weight:400;}"
+    ".story-feature h2 a{color:#111216;text-decoration:none;}"
+    ".story-feature h2 a:hover{color:#e0182d;text-decoration:underline;}"
+    ".story-feature .meta{font-size:13px;color:#74777f;margin:0 0 6px;}"
+    ".story-feature .dek{font-family:'Newsreader','Iowan Old Style',Georgia,serif;"
+    "font-size:17px;line-height:1.5;color:#444;margin:0;}"
+    ".tag{display:inline-block;font-size:13px;font-weight:600;color:#c8102a;"
+    "margin:0 0 6px;text-decoration:none;}"
+    "a.tag:hover{text-decoration:underline;text-underline-offset:3px;}"
+    ".story-row{display:grid;grid-template-columns:minmax(0,1fr) 160px;gap:20px;"
+    "padding:20px 0;border-top:1px solid #e3e3df;}"
+    ".story-row.is-no-media{grid-template-columns:minmax(0,1fr);}"
+    ".story-row-text{min-width:0;}"
+    ".story-row h3{font-family:'Instrument Serif','Times New Roman',Georgia,serif;"
+    "font-size:22px;line-height:1.35;margin:0 0 6px;font-weight:400;}"
+    ".story-row h3 a{color:#111216;text-decoration:none;}"
+    ".story-row h3 a:hover{color:#e0182d;text-decoration:underline;}"
+    ".story-row .meta{font-size:13px;color:#74777f;margin:0 0 6px;}"
+    ".story-row .dek{font-family:'Newsreader','Iowan Old Style',Georgia,serif;"
+    "font-size:15px;line-height:1.5;margin:0;color:#444;}"
+    ".story-row .thumb img{width:160px;aspect-ratio:4/3;object-fit:cover;"
+    "object-position:center 25%;border-radius:4px;}"
+    ".empty{color:#5a5a5a;}"
+    # Article tools nav (Phase 33): the two functional links from
+    # the old footer — "More <Section> news" and "Read this story
+    # in the app" — kept above the site footer.
+    ".article-tools{text-align:center;padding:20px 20px 0;"
+    "font:500 14px/1.6 'Inter Tight','Helvetica Neue',Arial,"
+    "system-ui,sans-serif;color:#74777f;}"
+    ".article-tools a{color:#464953;text-decoration:none;}"
+    ".article-tools a:hover{color:#e0182d;text-decoration:underline;}"
+    ".site-footer{border-top:1px solid #e3e3df;background:#f5f5f3;"
+    "padding:48px 0 24px;margin-top:48px;}"
+    ".footer-grid{width:100%;max-width:1360px;margin:0 auto;"
+    "padding:0 max(4vw,18px);display:grid;"
+    "grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);"
+    "gap:40px;}"
+    ".footer-about{display:flex;flex-direction:column;gap:16px;}"
+    ".footer-mark{width:44px;height:44px;}"
+    ".footer-tagline{font-family:'Instrument Serif','Times New Roman',Georgia,serif;"
+    "font-size:24px;line-height:1.15;max-width:22ch;margin:0;}"
+    ".footer-note{max-width:46ch;color:#74777f;font-size:14px;margin:0;}"
+    ".footer-col{display:flex;flex-direction:column;gap:2px;align-items:flex-start;}"
+    ".footer-col h2{font-size:13px;font-weight:600;color:#74777f;margin:0 0 12px;}"
+    ".footer-col a{padding:5px 0;font-size:15px;color:#111216;text-decoration:none;}"
+    ".footer-col a:hover{color:#c8102a;}"
+    ".footer-giant{display:flex;align-items:center;width:100%;max-width:1360px;"
+    "margin:32px auto 0;padding:0 max(4vw,18px);"
+    "font-size:clamp(26px,3.4vw,40px);line-height:.9;color:#111216;overflow:hidden;}"
+    ".footer-giant .logo-us{font-size:1em;}"
+    ".footer-giant .logo-news{font-size:1.14em;}"
+    ".footer-giant-mark{width:.95em;height:.95em;margin-left:.08em;}"
+    ".footer-base{display:flex;flex-wrap:wrap;justify-content:space-between;"
+    "gap:8px 24px;width:100%;max-width:1360px;margin:20px auto 0;"
+    "padding:18px max(4vw,18px) 0;border-top:1px solid #d7d7d2;"
+    "font-size:13px;color:#74777f;}"
+    "@media (max-width:1100px){"
+    ".masthead-nav,.masthead-nav-war{justify-content:flex-start;}"
+    ".footer-grid{grid-template-columns:repeat(2,minmax(0,1fr));}}"
+    "@media (max-width:640px){"
+    ".story-row{grid-template-columns:minmax(0,1fr);}"
+    ".story-row .thumb img{width:100%;aspect-ratio:16/9;}"
+    ".footer-grid{grid-template-columns:minmax(0,1fr);}}"
 )
+
+
+def _mark_svg(css_class: str) -> str:
+    """The red 7 tile (same mark as the SPA logo / favicon), inlined
+    so static pages need no external asset. Sized by the CSS class:
+    ``logo-mark`` scales with the wordmark, ``footer-mark`` is 44px,
+    ``footer-giant-mark`` scales with the giant wordmark."""
+    return (f"<svg class=\"{css_class}\" viewBox=\"0 0 40 40\" "
+            "role=\"img\" aria-hidden=\"true\">"
+            "<rect width=\"40\" height=\"40\" rx=\"11\" fill=\"#E0182D\"/>"
+            "<path d=\"M9.5 9.2H30.8V14.1L20.6 31.2H14.3L24.3 14.6H9.5Z\" "
+            "fill=\"#fff\"/>"
+            "<rect x=\"17\" y=\"19.6\" width=\"15\" height=\"1.7\" fill=\"#E0182D\"/>"
+            "<rect x=\"17\" y=\"24.2\" width=\"15\" height=\"1.7\" fill=\"#E0182D\"/>"
+            "<polygon points=\"12.40,21.50 13.31,23.95 15.92,24.06 "
+            "13.87,25.68 14.57,28.19 12.40,26.75 10.23,28.19 10.93,25.68 "
+            "8.88,24.06 11.49,23.95\" fill=\"#fff\"/></svg>")
+
+
+def _static_masthead(active_kind=None, active_slug=None) -> str:
+    """Shared masthead for every static page (Phase 33): the big
+    USNews7 wordmark + red 7 tile and the TWO-LINE menu — line 1 is
+    Home + every section (World, U.S., …, AI, …, Opinion), line 2 is
+    the "War & Conflicts" label + every war topic — all real static
+    URLs, never hash anchors. ``active_kind`` / ``active_slug``
+    mark the current page's link (``aria-current="page"``):
+    ("section", sid), ("topic", slug), or None. Mirrors the SPA
+    Masthead (frontend/src/components/Masthead.jsx)."""
+    def _link(url, label, current):
+        cur = " aria-current=\"page\"" if current else ""
+        return f"<a href=\"{esc(url)}\"{cur}>{esc(label)}</a>"
+
+    line1 = ["<a href=\"/\">Home</a>"]
+    for sid in SECTION_ORDER:
+        line1.append(_link(f"/{sid}/", SECTION_INFO[sid][0],
+                           active_kind == "section"
+                           and active_slug == sid))
+    line2 = ["<span class=\"nav-row-label\">War &amp; Conflicts</span>"]
+    for slug, (_, label, _) in TOPIC_PAGES.items():
+        line2.append(_link(f"/topic/{slug}/", label,
+                           active_kind == "topic"
+                           and active_slug == slug))
+    return ("<header class=\"masthead\">"
+            "<a class=\"masthead-logo\" href=\"/\" aria-label=\"USNews7 home\">"
+            "<span class=\"logo\"><span class=\"logo-us\">US</span>"
+            f"<span class=\"logo-news\">News</span>{_mark_svg('logo-mark')}</span></a>"
+            "<nav class=\"masthead-nav\" aria-label=\"Sections\">"
+            + "".join(line1) + "</nav>"
+            "<nav class=\"masthead-nav-war\" aria-label=\"War and conflicts\">"
+            + "".join(line2) + "</nav></header>")
+
+
+def _static_footer() -> str:
+    """Shared footer for every static page (Phase 33): four columns
+    (About, Sections, War & Conflicts, Your news), the normal-sized
+    wordmark (26–40px, owner order 2026-12-02 — never the old
+    64–214px banner) and the © base line. Mirrors the SPA Footer."""
+    sections = "".join(
+        f"<a href=\"/{sid}/\">{esc(SECTION_INFO[sid][0])}</a>"
+        for sid in SECTION_ORDER)
+    topics = "".join(
+        f"<a href=\"/topic/{slug}/\">{esc(label)}</a>"
+        for slug, (_, label, _) in TOPIC_PAGES.items())
+    return ("<footer class=\"site-footer\">"
+            "<div class=\"footer-grid\">"
+            "<div class=\"footer-about\">"
+            f"{_mark_svg('footer-mark')}"
+            "<p class=\"footer-tagline\">News from around the world, "
+            "as it happens. Seven stories to know, every morning.</p>"
+            "<p class=\"footer-note\">Every story on USNews7 is written "
+            "by the USNews7 newsroom.</p>"
+            "</div>"
+            "<nav class=\"footer-col\" aria-label=\"Sections\">"
+            f"<h2>Sections</h2>{sections}</nav>"
+            "<nav class=\"footer-col\" aria-label=\"War and conflicts\">"
+            f"<h2>War &amp; Conflicts</h2>{topics}</nav>"
+            "<nav class=\"footer-col\" aria-label=\"Your news\">"
+            "<h2>Your news</h2>"
+            "<a href=\"/\">Home</a>"
+            "<a href=\"/#saved\">Saved stories</a></nav>"
+            "</div>"
+            "<div class=\"footer-giant\" aria-hidden=\"true\">"
+            "<span class=\"logo-us\">US</span>"
+            "<span class=\"logo-news\">News</span>"
+            f"{_mark_svg('footer-giant-mark')}</div>"
+            "<div class=\"footer-base\">"
+            "<span>© 2026 USNews7.com</span>"
+            "<span>Photos are credited to their photographers where "
+            "a credit applies.</span>"
+            "</div></footer>")
 
 
 def _render_article_page(article: dict, story: dict, *,
@@ -954,18 +1144,17 @@ def _render_article_page(article: dict, story: dict, *,
     if image_abs:
         head.append("<meta name=\"twitter:image\" "
                     f"content=\"{esc(image_abs)}\">")
-    head.append(f"<style>{_ARTICLE_CSS}</style>")
+    head.append(f"<style>{_CHROME_CSS}</style>")
     head.append(_article_json_ld(article, story, site_url, brand,
                                  image_abs))
     head.append("</head>")
 
+    # Shared masthead (Phase 33): the two-line menu, with the
+    # article's own section marked current. The article body below
+    # is unchanged — only the chrome around it is the site's own.
     body = ["<body>",
-            "<header class=\"site\">",
-            f"<a class=\"brand\" href=\"/\">{esc(brand)}</a>",
-            "<nav><a href=\"/\">Latest news</a> · "
-            f"<a href=\"/#story-{esc(slug)}\">Read in the app</a></nav>",
-            "</header>",
-            "<main>",
+            _static_masthead("section", section),
+            "<main class=\"article-main\">",
             "<article>"]
     # Breadcrumb + section link (Phase 30, E5): the article page
     # links up to its section page, so it is no longer an orphan.
@@ -1013,12 +1202,20 @@ def _render_article_page(article: dict, story: dict, *,
         body.append("<div class=\"related\"><h2>Related coverage</h2>"
                     f"<ul>{items}</ul></div>")
     body.append("</main>")
-    body.append("<footer class=\"site\">"
-                f"<a href=\"/\">Back to the {esc(brand)} homepage</a> · "
+    # The two functional links from the old footer survive as a
+    # small tools nav above the site footer (Phase 33): "More
+    # <Section> news" is the section link T30.2 pins down, and
+    # "Read this story in the app" is the SPA anchor the P0
+    # indexing tests (T8.14/15/32) pin down — the static page
+    # still connects to the interactive reading experience. The
+    # "Back to the homepage" link is gone (the masthead logo and
+    # Home link cover it).
+    body.append("<nav class=\"article-tools\" aria-label=\"More\">"
                 f"<a href=\"{esc(section_url)}\">More "
                 f"{esc(section_label)} news</a> · "
                 f"<a href=\"/#story-{esc(slug)}\">Read this story in "
-                "the app</a></footer>")
+                "the app</a></nav>")
+    body.append(_static_footer())
     body.append("</body>")
     body.append("</html>")
     return "\n".join(head + body) + "\n"
@@ -1087,45 +1284,62 @@ def _fill_related(articles: list[dict], by_slug: dict,
         article["related"] = links
 
 
-#: Inline stylesheet for static section / topic pages (same
-#: self-contained approach as the article pages: no stylesheet
-#: dependency, no SPA bundle).
-_SECTION_CSS = (
-    "body{margin:0;background:#fff;color:#1a1a1a;"
-    "font-family:Georgia,'Times New Roman',serif;line-height:1.65;}"
-    "header.site{border-bottom:3px solid #e0182d;padding:14px 20px;"
-    "font-family:Arial,Helvetica,sans-serif;}"
-    "header.site a.brand{font-weight:800;font-size:22px;color:#e0182d;"
-    "text-decoration:none;}"
-    "header.site nav{float:right;font-size:14px;line-height:26px;}"
-    "header.site nav a{color:#e0182d;}"
-    "main{max-width:680px;margin:0 auto;padding:28px 20px 48px;}"
-    ".crumbs{font-family:Arial,Helvetica,sans-serif;font-size:13px;"
-    "color:#5a5a5a;margin:0 0 18px;}"
-    ".crumbs a{color:#e0182d;}"
-    "h1{font-size:32px;line-height:1.25;margin:0 0 8px;}"
-    ".blurb{font-size:19px;line-height:1.5;color:#444;margin:0 0 14px;}"
-    ".count{font-family:Arial,Helvetica,sans-serif;font-size:13px;"
-    "color:#5a5a5a;margin:0 0 20px;}"
-    ".story{border-top:1px solid #ddd;padding:16px 0;}"
-    ".story h2{font-size:22px;line-height:1.35;margin:0 0 6px;}"
-    ".story h2 a{color:#1a1a1a;text-decoration:none;}"
-    ".story h2 a:hover{color:#e0182d;text-decoration:underline;}"
-    ".story .meta{font-family:Arial,Helvetica,sans-serif;font-size:13px;"
-    "color:#5a5a5a;margin:0 0 6px;}"
-    ".story .dek{margin:0;color:#444;}"
-    ".empty{color:#5a5a5a;}"
-    "a{color:#e0182d;}"
-    "nav.sections{border-top:1px solid #ddd;margin-top:28px;"
-    "padding-top:16px;font-family:Arial,Helvetica,sans-serif;"
-    "font-size:14px;}"
-    "nav.sections h2{font-size:15px;margin:0 0 8px;}"
-    "nav.sections ul{margin:0;padding-left:20px;}"
-    "nav.sections li{margin:4px 0;}"
-    "footer.site{border-top:1px solid #ddd;padding:20px;"
-    "font-family:Arial,Helvetica,sans-serif;font-size:14px;color:#5a5a5a;"
-    "text-align:center;}"
-)
+def _story_feature(story: dict, site_url: str) -> str:
+    """Lead story card on a section / topic page (Phase 33): the
+    photo on top (16/9, same crop bias as the SPA's Photo), the big
+    serif headline, date and dek — the section page's first story,
+    mirroring the SPA Section.jsx feature card. A story with no
+    photo renders text-only (never a broken image)."""
+    url = esc(story["url"])
+    title = esc(story["title"])
+    parts = ["<article class=\"story-feature\">"]
+    img = _absolute_url(site_url, story.get("image"))
+    if img:
+        alt = esc(story.get("image_alt") or story["title"])
+        parts.append(f"<a href=\"{url}\"><img src=\"{esc(img)}\" "
+                     f"alt=\"{alt}\" loading=\"lazy\"></a>")
+    if story.get("section_label"):
+        parts.append(f"<a class=\"tag\" "
+                     f"href=\"{esc(story['section_url'])}\">"
+                     f"{esc(story['section_label'])}</a>")
+    parts.append(f"<h2><a href=\"{url}\">{title}</a></h2>")
+    if story.get("published"):
+        parts.append(f"<p class=\"meta\">{esc(story['published'])}</p>")
+    if story.get("dek"):
+        parts.append(f"<p class=\"dek\">{esc(story['dek'])}</p>")
+    parts.append("</article>")
+    return "".join(parts)
+
+
+def _story_row(story: dict, site_url: str) -> str:
+    """River row on a section / topic page (Phase 33): title, date
+    and dek on the left, a 160×120 thumbnail on the right —
+    mirroring the SPA RiverItem. A story with no photo renders
+    text-only (``is-no-media`` collapses the empty thumbnail
+    column)."""
+    url = esc(story["url"])
+    title = esc(story["title"])
+    img = _absolute_url(site_url, story.get("image"))
+    no_media = " is-no-media" if not img else ""
+    parts = [f"<article class=\"story-row{no_media}\">",
+             "<div class=\"story-row-text\">"]
+    if story.get("section_label"):
+        parts.append(f"<a class=\"tag\" "
+                     f"href=\"{esc(story['section_url'])}\">"
+                     f"{esc(story['section_label'])}</a>")
+    parts.append(f"<h3><a href=\"{url}\">{title}</a></h3>")
+    if story.get("published"):
+        parts.append(f"<p class=\"meta\">{esc(story['published'])}</p>")
+    if story.get("dek"):
+        parts.append(f"<p class=\"dek\">{esc(story['dek'])}</p>")
+    parts.append("</div>")
+    if img:
+        alt = esc(story.get("image_alt") or story["title"])
+        parts.append(f"<div class=\"thumb\"><a href=\"{url}\">"
+                     f"<img src=\"{esc(img)}\" alt=\"{alt}\" "
+                     "loading=\"lazy\"></a></div>")
+    parts.append("</article>")
+    return "".join(parts)
 
 
 def _render_section_page(*, kind: str, page_slug: str, label: str,
@@ -1137,16 +1351,19 @@ def _render_section_page(*, kind: str, page_slug: str, label: str,
     (URL ``/topic/<page_slug>/``). ``stories`` are the section's /
     topic's stories, newest first (capped by the caller), each a
     dict with ``title``, ``url`` (absolute static article URL),
-    ``published`` (human date string or None) and ``dek``. The
-    page lists every story with a link to its static article page,
-    self-canonical, title + meta description, OG + Twitter tags
-    (the brand image — the same ``og-image.png`` as the homepage
-    shell), a breadcrumb and a nav of all sections + topics. A
-    section/topic with no stories yet shows the same honest empty
-    state as the SPA (``Section.jsx`` / ``Topic.jsx``) instead of
-    a bare page. No source name appears anywhere (no-source-
-    mention rule, owner 2026-11-30). All values are escaped; the
-    page is self-contained (inline styles only)."""
+    ``published`` (human date string or None), ``dek``, ``image``
+    (story photo URL or None) and the story's section label/url.
+    The page is a real site page (Phase 33): the shared masthead
+    (big wordmark, two-line menu), a section head, the lead story
+    as a feature card with its photo and the rest as river rows
+    with thumbnails — mirroring the SPA Section.jsx / Topic.jsx —
+    and the shared four-column footer. Self-canonical, title +
+    meta description, OG + Twitter tags (the brand image — the
+    same ``og-image.png`` as the homepage shell). A section/topic
+    with no stories yet shows the same honest empty state as the
+    SPA instead of a bare page. No source name appears anywhere
+    (no-source-mention rule, owner 2026-11-30). All values are
+    escaped; the page is self-contained (inline styles only)."""
     if kind == "topic":
         path = f"/topic/{page_slug}/"
         page_title = f"{label} — {brand}"
@@ -1181,22 +1398,14 @@ def _render_section_page(*, kind: str, page_slug: str, label: str,
             f"content=\"{esc(description)}\">",
             "<meta name=\"twitter:image\" "
             f"content=\"{esc(image_abs)}\">",
-            f"<style>{_SECTION_CSS}</style>",
+            f"<style>{_CHROME_CSS}</style>",
             "</head>"]
 
-    nav_items = "".join(
-        f"<li><a href=\"/{esc(sid)}/\">{esc(SECTION_INFO[sid][0])}</a></li>"
-        for sid in SECTION_ORDER)
-    topic_items = "".join(
-        f"<li><a href=\"/topic/{esc(slug)}/\">{esc(label)}</a></li>"
-        for slug, (_, label, _) in TOPIC_PAGES.items())
-
+    active_kind = "topic" if kind == "topic" else "section"
     body = ["<body>",
-            "<header class=\"site\">",
-            f"<a class=\"brand\" href=\"/\">{esc(brand)}</a>",
-            "<nav><a href=\"/\">Latest news</a></nav>",
-            "</header>",
-            "<main>",
+            _static_masthead(active_kind, page_slug),
+            "<main class=\"section-main\">",
+            "<div class=\"section-head\">",
             "<nav class=\"crumbs\" aria-label=\"Breadcrumb\">"
             f"<a href=\"/\">Home</a> › <span>{esc(label)}</span></nav>",
             f"<h1>{esc(label)}</h1>",
@@ -1204,28 +1413,19 @@ def _render_section_page(*, kind: str, page_slug: str, label: str,
     count = len(stories)
     body.append(f"<p class=\"count\">{count} "
                 f"{'story' if count == 1 else 'stories'}</p>")
+    body.append("</div>")
     if not stories:
         body.append(f"<p class=\"empty\">No {esc(label)} stories yet. "
                     "Stories will appear here as soon as they are "
                     "collected, checked and published.</p>")
-    for story in stories:
-        item = (f"<div class=\"story\"><h2><a href=\"{esc(story['url'])}\">"
-                f"{esc(story['title'])}</a></h2>")
-        if story.get("published"):
-            item += (f"<p class=\"meta\">{esc(story['published'])}</p>")
-        if story.get("dek"):
-            item += f"<p class=\"dek\">{esc(story['dek'])}</p>"
-        item += "</div>"
-        body.append(item)
-    body.append("<nav class=\"sections\" aria-label=\"Other sections\">"
-                "<h2>Sections</h2>"
-                f"<ul>{nav_items}</ul>"
-                "<h2>War topics</h2>"
-                f"<ul>{topic_items}</ul></nav>")
+    else:
+        # Lead story as a feature card, the rest as river rows
+        # with thumbnails (Phase 33) — the plain-text list is gone.
+        body.append(_story_feature(stories[0], site_url))
+        for story in stories[1:]:
+            body.append(_story_row(story, site_url))
     body.append("</main>")
-    body.append("<footer class=\"site\">"
-                f"<a href=\"/\">Back to the {esc(brand)} homepage</a>"
-                "</footer>")
+    body.append(_static_footer())
     body.append("</body>")
     body.append("</html>")
     return "\n".join(head + body) + "\n"
@@ -1520,14 +1720,23 @@ def build_site(db_path: str | Path, out_dir: str | Path,
         pub_dt = (article["published_at"]
                   or article["original_published_at"]
                   or article["discovered_at"])
+        section = story.get("section") or "world"
         entry = {
             "title": clean_text(article["title"]) or article["slug"],
             "url": _article_page_url(site_url, article["slug"]),
             "published": _fmt_date(pub_dt),
             "published_dt": pub_dt,
             "dek": clean_text(story.get("dek")),
+            # Photo + section tag for the story cards (Phase 33):
+            # the plain-text list never carried them, which is why
+            # the section pages showed no images at all.
+            "image": story.get("image"),
+            "image_alt": story.get("imageAlt"),
+            "section": section,
+            "section_label": SECTION_INFO.get(
+                section, (section, ""))[0],
+            "section_url": f"/{section}/",
         }
-        section = story.get("section") or "world"
         if section in section_groups:
             section_groups[section].append(entry)
         for topic_id in (story.get("topics") or []):

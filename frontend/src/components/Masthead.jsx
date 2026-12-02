@@ -58,20 +58,8 @@ function WarLinks({ route }) {
   );
 }
 
-function NavLinks({ route }) {
-  // The compact top bar keeps both rows in one line — it has no
-  // room for a second row, and the full two-row menu lives in the
-  // masthead below.
-  return (
-    <>
-      <SectionLinks route={route} />
-      <WarLinks route={route} />
-    </>
-  );
-}
-
 function shownSections(sections) {
-  // All sections, always — see NavLinks. The `sections` argument
+  // All sections, always. The `sections` argument
   // (sections that currently have stories) is kept for the call
   // sites in App.jsx but no longer filters the menu.
   return SECTIONS;
@@ -138,7 +126,11 @@ export function Masthead({ route, liveId, liveTitle, sections, topics }) {
   );
 }
 
-/** Compact bar: always on inner pages, slides in on the homepage once you scroll. */
+/** Compact bar: always on inner pages, slides in on the homepage once you scroll.
+ * Two rows like the masthead (Phase 33): the owner ordered the war row on the
+ * second line site-wide, and the old one combined row was the crammed menu in
+ * his article-page screenshots. The bar is taller (~78px); the spacer below
+ * matches it, and below 1100px the nav hides entirely (TabBar instead). */
 export function TopBar({ route, liveId, sections }) {
   const scrolled = useScrolledPast(230);
   const shown = route.name !== 'home' || scrolled;
@@ -149,9 +141,14 @@ export function TopBar({ route, liveId, sections }) {
           <a className="topbar-logo" href={to.home} aria-label="USNews7 home">
             <Logo size="sm" />
           </a>
-          <nav className="topbar-nav" aria-label="Sections and war topics">
-            <NavLinks route={route} />
-          </nav>
+          <div className="topbar-navs">
+            <nav className="topbar-nav" aria-label="Sections">
+              <SectionLinks route={route} />
+            </nav>
+            <nav className="topbar-nav-war" aria-label="War and conflicts">
+              <WarLinks route={route} />
+            </nav>
+          </div>
           <Tools liveId={liveId} compact />
         </div>
       </header>

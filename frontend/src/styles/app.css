@@ -128,19 +128,17 @@ a.tag:hover { text-decoration: underline; text-underline-offset: 3px; }
    topic). Each row never wraps: flex is nowrap by default and
    the row scrolls horizontally on narrow screens instead of
    spilling. Line 1 carries the top rule, line 2 the heavy
-   bottom rule. In the war row the label leads the row, so it
-   has no left rule; in the compact top bar (one combined row)
-   the label keeps its left rule to set the war group apart. */
+   bottom rule. In both war rows the label leads the row, so it
+   has no left rule. */
 .masthead-nav, .masthead-nav-war { display: flex; justify-content: center; gap: 4px clamp(10px, 1.3vw, 22px); overflow-x: auto; scrollbar-width: none; }
 .masthead-nav::-webkit-scrollbar, .masthead-nav-war::-webkit-scrollbar { display: none; }
 .masthead-nav { border-top: 1px solid var(--rule); }
 .masthead-nav-war { border-bottom: 1px solid var(--ink); }
-.masthead-nav a, .masthead-nav-war a, .topbar-nav a { position: relative; flex: none; padding: 13px 2px; font-size: 13.5px; font-weight: 500; color: var(--ink-2); }
-.masthead-nav a:hover, .masthead-nav-war a:hover, .topbar-nav a:hover { color: var(--ink); }
-.masthead-nav a[aria-current='page'], .masthead-nav-war a[aria-current='page'], .topbar-nav a[aria-current='page'] { color: var(--ink); font-weight: 600; }
-.masthead-nav a[aria-current='page']::after, .masthead-nav-war a[aria-current='page']::after, .topbar-nav a[aria-current='page']::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--red); }
+.masthead-nav a, .masthead-nav-war a, .topbar-nav a, .topbar-nav-war a { position: relative; flex: none; padding: 13px 2px; font-size: 13.5px; font-weight: 500; color: var(--ink-2); }
+.masthead-nav a:hover, .masthead-nav-war a:hover, .topbar-nav a:hover, .topbar-nav-war a:hover { color: var(--ink); }
+.masthead-nav a[aria-current='page'], .masthead-nav-war a[aria-current='page'], .topbar-nav a[aria-current='page'], .topbar-nav-war a[aria-current='page'] { color: var(--ink); font-weight: 600; }
+.masthead-nav a[aria-current='page']::after, .masthead-nav-war a[aria-current='page']::after, .topbar-nav a[aria-current='page']::after, .topbar-nav-war a[aria-current='page']::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--red); }
 .nav-row-label { flex: none; align-self: center; font: 600 12px/1 var(--sans); color: var(--ink-3); text-transform: uppercase; letter-spacing: 0.06em; }
-.topbar-nav .nav-row-label { border-left: 1px solid var(--rule); padding-left: 14px; margin-left: 8px; }
 
 /* Latest empty state: honest, not a dressed-up stale list. */
 .empty-note { padding: 18px 0; font-size: 15px; color: var(--ink-2); max-width: 60ch; }
@@ -164,11 +162,18 @@ a.tag:hover { text-decoration: underline; text-underline-offset: 3px; }
 .topbar.is-shown { transform: none; }
 .topbar-inner { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 24px; min-height: 62px; }
 .topbar-logo { display: inline-flex; }
-.topbar-nav { display: flex; justify-content: center; gap: clamp(10px, 1.2vw, 20px); overflow-x: auto; scrollbar-width: none; }
-.topbar-nav::-webkit-scrollbar { display: none; }
-.topbar-nav a { padding: 20px 2px; font-size: 13.5px; }
+/* Two rows in the compact top bar too (Phase 33): the owner
+   ordered the war row on the second line site-wide, and the old
+   one combined row was the crammed menu in his article-page
+   screenshots. Each row scrolls instead of wrapping. The bar is
+   taller (~78px), so the spacer grows with it; below 1100px the
+   nav hides entirely (TabBar instead) and the spacer stays 63px. */
+.topbar-navs { display: flex; flex-direction: column; min-width: 0; }
+.topbar-nav, .topbar-nav-war { display: flex; justify-content: center; gap: 4px clamp(10px, 1.2vw, 20px); overflow-x: auto; scrollbar-width: none; }
+.topbar-nav::-webkit-scrollbar, .topbar-nav-war::-webkit-scrollbar { display: none; }
+.topbar-nav a, .topbar-nav-war a { padding: 11px 2px; font-size: 13.5px; }
 .topbar .icon-btn { width: 38px; height: 38px; }
-.topbar-spacer { height: 63px; }
+.topbar-spacer { height: 80px; }
 
 /* ——— Cover story ——— */
 .cover { padding-top: 28px; }
@@ -563,7 +568,8 @@ body:has(.dock) .story-layout { padding-bottom: 120px; }
 
 /* ——— Responsive ——— */
 @media (max-width: 1100px) {
-  .topbar-nav { display: none; }
+  .topbar-nav, .topbar-nav-war { display: none; }
+  .topbar-spacer { height: 63px; }
   .topbar-inner { grid-template-columns: auto auto; justify-content: space-between; }
   .cover-photo { aspect-ratio: 16 / 9; }
   .top-grid { grid-template-columns: minmax(0, 1fr); }
