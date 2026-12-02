@@ -99,13 +99,13 @@ from backend.app.models import (
     StoryArticle,
     Tag,
 )
-from backend.app.services.classifier import TOPICS
 from backend.app.services.major import is_commerce
 from backend.app.services.publishing_engine import featured_image
 from backend.app.services.slugify import slugify
 from backend.app.security.paths import UnsafePathError, safe_join
 from backend.app.security.sanitize import sanitize_html
 from backend.app.sitegen.newsroom import (
+    RAW_IMAGES_BASE,
     build_live_newsroom,
     build_newsroom,
     map_section,
@@ -843,34 +843,149 @@ def _seo_title(article: dict, brand: str) -> str:
     return brand
 
 
-def _seo_description(article: dict, story: dict) -> str:
+#: Meta descriptions that must never ship (Fix #54): a stub dek
+#: ("This is a breaking news story.") or a feed-footer leak
+#: ("... Continue reading...") describes the feed, not the story.
+_STUB_DESCRIPTIONS = frozenset({
+    "this is a breaking news story",
+})
+_FEED_FOOTER_MARKER = "continue reading"
+
+#: Sentence splitter for description fallbacks: a sentence ends
+#: at . ! ? followed by whitespace.
+_SENTENCE_RE = re.compile(r"(?<=[.!?])\s+")
+
+
+def _is_stub_description(text: str | None) -> bool:
+    """True when ``text`` is only a generic stub (a placeholder
+    dek such as "This is a breaking news story."), never a
+    description of a real story."""
+    norm = clean_text(text).rstrip(".").strip().lower()
+    return norm in _STUB_DESCRIPTIONS
+
+
+def _description_sentences(body_text: str | None) -> list[str]:
+    """Body sentences usable in a meta description: stub
+    sentences and feed-footer sentences ("... Continue
+    reading...") are dropped — they describe the feed, not the
+    story."""
+    out: list[str] = []
+    for sent in _SENTENCE_RE.split(clean_text(body_text)):
+        text = sent.strip()
+        if not text:
+            continue
+        if _is_stub_description(text):
+            continue
+        if _FEED_FOOTER_MARKER in text.lower():
+            continue
+        out.append(text)
+    return out
+
+
+def _seo_description(article: dict, story: dict,
+                     seen: dict | None = None) -> str:
     """Meta / OG / JSON-LD description (SEO spec §1–2): the stored
     ``seo_description`` when present, truncated to 160 chars at a
-    word boundary when longer; else ``excerpt_of`` of the shipped
-    body text (160). Empty only when there is no body at all (the
-    gate prevents that for a shipped article)."""
-    seo = clean_text(article.get("seo_description"))
-    if seo:
-        return excerpt_of(seo, 160)
+    word boundary when longer; else the shipped body text (160).
+    Empty only when there is no body at all (the gate prevents
+    that for a shipped article).
+
+    Fix #54 (META-160, 2026-12-03): two kinds of stored
+    description must never ship — a stub dek ("This is a breaking
+    news story.") and a feed-footer leak ("... Continue
+    reading...") — so both fall back to the first real body
+    sentence. With ``seen`` given (a ``description -> slug`` map
+    shared across the build), the description is also UNIQUE
+    across the build: on a collision the excerpt slides forward
+    one body sentence at a time, so same-event rewrites whose
+    openings match (the Kim trio) still get their own
+    description. When every body window collides, the
+    description is built from the article's title (titles
+    differ even when bodies do not); and when even the title
+    matches — a true duplicate — the slug is appended, which is
+    unique by construction. The chain never fails the build:
+    stopping the whole newsroom over one description would
+    freeze every deploy the way one bad article used to (see
+    the gate philosophy in :func:`build_site`); a true
+    duplicate is ingest dedup's problem (#51), not a reason to
+    stop publishing. A description is registered in ``seen``
+    on return."""
+    slug = article.get("slug") or ""
+    title = clean_text(article.get("title"))
+    section = story.get("section") or ""
+    section_label = (SECTION_INFO.get(section, (None, ""))[0]
+                     or (section or "").replace("-", " ").title())
     body = _story_body_text(story)
-    return excerpt_of(body, 160) if body else ""
+    sentences = _description_sentences(body)
+
+    def _usable(text: str | None) -> str | None:
+        text = clean_text(text)
+        if not text or _is_stub_description(text):
+            return None
+        # A stored description carrying feed-footer leakage
+        # ("... Continue reading...") is feed boilerplate, not a
+        # description of this story — the whole value is dropped
+        # in favour of the first real body sentence.
+        if _FEED_FOOTER_MARKER in text.lower():
+            return None
+        return text
+
+    candidates: list[str] = []
+    seo = _usable(article.get("seo_description"))
+    if seo:
+        candidates.append(excerpt_of(seo, 160))
+    for start in range(len(sentences)):
+        candidates.append(excerpt_of(" ".join(sentences[start:]), 160))
+    if section_label:
+        for start in range(len(sentences)):
+            candidates.append(excerpt_of(
+                " ".join(sentences[start:])
+                + f" — {section_label} news", 160))
+    if title:
+        candidates.append(excerpt_of(
+            title + ". " + " ".join(sentences), 160))
+        candidates.append(excerpt_of(title + f" — {slug}", 160))
+    if not candidates:
+        return ""
+    for cand in candidates:
+        if not cand:
+            continue
+        if seen is None or cand not in seen:
+            if seen is not None:
+                seen[cand] = slug
+            return cand
+    # Unreachable in practice (the slug candidate is unique by
+    # construction), but never fail the build over a description:
+    # ship the first candidate rather than stop the newsroom.
+    if seen is not None:
+        seen[candidates[0]] = slug
+    return candidates[0]
 
 
 def _article_json_ld(article: dict, story: dict, site_url: str,
-                     brand: str, image_abs: str | None) -> str:
+                     brand: str, image_abs: str | None,
+                     description: str | None = None) -> str:
     """NewsArticle JSON-LD (SEO spec §1; Phase 8 approach restored
-    for the P0 indexing fix). Dates and the headline come only from
-    stored data — never invented. The author is always the USNews7
-    newsroom (no-source-mention rule, owner 2026-11-30): the stored
+    for the P0 indexing fix), plus a BreadcrumbList (Fix #64 /
+    #53). Dates and the headline come only from stored data —
+    never invented. The author is always the USNews7 newsroom
+    (no-source-mention rule, owner 2026-11-30): the stored
     metadata author is a source byline and is never used. The
-    publisher carries no logo: the site has no logo file URL (the
-    brand mark exists only as an inline SVG / data-URI favicon),
-    so no logo is invented here. ``dateModified`` falls back to
-    ``datePublished`` when ``modified_at`` is NULL. The image is
-    an ``ImageObject`` with its Pillow-measured width/height when
-    both are known ints, else the plain absolute URL. ``</``
+    publisher carries the true USNews7 mark as its logo
+    (``/usnews7-logo.png`` — the red 7 tile on white, shipped in
+    ``frontend/public/`` and copied into dist/ by the build).
+    ``dateModified`` falls back to ``datePublished`` when
+    ``modified_at`` is NULL. The image is an ``ImageObject``
+    with its Pillow-measured width/height when both are known
+    ints, else the plain absolute URL. The breadcrumb trail is
+    Home › Section › [Topic] — the topic crumb only when the
+    story carries a topic that maps to a topic page. ``</``
     sequences are escaped as ``<\\/`` so the JSON can never break
-    out of its ``<script>`` block."""
+    out of its ``<script>`` block. ``description`` is the
+    already-computed meta description when given (the caller
+    computed it with the build-wide uniqueness map, so the
+    JSON-LD description always matches the meta description);
+    otherwise it is computed here without uniqueness."""
     canonical = _article_page_url(site_url, article["slug"])
     headline = (clean_text(article["title"])
                 or article["slug"].replace("-", " "))
@@ -878,6 +993,7 @@ def _article_json_ld(article: dict, story: dict, site_url: str,
                              or article["published_at"]
                              or article["discovered_at"])
     date_modified = _iso_dt(article["modified_at"]) or date_published
+    logo_url = f"{site_url.rstrip('/')}{_LOGO_URL_PATH}"
     data: dict = {
         "@context": "https://schema.org",
         "@type": "NewsArticle",
@@ -886,10 +1002,13 @@ def _article_json_ld(article: dict, story: dict, site_url: str,
         "author": {"@type": "Organization", "name": "USNews7 Newsroom",
                    "url": site_url},
         "publisher": {"@type": "Organization", "name": brand,
-                      "url": site_url},
+                      "url": site_url,
+                      "logo": {"@type": "ImageObject",
+                               "url": logo_url}},
         "inLanguage": "en",
     }
-    description = _seo_description(article, story)
+    if description is None:
+        description = _seo_description(article, story)
     if description:
         data["description"] = description
     image = article.get("image") or {}
@@ -915,9 +1034,158 @@ def _article_json_ld(article: dict, story: dict, site_url: str,
     if body_text:
         data["articleBody"] = body_text
         data["wordCount"] = _word_count(body_text)
+    scripts = [_json_ld_script(data)]
+    crumbs = _article_breadcrumbs(article, story, site_url)
+    if crumbs:
+        scripts.append(_json_ld_script({
+            "@context": "https://schema.org",
+            "@type": "BreadcrumbList",
+            "itemListElement": crumbs,
+        }))
+    return "\n".join(scripts)
+
+
+def _json_ld_script(data: dict) -> str:
+    """One ``<script type="application/ld+json">`` block. ``</``
+    sequences are escaped as ``<\\/`` so the JSON can never break
+    out of its ``<script>`` block."""
     dumped = json.dumps(data, ensure_ascii=False)
     safe = dumped.replace("</", "<\\/")
     return f"<script type=\"application/ld+json\">\n{safe}\n</script>"
+
+
+#: The true USNews7 mark (red 7 tile on white), published at this
+#: stable path: ``frontend/public/usnews7-logo.png`` ships in the
+#: Vite build, and :func:`build_site` also copies it into dist/
+#: (Fix #64 — the publisher logo for JSON-LD).
+_LOGO_URL_PATH = "/usnews7-logo.png"
+
+
+#: Classifier topic id -> (topic-page slug, display label), the
+#: reverse of :data:`TOPIC_PAGES`, for article breadcrumbs.
+_TOPIC_BY_ID: dict[str, tuple[str, str]] = {
+    tid: (slug, label)
+    for slug, (tid, label, _blurb) in TOPIC_PAGES.items()
+}
+
+
+def _article_breadcrumbs(article: dict, story: dict,
+                         site_url: str) -> list[dict]:
+    """Breadcrumb trail for an article page (Fix #64 / #53):
+    Home › Section › [Topic]. The topic crumb uses the story's
+    first topic that maps to a topic page; a story with no mapped
+    topic gets the two-crumb trail. All values come from stored
+    data — nothing invented."""
+    base = site_url.rstrip("/")
+    crumbs = [{
+        "@type": "ListItem", "position": 1,
+        "name": "Home", "item": base + "/",
+    }]
+    section = story.get("section")
+    if section:
+        label = (SECTION_INFO.get(section, (None, ""))[0]
+                 or (section or "").replace("-", " ").title())
+        crumbs.append({
+            "@type": "ListItem", "position": len(crumbs) + 1,
+            "name": label, "item": f"{base}/{section}/",
+        })
+    for topic_id in (story.get("topics") or []):
+        mapped = _TOPIC_BY_ID.get(topic_id)
+        if mapped:
+            slug, label = mapped
+            crumbs.append({
+                "@type": "ListItem", "position": len(crumbs) + 1,
+                "name": label, "item": f"{base}/topic/{slug}/",
+            })
+            break
+    return crumbs
+
+
+def _publisher_json_ld(site_url: str, brand: str) -> dict:
+    """The shared publisher block for JSON-LD: the newsroom's
+    organisation with the true-mark logo."""
+    return {"@type": "Organization", "name": brand,
+            "url": site_url,
+            "logo": {"@type": "ImageObject",
+                     "url": f"{site_url.rstrip('/')}{_LOGO_URL_PATH}"}}
+
+
+def _hub_json_ld(*, kind: str, page_slug: str, label: str,
+                 blurb: str, site_url: str, brand: str) -> str:
+    """CollectionPage + BreadcrumbList JSON-LD for a section /
+    topic hub page (Fix #64). The description is the same
+    blurb-based text as the hub's meta description; the
+    breadcrumb is Home › Section (or Home › War & Conflicts ›
+    Topic for topic hubs)."""
+    base = site_url.rstrip("/")
+    if kind == "topic":
+        path = f"/topic/{page_slug}/"
+    else:
+        path = f"/{page_slug}/"
+    # The trail mirrors the visible breadcrumb on the hub page
+    # (Home › Label) — no invented middle level: there is no
+    # /war/ page to point a "War & Conflicts" crumb at.
+    crumbs: list[dict] = [
+        {"@type": "ListItem", "position": 1,
+         "name": "Home", "item": base + "/"},
+        {"@type": "ListItem", "position": 2,
+         "name": label, "item": base + path},
+    ]
+    page = {
+        "@context": "https://schema.org",
+        "@type": "CollectionPage",
+        "name": f"{label} — {brand}",
+        "description": f"{blurb} Latest {label} news from {brand}.",
+        "url": base + path,
+        "isPartOf": {"@type": "WebSite", "name": brand,
+                     "url": base + "/"},
+        "publisher": _publisher_json_ld(site_url, brand),
+        "inLanguage": "en",
+    }
+    return "\n".join([
+        _json_ld_script(page),
+        _json_ld_script({
+            "@context": "https://schema.org",
+            "@type": "BreadcrumbList",
+            "itemListElement": crumbs,
+        }),
+    ])
+
+
+def _website_json_ld(*, site_url: str, brand: str,
+                     description: str) -> str:
+    """WebSite JSON-LD for the pre-rendered homepage (Fix #64).
+    No SearchAction: the site has no search function, so none is
+    claimed."""
+    return _json_ld_script({
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        "name": brand,
+        "description": description,
+        "url": f"{site_url.rstrip('/')}/",
+        "publisher": _publisher_json_ld(site_url, brand),
+        "inLanguage": "en",
+    })
+
+
+#: The homepage's meta description, mirroring
+#: :func:`_render_homepage` (not this worker's region): the
+#: WebSite JSON-LD description must match it.
+_HOMEPAGE_DESCRIPTION = ("{brand} — News from around the world, as it "
+                         "happens. Full stories, updated as they publish.")
+
+
+def _inject_json_ld(html: str, script: str) -> str:
+    """Insert a JSON-LD ``<script>`` block into a rendered page's
+    ``<head>``, just before ``</head>``. Used by the build to add
+    hub/homepage schema without touching the page renderers
+    themselves (another worker owns them). Raises when the page
+    has no single ``</head>`` — a page without a head must not
+    ship silently schema-less."""
+    if html.count("</head>") != 1:
+        raise SiteGateError(
+            "cannot inject JSON-LD: page has no single </head>")
+    return html.replace("</head>", script + "\n</head>", 1)
 
 
 #: Shared inline stylesheet for every static page (Phase 33):
@@ -1328,7 +1596,12 @@ def _static_footer() -> str:
             "<nav class=\"footer-col\" aria-label=\"Your news\">"
             "<h2>Your news</h2>"
             "<a href=\"/\">Home</a>"
-            "<a href=\"/#saved\">Saved stories</a></nav>"
+            "<a href=\"/#saved\">Saved stories</a>"
+            "<a href=\"/about/\">About USNews7</a>"
+            "<a href=\"/newsroom/\">Newsroom</a>"
+            "<a href=\"/contact/\">Contact</a>"
+            "<a href=\"/corrections/\">Corrections</a>"
+            "<a href=\"/privacy/\">Privacy</a></nav>"
             "</div>"
             "<div class=\"footer-giant\" aria-hidden=\"true\">"
             "<span class=\"logo-us\">US</span>"
@@ -1336,9 +1609,294 @@ def _static_footer() -> str:
             f"{_mark_svg('footer-giant-mark')}</div>"
             "<div class=\"footer-base\">"
             "<span>© 2026 USNews7.com</span>"
-            "<span>Photos are credited to their photographers where "
-            "a credit applies.</span>"
+            # Fix #25 (IMG-CREDIT): the old sentence claimed photos
+            # are credited "where a credit applies", but most
+            # images carry no credit at all. The honest wording is
+            # that a credit line appears where one was supplied
+            # with the image — nothing is claimed that is not so.
+            "<span>Photos carry a credit line where one was "
+            "supplied with the image.</span>"
             "</div></footer>")
+
+
+def _render_static_page(*, path: str, page_title: str,
+                        description: str, heading: str, intro: str,
+                        sections: tuple, site_url: str,
+                        brand: str) -> str:
+    """One trust page (Fix #60, E-E-A-T): ``/about/``,
+    ``/contact/``, ``/corrections/``, ``/privacy/``,
+    ``/newsroom/``. Same chrome as the article pages (compact
+    top bar, centred head, 680px reading column, shared footer
+    with links to all five pages), self-canonical, meta
+    description, WebPage + BreadcrumbList JSON-LD. Every claim
+    is one the site itself can stand behind: no staff names, no
+    invented credentials, no contact address that does not
+    exist, no third-party source names (no-source-mention rule).
+    ``sections`` is ``((heading, (paragraph, ...)), ...)``.
+    Paragraphs are trusted HTML written in :data:`_STATIC_PAGES`
+    (plain text plus the occasional link to the site's own pages
+    or the newsroom's X profile) — they are rendered as-is and
+    never escaped, so new paragraphs must be written as HTML,
+    not pasted from untrusted text."""
+    canonical = f"{site_url.rstrip('/')}{path}"
+    head = ["<!DOCTYPE html>", "<html lang=\"en\">", "<head>",
+            "<meta charset=\"utf-8\">",
+            "<meta name=\"viewport\" content=\"width=device-width, "
+            "initial-scale=1\">",
+            f"<title>{esc(page_title)}</title>",
+            f"<meta name=\"description\" content=\"{esc(description)}\">",
+            f"<link rel=\"canonical\" href=\"{esc(canonical)}\">",
+            "<meta name=\"robots\" content=\"index, follow, "
+            "max-image-preview:large\">",
+            "<meta property=\"og:type\" content=\"website\">",
+            f"<meta property=\"og:title\" content=\"{esc(page_title)}\">",
+            "<meta property=\"og:description\" "
+            f"content=\"{esc(description)}\">",
+            f"<meta property=\"og:url\" content=\"{esc(canonical)}\">",
+            "<meta property=\"og:site_name\" "
+            f"content=\"{esc(brand)}\">",
+            f"<style>{_CHROME_CSS}</style>",
+            _json_ld_script({
+                "@context": "https://schema.org",
+                "@type": "WebPage",
+                "name": page_title,
+                "description": description,
+                "url": canonical,
+                "isPartOf": {"@type": "WebSite", "name": brand,
+                             "url": f"{site_url.rstrip('/')}/"},
+                "publisher": _publisher_json_ld(site_url, brand),
+                "inLanguage": "en",
+            }),
+            _json_ld_script({
+                "@context": "https://schema.org",
+                "@type": "BreadcrumbList",
+                "itemListElement": [
+                    {"@type": "ListItem", "position": 1,
+                     "name": "Home",
+                     "item": f"{site_url.rstrip('/')}/"},
+                    {"@type": "ListItem", "position": 2,
+                     "name": heading, "item": canonical},
+                ],
+            }),
+            "</head>"]
+    body = ["<body>",
+            _static_topbar(),
+            "<main>",
+            "<div class=\"story-head\">",
+            "<nav class=\"crumbs\" aria-label=\"Breadcrumb\">"
+            "<a href=\"/\">Home</a> / "
+            f"<span>{esc(heading)}</span></nav>",
+            f"<h1 class=\"story-title\">{esc(heading)}</h1>",
+            f"<p class=\"story-dek\">{esc(intro)}</p>",
+            "</div>",
+            "<div class=\"story-layout\"><div class=\"story-body\">"]
+    for section_heading, paragraphs in sections:
+        body.append(f"<h2>{esc(section_heading)}</h2>")
+        for paragraph in paragraphs:
+            body.append(f"<p>{paragraph}</p>")
+    body.append("</div></div>")
+    body.append("</main>")
+    body.append(_static_footer())
+    body.append("</body>")
+    body.append("</html>")
+    return "\n".join(head + body) + "\n"
+
+
+#: The five trust pages (Fix #60). Paragraphs are plain text
+#: except for the links written out here as escaped HTML — the
+#: only links on these pages are the site's own pages and the
+#: newsroom's X profile, both real. No source names, no invented
+#: credentials, no invented contact address.
+_STATIC_PAGES: tuple = (
+    ("about", "About USNews7",
+     "About USNews7 — an automated newsroom publishing full "
+     "stories from around the world, as they happen.",
+     "About USNews7",
+     "USNews7 is an automated newsroom. Every story on this site "
+     "is a full-length rewrite, written in the newsroom's own "
+     "words from the day's reporting, and published as it happens.",
+     (("How stories are made",
+       ("Stories are collected from four major international news "
+        "feeds and rewritten in the newsroom's own words. Every "
+        "rewrite is checked before it publishes: the story must "
+        "carry its full body on the page, a real photograph, and "
+        "facts only from the reporting it is based on — no "
+        "invented quotes, no fabricated experience, no made-up "
+        "detail. A story that fails a check does not publish.",
+        "Stories are published continuously, newest first, and "
+        "each one carries the date it was published.",
+        ),
+       ),
+      ("What we cover",
+       ("World, U.S., Politics, Business, Tech, AI, Science, "
+        "Health, Sports, Culture and Opinion, plus standing "
+        "coverage of the major wars and conflicts: Iran vs "
+        "America, Iran vs Israel, Ukraine vs Russia, Israel vs "
+        "Gaza, Sudan vs RSF, Myanmar vs Rebels, Yemen vs Houthis "
+        "and Syria vs Rebels.",
+        ),
+       ),
+      ("Who writes it",
+       ("Stories are written by the USNews7 Newsroom and carry "
+        "that byline. There are no individual author pages: the "
+        "newsroom publishes as one desk.",
+        "Questions about the newsroom belong on the "
+        "<a href=\"/contact/\">contact page</a>; mistakes belong "
+        "on the <a href=\"/corrections/\">corrections page</a>.",
+        ),
+       ),
+      ),
+     ),
+    ("newsroom", "Newsroom — USNews7",
+     "The USNews7 newsroom — the desk that writes every story on "
+     "this site, and how it works.",
+     "Newsroom",
+     "The USNews7 newsroom is the desk that writes every story "
+     "on this site. It works in the open about how it works: "
+     "what follows is the whole process.",
+     (("Desks",
+       ("One desk covers each section of the site: World, U.S., "
+        "Politics, Business, Tech, AI, Science, Health, Sports, "
+        "Culture and Opinion — and the standing war and conflict "
+        "topics.",
+        ),
+       ),
+      ("How a story is produced",
+       ("1. Collect — the day's reporting is gathered from four "
+        "major international news feeds.",
+        "2. Rewrite — the story is rewritten in the newsroom's "
+        "own words, keeping the facts and dropping nothing the "
+        "reader needs.",
+        "3. Check — before anything publishes, the story must "
+        "have its full body on the page, a real photograph, and "
+        "facts only from the reporting it is based on.",
+        "4. Publish — the story goes live as it happens, newest "
+        "first.",
+        ),
+       ),
+      ("Bylines",
+       ("Every story carries the byline “By USNews7 Newsroom”. "
+        "No story carries an individual author's name, because "
+        "no story is written by one person alone.",
+        ),
+       ),
+      ("Corrections",
+       ("When a published story gets a fact wrong, the story is "
+        "fixed and the fix is listed on the "
+        "<a href=\"/corrections/\">corrections page</a>.",
+        ),
+       ),
+      ),
+     ),
+    ("contact", "Contact — USNews7",
+     "Contact USNews7 — how to reach the newsroom.",
+     "Contact",
+     "USNews7 does not publish an email address, a phone number "
+     "or a postal address. The way to reach the newsroom is on X.",
+     (("On X",
+       ("Message <a href=\"https://x.com/USnews7official\">"
+        "@USnews7official on X</a> — story tips, corrections and "
+        "questions about the site all go there. A correction sent "
+        "this way is checked against the story and, when it "
+        "stands, listed on the "
+        "<a href=\"/corrections/\">corrections page</a>.",
+        ),
+       ),
+      ("What the newsroom can and cannot do",
+       ("The newsroom can check a story, fix a mistake and answer "
+        "a question about the site. It cannot take phone calls or "
+        "post, and it does not run a separate inbox — anything "
+        "that needs a reply should come through X so it can be "
+        "answered in writing.",
+        ),
+       ),
+      ),
+     ),
+    ("corrections", "Corrections — USNews7",
+     "Corrections — how USNews7 fixes its mistakes, and the log "
+     "of every correction made.",
+     "Corrections",
+     "USNews7 corrects its mistakes. When a published story gets "
+     "a fact wrong, the story is fixed and the fix is listed "
+     "here, with the date, the story and what changed.",
+     (("How to report a mistake",
+       ("Message <a href=\"https://x.com/USnews7official\">"
+        "@USnews7official on X</a> with the story and what is "
+        "wrong, or use the <a href=\"/contact/\">contact "
+        "page</a>. The newsroom checks the story against the "
+        "reporting it is based on before changing anything.",
+        ),
+       ),
+      ("Corrections log",
+       ("Corrections are listed here from the date this page was "
+        "published. No corrections have been recorded yet.",
+        ),
+       ),
+      ),
+     ),
+    ("privacy", "Privacy — USNews7",
+     "Privacy — what USNews7 collects from its readers (nothing "
+     "it asks for) and how to reach the newsroom.",
+     "Privacy",
+     "USNews7 is a reading site. It runs no accounts, no "
+     "comments, no newsletter and no sign-up, so there is "
+     "nothing to register for and no personal details to hand over.",
+     (("What the site asks for",
+       ("Nothing. The site does not ask readers for a name, an "
+        "email address or a location, and it does not sell or "
+        "share reader data — there is none to share.",
+        ),
+       ),
+      ("Contacting the newsroom",
+       ("If you message the newsroom on X, that message is held "
+        "by X under X's own privacy rules.",
+        ),
+       ),
+      ),
+     ),
+)
+
+
+def _render_llms_txt(*, site_url: str, brand: str,
+                     articles: list[dict]) -> str:
+    """``llms.txt`` (Fix #18 GEO-30 / #70 LLM-LOOPHOLE): a
+    plain-text map of the site for language models — what the
+    site is, its sections and topics, its trust pages, and its
+    newest stories with links. Titles are the articles' real
+    titles, kept verbatim; no third-party source name appears
+    (no-source-mention rule). Newest 50 articles, newest first."""
+    base = site_url.rstrip("/")
+    lines = [f"# {brand}",
+             f"> {brand} — News from around the world, as it "
+             "happens. Full stories, updated as they publish.",
+             "",
+             "## About this site",
+             f"- [About {brand}]({base}/about/): who runs the site "
+             "and how stories are made.",
+             f"- [Newsroom]({base}/newsroom/): the desk that writes "
+             "every story, and its process.",
+             f"- [Contact]({base}/contact/): how to reach the "
+             "newsroom.",
+             f"- [Corrections]({base}/corrections/): how mistakes "
+             "are fixed, and the log of every correction.",
+             f"- [Privacy]({base}/privacy/): what the site collects "
+             "from its readers.",
+             "",
+             "## Sections"]
+    for sid in SECTION_ORDER:
+        label, blurb = SECTION_INFO[sid]
+        lines.append(f"- [{label}]({base}/{sid}/): {blurb}")
+    lines += ["",
+              "## War & Conflicts"]
+    for slug, (_tid, label, blurb) in TOPIC_PAGES.items():
+        lines.append(f"- [{label}]({base}/topic/{slug}/): {blurb}")
+    lines += ["",
+              "## Newest stories"]
+    for article in articles[:50]:
+        title = clean_text(article.get("title")) or article["slug"]
+        lines.append(f"- [{title}]({_article_page_url(base, article['slug'])})")
+    lines.append("")
+    return "\n".join(lines)
 
 
 def _key_points(story: dict) -> list[str]:
@@ -1359,7 +1917,8 @@ def _key_points(story: dict) -> list[str]:
 
 def _render_article_page(article: dict, story: dict, *,
                          site_url: str, brand: str,
-                         next_up: dict | None = None) -> str:
+                         next_up: dict | None = None,
+                         seen_descriptions: dict | None = None) -> str:
     """One full static article page (P0 indexing fix, 2026-12-01;
     head markup per ``~/workspace/usnews7-p0-seo-spec.md``): the
     complete on-site body, hero image, visible publish date,
@@ -1389,7 +1948,12 @@ def _render_article_page(article: dict, story: dict, *,
     # own places above the body; the stored body is untouched (a
     # shallow copy — only the "body" key is replaced).
     story = {**story, "body": _dedup_body_blocks(story)}
-    description = _seo_description(article, story)
+    # Fix #54: the build-wide uniqueness map is shared across
+    # article pages, so no two pages ship the same meta
+    # description; the JSON-LD description is the same computed
+    # value (passed in, never recomputed).
+    description = _seo_description(article, story,
+                                   seen=seen_descriptions)
     image_url = story.get("image")
     image_abs = _absolute_url(site_url, image_url)
     image = article.get("image") or {}
@@ -1459,7 +2023,7 @@ def _render_article_page(article: dict, story: dict, *,
                     f"content=\"{esc(image_abs)}\">")
     head.append(f"<style>{_CHROME_CSS}</style>")
     head.append(_article_json_ld(article, story, site_url, brand,
-                                 image_abs))
+                                 image_abs, description=description))
     head.append("</head>")
 
     # Compact top bar (Phase 34): the SPA article page's header —
@@ -1513,7 +2077,17 @@ def _render_article_page(article: dict, story: dict, *,
     body.append("</header>")
     if image_url:
         alt = story.get("imageAlt") or title
-        figure = (f"<figure class=\"story-figure\"><img src=\"{esc(image_url)}\" "
+        # Fix #9 / #56 (SPEED-PAGE, IMG-ALT): the hero <img>
+        # carries its stored width/height, so the browser reserves
+        # the space before the photo loads (no layout shift). The
+        # dimensions are Pillow-measured at ingest, never guessed;
+        # an image without stored dimensions simply omits them.
+        dims = ""
+        if isinstance(img_width, int):
+            dims += f" width=\"{img_width}\""
+        if isinstance(img_height, int):
+            dims += f" height=\"{img_height}\""
+        figure = (f"<figure class=\"story-figure\"><img src=\"{esc(image_url)}\"{dims} "
                    f"alt=\"{esc(alt)}\">")
         credit = story.get("imageCredit")
         if credit:
@@ -2053,12 +2627,188 @@ def build_homepage_only(out_dir: str | Path,
                for story in newsroom.get("stories", [])]
     major = [e for e in entries if e.get("major", True)] or entries
     stories = major[:HOMEPAGE_MAX_STORIES]
-    _write(out_dir / "index.html",
-           _render_homepage(stories=stories, site_url=site_url,
-                            brand=brand,
-                            spa_tags=_spa_tags(vite_dist)))
+    # Fix #64: the homepage-only rebuild is the deploy's last
+    # writer of index.html, so the WebSite JSON-LD must be added
+    # here too — otherwise the full build's schema would be lost
+    # on every deploy.
+    homepage = _inject_json_ld(
+        _render_homepage(stories=stories, site_url=site_url,
+                         brand=brand,
+                         spa_tags=_spa_tags(vite_dist)),
+        _website_json_ld(site_url=site_url, brand=brand,
+                         description=_HOMEPAGE_DESCRIPTION.format(
+                             brand=brand)))
+    _write(out_dir / "index.html", homepage)
     return {"homepage_stories": len(stories),
             "out_dir": str(out_dir)}
+
+
+# ---------------------------------------------------------------------------
+# Redirects (Fix #63, CANON-301) + image rehost (Fix #37, IMG-MIGRATE)
+# ---------------------------------------------------------------------------
+
+#: The SPA's own hash routes, kept verbatim from
+#: ``frontend/public/_redirects``: plain paths with no static
+#: counterpart that the app serves at ``/#<route>``. A static
+#: file is served before a redirect is evaluated on Cloudflare
+#: Pages, so ``/world/`` still serves the real section page and
+#: only the bare ``/world`` form falls through to the hash route.
+_SPA_REDIRECT_RULES: tuple[str, ...] = (
+    "/world /#world 301",
+    "/world/ /#world 301",
+    "/us /#us 301",
+    "/us/ /#us 301",
+    "/politics /#politics 301",
+    "/politics/ /#politics 301",
+    "/business /#business 301",
+    "/business/ /#business 301",
+    "/tech /#tech 301",
+    "/tech/ /#tech 301",
+    "/science /#science 301",
+    "/science/ /#science 301",
+    "/health /#health 301",
+    "/health/ /#health 301",
+    "/sports /#sports 301",
+    "/sports/ /#sports 301",
+    "/culture /#culture 301",
+    "/culture/ /#culture 301",
+    "/opinion /#opinion 301",
+    "/opinion/ /#opinion 301",
+    "/section/* /#:splat 301",
+    "/saved /#saved 301",
+    "/saved/ /#saved 301",
+    "/story/* /#story-:splat 301",
+)
+
+#: Statuses Cloudflare Pages _redirects accepts for a redirect.
+#: There is no 410: a purged URL that should be "gone" is left
+#: without a rule, so it serves the real 404 page (see
+#: ``data/redirects.json``).
+_REDIRECT_STATUSES = frozenset({"301", "302", "303", "307", "308"})
+
+
+def _load_extra_redirects(path: str | Path | None = None) -> list[dict]:
+    """Extra redirect rules from ``data/redirects.json`` — the
+    mechanism for purged URLs (Fix #63): a rule here 301s a
+    retired URL to the page that replaces it; leaving a URL out
+    lets it serve the real 404 page (the 410 path). Returns
+    ``[{"from": ..., "to": ..., "status": ...}]``, empty when
+    the file is absent. A malformed rule fails the build loudly
+    — a bad redirect must never ship silently."""
+    path = Path(path) if path is not None else (
+        PROJECT_ROOT / "data" / "redirects.json")
+    if not path.is_file():
+        return []
+    data = json.loads(path.read_text(encoding="utf-8"))
+    rules = data.get("redirects", []) if isinstance(data, dict) else []
+    out: list[dict] = []
+    for rule in rules:
+        if not isinstance(rule, dict):
+            raise SiteGateError(
+                f"bad redirect rule in {path}: {rule!r} (not an object)")
+        src, dst, status = (rule.get("from"), rule.get("to"),
+                            str(rule.get("status", "301")))
+        if (not isinstance(src, str) or not src.startswith("/")
+                or " " in src or not isinstance(dst, str)
+                or not (dst.startswith("/") or dst.startswith("http"))
+                or " " in dst or status not in _REDIRECT_STATUSES):
+            raise SiteGateError(
+                f"bad redirect rule in {path}: {rule!r} (need "
+                "'from' starting with '/', 'to' a site path or "
+                "absolute URL, 'status' one of "
+                f"{sorted(_REDIRECT_STATUSES)})")
+        out.append({"from": src, "to": dst, "status": status})
+    return out
+
+
+def render_redirects_text(*, category_targets: dict,
+                          topic_targets,
+                          extra_redirects: list[dict]) -> str:
+    """The full ``_redirects`` file for Cloudflare Pages (Fix
+    #63): the SPA hash routes, the legacy ``/category/<slug>/``
+    URLs 301'd to the real section pages, the legacy
+    ``/topic/<id>/`` URLs 301'd to the real topic pages, and the
+    extra rules from ``data/redirects.json``. The old
+    meta-refresh redirect pages are gone — a crawler now gets a
+    real HTTP 301, not a refresh to a hash fragment. No rule
+    redirects to the homepage: a retired URL goes to the page
+    that replaces it, or it 404s."""
+    lines = [
+        "# Cloudflare Pages redirects for usnews7.com.",
+        "# GENERATED — do not hand-edit. Regenerate with:",
+        "#   python scripts/build_redirects.py",
+        "# (it reads data/redirects.json and the legacy mappings",
+        "# in backend/app/sitegen/build.py). build_site writes the",
+        "# same text to dist/_redirects on every build; the copy",
+        "# that actually ships is frontend/public/_redirects,",
+        "# because the deploy merges the Vite build (which carries",
+        "# frontend/public/) into dist/ AFTER sitegen runs and",
+        "# overwrites dist/_redirects with it. Keep the two in",
+        "# sync by regenerating the committed file whenever the",
+        "# rules change.",
+        "#",
+        "# Rules, in order (first match wins):",
+        "# - the SPA's hash routes (plain paths, no static file)",
+        "# - legacy /category/<slug>/ URLs -> real section pages",
+        "# - legacy /topic/<id>/ URLs -> real topic pages",
+        "# - extra rules from data/redirects.json (purged URLs)",
+        "# No rule redirects to the homepage. Cloudflare Pages",
+        "# _redirects has no 410 status: a purged URL that should",
+        "# be \"gone\" is left without a rule, so it serves the",
+        "# real 404 page (filed for removal in Search Console).",
+        "",
+        "# SPA hash routes",
+    ]
+    lines.extend(_SPA_REDIRECT_RULES)
+    lines += ["", "# Legacy category URLs -> real section pages"]
+    for slug in sorted(category_targets):
+        section = category_targets[slug]
+        lines.append(f"/category/{slug} /{section}/ 301")
+        lines.append(f"/category/{slug}/ /{section}/ 301")
+    lines += ["", "# Legacy topic ids -> real topic pages"]
+    for topic_id in sorted(topic_targets):
+        mapped = _TOPIC_BY_ID.get(topic_id)
+        if mapped is None:
+            continue
+        slug, _label = mapped
+        if slug == topic_id:
+            continue
+        lines.append(f"/topic/{topic_id} /topic/{slug}/ 301")
+        lines.append(f"/topic/{topic_id}/ /topic/{slug}/ 301")
+    if extra_redirects:
+        lines += ["", "# Extra rules (data/redirects.json)"]
+        for rule in extra_redirects:
+            lines.append(
+                f"{rule['from']} {rule['to']} {rule['status']}")
+    lines.append("")
+    return "\n".join(lines)
+
+
+def _rehost_story_images(newsroom: dict, copied: dict) -> int:
+    """Fix #37 (IMG-MIGRATE): point every story image that is a
+    stored file at the copy served from usnews7.com itself
+    (``/images/<name>``) instead of the repo's raw host. The
+    build already copies every used hero image (and thumbnail)
+    into dist/images/; the newsroom just kept pointing at the raw
+    host for Mode R images. Only URLs starting with the raw-host
+    base are rewritten, and only when the file was actually
+    copied — a publisher's remote feed image (Mode B) is left
+    alone. The LIVE fast-path newsroom is built before this runs
+    and is never passed through here: it keeps raw-host URLs so
+    fresh stories render before the next deploy. Returns the
+    number of image URLs rewritten."""
+    rehosted = 0
+    for story in newsroom.get("stories", []):
+        for key in ("image", "imageThumb"):
+            url = story.get(key)
+            if not url or not url.startswith(RAW_IMAGES_BASE):
+                continue
+            local_path = url[len(RAW_IMAGES_BASE):]
+            dist_rel = copied.get(local_path)
+            if dist_rel:
+                story[key] = "/" + dist_rel
+                rehosted += 1
+    return rehosted
 
 
 # ---------------------------------------------------------------------------
@@ -2197,6 +2947,19 @@ def build_site(db_path: str | Path, out_dir: str | Path,
                 copied.pop(thumb_local, None)
                 thumb_dest.unlink(missing_ok=True)
 
+    # Fix #64: publish the true USNews7 mark at its stable URL.
+    # The file ships in frontend/public/ (the Vite build carries
+    # it into dist/ on deploy); this copy makes a plain local
+    # build complete too, so the publisher logo the JSON-LD
+    # points at always resolves.
+    logo_src = PROJECT_ROOT / "frontend" / "public" / "usnews7-logo.png"
+    if logo_src.is_file():
+        # copyfile does not create the destination directory (unlike
+        # _write): a build that copies no image would have no out_dir
+        # yet, so make it first.
+        out_dir.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(logo_src, out_dir / "usnews7-logo.png")
+
     # Deploy-time gate (owner order 2026-11-29): a published article
     # without a full body or a stored HD image never reaches the
     # live site. Since 2026-11-30 the gate EXCLUDES such articles
@@ -2244,22 +3007,40 @@ def build_site(db_path: str | Path, out_dir: str | Path,
                      "never ship an excerpt-only, imageless or "
                      "invented story.")
         raise SiteGateError("\n".join(lines))
-    _write(out_dir / "data" / "newsroom.json",
-           json.dumps(newsroom, ensure_ascii=False, indent=2) + "\n")
 
     # Live (fast-path) newsroom — see newsroom.build_live_newsroom.
     # Written next to the DB (data/newsroom.json) only when the
-    # caller asks (the collect cycle does; the deploy does not — its
-    # dist/data/newsroom.json above is the full file). The collect
-    # workflow commits data/, so the live file reaches the repo in
-    # the same cycle that published the stories, and the frontend
-    # fetches it from the repo instead of waiting for the next
-    # batched Pages deploy.
+    # caller asks (the collect cycle does; the deploy does not).
+    # It is built FIRST, from the raw-host newsroom: the frontend
+    # fetches the live file from the repo before the next deploy,
+    # so its image URLs must resolve WITHOUT a deploy — the
+    # raw-host URLs do (the files are committed by the same
+    # cycle), while /images/ URLs would 404 until the deploy
+    # lands (Phase 26b grey boxes). The live file therefore keeps
+    # the raw-host URLs on purpose; only the DEPLOYED newsroom
+    # below is rehosted. The collect workflow commits data/, so
+    # the live file reaches the repo in the same cycle that
+    # published the stories, and the frontend fetches it from
+    # the repo instead of waiting for the next batched deploy.
     if live_json_path is not None:
         live = build_live_newsroom(
             newsroom, _read_last_deploy_at(db_path))
         _write(Path(live_json_path),
                json.dumps(live, ensure_ascii=False, indent=2) + "\n")
+
+    # Fix #37 (IMG-MIGRATE): serve stored images from usnews7.com
+    # itself. The newsroom is rewritten AFTER the live build above
+    # (whose Mode R checks still expect the raw-host URL, and
+    # whose live file must keep raw-host URLs) and BEFORE the
+    # deployed newsroom.json is written — so the deployed
+    # newsroom, the related links and every rendered page all
+    # point at the /images/ copies made above, and nothing the
+    # deployment serves still references raw.githubusercontent.com
+    # for a stored image.
+    images_rehosted = _rehost_story_images(newsroom, copied)
+
+    _write(out_dir / "data" / "newsroom.json",
+           json.dumps(newsroom, ensure_ascii=False, indent=2) + "\n")
 
     # Full static article pages (P0 indexing fix, 2026-12-01):
     # every published article gets a real indexable page at
@@ -2272,6 +3053,9 @@ def build_site(db_path: str | Path, out_dir: str | Path,
     # so a related link never points at an excluded article.
     _fill_related(articles, by_slug, site_url)
     pages = 0
+    # Fix #54: one description -> slug map for the whole build,
+    # so _seo_description can keep every meta description unique.
+    seen_descriptions: dict[str, str] = {}
     for index, article in enumerate(articles):
         story = by_slug.get(article["slug"])
         if story is None:
@@ -2299,16 +3083,24 @@ def build_site(db_path: str | Path, out_dir: str | Path,
                        "image_alt": nxt_story.get("imageAlt")}
         _write(out_dir / "article" / article["slug"] / "index.html",
                _render_article_page(article, story, site_url=site_url,
-                                    brand=brand, next_up=next_up))
+                                    brand=brand, next_up=next_up,
+                                    seen_descriptions=seen_descriptions))
         pages += 1
-    # Redirect pages for the old category/topic URLs (unchanged
-    # by the P0 fix). The SPA serves every section at /#<section>;
-    # /category/<slug>/ URLs redirect to the matching SPA section:
-    # a legacy engine-category slug resolves through map_section
-    # (technology -> Tech, politics -> Politics) and a computed
-    # section slug resolves to itself (sports -> Sports), so no old
-    # category link breaks. /topic/<id>/ URLs redirect to the
-    # matching war/conflict topic page.
+    # Redirects for the old category/topic URLs (Fix #63, CANON-301):
+    # the old meta-refresh pages are gone — a crawler now gets a
+    # real HTTP 301 from the _redirects file, to the real section /
+    # topic page, not a refresh to a SPA hash fragment. The mapping
+    # is the same as the old pages used: a legacy engine-category
+    # slug resolves through map_section (technology -> Tech,
+    # politics -> Politics) and a computed section slug resolves
+    # to itself (sports -> Sports), so no old category link breaks;
+    # a /topic/<id>/ URL redirects to the matching war/conflict
+    # topic page (/topic/iran-us/ -> /topic/iran-vs-america/).
+    # The rules are written to dist/_redirects AND committed as
+    # frontend/public/_redirects (regenerate with
+    # scripts/build_redirects.py) — the deploy's Vite merge
+    # overwrites dist/_redirects with the committed copy, so the
+    # committed file is the one that ships.
     category_targets: dict[str, str] = {}
     topic_targets: set[str] = set()
     for article in articles:
@@ -2326,20 +3118,11 @@ def build_site(db_path: str | Path, out_dir: str | Path,
             article["category"])
         category_targets[slugify(section)] = section
         topic_targets.update(story.get("topics") or [])
-    for slug in sorted(category_targets):
-        _write(out_dir / "category" / slug / "index.html",
-               _render_redirect(
-                   target=f"/#{category_targets[slug]}",
-                   title=f"{slug.replace('-', ' ').title()} — {brand}",
-                   note="This section has moved."))
-        pages += 1
-    for topic in sorted(topic_targets):
-        _write(out_dir / "topic" / topic / "index.html",
-               _render_redirect(
-                   target=f"/#topic-{topic}",
-                   title=f"{TOPICS[topic]['label']} — {brand}",
-                   note="This topic has moved."))
-        pages += 1
+    _write(out_dir / "_redirects",
+           render_redirects_text(
+               category_targets=category_targets,
+               topic_targets=topic_targets,
+               extra_redirects=_load_extra_redirects()))
 
     # Real section + topic pages (Phase 30, E6): the plain
     # /world, /us, ... and /topic/iran-vs-america ... URLs were
@@ -2351,9 +3134,9 @@ def build_site(db_path: str | Path, out_dir: str | Path,
     # ten sections and all three war topics get a page, even one
     # with no stories yet (same honest empty state as the SPA).
     # Articles are newest-first, so each group's list is too.
-    # (The old /topic/<id>/ redirect pages above are kept for
-    # legacy links — the real topic pages live at the label slugs
-    # below, e.g. /topic/iran-vs-america/, not /topic/iran-us/.)
+    # (The old /topic/<id>/ meta-refresh pages are gone — the
+    # legacy ids 301 to the label slugs below via _redirects, e.g.
+    # /topic/iran-us/ -> /topic/iran-vs-america/.)
     section_groups: dict[str, list[dict]] = {
         sid: [] for sid in SECTION_ORDER}
     topic_groups: dict[str, list[dict]] = {
@@ -2391,23 +3174,51 @@ def build_site(db_path: str | Path, out_dir: str | Path,
     section_pages = 0
     for sid in SECTION_ORDER:
         label, blurb = SECTION_INFO[sid]
+        # Fix #64: CollectionPage + BreadcrumbList JSON-LD,
+        # injected into the rendered hub page's <head> here (the
+        # renderer itself belongs to another worker).
         _write(out_dir / sid / "index.html",
-               _render_section_page(
-                   kind="section", page_slug=sid, label=label,
-                   blurb=blurb,
-                   stories=section_groups[sid][:SECTION_PAGE_MAX_STORIES],
-                   site_url=site_url, brand=brand))
+               _inject_json_ld(
+                   _render_section_page(
+                       kind="section", page_slug=sid, label=label,
+                       blurb=blurb,
+                       stories=section_groups[sid][:SECTION_PAGE_MAX_STORIES],
+                       site_url=site_url, brand=brand),
+                   _hub_json_ld(kind="section", page_slug=sid,
+                                label=label, blurb=blurb,
+                                site_url=site_url, brand=brand)))
         pages += 1
         section_pages += 1
     for slug, (topic_id, label, blurb) in TOPIC_PAGES.items():
         _write(out_dir / "topic" / slug / "index.html",
-               _render_section_page(
-                   kind="topic", page_slug=slug, label=label,
-                   blurb=blurb,
-                   stories=topic_groups[slug][:SECTION_PAGE_MAX_STORIES],
-                   site_url=site_url, brand=brand))
+               _inject_json_ld(
+                   _render_section_page(
+                       kind="topic", page_slug=slug, label=label,
+                       blurb=blurb,
+                       stories=topic_groups[slug][:SECTION_PAGE_MAX_STORIES],
+                       site_url=site_url, brand=brand),
+                   _hub_json_ld(kind="topic", page_slug=slug,
+                                label=label, blurb=blurb,
+                                site_url=site_url, brand=brand)))
         pages += 1
         section_pages += 1
+
+    # Trust pages (Fix #60, E-E-A-T): /about/, /newsroom/,
+    # /contact/, /corrections/, /privacy/ — real pages with the
+    # same chrome as the rest of the static site, linked from the
+    # footer on every static page. Their URLs join the sitemap
+    # below (no lastmod: they change only when the wording does).
+    static_pages = 0
+    for (page_slug, page_title, description, heading, intro,
+         sections) in _STATIC_PAGES:
+        _write(out_dir / page_slug / "index.html",
+               _render_static_page(
+                   path=f"/{page_slug}/", page_title=page_title,
+                   description=description, heading=heading,
+                   intro=intro, sections=sections,
+                   site_url=site_url, brand=brand))
+        pages += 1
+        static_pages += 1
 
     # Pre-rendered homepage (Phase 40, E3): the raw HTML of
     # ``index.html`` carries the lead story + the latest stories
@@ -2446,10 +3257,19 @@ def build_site(db_path: str | Path, out_dir: str | Path,
     home_major = ([e for e in home_entries if e.get("major", True)]
                   or home_entries)
     home_stories = home_major[:HOMEPAGE_MAX_STORIES]
+    # Fix #64: WebSite JSON-LD on the pre-rendered homepage,
+    # injected into the rendered page's <head> here (and in
+    # build_homepage_only, the deploy's last writer of
+    # index.html — the renderer itself belongs to another worker).
     _write(out_dir / "index.html",
-           _render_homepage(stories=home_stories, site_url=site_url,
-                            brand=brand,
-                            spa_tags=_spa_tags(vite_dist)))
+           _inject_json_ld(
+               _render_homepage(stories=home_stories, site_url=site_url,
+                                brand=brand,
+                                spa_tags=_spa_tags(vite_dist)),
+               _website_json_ld(
+                   site_url=site_url, brand=brand,
+                   description=_HOMEPAGE_DESCRIPTION.format(
+                       brand=brand))))
 
     # sitemap.xml — homepage + articles + the real section/topic
     # pages (Phase 30, E6). Article URLs are the full static pages
@@ -2497,6 +3317,9 @@ def build_site(db_path: str | Path, out_dir: str | Path,
         sitemap_urls.append(
             (f"{site_url}/topic/{slug}/",
              _iso_dt(group[0]["published_dt"])))
+    # The trust pages (Fix #60) are real indexable pages too.
+    for page_slug, *_rest in _STATIC_PAGES:
+        sitemap_urls.append((f"{site_url}/{page_slug}/", None))
     sitemap = ("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"
                "<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n")
     for url, lastmod in sitemap_urls:
@@ -2582,6 +3405,14 @@ def build_site(db_path: str | Path, out_dir: str | Path,
     feed += "</channel>\n</rss>\n"
     _write(out_dir / "feed.xml", feed)
 
+    # llms.txt (Fix #18 GEO-30 / #70 LLM-LOOPHOLE): the site map
+    # for language models — sections, topics, trust pages, newest
+    # stories. Written on every build so the newest-stories list
+    # stays fresh.
+    _write(out_dir / "llms.txt",
+           _render_llms_txt(site_url=site_url, brand=brand,
+                            articles=articles))
+
     _write(out_dir / "robots.txt",
            "User-agent: *\nAllow: /\n"
            f"Sitemap: {site_url}/sitemap.xml\n"
@@ -2626,6 +3457,8 @@ def build_site(db_path: str | Path, out_dir: str | Path,
     return {"articles": len(articles),
             "pages": pages,
             "section_pages": section_pages,
+            "static_pages": static_pages,
+            "images_rehosted": images_rehosted,
             "homepage_stories": len(home_stories),
             "categories": sorted(categories, key=slugify),
             "newsroom_stories": len(newsroom["stories"]),

@@ -739,13 +739,15 @@ def test_t8_16_mode_b_has_newsroom_story(tmp_path):
         assert story["mode"] == "R"
         assert any("Stocks rose sharply after the central bank held rates."
                    in block for block in story["body"])
-        assert story["image"].startswith(
-            "https://raw.githubusercontent.com/")
-        assert "rewrite-feed-test8.jpg" in story["image"]
-        # Phase 26b: the list thumbnail is the raw-host thumb.
-        assert story["imageThumb"].startswith(
-            "https://raw.githubusercontent.com/")
-        assert "rewrite-feed-test8-thumb.jpg" in story["imageThumb"]
+        # Fix #37 (IMG-MIGRATE, site-seo): stored images are
+        # served from usnews7.com itself — the deployed newsroom
+        # points at the /images/ copies, not the repo's raw host.
+        # (The live fast-path file is the exception: it is built
+        # before the rehost and keeps raw-host URLs so fresh
+        # stories render before the next deploy.)
+        assert story["image"] == "/images/rewrite-feed-test8.jpg"
+        assert story["imageThumb"] == (
+            "/images/rewrite-feed-test8-thumb.jpg")
         assert story["thumbWidth"] == 400
         assert "origin" not in story
         assert (out_dir / "article").exists()
@@ -773,7 +775,13 @@ def test_t8_17_sitemap_feed_robots_status(tmp_path):
     assert f"{SITE_URL}/politics/" in locs
     assert f"{SITE_URL}/business/" in locs
     assert f"{SITE_URL}/category/world/" not in locs
-    assert len(locs) == 5
+    # Homepage + 2 articles + politics + business + the 5 trust
+    # pages (Fix #60: /about/, /newsroom/, /contact/,
+    # /corrections/, /privacy/ are in the sitemap too).
+    for slug in ("about", "newsroom", "contact", "corrections",
+                 "privacy"):
+        assert f"{SITE_URL}/{slug}/" in locs
+    assert len(locs) == 10
     assert stats["sitemap_entries"] == len(locs)
     # feed.xml: valid RSS, newest first, <= 50 items.
     feed = ET.parse(str(out_dir / "feed.xml"))
@@ -823,8 +831,9 @@ def test_t8_18_feed_capped_at_50_and_sitemap_complete(tmp_path):
     sitemap = ET.parse(str(out_dir / "sitemap.xml"))
     locs = [el.text for el in sitemap.getroot().iter(
         "{http://www.sitemaps.org/schemas/sitemap/0.9}loc")]
-    assert len(locs) == 1 + 55 + 1  # homepage + 55 articles + world section
-    assert stats["sitemap_entries"] == 57
+    assert len(locs) == 1 + 55 + 1 + 5  # homepage + 55 articles
+    # + world section + 5 trust pages (Fix #60)
+    assert stats["sitemap_entries"] == 62
 
 
 def test_t8_19_empty_db_honest_empty_newsroom(tmp_path):
@@ -847,7 +856,11 @@ def test_t8_19_empty_db_honest_empty_newsroom(tmp_path):
     sitemap = ET.parse(str(out_dir / "sitemap.xml"))
     locs = [el.text for el in sitemap.getroot().iter(
         "{http://www.sitemaps.org/schemas/sitemap/0.9}loc")]
-    assert locs == [f"{SITE_URL}/"]
+    # The sitemap carries the homepage plus the 5 trust pages
+    # (Fix #60) even when there are no articles at all.
+    assert locs == [f"{SITE_URL}/"] + [
+        f"{SITE_URL}/{slug}/" for slug in
+        ("about", "newsroom", "contact", "corrections", "privacy")]
     feed = ET.parse(str(out_dir / "feed.xml"))
     assert feed.getroot().findall("./channel/item") == []
     status = json.loads(_read(out_dir, "api/status.json"))
@@ -965,17 +978,22 @@ def test_t8_22_category_redirects_and_section_mapping(tmp_path):
     out_dir = tmp_path / "dist"
     build_site(db_path, out_dir, site_url=SITE_URL, brand="USNews7",
                settings=SETTINGS)
-    # The old category page is a redirect to the SPA section. The
-    # classifier files these stories under Politics (the word
-    # "politics" in the headline is a strong politics signal), so
-    # the legacy "politics" category slug redirects to #politics
-    # and both stories are section "politics" in the newsroom — the
-    # old politics->us mapping is gone. (The old "Related coverage"
+    # The old category page is gone (Fix #63, CANON-301): the
+    # legacy /category/<slug>/ URL is a real HTTP 301 in
+    # _redirects to the real section page — not a meta-refresh
+    # page pointing at a SPA hash fragment. The classifier files
+    # these stories under Politics (the word "politics" in the
+    # headline is a strong politics signal), so the legacy
+    # "politics" category slug 301s to /politics/ and both
+    # stories are section "politics" in the newsroom — the old
+    # politics->us mapping is gone. (The old "Related coverage"
     # block is gone: the SPA's article page shows "More in this
     # section" from the same section instead.)
-    cat = _read(out_dir, "category/politics/index.html")
-    assert "url=/#politics" in cat
-    assert 'href="/#politics"' in cat
+    redirects = _read(out_dir, "_redirects")
+    assert "/category/politics /politics/ 301" in redirects
+    assert "/category/politics/ /politics/ 301" in redirects
+    assert "http-equiv" not in redirects
+    assert not (out_dir / "category").exists()
     newsroom = json.loads(_read(out_dir, "data/newsroom.json"))
     assert len(newsroom["stories"]) == 2
     assert {s["section"] for s in newsroom["stories"]} == {"politics"}

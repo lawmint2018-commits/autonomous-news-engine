@@ -390,10 +390,12 @@ def test_t30_3_section_and_topic_pages(tmp_path):
     assert "No Opinion stories yet" in opinion
     assert "0 stories" in opinion
 
-    # The old /topic/iran-us/ redirect page is untouched (legacy
-    # links still work); the real page lives at the label slug.
-    redirect = _read(out_dir, "topic", "iran-us", "index.html")
-    assert "http-equiv=\"refresh\"" in redirect
+    # The old /topic/iran-us/ page is gone (Fix #63, CANON-301):
+    # legacy links 301 to the real page via _redirects instead of
+    # a meta-refresh page; the real page lives at the label slug.
+    redirects = _read(out_dir, "_redirects")
+    assert "/topic/iran-us /topic/iran-vs-america/ 301" in redirects
+    assert not (out_dir / "topic" / "iran-us").exists()
 
 
 # ---------------------------------------------------------------------------
@@ -417,15 +419,24 @@ def test_t30_4_sitemap_full_datetime_lastmod_and_sections(tmp_path):
     # Homepage + 2 articles + the 2 non-empty sections (world,
     # politics). Empty sections (us) and story-less topics are
     # real pages but are NOT submitted — nothing to index yet.
-    assert len(urls) == 5
+    # The 5 trust pages (Fix #60) are submitted too.
+    assert len(urls) == 10
     by_loc = {}
     for entry in urls:
         loc = entry.find(f"{{{NS}}}loc").text
         lastmod = entry.find(f"{{{NS}}}lastmod")
         by_loc[loc] = lastmod.text if lastmod is not None else None
     # Every lastmod that exists is a full ISO datetime (T + Z),
-    # never date-only.
+    # never date-only. The 5 trust pages carry no lastmod (they
+    # are static pages, not dated content) — they are the only
+    # entries without one.
+    trust_urls = {f"{SITE_URL}/{slug}/" for slug in
+                  ("about", "newsroom", "contact", "corrections",
+                   "privacy")}
     for loc, lastmod in by_loc.items():
+        if loc in trust_urls:
+            assert lastmod is None, f"{loc} should have no lastmod"
+            continue
         assert lastmod is not None, f"{loc} has no lastmod"
         assert "T" in lastmod and lastmod.endswith("Z"), lastmod
     # The article lastmod is its go-live time (published_at): a

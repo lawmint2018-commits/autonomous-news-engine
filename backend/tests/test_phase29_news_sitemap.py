@@ -288,8 +288,9 @@ def test_t29_4_wellformed_and_listed(tmp_path):
     assert len(entries) <= 1000
     assert stats["news_sitemap_entries"] == 2
     # Homepage + 2 articles + the politics section page (both
-    # fixture stories file under Politics; Phase 30, E6).
-    assert stats["sitemap_entries"] == 4
+    # fixture stories file under Politics; Phase 30, E6) + the 5
+    # trust pages (Fix #60).
+    assert stats["sitemap_entries"] == 9
     robots = (out_dir / "robots.txt").read_text(encoding="utf-8")
     assert f"Sitemap: {SITE_URL}/news-sitemap.xml" in robots
     assert f"Sitemap: {SITE_URL}/sitemap.xml" in robots

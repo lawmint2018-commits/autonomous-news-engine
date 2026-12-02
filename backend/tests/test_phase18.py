@@ -471,15 +471,15 @@ def test_t18_7_newsroom_mode_b_story(tmp_path):
             "energy security.")
         assert isinstance(story_b["summary"], list)  # key points, if any,
         # are drawn from the rewrite (filler text yields none)
-        assert story_b["image"].startswith(
-            "https://raw.githubusercontent.com/")
-        assert "rewrite-feed-test18.jpg" in story_b["image"]
-        # Phase 26b: the list thumbnail is the raw-host thumb, not
-        # a relative /images/ URL (a relative thumb only resolves
-        # after the next deploy, so the lists showed grey boxes).
-        assert story_b["imageThumb"].startswith(
-            "https://raw.githubusercontent.com/")
-        assert "rewrite-feed-test18-thumb.jpg" in story_b["imageThumb"]
+        # Fix #37 (IMG-MIGRATE, site-seo): stored images are
+        # served from usnews7.com itself — the deployed newsroom
+        # points at the /images/ copies, not the repo's raw host.
+        # (The live fast-path file is the exception: it keeps
+        # raw-host URLs so fresh stories render before the next
+        # deploy.)
+        assert story_b["image"] == "/images/rewrite-feed-test18.jpg"
+        assert story_b["imageThumb"] == (
+            "/images/rewrite-feed-test18-thumb.jpg")
         assert story_b["thumbWidth"] == 400
         assert "origin" not in story_b
         assert story_b["author"] == "usnews7-newsroom"
