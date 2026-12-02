@@ -1028,19 +1028,36 @@ _CHROME_CSS = (
     ".tag{display:inline-block;font-size:13px;font-weight:600;color:#c8102a;"
     "margin:0 0 6px;text-decoration:none;}"
     "a.tag:hover{text-decoration:underline;text-underline-offset:3px;}"
-    ".story-row{display:grid;grid-template-columns:minmax(0,1fr) 160px;gap:20px;"
-    "padding:20px 0;border-top:1px solid #e3e3df;}"
-    ".story-row.is-no-media{grid-template-columns:minmax(0,1fr);}"
-    ".story-row-text{min-width:0;}"
-    ".story-row h3{font-family:'Instrument Serif','Times New Roman',Georgia,serif;"
-    "font-size:22px;line-height:1.35;margin:0 0 6px;font-weight:400;}"
-    ".story-row h3 a{color:#111216;text-decoration:none;}"
-    ".story-row h3 a:hover{color:#e0182d;text-decoration:underline;}"
-    ".story-row .meta{font-size:13px;color:#74777f;margin:0 0 6px;}"
-    ".story-row .dek{font-family:'Newsreader','Iowan Old Style',Georgia,serif;"
-    "font-size:15px;line-height:1.5;margin:0;color:#444;}"
-    ".story-row .thumb img{width:160px;aspect-ratio:4/3;object-fit:cover;"
+    # Section / topic card grid (Phase 37): 3 columns on desktop,
+    # 2 on tablet, 1 on mobile — the river list is gone. Every
+    # card is image-on-top at 16/9, so the images line up; the
+    # title is clamped to 3 lines over a 3-line min-height, so the
+    # date and dek start at the same height in every card of a
+    # row. Mirrors the article pages' .more-grid cards and the
+    # SPA's .section-card-grid.
+    ".section-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));"
+    "gap:clamp(24px,3vw,40px);margin-top:32px;}"
+    ".section-card{display:flex;flex-direction:column;min-width:0;}"
+    ".section-card .card-photo{display:block;}"
+    ".section-card .card-photo img{width:100%;aspect-ratio:16/9;object-fit:cover;"
     "object-position:center 25%;border-radius:4px;}"
+    ".section-card .no-photo{display:grid;place-items:center;aspect-ratio:16/9;"
+    "background:#f5f5f3;border-radius:4px;text-decoration:none;}"
+    ".section-card .no-photo span{font-family:'Instrument Serif','Times New Roman',"
+    "Georgia,serif;font-size:64px;line-height:1;color:#e0182d;opacity:.3;}"
+    ".section-card .card-body{display:flex;flex-direction:column;flex:1;}"
+    ".section-card .tag{margin:12px 0 6px;}"
+    ".section-card h3{font-family:'Instrument Serif','Times New Roman',Georgia,serif;"
+    "font-size:22px;line-height:1.35;margin:0 0 6px;font-weight:400;"
+    "display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;"
+    "overflow:hidden;min-height:calc(1.35em * 3);}"
+    ".section-card h3 a{color:#111216;text-decoration:none;}"
+    ".section-card h3 a:hover{color:#e0182d;text-decoration:underline;}"
+    ".section-card .meta{font-size:13px;color:#74777f;margin:0 0 6px;}"
+    ".section-card .dek{font-family:'Newsreader','Iowan Old Style',Georgia,serif;"
+    "font-size:15px;line-height:1.5;margin:0;color:#444;"
+    "display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;"
+    "overflow:hidden;}"
     ".empty{color:#5a5a5a;}"
     # Reader dock (Phase 34): the SPA's fixed Listen / Save /
     # Share pill — on a static page the tools live in the app, so
@@ -1074,12 +1091,13 @@ _CHROME_CSS = (
     "@media (max-width:1100px){"
     ".masthead-nav,.masthead-nav-war{justify-content:flex-start;}"
     ".footer-grid{grid-template-columns:repeat(2,minmax(0,1fr));}"
+    ".section-grid{grid-template-columns:repeat(2,minmax(0,1fr));}"
     ".topbar-nav,.topbar-nav-war{display:none;}"
     ".topbar-inner{grid-template-columns:auto auto;justify-content:space-between;"
     "min-height:62px;}}"
+    "@media (max-width:860px){"
+    ".section-grid{grid-template-columns:minmax(0,1fr);}}"
     "@media (max-width:640px){"
-    ".story-row{grid-template-columns:minmax(0,1fr);}"
-    ".story-row .thumb img{width:100%;aspect-ratio:16/9;}"
     ".footer-grid{grid-template-columns:minmax(0,1fr);}"
     ".more-grid{grid-template-columns:minmax(0,1fr);}"
     ".next{grid-template-columns:minmax(0,1fr);}}"
@@ -1560,18 +1578,29 @@ def _story_feature(story: dict, site_url: str) -> str:
     return "".join(parts)
 
 
-def _story_row(story: dict, site_url: str) -> str:
-    """River row on a section / topic page (Phase 33): title, date
-    and dek on the left, a 160×120 thumbnail on the right —
-    mirroring the SPA RiverItem. A story with no photo renders
-    text-only (``is-no-media`` collapses the empty thumbnail
-    column)."""
+def _story_card(story: dict, site_url: str) -> str:
+    """Card in the section / topic grid (Phase 37): the photo on
+    top (16/9, same crop bias as the SPA's Photo), then the
+    section tag, the serif title, the date and the dek — the same
+    card shape the article pages' "More in" rows use, so every
+    card in a row lines up: equal image height, equal title block
+    (3-line clamp over a 3-line min-height), dek clamped to 3
+    lines. A story with no photo gets a neutral placeholder tile
+    in the same 16/9 slot (never a broken image, never a
+    collapsed card)."""
     url = esc(story["url"])
     title = esc(story["title"])
     img = _absolute_url(site_url, story.get("image"))
-    no_media = " is-no-media" if not img else ""
-    parts = [f"<article class=\"story-row{no_media}\">",
-             "<div class=\"story-row-text\">"]
+    parts = ["<article class=\"section-card\">"]
+    if img:
+        alt = esc(story.get("image_alt") or story["title"])
+        parts.append(f"<a class=\"card-photo\" href=\"{url}\">"
+                     f"<img src=\"{esc(img)}\" alt=\"{alt}\" "
+                     "loading=\"lazy\"></a>")
+    else:
+        parts.append(f"<a class=\"card-photo no-photo\" href=\"{url}\" "
+                     "aria-hidden=\"true\"><span>7</span></a>")
+    parts.append("<div class=\"card-body\">")
     if story.get("section_label"):
         parts.append(f"<a class=\"tag\" "
                      f"href=\"{esc(story['section_url'])}\">"
@@ -1582,11 +1611,6 @@ def _story_row(story: dict, site_url: str) -> str:
     if story.get("dek"):
         parts.append(f"<p class=\"dek\">{esc(story['dek'])}</p>")
     parts.append("</div>")
-    if img:
-        alt = esc(story.get("image_alt") or story["title"])
-        parts.append(f"<div class=\"thumb\"><a href=\"{url}\">"
-                     f"<img src=\"{esc(img)}\" alt=\"{alt}\" "
-                     "loading=\"lazy\"></a></div>")
     parts.append("</article>")
     return "".join(parts)
 
@@ -1604,15 +1628,17 @@ def _render_section_page(*, kind: str, page_slug: str, label: str,
     (story photo URL or None) and the story's section label/url.
     The page is a real site page (Phase 33): the shared masthead
     (big wordmark, two-line menu), a section head, the lead story
-    as a feature card with its photo and the rest as river rows
-    with thumbnails — mirroring the SPA Section.jsx / Topic.jsx —
-    and the shared four-column footer. Self-canonical, title +
-    meta description, OG + Twitter tags (the brand image — the
-    same ``og-image.png`` as the homepage shell). A section/topic
-    with no stories yet shows the same honest empty state as the
-    SPA instead of a bare page. No source name appears anywhere
-    (no-source-mention rule, owner 2026-11-30). All values are
-    escaped; the page is self-contained (inline styles only)."""
+    as a feature card with its photo and the rest as a uniform
+    card grid (Phase 37) — image on top at 16/9, title, date,
+    dek, three across on desktop — mirroring the SPA Section.jsx
+    / Topic.jsx, and the shared four-column footer. Self-canonical,
+    title + meta description, OG + Twitter tags (the brand image —
+    the same ``og-image.png`` as the homepage shell). A
+    section/topic with no stories yet shows the same honest empty
+    state as the SPA instead of a bare page. No source name
+    appears anywhere (no-source-mention rule, owner 2026-11-30).
+    All values are escaped; the page is self-contained (inline
+    styles only)."""
     if kind == "topic":
         path = f"/topic/{page_slug}/"
         page_title = f"{label} — {brand}"
@@ -1668,11 +1694,14 @@ def _render_section_page(*, kind: str, page_slug: str, label: str,
                     "Stories will appear here as soon as they are "
                     "collected, checked and published.</p>")
     else:
-        # Lead story as a feature card, the rest as river rows
-        # with thumbnails (Phase 33) — the plain-text list is gone.
+        # Lead story as a full-width feature card, the rest as a
+        # uniform card grid (Phase 37) — the river list is gone.
         body.append(_story_feature(stories[0], site_url))
-        for story in stories[1:]:
-            body.append(_story_row(story, site_url))
+        if len(stories) > 1:
+            body.append("<div class=\"section-grid\">")
+            for story in stories[1:]:
+                body.append(_story_card(story, site_url))
+            body.append("</div>")
     body.append("</main>")
     body.append(_static_footer())
     body.append("</body>")

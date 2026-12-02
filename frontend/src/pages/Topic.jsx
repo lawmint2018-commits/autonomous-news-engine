@@ -1,4 +1,4 @@
-import { StoryCard, RiverItem } from '../components/Stories.jsx';
+import { StoryCard } from '../components/Stories.jsx';
 import { topicById, SECTIONS } from '../data/sections.js';
 import { to } from '../lib/router.js';
 
@@ -9,7 +9,7 @@ import { to } from '../lib/router.js';
 export default function TopicPage({ id, data }) {
   const topic = topicById[id];
   const all = data.latest.filter((s) => (s.topics || []).includes(id));
-  const [first, second, ...rest] = all;
+  const [first, ...rest] = all;
   const presentIds = new Set(data.latest.map((s) => s.section));
 
   if (!all.length) {
@@ -39,14 +39,13 @@ export default function TopicPage({ id, data }) {
         </div>
       </header>
 
-      <div className="wrap section-grid">
+      <div className="wrap section-feature">
         {first && <StoryCard story={first} variant="feature" priority />}
-        {second && <StoryCard story={second} variant="card" />}
       </div>
       {rest.length > 0 && (
-        <div className="wrap section-river">
+        <div className="wrap section-card-grid">
           {rest.map((s) => (
-            <RiverItem key={s.id} story={s} />
+            <StoryCard key={s.id} story={s} variant="card" />
           ))}
         </div>
       )}

@@ -367,16 +367,18 @@ def test_t34_9_old_and_new_articles_identical(tmp_path):
 
 
 # ---------------------------------------------------------------------------
-# T34.10 — section/topic pages are unchanged (big masthead, lead
-# feature + river rows, full footer).
+# T34.10 — section/topic pages are not article pages (big masthead,
+# lead feature + card grid, full footer; no article chrome).
 # ---------------------------------------------------------------------------
 
-def test_t34_10_section_pages_unchanged(tmp_path):
+def test_t34_10_section_pages_not_article_pages(tmp_path):
     _, out_dir, _ = _world_fixture(tmp_path)
     world = _read(out_dir, "world", "index.html")
     assert '<header class="masthead">' in world
     assert '<article class="story-feature">' in world
-    assert world.count('<article class="story-row') == 2
+    assert '<div class="section-grid">' in world
+    assert world.count('<article class="section-card">') == 2
+    assert 'class="story-row' not in world
     assert '<footer class="site-footer">' in world
     assert "© 2026 USNews7.com" in world
     # The section page never carries article-page chrome.

@@ -18,8 +18,8 @@ inner page) as one crammed combined row.
   AI; line 2: "War & Conflicts" + 8 war topics, all real static
   URLs), current page marked.
 * T33.2 — section page story cards carry photos: lead story as a
-  feature card with its photo, the rest as river rows with
-  thumbnails; title, date and dek on every card.
+  feature card with its photo, the rest as a uniform card grid
+  (image on top at 16/9); title, date and dek on every card.
 * T33.3 — section page carries the full footer: four columns,
   normal-sized wordmark, © line.
 * T33.4 — article page carries the compact top bar (Phase 34: the
@@ -128,7 +128,7 @@ def test_t33_2_section_page_story_cards_have_photos(tmp_path):
     world = _read(out_dir, "world", "index.html")
     # Lead story is a feature card with its photo on top.
     assert '<article class="story-feature">' in world
-    assert world.count("<article") == 3  # 1 feature + 2 river rows
+    assert world.count("<article") == 3  # 1 feature + 2 grid cards
     assert "<img " in world
     # The feature photo is the first story's stored photo (the
     # fixture's local hero image, made absolute by the renderer).
@@ -137,17 +137,21 @@ def test_t33_2_section_page_story_cards_have_photos(tmp_path):
     for title in ("World story one", "World story two",
                   "World story three"):
         assert title in world
-    assert world.count('<article class="story-row') == 2
-    assert 'class="thumb"' in world
+    assert '<div class="section-grid">' in world
+    assert world.count('<article class="section-card">') == 2
+    # The river list is gone.
+    assert 'class="story-row' not in world
+    assert 'class="thumb"' not in world
     # The plain-text list is gone.
     assert '<div class="story">' not in world
     # Section tag links the card to its section.
     assert '<a class="tag" href="/world/">World</a>' in world
 
 
-def test_t33_2b_story_without_photo_renders_text_only():
-    """A photo-less story never renders a broken <img>: the river
-    row collapses to text (is-no-media)."""
+def test_t33_2b_story_without_photo_gets_placeholder_tile():
+    """A photo-less story never renders a broken <img>: the grid
+    card keeps its 16/9 slot as a neutral placeholder tile, so
+    the card still lines up with its neighbours."""
     page = _render_section_page(
         kind="section", page_slug="world", label="World",
         blurb="Borders, journeys and news from every continent.",
@@ -167,7 +171,8 @@ def test_t33_2b_story_without_photo_renders_text_only():
     assert page.count("<img ") == 1
     assert "https://example.com/a/img.jpg" in page
     assert "No-photo story" in page
-    assert 'class="story-row is-no-media"' in page
+    assert 'class="card-photo no-photo"' in page
+    assert 'class="story-row' not in page
 
 
 # ---------------------------------------------------------------------------
@@ -298,4 +303,5 @@ def test_t33_6_empty_section_page_chrome_and_empty_state(tmp_path):
     assert '<nav class="masthead-nav" aria-label="Sections">' in opinion
     assert '<footer class="site-footer">' in opinion
     assert '<article class="story-feature">' not in opinion
-    assert 'class="story-row' not in opinion
+    assert 'class="section-card"' not in opinion
+    assert '<div class="section-grid">' not in opinion

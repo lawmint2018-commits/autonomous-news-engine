@@ -573,8 +573,21 @@ body:has(.dock) .story-layout { padding-bottom: 16px; }
 .seg { display: inline-flex; padding: 3px; border-radius: 999px; background: var(--soft); }
 .seg button { min-height: 36px; padding: 0 16px; border: 0; border-radius: 999px; background: transparent; font: 500 13.5px/1 var(--sans); color: var(--ink-2); }
 .seg button[aria-pressed='true'] { background: #fff; color: var(--ink); box-shadow: 0 1px 3px rgb(17 18 22 / 0.12); }
-.section-grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: clamp(28px, 4vw, 56px); padding-top: 32px; border-top: 2px solid var(--ink); transition: opacity 0.2s; }
-.section-grid.is-pending { opacity: 0.5; }
+/* Section / topic pages (Phase 37): the lead story is a
+   full-width feature card; the rest is a uniform 3-column card
+   grid — the river list is gone. Cards are image-on-top at
+   16/9 with a 3-line title block, so every card in a row lines
+   up. Mirrors the static section pages. */
+.section-feature { padding-top: 32px; border-top: 2px solid var(--ink); }
+.section-feature .card-art { aspect-ratio: 16 / 9; }
+.section-feature .story-card.is-feature .card-title { font-size: clamp(26px, 3vw, 34px); line-height: 1.2; }
+.section-card-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(24px, 3vw, 40px); padding-top: 32px; margin-top: 32px; border-top: 1px solid var(--rule); }
+.section-card-grid .card-art { aspect-ratio: 16 / 9; }
+.section-card-grid .card-title { -webkit-line-clamp: 3; min-height: calc(1.1em * 3); }
+/* No-photo card in the grid: the empty media slot becomes a
+   neutral 16/9 tile instead of collapsing (the card would
+   otherwise sit higher than its neighbours). */
+.section-card-grid .story-card.is-no-media .card-media { display: block; aspect-ratio: 16 / 9; background: var(--soft-2); border-radius: var(--radius); }
 .section-river { padding-block: 32px 8px; }
 .section-river .river-item:first-child { border-top: 1px solid var(--rule); }
 .elsewhere { padding-block: 56px 96px; }
@@ -617,6 +630,7 @@ body:has(.dock) .story-layout { padding-bottom: 16px; }
   .split { grid-template-columns: minmax(0, 1fr); }
   .rail { position: static; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px; align-items: start; }
   .explainer-track { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .section-card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 860px) {
   .cover-below, .seven-grid, .newsletter-inner { grid-template-columns: minmax(0, 1fr); }
@@ -630,7 +644,7 @@ body:has(.dock) .story-layout { padding-bottom: 16px; }
   .opinion { padding: 28px 0; border-left: 0; border-top: 1px solid #d7d7d2; }
   .opinion:first-child { padding-top: 4px; border-top: 0; }
   .section-head { grid-template-columns: minmax(0, 1fr); }
-  .section-grid, .more-grid { grid-template-columns: minmax(0, 1fr); }
+  .section-card-grid, .more-grid { grid-template-columns: minmax(0, 1fr); }
   .next { grid-template-columns: minmax(0, 1fr); }
   .footer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .footer-about { grid-column: 1 / -1; }
