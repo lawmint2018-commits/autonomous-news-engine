@@ -1,32 +1,32 @@
 {
-  "discovered": 0,
+  "discovered": 2,
   "dry_run": false,
-  "duration_s": 157.745,
+  "duration_s": 172.671,
   "errors": {},
   "extracted": 0,
-  "finished_at": "2026-12-02T13:33:14+00:00",
+  "finished_at": "2026-12-02T13:37:48+00:00",
   "health": {
-    "checked_at": "2026-12-02T13:33:14Z",
+    "checked_at": "2026-12-02T13:37:48Z",
     "checks": {
       "database": {
         "integrity": "ok",
         "ok": true,
-        "size_bytes": 23920640,
+        "size_bytes": 23928832,
         "tables": 19
       },
       "disk": {
-        "free_mb": 88216.12,
+        "free_mb": 88215.05,
         "ok": true
       },
       "images": {
         "count": 342,
-        "dir_size_mb": 111.749,
+        "dir_size_mb": 111.807,
         "ok": true
       },
       "publishing": {
         "last_deploy_at": "2026-12-02T12:36:36.394180+00:00",
         "ok": true,
-        "published_total": 672
+        "published_total": 673
       },
       "queue": {
         "failed": 502,
@@ -36,8 +36,8 @@
         "stuck": 0
       },
       "scheduler": {
-        "age_min": 0.01,
-        "last_cycle_at": "2026-12-02T13:33:14Z",
+        "age_min": 0.0,
+        "last_cycle_at": "2026-12-02T13:37:48Z",
         "ok": true
       },
       "sources": {
@@ -55,7 +55,7 @@
   "image_rescued": 0,
   "jobs_failed": 0,
   "migrations_applied": [],
-  "newest_story_latency_s": 1903.6,
+  "newest_story_latency_s": 892.2,
   "published": 1,
   "refused": 1,
   "retired": 0,
@@ -63,10 +63,10 @@
   "retired_old": 0,
   "rewritten": 0,
   "rewritten_fresh": 1,
-  "sources_checked": 0,
+  "sources_checked": 8,
   "sources_failed": 0,
-  "sources_ok": 0,
-  "started_at": "2026-12-02T13:30:36+00:00",
+  "sources_ok": 8,
+  "started_at": "2026-12-02T13:34:55+00:00",
   "steps": {
     "image_rescue": {
       "attempted": 2,
@@ -86,16 +86,16 @@
       "status": "ok"
     },
     "monitor": {
-      "discovered": 0,
+      "discovered": 2,
       "jobs_enqueued": 0,
-      "sources_checked": 0,
+      "sources_checked": 8,
       "sources_failed": 0,
-      "sources_ok": 0,
+      "sources_ok": 8,
       "status": "ok"
     },
     "publish": {
       "failed": 0,
-      "held_for_rewrite": 113,
+      "held_for_rewrite": 114,
       "published": 1,
       "refused": 1,
       "skipped_no_image": 57,
@@ -121,48 +121,46 @@
         "openverse": 0
       },
       "by_source": {
-        "The Guardian US": 1,
-        "The Guardian World": 2
+        "CNN Top Stories": 1,
+        "The Guardian World": 1
       },
       "done": 1,
-      "duration_s": 141.83,
+      "duration_s": 150.0,
       "errors": [
-        "2879: github-models: unexpected response shape: OK\r\n | github-models: unexpected response shape: OK\r\n | pollinations-text: Pollinations text HTTP 503: {'status': 503, 'success': False, 'error': {'code': 'SERVICE_UNAVAILABLE', 'message': 'The Classic API is at its limit right now. Retry after 10s, or get full access to every model with a Pollinations",
-        "2882: github-models: github-models circuit open (repeated failures this cycle) | github-models: github-models circuit open (repeated failures this cycle) | pollinations-text: Pollinations text HTTP 402: Free limit reached: 1 reply every 45 seconds per IP. Please wait 1 seconds or [get unlimited replies](https://enter.pollinations.ai/?ref=text), then try again.\n\nIf you're using someone else's app, ask | pollinations-text: Pollinations text HTTP 402: Free limit reached: 1 reply every 45 seconds per IP. "
+        "2877: github-models: unexpected response shape: OK\r\n | github-models: github-models circuit open (repeated failures this cycle) | pollinations-text: Pollinations text HTTP 402: Free limit reached: 1 reply every 45 seconds per IP. Please wait 1 seconds or [get unlimited replies](https://enter.pollinations.ai/?ref=text), then try again.\n\nIf you're using someone else's app, ask | pollinations-text: Pollinations text HTTP 402: Free limit reached: 1 reply every 45 seconds per IP. Please wait 1 seconds or ["
       ],
-      "failed": 2,
+      "failed": 1,
       "image_pending": 0,
       "job_durations_s": [
-        7.35,
-        108.77,
-        141.81
+        22.83,
+        141.65
       ],
-      "max_job_s": 141.81,
+      "max_job_s": 141.65,
       "pace_cap": 3,
-      "pace_capped": 18,
+      "pace_capped": 19,
       "status": "ok"
     },
     "sitegen": {
-      "articles": 671,
+      "articles": 672,
       "gate_excluded": [
         "celebrity-backed-protesters-march-to-protect-adelaide-parklands-as-motogp-tree"
       ],
-      "pages": 706,
+      "pages": 707,
       "status": "ok"
     }
   },
   "storage": {
     "db_path": "data/ane.db",
-    "db_size_bytes": 23920640,
-    "db_size_mb": 22.812,
-    "disk_free_bytes": 92501356544,
-    "disk_free_mb": 88216.17,
+    "db_size_bytes": 23928832,
+    "db_size_mb": 22.82,
+    "disk_free_bytes": 92500197376,
+    "disk_free_mb": 88215.06,
     "disk_free_warn_mb": 500,
     "disk_total_bytes": 154993672192,
-    "images_count": 1740,
+    "images_count": 1742,
     "images_dir": "/home/runner/work/autonomous-news-engine/autonomous-news-engine/storage/images",
-    "images_size_bytes": 117176807,
-    "images_size_mb": 111.749,
+    "images_size_bytes": 117237719,
+    "images_size_mb": 111.807,
     "ok": true
   },
   "temp_cleaned": {
