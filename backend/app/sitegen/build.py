@@ -900,6 +900,12 @@ _CHROME_CSS = (
     ".topbar-nav a,.topbar-nav-war a{position:relative;flex:none;"
     "padding:11px 2px;font-size:13.5px;font-weight:500;color:#464953;"
     "text-decoration:none;white-space:nowrap;}"
+    # Phase 36: the war row must FIT the TopBar nav column, not
+    # just scroll in it (see the SPA note) — 12px gaps and 13px
+    # links so it measures ~962px. The section row keeps its
+    # 20px gaps and 13.5px links.
+    ".topbar-nav-war{gap:4px clamp(8px,1vw,12px);}"
+    ".topbar-nav-war a{font-size:13px;}"
     ".topbar-nav a:hover,.topbar-nav-war a:hover{color:#111216;}"
     ".topbar-nav a[aria-current='page'],"
     ".topbar-nav-war a[aria-current='page']{color:#111216;font-weight:600;}"
@@ -939,15 +945,15 @@ _CHROME_CSS = (
     # Article body (Phase 34): Newsreader 19px/1.7, drop cap, 34px
     # subheads — the SPA's reading text, NOT the Inter Tight sans
     # Phase 33 put here. The 680px column is the reading measure.
-    # Bottom padding is 32px, not 120px (Phase 35): the fixed
-    # dock is ~54px tall at bottom:22px (covers the bottom ~76px
-    # of the viewport) and the "More in" section follows the body
-    # with its own 72px top padding, so the tail already has
-    # scroll runway — 32 + 72 = 104px of clearance keeps the last
-    # line above the dock. The old 120px + 72px left a ~200px
-    # dead gap between the body and "More in" (visual check
-    # 2026-12-02). Mirrors the SPA (`body:has(.dock)` rule).
-    ".story-layout{max-width:680px;margin:0 auto;padding:40px 20px 32px;}"
+    # Bottom padding is 16px (Phase 36, was 32px in Phase 35):
+    # the dock clearance comes from the "More in" / Up next /
+    # footer runway below the body, not this padding — the old
+    # 32px plus the 72px "More in" top padding left a ~135px
+    # dead gap before "More in" (visual check 2026-12-02). The
+    # "More in" top padding is now 28px, so the heading sits
+    # ~100px below the last body line. Mirrors the SPA
+    # (`body:has(.dock)` rule).
+    ".story-layout{max-width:680px;margin:0 auto;padding:40px 20px 16px;}"
     ".story-body{font-family:'Newsreader','Iowan Old Style',Georgia,serif;"
     "font-size:19px;line-height:1.7;color:#1d1f24;}"
     ".story-body>p{margin:0 0 1.15em;}"
@@ -966,7 +972,7 @@ _CHROME_CSS = (
     ".keypoints li::before{content:'✓';color:#0a7a52;font-weight:700;}"
     # More in section + Up next (Phase 34): the SPA's card rows,
     # replacing the Phase 30 text "Related coverage" list.
-    ".more{max-width:1320px;margin:0 auto;padding:72px 20px 0;}"
+    ".more{max-width:1320px;margin:0 auto;padding:28px 20px 0;}"
     ".band-head{display:flex;align-items:baseline;justify-content:space-between;"
     "gap:16px;padding-top:14px;border-top:2px solid #111216;margin-bottom:26px;}"
     ".band-head h2{font-family:'Instrument Serif','Times New Roman',Georgia,serif;"

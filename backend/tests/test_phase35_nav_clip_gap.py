@@ -127,7 +127,11 @@ def test_t35_3_no_scrollable_row_uses_plain_center():
 
 
 # ---------------------------------------------------------------------------
-# T35.4 — story-layout bottom padding is 32px; .more keeps 72px.
+# T35.4 — story-layout bottom padding is 16px; .more keeps 28px.
+# (Phase 36 supersedes the Phase 35 values 32px / 72px: the dock
+# clearance comes from the More / Up next / footer runway below
+# the body, not this padding — the old 32 + 72 left a ~135px dead
+# gap before "More in", visual check 2026-12-02.)
 # ---------------------------------------------------------------------------
 
 def test_t35_4_story_layout_bottom_padding_is_32px():
@@ -136,27 +140,30 @@ def test_t35_4_story_layout_bottom_padding_is_32px():
         r"body:has\(\.dock\) \.story-layout \{[^}]*padding-bottom:\s*(\d+)px",
         spa)
     assert match, "SPA dock story-layout rule missing"
-    assert int(match.group(1)) == 32, match.group(1)
+    assert int(match.group(1)) == 16, match.group(1)
     assert "padding-bottom: 120px" not in spa
+    assert "padding-bottom: 32px" not in spa
 
     match = re.search(
         r"\.story-layout\{[^}]*padding:40px 20px (\d+)px", _CHROME_CSS)
     assert match, "static story-layout rule missing"
-    assert int(match.group(1)) == 32, match.group(1)
+    assert int(match.group(1)) == 16, match.group(1)
 
-    # The section rhythm itself is unchanged: .more still opens
-    # with its 72px top padding in both stylesheets.
+    # The section rhythm itself: .more now opens with 28px top
+    # padding in both stylesheets (Phase 36, was 72px).
     for name, css in (("SPA", spa), ("static", _CHROME_CSS)):
         more = _rule(css, ".more")
-        assert re.search(r"padding[^;]*72px", more), name
+        assert re.search(r"padding[^;]*28px", more), name
 
 
 # ---------------------------------------------------------------------------
-# T35.5 — Measured geometry: the war row overflows the TopBar
-# column at a 1919px viewport, so the safe-centering is
-# load-bearing. (If the menu ever narrows so the row fits, update
-# this test — the safe-centering in T35.1 stays correct either
-# way.)
+# T35.5 — Measured geometry (Phase 36 supersedes the Phase 35
+# overflow): the war row at 13px links and 12px gaps now FITS the
+# TopBar nav column at a 1919px viewport with headroom to spare,
+# so the safe-centering is a narrow-viewport guard, not the thing
+# holding the desktop layout together. (Phase 35 measured the
+# 13.5px / 20px-gap row at ~1054px vs a ~989px column — wider,
+# which is why the right end clipped on every article load.)
 # ---------------------------------------------------------------------------
 
 def _text_width(font, text: str, px: float) -> float:
@@ -193,12 +200,12 @@ def test_t35_5_war_row_wider_than_topbar_nav_column():
 
     labels = [label for _, label, _ in TOPIC_PAGES.values()]
     assert len(labels) == 8, labels
-    # 13.5px/500 topics (+4px link padding) and the 12px/600
+    # 13px/500 topics (+4px link padding) and the 12px/600
     # "WAR & CONFLICTS" label (+0.06em letter-spacing), 8 gaps of
-    # clamp(10px, 1.2vw, 20px) = 20px at a 1919px viewport.
-    gap = 20.0
+    # clamp(8px, 1vw, 12px) = 12px at a 1919px viewport.
+    gap = 12.0
     label_w = _text_width(it600, "WAR & CONFLICTS", 12) + 0.06 * 12 * 15
-    topics_w = sum(_text_width(it500, t, 13.5) + 4 for t in labels)
+    topics_w = sum(_text_width(it500, t, 13.0) + 4 for t in labels)
     line2 = label_w + topics_w + gap * 8
 
     # TopBar nav column at a 1919px viewport: the wrap holds
@@ -213,10 +220,9 @@ def test_t35_5_war_row_wider_than_topbar_nav_column():
                + 8 * 2)
     nav_col = 1320 - logo_w - tools_w - 24 * 2
 
-    assert line2 > nav_col, (
-        f"war row {line2:.1f}px should exceed the TopBar nav "
-        f"column {nav_col:.1f}px at 1919px — otherwise the "
-        f"safe-centering this phase adds would be untested")
-    # And the masthead row (full 1320px box) fits, which is why
-    # the homepage never showed the clip.
+    assert line2 < nav_col - 20, (
+        f"war row {line2:.1f}px must fit the TopBar nav column "
+        f"{nav_col:.1f}px with >=20px to spare at 1919px "
+        f"(Phase 36: 13px links, 12px gaps)")
+    # And the masthead row (full 1320px box) fits with room.
     assert line2 < 1320, f"war row {line2:.1f}px should fit the masthead"

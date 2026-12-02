@@ -188,6 +188,17 @@ a.tag:hover { text-decoration: underline; text-underline-offset: 3px; }
 .topbar-nav, .topbar-nav-war { display: flex; justify-content: safe center; width: max-content; max-width: 100%; min-width: 0; margin-inline: auto; gap: 4px clamp(10px, 1.2vw, 20px); overflow-x: auto; scrollbar-width: none; }
 .topbar-nav::-webkit-scrollbar, .topbar-nav-war::-webkit-scrollbar { display: none; }
 .topbar-nav a, .topbar-nav-war a { padding: 11px 2px; font-size: 13.5px; }
+/* Phase 36: the war row must FIT the TopBar nav column, not just
+   scroll in it. Phase 35's safe-centering fixed the left end, but
+   the row (1054px in Inter Tight) is still ~65px wider than the
+   ~989px column, so the right end ("vs Rebels") sat beyond the
+   visible area on every load — reachable only by scrolling, which
+   no reader does. Tighten the war row only — 12px gaps and 13px
+   links — so it measures ~962px and fits with ~27px to spare at
+   a 1919px viewport. The section row (716px) keeps its 20px gaps
+   and 13.5px links. */
+.topbar-nav-war { gap: 4px clamp(8px, 1vw, 12px); }
+.topbar-nav-war a { font-size: 13px; }
 .topbar .icon-btn { width: 38px; height: 38px; }
 .topbar-spacer { height: 80px; }
 
@@ -497,7 +508,12 @@ body:has(.dock) .toasts { bottom: 96px; }
 .live-list .is-fresh { animation: fresh 2.4s ease-out; }
 @keyframes fresh { from { background: #fff4cf; } }
 
-.more { padding-top: 72px; }
+/* 28px, not 72px (Phase 36): the old 72px top padding plus the
+   32px story-layout bottom padding left a ~135px dead gap between
+   the body and "More in" (visual check 2026-12-02). With the
+   16px story-layout padding the heading now sits ~100px below
+   the last body line. */
+.more { padding-top: 28px; }
 .more-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(24px, 3vw, 40px); }
 /* A block with only two stories fills two columns instead of leaving
    a third of the row empty (a 4-in-3 grid left two blank slots in the
@@ -529,14 +545,14 @@ body:has(.dock) .toasts { bottom: 96px; }
    playing, when auto-hide stays off). Mid-scroll coverage is handled
    by the auto-hide in Dock (Article.jsx); this padding frees the
    tail. (Typography desk's rule, re-applied after the shared-tree
-   reset ~10:22 UTC.) 32px, not 120px (Phase 35): the dock is
-   ~54px tall at bottom:22px, so it covers the bottom ~76px of the
-   viewport — and the "More in" section follows the body with its
-   own 72px top padding, so the tail already has scroll runway.
-   32 + 72 = 104px of clearance, which keeps the last line above
-   the dock; the old 120px + 72px left a ~200px dead gap between
-   the body and "More in" (visual check 2026-12-02). */
-body:has(.dock) .story-layout { padding-bottom: 32px; }
+   reset ~10:22 UTC.) 16px, not 32px (Phase 36): the dock clearance
+   comes from the "More in" / Up next / footer runway below the
+   body, not this padding — the old 32px plus the 72px "More in"
+   top padding left a ~135px dead gap before "More in" (visual
+   check 2026-12-02). 16px matches the base .story-layout bottom
+   padding; the "More in" top padding is now 28px, so the heading
+   sits ~100px below the last body line. */
+body:has(.dock) .story-layout { padding-bottom: 16px; }
 @keyframes dockin { from { transform: translate(-50%, 14px); opacity: 0; } }
 .dock-btn, .dock .btn-save { display: inline-flex; align-items: center; gap: 8px; min-height: 42px; padding: 0 16px; border: 0; border-radius: 999px; background: transparent; font: 600 14px/1 var(--sans); color: var(--ink); }
 .dock-btn:hover:not(:disabled), .dock .btn-save:hover { background: var(--soft); }
