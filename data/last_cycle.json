@@ -1,32 +1,32 @@
 {
-  "discovered": 0,
+  "discovered": 2,
   "dry_run": false,
-  "duration_s": 130.722,
+  "duration_s": 128.106,
   "errors": {},
   "extracted": 0,
-  "finished_at": "2026-12-02T00:13:26+00:00",
+  "finished_at": "2026-12-02T00:17:09+00:00",
   "health": {
-    "checked_at": "2026-12-02T00:13:26Z",
+    "checked_at": "2026-12-02T00:17:09Z",
     "checks": {
       "database": {
         "integrity": "ok",
         "ok": true,
-        "size_bytes": 20758528,
+        "size_bytes": 20766720,
         "tables": 19
       },
       "disk": {
-        "free_mb": 88350.06,
+        "free_mb": 88349.01,
         "ok": true
       },
       "images": {
         "count": 330,
-        "dir_size_mb": 79.368,
+        "dir_size_mb": 79.515,
         "ok": true
       },
       "publishing": {
         "last_deploy_at": "2026-12-01T22:59:45.856869+00:00",
         "ok": true,
-        "published_total": 384
+        "published_total": 387
       },
       "queue": {
         "failed": 477,
@@ -37,7 +37,7 @@
       },
       "scheduler": {
         "age_min": 0.0,
-        "last_cycle_at": "2026-12-02T00:13:26Z",
+        "last_cycle_at": "2026-12-02T00:17:09Z",
         "ok": true
       },
       "sources": {
@@ -55,18 +55,18 @@
   "image_rescued": 0,
   "jobs_failed": 0,
   "migrations_applied": [],
-  "newest_story_latency_s": 791.3,
-  "published": 4,
+  "newest_story_latency_s": 954.2,
+  "published": 3,
   "refused": 0,
   "retired": 0,
   "retired_extracted": 0,
   "retired_old": 0,
   "rewritten": 0,
   "rewritten_fresh": 2,
-  "sources_checked": 25,
-  "sources_failed": 1,
-  "sources_ok": 24,
-  "started_at": "2026-12-02T00:11:15+00:00",
+  "sources_checked": 8,
+  "sources_failed": 0,
+  "sources_ok": 8,
+  "started_at": "2026-12-02T00:15:01+00:00",
   "steps": {
     "image_rescue": {
       "attempted": 2,
@@ -86,17 +86,17 @@
       "status": "ok"
     },
     "monitor": {
-      "discovered": 0,
+      "discovered": 2,
       "jobs_enqueued": 0,
-      "sources_checked": 25,
-      "sources_failed": 1,
-      "sources_ok": 24,
+      "sources_checked": 8,
+      "sources_failed": 0,
+      "sources_ok": 8,
       "status": "ok"
     },
     "publish": {
       "failed": 0,
-      "held_for_rewrite": 128,
-      "published": 4,
+      "held_for_rewrite": 130,
+      "published": 3,
       "refused": 0,
       "skipped_no_image": 19,
       "status": "ok"
@@ -121,48 +121,48 @@
         "openverse": 0
       },
       "by_source": {
-        "Al Jazeera": 1,
+        "BBC News": 1,
         "CNN Top Stories": 1,
         "The Guardian World": 1
       },
       "done": 2,
-      "duration_s": 108.18,
+      "duration_s": 105.8,
       "errors": [
-        "2108: source text too short (60 words)"
+        "2605: source text too short (87 words)"
       ],
       "failed": 1,
       "image_pending": 0,
       "job_durations_s": [
-        20.2,
-        20.31,
-        108.13
+        14.09,
+        26.3,
+        105.75
       ],
-      "max_job_s": 108.13,
+      "max_job_s": 105.75,
       "pace_cap": 3,
       "pace_capped": 176,
       "status": "ok"
     },
     "sitegen": {
-      "articles": 383,
+      "articles": 386,
       "gate_excluded": [
         "celebrity-backed-protesters-march-to-protect-adelaide-parklands-as-motogp-tree"
       ],
-      "pages": 396,
+      "pages": 399,
       "status": "ok"
     }
   },
   "storage": {
     "db_path": "data/ane.db",
-    "db_size_bytes": 20758528,
-    "db_size_mb": 19.797,
-    "disk_free_bytes": 92641771520,
-    "disk_free_mb": 88350.08,
+    "db_size_bytes": 20766720,
+    "db_size_mb": 19.805,
+    "disk_free_bytes": 92640706560,
+    "disk_free_mb": 88349.06,
     "disk_free_warn_mb": 500,
     "disk_total_bytes": 154993672192,
-    "images_count": 1228,
+    "images_count": 1230,
     "images_dir": "/home/runner/work/autonomous-news-engine/autonomous-news-engine/storage/images",
-    "images_size_bytes": 83223685,
-    "images_size_mb": 79.368,
+    "images_size_bytes": 83377509,
+    "images_size_mb": 79.515,
     "ok": true
   },
   "temp_cleaned": {
