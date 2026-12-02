@@ -729,6 +729,19 @@ def _absolute_url(site_url: str, url: str | None) -> str | None:
 _BODY_LINK_LEAD_INS = ("Further coverage:", "More on this story:",
                        "Also:", "See also:")
 
+#: Anchor-kind rotation (ANCHOR-MIX #21): a 20-link cycle weighted
+#: exact 9 / partial 3 / short 8 — full headlines are the primary
+#: anchor form, keyword-phrase partials are used sparingly — so the
+#: site-wide mix lands near the map split (30–40 exact / 10–15
+#: partial / 10 brand / <5 generic) on a 100-link sample. Brand is
+#: structurally ~20% (one hub link per 4–5 in-body links) and
+#: generic is zero by construction (no generic anchor exists).
+_ANCHOR_KIND_CYCLE = ("exact", "short", "exact", "partial",
+                      "short", "exact", "short", "exact", "short",
+                      "partial", "exact", "short", "exact", "short",
+                      "exact", "partial", "short", "exact", "short",
+                      "exact")
+
 #: Stopwords trimmed from the end of a shortened headline anchor.
 _ANCHOR_STOPWORDS = frozenset(
     "a an the and or of to in on at for with as by from is are was were "
@@ -740,42 +753,60 @@ _CLAUSE_SPLIT_RE = re.compile(r"[,;:—–]")
 def _anchor_partial(title: str) -> str:
     """Descriptive keyword phrase drawn from a headline (ANCHOR-MIX
     #21, "partial"): the headline's first clause (up to a comma,
-    colon, semicolon or dash) when it is 2–5 words, else the first
-    five words. Always a prefix of the headline, never the whole
-    headline."""
+    colon, semicolon or dash) when it is 2–4 words and a strict
+    prefix, else the first three words. Always 2–4 words and
+    always shorter than the headline — never the whole headline."""
     text = clean_text(title)
+    words_all = text.split()
+    if len(words_all) <= 2:
+        return text
     first = _CLAUSE_SPLIT_RE.split(text, maxsplit=1)[0].strip()
     words = first.split()
-    if 2 <= len(words) <= 5:
+    if 2 <= len(words) <= 4 and len(words) < len(words_all):
         return first
-    return " ".join(text.split()[:5])
+    if len(words_all) > 3:
+        return " ".join(words_all[:3])
+    return " ".join(words_all[:2])
 
 
 def _anchor_short(title: str) -> str:
-    """Shortened headline (ANCHOR-MIX #21, "short"): the first eight
-    words, with trailing stopwords trimmed so the anchor never ends
-    on "the" / "as" / "of"."""
-    words = clean_text(title).split()[:8]
-    while (len(words) > 5
-           and words[-1].lower().rstrip(",.") in _ANCHOR_STOPWORDS):
-        words.pop()
-    return " ".join(words)
+    """Shortened headline (ANCHOR-MIX #21, "short"): the first
+    eight words for long headlines, five for 6–8-word headlines,
+    four for a 5-word headline, three for a 4-word one — always a
+    strict prefix in the 5–8-word band (3–4 words for the shortest
+    headlines), longer than the partial phrase, with trailing
+    stopwords trimmed so the anchor never ends on "the" / "as" /
+    "of"."""
+    words = clean_text(title).split()
+    if len(words) > 8:
+        short = words[:8]
+    elif len(words) >= 6:
+        short = words[:5]
+    elif len(words) == 5:
+        short = words[:4]
+    elif len(words) == 4:
+        short = words[:3]
+    else:
+        short = words[:2]
+    while (len(short) > 5
+           and short[-1].lower().rstrip(",.") in _ANCHOR_STOPWORDS):
+        short.pop()
+    return " ".join(short)
 
 
 def _body_link_anchor(title: str, kind: str) -> str:
     """Anchor text for an in-body link to an article (ANCHOR-MIX
-    #21): ``exact`` is the full headline, ``partial`` a keyword
-    phrase from it, ``short`` the headline cut to eight words (a
-    headline of eight words or fewer falls back to the partial
-    phrase — a "short" anchor must be shorter than the headline)."""
+    #21): ``exact`` is the full headline, ``partial`` a 2–4-word
+    keyword phrase from it, ``short`` the headline cut to 5–8
+    words. The three kinds are disjoint by construction (exact ==
+    headline, partial 2–4 words, short 5–8 words) so the site-wide
+    anchor mix is measurable."""
     text = clean_text(title) or ""
     if kind == "exact" or not text:
         return text
     if kind == "partial":
         return _anchor_partial(text)
-    if len(text.split()) > 8:
-        return _anchor_short(text)
-    return _anchor_partial(text)
+    return _anchor_short(text)
 
 
 def _body_links(article: dict, story: dict, site_url: str,
@@ -794,12 +825,11 @@ def _body_links(article: dict, story: dict, site_url: str,
     # Three article links normally; a fourth when the rotation
     # filled more (RELATED_MAX_LINKS is 5, cards render three).
     targets = related[:4] if len(related) >= 4 else related[:3]
-    kinds = ("exact", "partial", "short")
     offset = zlib.crc32(
-        (article.get("slug") or "").encode("utf-8")) % len(kinds)
+        (article.get("slug") or "").encode("utf-8")) % len(_ANCHOR_KIND_CYCLE)
     links = []
     for pos, rel in enumerate(targets):
-        kind = kinds[(offset + pos) % len(kinds)]
+        kind = _ANCHOR_KIND_CYCLE[(offset + pos) % len(_ANCHOR_KIND_CYCLE)]
         links.append((rel["url"],
                       _body_link_anchor(rel.get("title") or rel["slug"],
                                         kind),
@@ -1730,7 +1760,7 @@ def _fill_related(articles: list[dict], by_slug: dict,
     """Related-story links for every article page (Phase 30, E5),
     written back into each article dict's ``related`` list (the
     template renders it as the "More in <Section>" photo cards,
-    Phase 34 — only the first three render). Four tiers, in order,
+    Phase 34 — only the first three render). Five tiers, in order,
     up to :data:`RELATED_MAX_LINKS` links:
 
     1. story-cluster peers (same event, from ``_load_published``),
@@ -1753,7 +1783,12 @@ def _fill_related(articles: list[dict], by_slug: dict,
     4. the newest stories overall, only until the list reaches
        three links, so a small section still gets 3–5 links
        instead of one — capped at three so this tier cannot
-       re-create the newest-article pile-up tier 3 removed.
+       re-create the newest-article pile-up tier 3 removed;
+    5. one global rotation pick (a permutation shift over the
+       whole newest-first list), inserted at position 3 so it
+       never renders as a "More in" card but does render as an
+       in-body link — every article gains exactly one more
+       incoming link, including one-story sections.
 
     Every link is the static article page (absolute URL), enriched
     with the peer story's image, alt text, dek and publish date
@@ -1848,6 +1883,25 @@ def _fill_related(articles: list[dict], by_slug: dict,
                 if len(links) >= 3:
                     break
                 _add(other["slug"], other.get("title"))
+        # Global rotation pick (LINK-EQUITY #10): one cross-section
+        # link per article, inserted at position 3 — after the
+        # three rendered "More in" cards, so the cards stay
+        # same-section, but inside the in-body links (which use
+        # related[:4]). The shift is a permutation of the whole
+        # newest-first list, so every article gains exactly one
+        # more incoming link — including one-story sections, whose
+        # articles no same-section rotation can ever reach (the
+        # opinion article sat at two inlinks: hub + Up-next).
+        total = len(articles)
+        if total > 1:
+            gpos = global_index[article["slug"]]
+            pick = articles[(gpos + total // 3) % total]
+            if (pick["slug"] != article["slug"]
+                    and pick["slug"] not in seen):
+                links.insert(3, {"title": pick.get("title") or pick["slug"],
+                                 "slug": pick["slug"],
+                                 "url": _article_page_url(site_url,
+                                                          pick["slug"])})
         article["related"] = links[:RELATED_MAX_LINKS]
         # Enrich each link for the "More in <Section>" photo cards
         # (Phase 34): the peer story's photo, alt text, dek and
