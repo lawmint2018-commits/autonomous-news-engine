@@ -1,12 +1,12 @@
 {
-  "discovered": 0,
+  "discovered": 6,
   "dry_run": false,
-  "duration_s": 111.484,
+  "duration_s": 168.446,
   "errors": {},
   "extracted": 0,
-  "finished_at": "2026-12-02T13:15:01+00:00",
+  "finished_at": "2026-12-02T13:19:34+00:00",
   "health": {
-    "checked_at": "2026-12-02T13:15:00Z",
+    "checked_at": "2026-12-02T13:19:34Z",
     "checks": {
       "database": {
         "integrity": "ok",
@@ -15,7 +15,7 @@
         "tables": 19
       },
       "disk": {
-        "free_mb": 88221.22,
+        "free_mb": 88220.66,
         "ok": true
       },
       "images": {
@@ -36,8 +36,8 @@
         "stuck": 0
       },
       "scheduler": {
-        "age_min": 0.02,
-        "last_cycle_at": "2026-12-02T13:15:00Z",
+        "age_min": 0.01,
+        "last_cycle_at": "2026-12-02T13:19:34Z",
         "ok": true
       },
       "sources": {
@@ -55,7 +55,7 @@
   "image_rescued": 0,
   "jobs_failed": 0,
   "migrations_applied": [],
-  "newest_story_latency_s": 3397.0,
+  "newest_story_latency_s": 3670.9,
   "published": 0,
   "refused": 1,
   "retired": 0,
@@ -63,10 +63,10 @@
   "retired_old": 0,
   "rewritten": 0,
   "rewritten_fresh": 0,
-  "sources_checked": 0,
+  "sources_checked": 8,
   "sources_failed": 0,
-  "sources_ok": 0,
-  "started_at": "2026-12-02T13:13:09+00:00",
+  "sources_ok": 8,
+  "started_at": "2026-12-02T13:16:46+00:00",
   "steps": {
     "image_rescue": {
       "attempted": 2,
@@ -86,16 +86,16 @@
       "status": "ok"
     },
     "monitor": {
-      "discovered": 0,
+      "discovered": 6,
       "jobs_enqueued": 0,
-      "sources_checked": 0,
+      "sources_checked": 8,
       "sources_failed": 0,
-      "sources_ok": 0,
+      "sources_ok": 8,
       "status": "ok"
     },
     "publish": {
       "failed": 0,
-      "held_for_rewrite": 107,
+      "held_for_rewrite": 113,
       "published": 0,
       "refused": 1,
       "skipped_no_image": 60,
@@ -121,25 +121,26 @@
         "openverse": 0
       },
       "by_source": {
-        "Al Jazeera": 3
+        "The Guardian US": 2,
+        "The Guardian World": 1
       },
       "done": 0,
-      "duration_s": 97.17,
+      "duration_s": 141.78,
       "errors": [
-        "2874: source text too short (58 words)",
-        "2875: github-models: unexpected response shape: OK\r\n | github-models: unexpected response shape: OK\r\n | pollinations-text: Pollinations text HTTP 503: {'status': 503, 'success': False, 'error': {'code': 'SERVICE_UNAVAILABLE', 'message': 'The Classic API is at its limit right now. Retry after 10s, or get full access to every model with a Pollinations",
-        "2873: github-models: unexpected response shape: OK\r\n | github-models: unexpected response shape: OK\r\n | pollinations-text: Pollinations text HTTP 402: Free limit reached: 1 reply every 45 seconds per IP. Please wait 1 seconds or [get unlimited replies](https://enter.pollinations.ai/?ref=text), then try again.\n\nIf you're using someone else's app, ask | pollinations-text: Pollinations text HTTP 503: {'status': 503, 'success': False, 'error': {'code': 'SERVICE_UNAVAILABLE', 'message': 'The Classic API is"
+        "2880: github-models: unexpected response shape: OK\r\n | github-models: unexpected response shape: OK\r\n | pollinations-text: Pollinations text HTTP 503: {'status': 503, 'success': False, 'error': {'code': 'SERVICE_UNAVAILABLE', 'message': 'The Classic API is at its limit right now. Retry after 10s, or get full access to every model with a Pollinations",
+        "2881: github-models: unexpected response shape: OK\r\n | github-models: unexpected response shape: OK\r\n | pollinations-text: Pollinations text HTTP 503: {'status': 503, 'success': False, 'error': {'code': 'SERVICE_UNAVAILABLE', 'message': 'The Classic API is at its limit right now. Retry after 10s, or get full access to every model with a Pollinations",
+        "2879: github-models: unexpected response shape: OK\r\n | github-models: github-models circuit open (repeated failures this cycle) | pollinations-text: Pollinations text HTTP 402: Free limit reached: 1 reply every 45 seconds per IP. Please wait 1 seconds or [get unlimited replies](https://enter.pollinations.ai/?ref=text), then try again.\n\nIf you're using someone else's app, ask | pollinations-text: Pollinations text HTTP 402: Free limit reached: 1 reply every 45 seconds per IP. Please wait 1 seconds or ["
       ],
       "failed": 3,
       "image_pending": 0,
       "job_durations_s": [
-        0.71,
-        8.27,
-        97.16
+        7.5,
+        97.42,
+        141.76
       ],
-      "max_job_s": 97.16,
+      "max_job_s": 141.76,
       "pace_cap": 3,
-      "pace_capped": 11,
+      "pace_capped": 17,
       "status": "ok"
     },
     "sitegen": {
@@ -155,8 +156,8 @@
     "db_path": "data/ane.db",
     "db_size_bytes": 23879680,
     "db_size_mb": 22.773,
-    "disk_free_bytes": 92506669056,
-    "disk_free_mb": 88221.23,
+    "disk_free_bytes": 92506099712,
+    "disk_free_mb": 88220.69,
     "disk_free_warn_mb": 500,
     "disk_total_bytes": 154993672192,
     "images_count": 1738,
