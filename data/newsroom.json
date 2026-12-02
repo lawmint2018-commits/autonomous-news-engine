@@ -2843,6 +2843,31 @@
       "live": false
     },
     {
+      "id": "federal-reserve-board-finalizes-rule-that-will-allow-u-s-banks-and-credit",
+      "section": "business",
+      "topics": [],
+      "major": true,
+      "title": "Federal Reserve Board finalizes rule that will allow U.S. banks and credit unions to use intermediaries to transfer funds through the FedNow® Service, the Federal Reserve’s instant payments infrastructure",
+      "dek": "Federal Reserve Board finalizes rule that will allow U.S. banks and credit unions to use intermediaries to transfer funds through the FedNow® Service, the Federal Reserve’s instant payments infrastructure",
+      "author": "usnews7-newsroom",
+      "mode": "A",
+      "published": "2026-12-01T21:00:00Z",
+      "readMins": 1,
+      "summary": [
+        "An official website of the United States Government Here's how you know!Image 2: Expand More A.gov website belongs to an official government organization in the United States."
+      ],
+      "body": [
+        "An official website of the United States Government Here's how you know!Image 2: Expand More A.gov website belongs to an official government organization in the United States. A lock () or https:// means you've safely connected to the.gov website. Share sensitive information only on official, secure websites. Search Submit Search Button Board of Governors of the Federal Reserve System The Federal Reserve, the central bank of the United States, provides the nation with a safe, flexible, and stable monetary and financial system. Main Menu Toggle Button Sections Search Toggle Button Search Search Submit Button Submit 2. News & Events Federal Reserve Board finalizes rule that will allow U.S. banks and credit unions to use intermediaries to transfer funds through the FedNow® Service, the Federal Reserve’s instant payments infrastructure For release at 4:00 p.m. EST The Federal Reserve Board on Tuesday finalized a rule that will allow U.S. banks and credit unions to use intermediaries to transfer funds through the FedNow® Service, the Federal Reserve's instant payments infrastructure. The final rule is consistent with the proposal issued in April 2026. This additional flexibility will support new private sector use cases for the FedNow Service. For example, the final rule would allow FedNow participants to use FedNow to transact with correspondent banks to facilitate the international portion of a cross-border payment. Prior to these amendments, a transfer of funds sent through the FedNow Service could include only two U.S. banks. The final rule will become effective 30 days after publication in the Federal Register. For media inquiries, please email media@frb.gov or call (202) 452-2955. Last Update: December 01, 2026 Board of Governors of the Federal Reserve System 20th Street and Constitution Avenue N.W., Washington, DC 20551"
+      ],
+      "image": "/images/a4a79ead4dff5b95.jpg",
+      "imageThumb": "/images/a4a79ead4dff5b95-thumb.jpg",
+      "imageWidth": 1200,
+      "thumbWidth": 400,
+      "imageAlt": "Federal Reserve Board finalizes rule that will allow U.S. banks and credit unions to use intermediaries to transfer funds through the FedNow® Service, the Federal Reserve’s instant payments infrastructure",
+      "imageCredit": null,
+      "live": false
+    },
+    {
       "id": "florida-officials-identify-victim-in-44-year-old-cold-case-of-missing-teen",
       "section": "science",
       "topics": [],
@@ -3115,6 +3140,51 @@
       "imageWidth": 1200,
       "thumbWidth": 400,
       "imageAlt": "How each senator voted in the Schumer-Van Hollen secret vote",
+      "imageCredit": null,
+      "live": false
+    },
+    {
+      "id": "nasa-launches-foundation-model-to-support-medical-research",
+      "section": "science",
+      "topics": [],
+      "major": true,
+      "title": "NASA Launches Foundation Model to Support Medical Research",
+      "dek": "Scientists at NASA have created BridgeRNA, an open-source machine learning model trained on biological data, opening the door for studies that could improve health outcomes in space and on Earth.",
+      "author": "usnews7-newsroom",
+      "mode": "A",
+      "published": "2026-12-01T20:00:48Z",
+      "readMins": 4,
+      "summary": [
+        "Scientists at NASA have created BridgeRNA, an open-source machine learning model trained on biological data, opening the door for studies that could improve health outcomes in space and on Earth.",
+        "BridgeRNA is a foundation model that can help researchers investigate how spaceflight conditions may affect astronauts, study patient survival outcomes, identify genes associated with different conditions, and predict drug sensitivity across different cancer types.",
+        "The model is now publicly available on the platform Hugging Face for anyone to download and use, with the complete codebase published on GitHub."
+      ],
+      "body": [
+        "Scientists at NASA have created BridgeRNA, an open-source machine learning model trained on biological data, opening the door for studies that could improve health outcomes in space and on Earth.",
+        "BridgeRNA is a foundation model that can help researchers investigate how spaceflight conditions may affect astronauts, study patient survival outcomes, identify genes associated with different conditions, and predict drug sensitivity across different cancer types.",
+        "The model is now publicly available on the platform Hugging Face for anyone to download and use, with the complete codebase published on GitHub. Users can visit the BridgeRNA visualization portal to interact with the model at the sample level.",
+        "“The purpose of NASA’s foundation models is to release them to the community to spur further innovation, development, and exploration,” said Matt McClure, data science innovation lead at the Office of the Chief Science Data Officer, NASA Headquarters, Washington. “We’re hoping, based on what we’ve seen in our testing, that BridgeRNA can potentially be useful for identifying new therapies or treatments to other types of disorders, diseases, or cancers.”",
+        "The NASA team tested BridgeRNA by making it classify genes while comparing its accuracy to other machine learning models. In one test, BridgeRNA was asked to evaluate tumor profiles with some data purposely masked to see if it could still fill in the rest of the dataset. The model maintained a correlation of nearly 0.90 between predicted and measured gene expression (with 1.0 being a perfect correlation), even when the team removed 70% of the data. This represents stronger performance compared to other models tested, including one that was over three times as large as BridgeRNA.",
+        "Another test involved seeing how well BridgeRNA could predict patient survival risk for different types of cancers. Compared to two other prediction methods, BridgeRNA scored higher than at least one of the methods for 21 out of 32 cancer types tested, including eight cancer types where it scored higher than both. This shows that the model preserved biological information useful for predicting patient survival risk.",
+        "A foundation model is a machine learning model trained on an enormous amount of unlabeled data, which allows the platform to begin detecting patterns in the data that humans might not notice on their own. The model can then be fine-tuned for specific applications using much smaller amounts of labeled data.",
+        "“BridgeRNA helps find patterns across datasets, even though these experiments have been independently done, to tease out better insights,” said BridgeRNA creator Walter Alvarado, a scientist at NASA’s Ames Research Center in California’s Silicon Valley. “It gives the data a new life.”",
+        "NASA trained the BridgeRNA model on data from the agency's Open Science Data Repository, the National Institutes of Health’s Gene Expression Omnibus processed by ARCHS4, and other open, public data sources. The training data included both human and mouse samples, meaning that BridgeRNA may be particularly useful for insights about conserved genes that occur between humans and model organisms like mice. The NASA Advanced Supercomputing facility at NASA Ames provided the computational power to train the model.",
+        "The Open Science Data Repository contains data from biological spaceflight and ground analog experiments. By including data from the extreme environment of space in BridgeRNA's training dataset, the team ensured that the model could be used to help answer some of NASA’s most urgent questions.",
+        "BridgeRNA... gives the data a new life.",
+        "Walter Alvarado",
+        "Scientist, NASA Ames",
+        "As NASA prepares to send humans to live and work on the Moon and Mars, scientists continue to investigate new measures to further protect astronauts from spaceflight hazards such as muscle atrophy, bone loss, and radiation exposure. BridgeRNA can help researchers translate findings from mice to humans and improve how NASA protects astronauts. This advances the NASA Biological and Physical Science Division’s Precision Health goals, while the open-source nature of the model means that anyone can apply it to biological research on Earth, too.",
+        "BridgeRNA is the latest in a series of open-source foundation models trained on NASA data to accelerate scientific innovation. The project, led by the Office of the Chief Science Data Officer, has previously released the Prithvi Earth science foundation models, the Surya heliophysics foundation model, and the Lunar Foundation Model, all of which were created in collaboration with IBM.",
+        "For more information about NASA’s strategy of developing foundation models for science, visit:",
+        "science.nasa.gov/super-intelligence-science",
+        "By Lauren Leese",
+        "Web Content Strategist for the Office of the Chief Science Data Officer"
+      ],
+      "image": "/images/99ebdad66720fb1f.jpg",
+      "imageThumb": "/images/99ebdad66720fb1f-thumb.jpg",
+      "imageWidth": 1280,
+      "thumbWidth": 400,
+      "imageAlt": "NASA Launches Foundation Model to Support Medical Research",
       "imageCredit": null,
       "live": false
     },
