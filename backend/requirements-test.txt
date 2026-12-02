@@ -12,5 +12,14 @@
 # workflows. PyYAML is the standard parser, tiny, and test-only —
 # the runtime (GitHub Actions runners) never needs it, so it stays
 # out of backend/requirements.txt.
+# Why fontTools + brotli live here (Phase 35 decision): the Phase 35
+# tests measure the real Inter Tight woff2's glyph advances to prove
+# the war-topic nav row is wider than the TopBar nav column at a
+# 1919px viewport (the root cause of the line-2 menu clipping).
+# fontTools reads the woff2 (brotli decompresses it). Both are
+# test-only — the runtime never measures fonts — so they stay out
+# of backend/requirements.txt.
+fonttools==4.46.0
+brotli==1.1.0
 pytest==9.2.0
 PyYAML==6.0.1

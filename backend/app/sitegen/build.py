@@ -833,6 +833,11 @@ def _article_json_ld(article: dict, story: dict, site_url: str,
 #: no stylesheet dependency, no SPA bundle. Design tokens match
 #: app.css (:root): Instrument Serif headlines, Inter Tight
 #: interface, Newsreader reading text, red #e0182d, 1320px grid.
+#: Nav rows use `justify-content: safe center`, NOT plain
+#: `center` (Phase 35): a centred row that overflows its box
+#: clips BOTH ends — the left overflow is unreachable, because
+#: scrollLeft cannot go negative. `safe center` falls back to
+#: left-aligned (scrollable right) when the row overflows.
 _CHROME_CSS = (
     "body{margin:0;background:#fff;color:#111216;"
     "font-family:'Inter Tight','Helvetica Neue',Arial,system-ui,sans-serif;"
@@ -848,7 +853,7 @@ _CHROME_CSS = (
     ".logo-news{font-family:'Instrument Serif','Times New Roman',Georgia,serif;"
     "font-style:italic;font-size:1.14em;letter-spacing:-.01em;margin-left:.04em;}"
     ".logo-mark{width:1.08em;height:1.08em;margin-left:.12em;}"
-    ".masthead-nav,.masthead-nav-war{display:flex;justify-content:center;"
+    ".masthead-nav,.masthead-nav-war{display:flex;justify-content:safe center;"
     "gap:4px clamp(10px,1.3vw,22px);overflow-x:auto;scrollbar-width:none;"
     "width:100%;max-width:1360px;margin:0 auto;padding:0 max(4vw,18px);}"
     ".masthead-nav::-webkit-scrollbar,.masthead-nav-war::-webkit-scrollbar{display:none;}"
@@ -878,7 +883,18 @@ _CHROME_CSS = (
     ".topbar-logo{display:inline-flex;}"
     ".topbar-logo .logo{font-size:23px;}"
     ".topbar-navs{display:flex;flex-direction:column;min-width:0;}"
-    ".topbar-nav,.topbar-nav-war{display:flex;justify-content:center;"
+    # TopBar nav rows are shrink-to-fit and centred with auto
+    # margins (Phase 35): the war row is ~1054px wide in Inter
+    # Tight at a 1919px viewport but the nav column between the
+    # logo and the Latest pill is only ~990px, so it OVERFLOWS
+    # even on desktop — with plain `justify-content: center`
+    # that clipped both ends ("& CONFLICTS" … "Syria vs Re",
+    # visual check 2026-12-02). `width: max-content` +
+    # `margin-inline: auto` centres the row when it fits and
+    # left-aligns it (scrollable right) when it overflows;
+    # `safe center` is the same guard inside the row.
+    ".topbar-nav,.topbar-nav-war{display:flex;justify-content:safe center;"
+    "width:max-content;max-width:100%;min-width:0;margin-inline:auto;"
     "gap:4px clamp(10px,1.2vw,20px);overflow-x:auto;scrollbar-width:none;}"
     ".topbar-nav::-webkit-scrollbar,.topbar-nav-war::-webkit-scrollbar{display:none;}"
     ".topbar-nav a,.topbar-nav-war a{position:relative;flex:none;"
@@ -922,9 +938,16 @@ _CHROME_CSS = (
     ".story-figure figcaption{margin-top:10px;font-size:13px;color:#74777f;}"
     # Article body (Phase 34): Newsreader 19px/1.7, drop cap, 34px
     # subheads — the SPA's reading text, NOT the Inter Tight sans
-    # Phase 33 put here. The 680px column is the reading measure;
-    # the 120px bottom padding frees the tail from the fixed dock.
-    ".story-layout{max-width:680px;margin:0 auto;padding:40px 20px 120px;}"
+    # Phase 33 put here. The 680px column is the reading measure.
+    # Bottom padding is 32px, not 120px (Phase 35): the fixed
+    # dock is ~54px tall at bottom:22px (covers the bottom ~76px
+    # of the viewport) and the "More in" section follows the body
+    # with its own 72px top padding, so the tail already has
+    # scroll runway — 32 + 72 = 104px of clearance keeps the last
+    # line above the dock. The old 120px + 72px left a ~200px
+    # dead gap between the body and "More in" (visual check
+    # 2026-12-02). Mirrors the SPA (`body:has(.dock)` rule).
+    ".story-layout{max-width:680px;margin:0 auto;padding:40px 20px 32px;}"
     ".story-body{font-family:'Newsreader','Iowan Old Style',Georgia,serif;"
     "font-size:19px;line-height:1.7;color:#1d1f24;}"
     ".story-body>p{margin:0 0 1.15em;}"

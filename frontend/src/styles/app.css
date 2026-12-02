@@ -129,8 +129,15 @@ a.tag:hover { text-decoration: underline; text-underline-offset: 3px; }
    the row scrolls horizontally on narrow screens instead of
    spilling. Line 1 carries the top rule, line 2 the heavy
    bottom rule. In both war rows the label leads the row, so it
-   has no left rule. */
-.masthead-nav, .masthead-nav-war { display: flex; justify-content: center; gap: 4px clamp(10px, 1.3vw, 22px); overflow-x: auto; scrollbar-width: none; }
+   has no left rule. Both rows use `safe center`, NOT plain
+   `center` (Phase 35): a centred row that overflows its box
+   clips BOTH ends — the left overflow is unreachable, because
+   scrollLeft cannot go negative — so on a narrow box the first
+   and last items are cut off. `safe center` falls back to
+   left-aligned (scrollable right) when the row overflows, and
+   a browser without `safe` drops the declaration to flex-start,
+   which is the same safe side. */
+.masthead-nav, .masthead-nav-war { display: flex; justify-content: safe center; gap: 4px clamp(10px, 1.3vw, 22px); overflow-x: auto; scrollbar-width: none; }
 .masthead-nav::-webkit-scrollbar, .masthead-nav-war::-webkit-scrollbar { display: none; }
 .masthead-nav { border-top: 1px solid var(--rule); }
 .masthead-nav-war { border-bottom: 1px solid var(--ink); }
@@ -167,9 +174,18 @@ a.tag:hover { text-decoration: underline; text-underline-offset: 3px; }
    one combined row was the crammed menu in his article-page
    screenshots. Each row scrolls instead of wrapping. The bar is
    taller (~78px), so the spacer grows with it; below 1100px the
-   nav hides entirely (TabBar instead) and the spacer stays 63px. */
+   nav hides entirely (TabBar instead) and the spacer stays 63px.
+   The rows are shrink-to-fit and centred with auto margins
+   (Phase 35): the war row is ~1054px wide in Inter Tight at a
+   1919px viewport but the nav column between the logo and the
+   tools is only ~989px, so it OVERFLOWS even on desktop — with
+   plain `justify-content: center` that clipped both ends
+   ("& CONFLICTS" … "Syria vs Re", visual check 2026-12-02).
+   `width: max-content` + `margin-inline: auto` centres the row
+   when it fits and left-aligns it (scrollable right) when it
+   overflows; `safe center` is the same guard inside the row. */
 .topbar-navs { display: flex; flex-direction: column; min-width: 0; }
-.topbar-nav, .topbar-nav-war { display: flex; justify-content: center; gap: 4px clamp(10px, 1.2vw, 20px); overflow-x: auto; scrollbar-width: none; }
+.topbar-nav, .topbar-nav-war { display: flex; justify-content: safe center; width: max-content; max-width: 100%; min-width: 0; margin-inline: auto; gap: 4px clamp(10px, 1.2vw, 20px); overflow-x: auto; scrollbar-width: none; }
 .topbar-nav::-webkit-scrollbar, .topbar-nav-war::-webkit-scrollbar { display: none; }
 .topbar-nav a, .topbar-nav-war a { padding: 11px 2px; font-size: 13.5px; }
 .topbar .icon-btn { width: 38px; height: 38px; }
@@ -513,8 +529,14 @@ body:has(.dock) .toasts { bottom: 96px; }
    playing, when auto-hide stays off). Mid-scroll coverage is handled
    by the auto-hide in Dock (Article.jsx); this padding frees the
    tail. (Typography desk's rule, re-applied after the shared-tree
-   reset ~10:22 UTC.) */
-body:has(.dock) .story-layout { padding-bottom: 120px; }
+   reset ~10:22 UTC.) 32px, not 120px (Phase 35): the dock is
+   ~54px tall at bottom:22px, so it covers the bottom ~76px of the
+   viewport — and the "More in" section follows the body with its
+   own 72px top padding, so the tail already has scroll runway.
+   32 + 72 = 104px of clearance, which keeps the last line above
+   the dock; the old 120px + 72px left a ~200px dead gap between
+   the body and "More in" (visual check 2026-12-02). */
+body:has(.dock) .story-layout { padding-bottom: 32px; }
 @keyframes dockin { from { transform: translate(-50%, 14px); opacity: 0; } }
 .dock-btn, .dock .btn-save { display: inline-flex; align-items: center; gap: 8px; min-height: 42px; padding: 0 16px; border: 0; border-radius: 999px; background: transparent; font: 600 14px/1 var(--sans); color: var(--ink); }
 .dock-btn:hover:not(:disabled), .dock .btn-save:hover { background: var(--soft); }
