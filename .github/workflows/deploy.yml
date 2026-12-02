@@ -53,6 +53,15 @@
 # - After a deploy, the deployment URL + id are written to
 #   data/last_deploy.json and committed with the new hash, so the
 #   next run can tell what is live.
+# - X poster (Phase 39, 2026-12-02): after a successful deploy a
+#   step posts the newly live articles to @USnews7official
+#   (scripts/post_to_x.py, docs/x-poster.md) and the posted record
+#   (data/x_posts.json) is committed back with the deploy record,
+#   so an article is posted exactly once. X is pay-per-use now —
+#   no free tier — so the poster has hard spend-guard caps
+#   (defaults 300/month, 10/day) and exits cleanly when the keys
+#   or credits are missing; the step is continue-on-error so a
+#   posting failure can never fail the deploy.
 # - Deploy-time gate: since 2026-11-30 the sitegen step EXCLUDES a
 #   published article that lacks a full on-site body or a stored HD
 #   image (logged loudly, listed under `gate_excluded` in the build
@@ -213,6 +222,36 @@ jobs:
           python3 scripts/cf_pages_deploy.py --project usnews7 \
             --site-dir dist --result data/last_deploy.json
 
+      - name: Post new articles to X (@USnews7official)
+        # Phase 39 (2026-12-02): after a successful deploy, share the
+        # newly live articles on X — same title, article link,
+        # section/topic hashtags (docs/x-poster.md). Runs only when
+        # this deploy shipped changes, so every tweet links to a page
+        # that is already live. continue-on-error: a posting failure
+        # (no keys, no credits, X 429/403) must NEVER fail the
+        # deploy; the poster exits cleanly and the queue survives
+        # for the next deploy. The four X_* values are GitHub repo
+        # secrets; without them the poster reports no_credentials
+        # and posts nothing. X is pay-per-use now (no free tier):
+        # the poster's monthly/daily caps are hard spend guards
+        # (defaults 300/month, 10/day — about $60/month maximum at
+        # $0.20 per link post); raise them with X_MONTHLY_POST_CAP /
+        # X_DAILY_POST_CAP repo variables when more credits are
+        # bought. The dedup store (data/x_posts.json) is committed
+        # back by the next step, so an article is posted exactly once.
+        if: steps.throttle.outputs.throttled != 'true' && steps.changed.outputs.changed == 'true'
+        continue-on-error: true
+        env:
+          X_API_KEY: ${{ secrets.X_API_KEY }}
+          X_API_SECRET: ${{ secrets.X_API_SECRET }}
+          X_ACCESS_TOKEN: ${{ secrets.X_ACCESS_TOKEN }}
+          X_ACCESS_TOKEN_SECRET: ${{ secrets.X_ACCESS_TOKEN_SECRET }}
+          X_MONTHLY_POST_CAP: ${{ vars.X_MONTHLY_POST_CAP }}
+          X_DAILY_POST_CAP: ${{ vars.X_DAILY_POST_CAP }}
+        run: |
+          python3 scripts/post_to_x.py --db data/ane.db \
+            --store data/x_posts.json --limit 50
+
       - name: Record the new deploy hash and commit it back
         if: steps.throttle.outputs.throttled != 'true' && steps.changed.outputs.changed == 'true'
         run: |
@@ -220,6 +259,11 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add data/last_deploy.json data/last_deploy_hash.txt
+          # The X poster step (above) writes data/x_posts.json — the
+          # posted/skipped record. Commit it too, so the next deploy
+          # does not re-post the same articles. Only when the file
+          # exists (a run with no keys writes nothing).
+          if [ -f data/x_posts.json ]; then git add data/x_posts.json; fi
           git commit -m "deploy: usnews7 $(date -u +%Y-%m-%dT%H:%M:%SZ) [skip ci]"
           # The migrate step above modifies data/ane.db whenever a
           # migration is pending; that unstaged change would make
