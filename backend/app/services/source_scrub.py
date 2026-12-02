@@ -36,6 +36,22 @@ and Mode A body, so the rewrite worker's source text is clean
 too), and publish (belt-and-braces for rows extracted before
 this code deployed). The rewrite validator's pattern list is
 the same set, so Mode R can never carry a source name either.
+
+Phase 38 (owner order 2026-12-02): :func:`scrub_dek_leaks`
+strips two more leak classes from deks (and any text) — the
+WordPress feed footer (``The post ... appeared first on ...``,
+which rides in with feed descriptions and is NOT a publisher
+name, so the source-name scrub never caught it) and the
+rewrite engine's own preamble (the fallback model echoes its
+prompt — "I'll keep the rewrite to the supplied facts..." —
+and sometimes the article title, before the real body starts).
+Both are stripped at ingest/scrub time (feed monitor, extract,
+rewrite worker, publish) and at dek-derivation time in the
+sitegen, so a stored row that still carries one cannot leak
+onto a page. The rules are deliberately narrow: the footer must
+sit at the very end of the text, and the meta-text must sit at
+the very start — a "rewrite" or an "appeared first on" in the
+middle of real news is never touched.
 """
 
 from __future__ import annotations
@@ -595,3 +611,186 @@ def scrub_source_names(text: str | None) -> tuple[str, list[str]]:
     remaining = find_source_mentions(out)
     removed = sorted(set(original) - set(remaining))
     return out, removed
+
+
+# ---------------------------------------------------------------------------
+# Dek leaks (Phase 38, owner order 2026-12-02)
+# ---------------------------------------------------------------------------
+# Two leak classes that are NOT publisher names, so the scrub
+# above never caught them — found live on usnews7.com 2026-12-02:
+#
+# 1. WordPress feed footer. A feed description ends
+#    "... […] The post {TITLE} appeared first on {SITE}."
+#    — the "[…]" is the excerpt cut marker, the tail is the
+#    feed's own credit line. It rides into ``article.summary``
+#    (the dek for Mode A/B) at ingest. Four published rows
+#    carried it (Trump Accounts, Permitting Reform, Nominations,
+#    Bipartisan Victory).
+# 2. Rewrite-engine preamble. The fallback rewriter echoes its
+#    prompt before the real body — "Anthropic's announcement is
+#    the focus; I'll keep the rewrite to the supplied facts and
+#    the requested format." — and sometimes the article title
+#    right after it ("... | First Thing"). The Mode R dek is the
+#    first sentence of the rewrite body, so the preamble IS the
+#    dek — and the opening body paragraph too (article 2114,
+#    Anthropic, showed it twice).
+#
+# Both rules are position-locked: the footer must sit at the
+# very END of the text, the preamble at the very START. A
+# "rewrite" or an "appeared first on" in the middle of real
+# news is never touched (checked by the tests).
+
+#: WordPress feed footer, anchored at the end of the text. The
+#: title between "The post" and "appeared first on" may contain
+#: periods ("U.S.", "Dr.") so it is matched with a bounded
+#: ``.{0,400}?`` rather than a sentence pattern; the site name
+#: after it is at most ~200 chars. The match runs to the end of
+#: the string, so an "appeared first on" mid-text is untouched.
+_FEED_FOOTER_RE = re.compile(
+    r"\s*The post\b.{0,400}?appeared first on\b.{0,200}?\.?\s*$",
+    re.IGNORECASE | re.DOTALL)
+
+#: Trailing WordPress excerpt marker, left behind once the
+#: footer above is gone ("...under […]" — the "[…]" is where
+#: the feed cut the excerpt). The bare "…" our own cap appends
+#: is NOT stripped: it marks our own truncation, not a leak.
+_TRAILING_EXCERPT_RE = re.compile(r"\s*\[(?:\u2026|\.\.\.)\]\s*$")
+
+#: Rewriter preamble markers — the model's own words about the
+#: rewriting task. Only ever matched in the FIRST sentence
+#: (see :func:`_strip_leading_meta`): "rewrite" as a news noun
+#: ("a rewrite of the bill") never matches any of these.
+_META_MARKERS = (
+    r"i['\u2019]ll keep the rewrite\b",
+    r"i will keep the rewrite\b",
+    r"i['\u2019]ll rewrite\b",
+    r"i will rewrite\b",
+    r"here['\u2019]s (?:the |a )?rewrit(?:e|ten)\b",
+    r"here is (?:the |a )?rewrit(?:e|ten)\b",
+    r"below is (?:the |a )?rewrit(?:e|ten)\b",
+    r"the following is (?:a )?rewrit(?:e|ten)\b",
+    r"rewrite to the supplied facts\b",
+    r"supplied facts\b",
+    r"announcement is the focus\b",
+)
+
+#: A leading sentence containing a meta marker, through its
+#: sentence-ending punctuation. The ``[^.!?]`` runs cannot cross
+#: a sentence boundary, so a marker in a LATER sentence never
+#: fires — only a preamble at the very start is stripped.
+_META_LEAD_RE = re.compile(
+    r"^\s*(?:[^.!?]{0,400}?)"
+    r"(?:" + "|".join(_META_MARKERS) + r")"
+    r"[^.!?]{0,400}?[.!?]\s*",
+    re.IGNORECASE | re.DOTALL)
+
+#: Sentence ends, for trimming a text that a strip left
+#: mid-sentence: a terminator followed by a capital / digit /
+#: quote / opening bracket, by a line break (a paragraph end
+#: is a sentence end even when the next paragraph starts
+#: lowercase), or by the end of the string.
+_SENT_END_RE = re.compile(
+    r"[.!?](?=\s+[A-Z0-9\"'\u201c(]|\s*\n|\s*$)")
+
+
+def find_dek_leaks(text: str | None,
+                   title: str | None = None) -> list[str]:
+    """Leak kinds present in ``text`` (sorted, deduplicated).
+
+    ``feed_footer`` — a "The post ... appeared first on ..."
+    tail at the end; ``rewrite_meta`` — a rewriter preamble
+    (meta sentence) at the start; ``trailing_ellipsis`` — a
+    "[…]" excerpt marker at the end. Returns ``[]`` for clean
+    text. ``None`` in gives ``[]``.
+
+    A bare title echo (the text starting with its own title
+    on a line) is deliberately NOT reported: the dek is
+    derived through ``split_rewrite``, which already drops a
+    leading line that exactly equals the title, so the echo
+    never reaches a dek. (``scrub_dek_leaks`` still strips
+    it for new rewrites, as harmless cleanup.)"""
+    if not text:
+        return []
+    found = set()
+    if _FEED_FOOTER_RE.search(text):
+        found.add("feed_footer")
+    if _TRAILING_EXCERPT_RE.search(text):
+        found.add("trailing_ellipsis")
+    if _META_LEAD_RE.search(text):
+        found.add("rewrite_meta")
+    return sorted(found)
+
+
+def _strip_leading_meta(text: str, title: str | None) -> str:
+    """Strip a rewriter preamble from the START of ``text``:
+    leading meta sentences, then a leading title echo (a line
+    that IS the article title, followed by a newline — the
+    rewrite echoed its own headline). Loops: a preamble can
+    stack a meta sentence and a title echo in either order.
+    Anything that is not at the very start is left alone."""
+    for _ in range(4):
+        new = _META_LEAD_RE.sub("", text, count=1)
+        if title:
+            stripped = new.lstrip()
+            if stripped.startswith(title):
+                rest = stripped[len(title):]
+                if rest.startswith(("\n", "\r")):
+                    new = rest.lstrip()
+        if new == text:
+            break
+        text = new
+    return text
+
+
+def _trim_to_last_sentence(text: str) -> str:
+    """Cut a text that ends mid-sentence back to its last
+    complete sentence. Only used after a strip (footer / "[…]")
+    left a fragment: a text that already ends with terminal
+    punctuation comes back unchanged, and a text with no
+    sentence boundary at all is left as-is rather than emptied."""
+    if not text:
+        return text
+    if text.rstrip().endswith(
+            (".", "!", "?", "\u201d", '"', ")", "]")):
+        return text
+    ends = [m.end() for m in _SENT_END_RE.finditer(text)]
+    if not ends:
+        return text
+    return text[:ends[-1]].rstrip()
+
+
+def scrub_dek_leaks(text: str | None,
+                    title: str | None = None) -> str:
+    """Strip dek leaks from ``text``.
+
+    Removes, in order: a WordPress feed footer tail
+    ("The post ... appeared first on ...") at the end, the
+    "[…]" excerpt marker it leaves behind, and a rewriter
+    preamble (meta sentences + title echo) at the start. When
+    a strip leaves the text ending mid-sentence it is trimmed
+    back to its last complete sentence. A text with no leak
+    comes back unchanged (``None`` in gives ``None``).
+
+    ``title`` is the article's title: only used to recognise
+    a leading title echo in a rewrite. It is never written
+    into the text."""
+    if not text:
+        return text
+    out = text
+    stripped = False
+    new = _FEED_FOOTER_RE.sub("", out)
+    if new != out:
+        stripped = True
+        out = new
+    new = _TRAILING_EXCERPT_RE.sub("", out)
+    if new != out:
+        stripped = True
+        out = new
+    new = _strip_leading_meta(out, title)
+    if new != out:
+        stripped = True
+        out = new
+    out = out.strip()
+    if stripped:
+        out = _trim_to_last_sentence(out)
+    return out

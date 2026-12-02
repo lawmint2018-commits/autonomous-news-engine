@@ -431,10 +431,30 @@ def _content_scores(text: str, title: str) -> dict[str, int]:
 # Public API
 # ---------------------------------------------------------------------------
 
+#: Manual section override, stored per article in
+#: ``article_metadata.extra["section_override"]`` and carried
+#: into the article dict by the sitegen build. A human (or a
+#: repair script) sets it when the classifier files a story
+#: wrong and no rule change is warranted — e.g. a Congress
+#: permitting bill that merely mentions "artificial intelligence"
+#: once, which the AI beat override files under AI. Only these
+#: section ids are honoured; anything else is ignored (a typo
+#: must never file a story into a nonexistent section).
+SECTION_OVERRIDES = frozenset({
+    "world", "us", "politics", "business", "tech", "ai",
+    "science", "health", "sports", "culture", "opinion",
+})
+
+
 def classify_section(article: dict) -> str:
-    """The menu section for one article dict. The AI beat override
-    fires first (see :func:`_ai_override`); then feed/category
+    """The menu section for one article dict. A manual
+    ``section_override`` wins outright (see
+    :data:`SECTION_OVERRIDES`); then the AI beat override
+    fires (see :func:`_ai_override`); then feed/category
     metadata, then content signals, else World."""
+    override = (article.get("section_override") or "").strip().lower()
+    if override in SECTION_OVERRIDES:
+        return override
     if _ai_override(article):
         return "ai"
     section = _metadata_section(article)

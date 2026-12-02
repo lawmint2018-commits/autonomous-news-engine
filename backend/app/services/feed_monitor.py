@@ -60,7 +60,8 @@ from backend.app.services.feed_fetcher import (
 from backend.app.services.feed_parser import FeedItem, ParseResult, parse_feed
 from backend.app.services.fingerprints import exact_fingerprint
 from backend.app.services.source_manager import due_sources
-from backend.app.services.source_scrub import scrub_source_names
+from backend.app.services.source_scrub import (
+    scrub_dek_leaks, scrub_source_names)
 from backend.app.services.url_normalizer import normalized_url as _canonical_url
 
 # ---------------------------------------------------------------------------
@@ -390,8 +391,13 @@ def _insert_new_items(session, source: Source, items: list[FeedItem],
                     # Source-name scrub (owner order 2026-11-30):
                     # a sitemap meta description can name its
                     # publisher ("vetted by Guardian US"); the
-                    # stored summary must not carry it.
+                    # stored summary must not carry it. The
+                    # dek-leak scrub (Phase 38) runs on it too: a
+                    # meta description can end with a WordPress
+                    # footer ("The post ... appeared first on ...")
+                    # and the summary IS the shipped dek.
                     capped = scrub_source_names(capped)[0]
+                    capped = scrub_dek_leaks(capped)
                     article.summary = capped
                     session.flush()
             # A real job, or one counted in dry-run — except Mode B,

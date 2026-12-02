@@ -68,6 +68,7 @@ from backend.app.services import duplicate_detector
 from backend.app.services.feed_parser import FeedItem
 from backend.app.services.fingerprints import exact_fingerprint
 from backend.app.services.permission_manager import apply_mode, mode_for
+from backend.app.services.source_scrub import scrub_dek_leaks
 from backend.app.services.url_normalizer import normalize_url
 
 _SLUG_RE = re.compile(r"[^a-z0-9]+")
@@ -245,7 +246,14 @@ def discover(item: FeedItem | dict, source: Source, session: Session, *,
         # independent-article path applies from discovery onward.
         # Unconfigured sources still map to B (the safe default).
         content_mode=mode_for(source, session),
-        summary=_item_field(item, "description") or None,
+        # Dek-leak scrub (Phase 38): the feed description is the
+        # stored summary — the dek for Mode A/B — and a WordPress
+        # feed can end it with "... […] The post {TITLE} appeared
+        # first on {SITE}." Stripped here, at ingest, so the leak
+        # never reaches the DB; the publish scrub is the backstop
+        # for rows discovered before this rule existed.
+        summary=scrub_dek_leaks(
+            _item_field(item, "description") or None),
         permission_full_text=bool(source.permission_full_text),
         permission_images=bool(source.permission_images),
     )

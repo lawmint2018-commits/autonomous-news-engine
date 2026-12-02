@@ -77,7 +77,8 @@ from backend.app.services.newest import is_too_old
 from backend.app.services.rewrite import BIG4_SOURCE_NAMES
 from backend.app.services.slugify import slugify, unique_slug
 from backend.app.services.source_scrub import (
-    find_source_mentions, scrub_source_names)
+    find_dek_leaks, find_source_mentions, scrub_dek_leaks,
+    scrub_source_names)
 from backend.worker.extractor import word_count
 
 #: Pre-publish statuses accepted by the publisher.
@@ -512,6 +513,13 @@ def _publish(article: Article, source: Source | None, session: Session,
     # pass for rows extracted before the scrub existed, and it
     # runs BEFORE the gate so the gate sees the final text.
     # Titles are never touched.
+    # --- 1.6. Dek-leak scrub (Phase 38, owner order 2026-12-02):
+    # a WordPress feed footer ("The post ... appeared first on
+    # ...") in the summary, or a rewriter preamble in the
+    # rewrite text, is not a publisher name, so the scrub above
+    # never caught it — four published rows carried the footer,
+    # one carried the preamble. Same belt-and-braces pass, same
+    # fields, before the gate.
     for field in ("summary", "body_text", "rewrite_text"):
         value = getattr(article, field, None)
         if not value:
@@ -525,6 +533,24 @@ def _publish(article: Article, source: Source | None, session: Session,
                         f"from article {article.id} ({field})",
                 context={"article_id": article.id, "field": field,
                          "removed": sorted(removed)}))
+            session.flush()
+        value = getattr(article, field, None)
+        if not value:
+            continue
+        leaks = find_dek_leaks(
+            value, title=article.title
+            if field == "rewrite_text" else None)
+        if leaks:
+            cleaned = scrub_dek_leaks(
+                value, title=article.title
+                if field == "rewrite_text" else None)
+            setattr(article, field, cleaned)
+            session.add(SystemLog(
+                level="INFO", component="publisher",
+                message=f"dek-leak scrub removed {sorted(leaks)} "
+                        f"from article {article.id} ({field})",
+                context={"article_id": article.id, "field": field,
+                         "removed": sorted(leaks)}))
             session.flush()
     # A mention the scrub could not remove must not ship: the
     # gate below would still publish it, so refuse it here.

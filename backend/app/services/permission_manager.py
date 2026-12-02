@@ -49,7 +49,8 @@ from backend.app.models import (
     SourcePermission,
 )
 from backend.app.services.fingerprints import text_fingerprint
-from backend.app.services.source_scrub import scrub_source_names
+from backend.app.services.source_scrub import (
+    scrub_dek_leaks, scrub_source_names)
 
 #: Maximum characters of feed description stored as the Mode B excerpt
 #: / Mode C description. The feed description is permitted metadata;
@@ -369,10 +370,15 @@ def apply_mode(article: Article, source: Source, extracted: dict,
     if mode == "B":
         # The extracted body is NEVER stored for Mode B. The excerpt
         # is the feed description (permitted metadata), capped and
-        # source-name scrubbed (owner order 2026-11-30).
+        # source-name scrubbed (owner order 2026-11-30). The dek-leak
+        # scrub (Phase 38) runs on it too: a feed description can
+        # end with a WordPress footer ("The post ... appeared first
+        # on ...") and the excerpt IS the shipped dek, so the footer
+        # would ship verbatim without it.
         excerpt = _excerpt(article.summary)
         if excerpt:
             excerpt = scrub_source_names(excerpt)[0]
+            excerpt = scrub_dek_leaks(excerpt)
         article.body_text = None
         article.word_count = 0
         article.extractor = None
@@ -384,9 +390,13 @@ def apply_mode(article: Article, source: Source, extracted: dict,
     # Mode C: facts only, summary pending. The extracted image IS
     # stored as the hero image (owner order, 2026-11-29) via the
     # Mode C carve-out in _store_image; the body is never stored.
+    # The dek-leak scrub (Phase 38) runs on the description too:
+    # it is the stored summary until the independent summary
+    # replaces it, and a feed footer in it would ship as the dek.
     description = _excerpt(article.summary)
     if description:
         description = scrub_source_names(description)[0]
+        description = scrub_dek_leaks(description)
     article.body_text = None
     article.word_count = 0
     article.extractor = None

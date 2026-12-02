@@ -72,7 +72,8 @@ from backend.app.services.rewrite_providers import (
     GitHubModelsProvider,
     build_providers,
 )
-from backend.app.services.source_scrub import scrub_source_names
+from backend.app.services.source_scrub import (
+    scrub_dek_leaks, scrub_source_names)
 
 #: Rewrite statuses.
 PENDING = "pending"
@@ -281,6 +282,16 @@ def _rewrite_text(article: Article, source_text: str,
                     continue
                 break
             last_text, _removed = scrub_source_names(result.text)
+            # Dek-leak scrub (Phase 38): the fallback model echoes
+            # its prompt ("I'll keep the rewrite to the supplied
+            # facts...") and sometimes the article title before the
+            # real body starts. The Mode R dek is the first sentence
+            # of the rewrite, so an unstripped preamble IS the dek
+            # (article 2114 shipped it twice). Stripped here, before
+            # validation, so a draft that is only preamble + body
+            # still validates on its real words.
+            last_text = scrub_dek_leaks(last_text,
+                                        title=article.title)
             problems = validate_rewrite(
                 title=article.title, source_text=source_text,
                 rewrite=last_text, min_words=settings.min_word_count)

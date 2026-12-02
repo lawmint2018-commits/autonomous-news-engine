@@ -439,6 +439,14 @@ def _load_published(session: Session, settings: Settings) -> list[dict]:
             "feed_categories": (
                 (metadata.extra or {}).get("categories") or []
                 if metadata is not None else []),
+            # Manual section override (Phase 38): a human-set
+            # ``section_override`` in metadata.extra, honoured by
+            # the classifier before any signal. Set by a repair
+            # script when a story is misfiled and no rule change
+            # is warranted.
+            "section_override": (
+                (metadata.extra or {}).get("section_override")
+                if metadata is not None else None),
             "source_name": source.name if source else "Unknown source",
             "source_site_url": source.site_url if source else None,
             # Mode R ships its own image (Commons photo / AI
