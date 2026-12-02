@@ -1496,6 +1496,10 @@ _CHROME_CSS = (
     ".story-body>h2{font-family:'Instrument Serif','Times New Roman',Georgia,serif;"
     "font-size:34px;line-height:1.1;font-weight:400;margin:1.5em 0 .5em;}"
     ".keypoints{margin:0 0 40px;padding:18px 0 8px;border-top:2px solid #111216;"
+    ".qa{max-width:680px;margin:28px auto 0;padding:20px 0 0;border-top:1px solid #e5e5e5;}"
+    ".qa h2{font-size:20px;margin:0 0 12px;}"
+    ".qa h3{font-size:16px;margin:14px 0 4px;}"
+    ".qa p{margin:0 0 10px;}"
     "border-bottom:1px solid #e3e3df;font-family:'Inter Tight','Helvetica Neue',Arial,"
     "system-ui,sans-serif;}"
     ".keypoints h2{font-size:13px;font-weight:600;color:#c8102a;margin:0 0 8px;}"
@@ -2096,6 +2100,57 @@ def _key_points(story: dict) -> list[str]:
     return points
 
 
+def _qa_pairs(story: dict) -> list[tuple[str, str]]:
+    """Structured Q&A pairs for an article (#18 GEO-30, #70
+    LLM-LOOPHOLE): the direct answers an AI/GEO system needs, drawn
+    ONLY from the article's own text — nothing invented. Pair 1 is
+    the dek ("What happened?"); pair 2 is the Key points ("What are
+    the key points?"). The answers are verbatim story text, so a
+    pair exists only when its source text exists."""
+    pairs: list[tuple[str, str]] = []
+    dek = (story.get("dek") or "").strip()
+    if dek:
+        pairs.append(("What happened?", dek))
+    points = _key_points(story)
+    if points:
+        pairs.append(("What are the key points?",
+                      " ".join(points)))
+    return pairs
+
+
+def _qa_html(story: dict) -> str:
+    """Visible Q&A section for an article page: the pairs from
+    :func:`_qa_pairs`, rendered compactly after the body. Empty when
+    the story has neither a dek nor Key points."""
+    pairs = _qa_pairs(story)
+    if not pairs:
+        return ""
+    parts = ['<section class="qa" aria-label="Questions and answers">',
+             "<h2>Questions and answers</h2>"]
+    for question, answer in pairs:
+        parts.append(f"<h3>{esc(question)}</h3>")
+        parts.append(f"<p>{esc(answer)}</p>")
+    parts.append("</section>")
+    return "".join(parts)
+
+
+def _faq_json_ld(story: dict) -> str:
+    """FAQPage JSON-LD for an article page (same ``_json_ld_script``
+    escaping as the NewsArticle block). Empty when the story has no
+    Q&A pairs."""
+    pairs = _qa_pairs(story)
+    if not pairs:
+        return ""
+    return _json_ld_script({
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+            {"@type": "Question", "name": q,
+             "acceptedAnswer": {"@type": "Answer", "text": a}}
+            for q, a in pairs],
+    })
+
+
 def _render_article_page(article: dict, story: dict, *,
                          site_url: str, brand: str,
                          next_up: dict | None = None,
@@ -2205,6 +2260,11 @@ def _render_article_page(article: dict, story: dict, *,
     head.append(f"<style>{_CHROME_CSS}</style>")
     head.append(_article_json_ld(article, story, site_url, brand,
                                  image_abs, description=description))
+    # Structured answers (#18/#70): FAQPage JSON-LD for the Q&A
+    # section below — same escaping as the NewsArticle block.
+    faq_script = _faq_json_ld(story)
+    if faq_script:
+        head.append(faq_script)
     head.append("</head>")
 
     # Compact top bar (Phase 34): the SPA article page's header —
@@ -2295,6 +2355,12 @@ def _render_article_page(article: dict, story: dict, *,
         story.get("body") or [],
         links=_body_links(article, story, site_url, section_label)))
     body.append("</div></div>")
+    # Structured answers (#18 GEO-30, #70 LLM-LOOPHOLE): a compact
+    # Q&A section after the body, drawn only from the story's own
+    # dek + Key points (see _qa_pairs) — nothing invented.
+    qa_section = _qa_html(story)
+    if qa_section:
+        body.append(qa_section)
     # More in this section (Phase 34): the SPA's three photo
     # cards, replacing the Phase 30 text "Related coverage" list.
     # The related links carry image/dek (enriched by
