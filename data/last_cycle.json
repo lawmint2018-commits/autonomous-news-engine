@@ -1,12 +1,12 @@
 {
   "discovered": 0,
   "dry_run": false,
-  "duration_s": 62.971,
+  "duration_s": 174.296,
   "errors": {},
   "extracted": 0,
-  "finished_at": "2026-12-02T10:39:34+00:00",
+  "finished_at": "2026-12-02T10:44:15+00:00",
   "health": {
-    "checked_at": "2026-12-02T10:39:34Z",
+    "checked_at": "2026-12-02T10:44:15Z",
     "checks": {
       "database": {
         "integrity": "ok",
@@ -15,7 +15,7 @@
         "tables": 19
       },
       "disk": {
-        "free_mb": 88239.2,
+        "free_mb": 88219.05,
         "ok": true
       },
       "images": {
@@ -37,7 +37,7 @@
       },
       "scheduler": {
         "age_min": 0.01,
-        "last_cycle_at": "2026-12-02T10:39:34Z",
+        "last_cycle_at": "2026-12-02T10:44:15Z",
         "ok": true
       },
       "sources": {
@@ -55,7 +55,7 @@
   "image_rescued": 0,
   "jobs_failed": 0,
   "migrations_applied": [],
-  "newest_story_latency_s": 1125.8,
+  "newest_story_latency_s": 1406.5,
   "published": 0,
   "refused": 1,
   "retired": 0,
@@ -63,10 +63,10 @@
   "retired_old": 0,
   "rewritten": 0,
   "rewritten_fresh": 0,
-  "sources_checked": 0,
+  "sources_checked": 8,
   "sources_failed": 0,
-  "sources_ok": 0,
-  "started_at": "2026-12-02T10:38:31+00:00",
+  "sources_ok": 8,
+  "started_at": "2026-12-02T10:41:21+00:00",
   "steps": {
     "image_rescue": {
       "attempted": 2,
@@ -88,14 +88,14 @@
     "monitor": {
       "discovered": 0,
       "jobs_enqueued": 0,
-      "sources_checked": 0,
+      "sources_checked": 8,
       "sources_failed": 0,
-      "sources_ok": 0,
+      "sources_ok": 8,
       "status": "ok"
     },
     "publish": {
       "failed": 0,
-      "held_for_rewrite": 99,
+      "held_for_rewrite": 98,
       "published": 0,
       "refused": 1,
       "skipped_no_image": 52,
@@ -121,26 +121,24 @@
         "openverse": 0
       },
       "by_source": {
-        "Al Jazeera": 2,
+        "Al Jazeera": 1,
         "CNN Top Stories": 1
       },
       "done": 0,
-      "duration_s": 49.69,
+      "duration_s": 150.0,
       "errors": [
-        "1306: source text too short (57 words)",
-        "1310: source text too short (54 words)",
-        "1314: github-models: unexpected response shape: OK\r\n | github-models: unexpected response shape: OK\r\n | pollinations-text validation: verbatim sentence from source: 'Canada\u2019s Constitution requires provincial lawmakers to swear allegiance to the m' | pollinations-text validation: verbatim sentence from source: 'The Parti Qu\u00e9b\u00e9cois, led by Premier Paul St-Pierre Plamondon, won the Oct.'"
+        "1305: source text too short (62 words)",
+        "1295: github-models: unexpected response shape: OK\r\n | github-models: unexpected response shape: OK\r\n | pollinations-text validation: too short (137 shipped words, need 200) | pollinations-text validation: too short (167 shipped words, need 200)"
       ],
-      "failed": 3,
+      "failed": 2,
       "image_pending": 0,
       "job_durations_s": [
-        1.4,
-        20.51,
-        49.68
+        0.74,
+        127.46
       ],
-      "max_job_s": 49.68,
+      "max_job_s": 127.46,
       "pace_cap": 3,
-      "pace_capped": 17,
+      "pace_capped": 14,
       "status": "ok"
     },
     "sitegen": {
@@ -156,8 +154,8 @@
     "db_path": "data/ane.db",
     "db_size_bytes": 22970368,
     "db_size_mb": 21.906,
-    "disk_free_bytes": 92525539328,
-    "disk_free_mb": 88239.23,
+    "disk_free_bytes": 92504395776,
+    "disk_free_mb": 88219.07,
     "disk_free_warn_mb": 500,
     "disk_total_bytes": 154993672192,
     "images_count": 1654,
