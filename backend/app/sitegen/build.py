@@ -2103,25 +2103,55 @@ def _key_points(story: dict) -> list[str]:
 def _qa_pairs(story: dict) -> list[tuple[str, str]]:
     """Structured Q&A pairs for an article (#18 GEO-30, #70
     LLM-LOOPHOLE): the direct answers an AI/GEO system needs, drawn
-    ONLY from the article's own text — nothing invented. Pair 1 is
-    the dek ("What happened?"); pair 2 is the Key points ("What are
-    the key points?"). The answers are verbatim story text, so a
-    pair exists only when its source text exists."""
-    pairs: list[tuple[str, str]] = []
+    ONLY from the article's own body text — nothing invented. Each
+    pair comes from one body subhead: the question is the subhead
+    itself (marked as a question), the answer is the first sentence
+    of the first paragraph under it. The dek and Key points are
+    deliberately NOT used here: they already render in their own
+    places above the body (Fix 4), and repeating them in a Q&A
+    section would reintroduce the duplication Fix 4 removed. A
+    candidate answer sentence that IS the dek or a Key point is
+    skipped for the same reason. At most 2 pairs; empty when the
+    body has no subhead with a following paragraph."""
+    blocks = story.get("body") or []
     dek = (story.get("dek") or "").strip()
-    if dek:
-        pairs.append(("What happened?", dek))
-    points = _key_points(story)
-    if points:
-        pairs.append(("What are the key points?",
-                      " ".join(points)))
+    points = set(_key_points(story))
+    pairs: list[tuple[str, str]] = []
+    i = 0
+    while i < len(blocks) and len(pairs) < 2:
+        block = blocks[i]
+        if isinstance(block, dict) and block.get("type") == "h":
+            heading = (block.get("text") or "").strip()
+            # First paragraph after this subhead; take its first
+            # sentence that is neither the dek nor a Key point (a
+            # paragraph can open with a Key point sentence — then the
+            # next sentence is the answer instead).
+            answer = ""
+            j = i + 1
+            while j < len(blocks):
+                nxt = blocks[j]
+                if isinstance(nxt, dict):
+                    break
+                for sent in _SENTENCE_RE.split((nxt or "").strip()):
+                    sent = sent.strip()
+                    if sent and sent != dek and sent not in points:
+                        answer = sent
+                        break
+                if answer:
+                    break
+                j += 1
+            if heading and answer and answer != dek and answer not in points:
+                question = heading if heading.endswith("?") else \
+                    heading.rstrip(".") + "?"
+                pairs.append((question, answer))
+        i += 1
     return pairs
 
 
 def _qa_html(story: dict) -> str:
     """Visible Q&A section for an article page: the pairs from
     :func:`_qa_pairs`, rendered compactly after the body. Empty when
-    the story has neither a dek nor Key points."""
+    the body has no subhead with a following paragraph."""
     pairs = _qa_pairs(story)
     if not pairs:
         return ""
@@ -2356,8 +2386,9 @@ def _render_article_page(article: dict, story: dict, *,
         links=_body_links(article, story, site_url, section_label)))
     body.append("</div></div>")
     # Structured answers (#18 GEO-30, #70 LLM-LOOPHOLE): a compact
-    # Q&A section after the body, drawn only from the story's own
-    # dek + Key points (see _qa_pairs) — nothing invented.
+    # Q&A section after the body, drawn only from the body's own
+    # subhead sections (see _qa_pairs) — nothing invented, and never
+    # the dek / Key points (Fix 4: they render once, above).
     qa_section = _qa_html(story)
     if qa_section:
         body.append(qa_section)

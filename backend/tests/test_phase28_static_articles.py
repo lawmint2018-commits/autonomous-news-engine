@@ -528,8 +528,10 @@ def test_t28_9_page_self_contained_no_js_required(tmp_path):
     _, out_dir, slugs = _publish_three(tmp_path)
     for slug in slugs:
         page = _article_page(out_dir, slug)
-        # No executable JS: the only <script> blocks are the two
-        # JSON-LD data blocks (Fix #64: NewsArticle + BreadcrumbList).
+        # No executable JS: the only <script> blocks are the
+        # JSON-LD data blocks (Fix #64: NewsArticle + BreadcrumbList;
+        # #18/#70 Q&A adds a third, FAQPage, on articles whose body
+        # has subheads — these fixture articles have none).
         assert page.count("<script") == 2
         assert page.count("<script type=\"application/ld+json\">") == 2
         # No external stylesheet or script dependency: a crawler

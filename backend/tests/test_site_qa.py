@@ -1,8 +1,9 @@
 """Q&A structured-answers tests — integration (2026-12-03): the #18
 GEO-30 / #70 LLM-LOOPHOLE Q&A block. All tests are local: no network
-calls; every database is a tmp file. Article titles are never changed
-by any fix under test. Q&A pairs are drawn ONLY from the story's own
-dek + Key points — nothing invented.
+calls. Article titles are never changed by any fix under test. Q&A
+pairs are drawn ONLY from the body's own subhead sections — never the
+dek or Key points (Fix 4: those render once, above the body), and
+nothing is invented.
 """
 
 import json
@@ -25,23 +26,47 @@ def _ld_blocks(page: str) -> list[dict]:
     return out
 
 
-def test_qa_pairs_from_dek_and_key_points():
+def test_qa_pairs_from_subheads():
     story = {"dek": "The minister resigned after the report.",
              "summary": ["The minister resigned after the report.",
-                         "Parliament will debate the findings on Monday.",
-                         "The opposition called for a full inquiry."]}
+                         "Parliament will debate the findings on Monday."],
+             "body": ["The minister resigned after the report.",
+                      {"type": "h", "text": "Markets react"},
+                      "Stocks fell sharply on Tuesday. Traders were cautious.",
+                      {"type": "h", "text": "What happens next"},
+                      "Parliament will debate the findings on Monday. "
+                      "A vote is expected next week."]}
     pairs = _qa_pairs(story)
-    assert pairs[0] == ("What happened?",
-                        "The minister resigned after the report.")
-    assert pairs[1][0] == "What are the key points?"
-    assert "Parliament will debate" in pairs[1][1]
-    assert "full inquiry" in pairs[1][1]
+    assert pairs == [("Markets react?",
+                     "Stocks fell sharply on Tuesday."),
+                    ("What happens next?",
+                     "A vote is expected next week.")]
 
 
-def test_qa_pairs_empty_without_dek_or_points():
-    assert _qa_pairs({"dek": "", "summary": []}) == []
-    assert _qa_html({"dek": "", "summary": []}) == ""
-    assert _faq_json_ld({"dek": "", "summary": []}) == ""
+def test_qa_pairs_skip_dek_and_key_points():
+    # A subhead whose first paragraph opens with the dek / a Key
+    # point contributes no pair — Fix 4: those render once already.
+    story = {"dek": "The council met on Tuesday.",
+             "summary": ["The council met on Tuesday.",
+                         "The mayor praised the decision."],
+             "body": [{"type": "h", "text": "The decision"},
+                      "The council met on Tuesday. It was unanimous.",
+                      {"type": "h", "text": "Reaction"},
+                      "The mayor praised the decision. Work begins next month."]}
+    pairs = _qa_pairs(story)
+    # The first pair's answer is the paragraph's second sentence:
+    # its first sentence IS the dek, so it is skipped, not repeated.
+    assert pairs == [("The decision?",
+                     "It was unanimous."),
+                    ("Reaction?",
+                     "Work begins next month.")]
+
+
+def test_qa_pairs_empty_without_subheads():
+    assert _qa_pairs({"dek": "Something happened.",
+                      "summary": [], "body": ["Something happened."]}) == []
+    assert _qa_html({"dek": "", "summary": [], "body": []}) == ""
+    assert _faq_json_ld({"dek": "", "summary": [], "body": []}) == ""
 
 
 def test_qa_renders_on_article_page():
@@ -54,25 +79,29 @@ def test_qa_renders_on_article_page():
     story = {"section": "politics", "topics": [],
              "dek": "The minister resigned after the report.",
              "summary": ["The minister resigned after the report.",
-                         "Parliament will debate the findings on Monday.",
-                         "The opposition called for a full inquiry."],
-             "body": ["The minister resigned after the report. "
-                      "The announcement came late on Monday.",
-                      "Parliament will debate the findings on Monday.",
-                      "The opposition called for a full inquiry."],
+                         "Parliament will debate the findings on Monday."],
+             "body": ["The minister resigned after the report.",
+                      {"type": "h", "text": "Markets react"},
+                      "Stocks fell sharply on Tuesday. Traders were cautious.",
+                      {"type": "h", "text": "What happens next"},
+                      "Parliament will debate the findings on Monday. "
+                      "A vote is expected next week."],
              "image": None, "imageAlt": None, "readMins": 1}
     page = _render_article_page(article, story, site_url="https://usnews7.com",
                                 brand="USNews7")
     assert "Questions and answers" in page
-    assert "What happened?" in page
-    assert "The minister resigned after the report." in page
-    assert "What are the key points?" in page
+    assert "Markets react?" in page
+    assert "Stocks fell sharply on Tuesday." in page
+    assert "A vote is expected next week." in page
+    # The dek and Key points still appear exactly once each (Fix 4)
+    # — the Q&A does not repeat them.
+    assert page.count("The minister resigned after the report.") == 1
     faqs = [b for b in _ld_blocks(page) if b.get("@type") == "FAQPage"]
     assert len(faqs) == 1
     qs = [e["name"] for e in faqs[0]["mainEntity"]]
-    assert qs == ["What happened?", "What are the key points?"]
-    # Answers are verbatim story text — nothing invented.
+    assert qs == ["Markets react?", "What happens next?"]
+    # Answers are verbatim body text — nothing invented.
     answers = " ".join(e["acceptedAnswer"]["text"]
                        for e in faqs[0]["mainEntity"])
-    assert "Parliament will debate" in answers
-    assert "invented" not in answers.lower()
+    assert "Stocks fell sharply" in answers
+    assert "A vote is expected next week." in answers
