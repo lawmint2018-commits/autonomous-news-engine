@@ -735,6 +735,79 @@ def _story_body_text(story: dict) -> str:
                     if isinstance(b, str))
 
 
+def _strip_leading_sentence(block: str, sentence: str) -> str | None:
+    """Remove ``sentence`` from the start of ``block`` when it is
+    the block's leading sentence. The match is
+    whitespace/case-insensitive (the dek / Key point is lifted
+    from the same text, but punctuation and spacing can drift
+    between the summary and the body). Returns the remainder, or
+    None when the block was exactly the sentence, or the block
+    unchanged when it does not open with the sentence — including
+    when the sentence is only a prefix of a longer word (the
+    character after the match must be whitespace or end of text),
+    so a real sentence is never cut mid-word."""
+    words = (sentence or "").split()
+    if not words:
+        return block
+    pattern = r"^\s*" + r"\s+".join(re.escape(word) for word in words)
+    match = re.match(pattern, block, flags=re.IGNORECASE)
+    if not match:
+        return block
+    rest = block[match.end():]
+    if rest and not rest[0].isspace():
+        return block
+    rest = rest.strip()
+    return rest if rest else None
+
+
+def _dedup_body_blocks(story: dict) -> list:
+    """Body blocks with the dek and Key points stripped from the
+    body text (Fix 4, 2026-12-03): the newsroom builds the dek as
+    the body's first sentence (Mode R: first sentence of the
+    rewrite; Mode A: the feed summary, which opens the body) and
+    each Key point as the first sentence of a body paragraph
+    (``newsroom._key_points``), so rendering the dek + Key points
+    panel above the full body repeats them verbatim — Semrush
+    confirmed this site-wide. The dek and Key points still render
+    in their own places; only the repetition inside the body goes
+    away, at render time. The stored body is untouched: this
+    returns a new list. A block that IS the dek / a Key point is
+    dropped; a paragraph that merely OPENS with one keeps its
+    remaining sentences. Subheads are never touched, and each
+    sentence is stripped at most once, from the first block that
+    opens with it. A story whose body does not open with its dek
+    (e.g. a truncated-fallback dek) is left alone."""
+    blocks = story.get("body") or []
+    dek = (story.get("dek") or "").strip()
+    remaining = list(_key_points(story))
+    out: list = []
+    first_text_seen = False
+    for block in blocks:
+        if not isinstance(block, str):
+            out.append(block)
+            continue
+        text: str | None = block
+        if not first_text_seen:
+            first_text_seen = True
+            if dek:
+                stripped = _strip_leading_sentence(text, dek)
+                if stripped is None:
+                    continue
+                text = stripped
+        for point in list(remaining):
+            stripped = _strip_leading_sentence(text, point)
+            if stripped is text:
+                continue
+            remaining.remove(point)
+            if stripped is None:
+                text = None
+                break
+            text = stripped
+        if text:
+            out.append(text)
+    return out
+
+
 def _seo_title(article: dict, brand: str) -> str:
     """``<title>`` (Phase 30, E4): the FULL headline + brand suffix
     — never truncated. The old 60-char cut (``excerpt_of``) dropped
@@ -1279,6 +1352,14 @@ def _render_article_page(article: dict, story: dict, *,
     canonical = _article_page_url(site_url, slug)
     title = clean_text(article["title"]) or slug.replace("-", " ")
     page_title = _seo_title(article, brand)
+    # Fix 4 (2026-12-03): the body repeats the dek + Key points
+    # verbatim — dedup once here and use the deduped body for the
+    # visible body, the description fallback and the JSON-LD
+    # articleBody / wordCount, so all three agree with what the
+    # reader sees. The dek and Key points still render in their
+    # own places above the body; the stored body is untouched (a
+    # shallow copy — only the "body" key is replaced).
+    story = {**story, "body": _dedup_body_blocks(story)}
     description = _seo_description(article, story)
     image_url = story.get("image")
     image_abs = _absolute_url(site_url, image_url)
@@ -1421,6 +1502,9 @@ def _render_article_page(article: dict, story: dict, *,
         items = "".join(f"<li>{esc(point)}</li>" for point in key_points)
         body.append("<aside class=\"keypoints\" aria-label=\"Key points\">"
                     f"<h2>Key points</h2><ul>{items}</ul></aside>")
+    # Fix 4: the body here is already deduped (see the top of this
+    # function) — the dek and Key points appear once, in their own
+    # places above, not again as body paragraphs.
     body.append(_article_body_html(story.get("body") or []))
     body.append("</div></div>")
     # More in this section (Phase 34): the SPA's three photo
