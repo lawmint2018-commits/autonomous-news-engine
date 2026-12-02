@@ -39,7 +39,9 @@ small static files the app cannot):
   section / topic.
 * ``images/<hash>.jpg`` (+ ``<hash>-thumb.jpg`` when one exists) —
   the stored hero photos actually used.
-* ``sitemap.xml`` (homepage + article URLs), ``feed.xml`` (RSS 2.0,
+* ``sitemap.xml`` (homepage + article URLs), ``news-sitemap.xml``
+  (Google News sitemap: full articles from the last 2 days only,
+  max 1000 URLs, no commerce stories), ``feed.xml`` (RSS 2.0,
   50 newest), ``robots.txt``, ``api/status.json``.
 * ``404.html`` — a real "page not found" page in the site's style,
   self-contained (no stylesheet dependency). Cloudflare Pages serves
@@ -56,7 +58,7 @@ import json
 import re
 import shutil
 import sys
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from email.utils import format_datetime
 from pathlib import Path
 
@@ -77,6 +79,7 @@ from backend.app.models import (
     Tag,
 )
 from backend.app.services.classifier import TOPICS
+from backend.app.services.major import is_commerce
 from backend.app.services.publishing_engine import featured_image
 from backend.app.services.slugify import slugify
 from backend.app.security.paths import UnsafePathError, safe_join
@@ -90,6 +93,14 @@ from backend.app.sitegen.newsroom import (
 
 #: RSS feed size cap (spec section 20).
 FEED_MAX_ITEMS = 50
+
+#: Google News sitemap size cap (Google News sitemap spec: at most
+#: 1,000 URLs per news sitemap).
+NEWS_SITEMAP_MAX_URLS = 1000
+
+#: Google News sitemaps carry only articles published in the last
+#: two days (Google News sitemap spec) — older URLs are dropped.
+NEWS_SITEMAP_MAX_AGE_DAYS = 2
 
 #: Tag-stripping pattern: article bodies are plain text; any markup
 #: that slipped in is removed before escaping (never rendered raw).
@@ -1185,6 +1196,59 @@ def build_site(db_path: str | Path, out_dir: str | Path,
     sitemap += "</urlset>\n"
     _write(out_dir / "sitemap.xml", sitemap)
 
+    # news-sitemap.xml — Google News sitemap (Phase 29, 2026-12-02):
+    # the old /news-sitemap.xml was listed in Search Console but the
+    # file was never generated (404, "Couldn't fetch"). Every entry
+    # is a full live article — the gate above already excluded short
+    # / imageless ones — published in the last 2 days (Google's
+    # limit), newest first, capped at 1000 URLs. Commerce / shopping
+    # stories are excluded (Google News is news, not deals).
+    # <loc> is the static article page; publication_date is a full
+    # ISO datetime (never date-only) matching the article page's own
+    # datePublished (source date first); title is the article's real
+    # title, kept verbatim per owner law.
+    news_cutoff = datetime.now(timezone.utc) - timedelta(
+        days=NEWS_SITEMAP_MAX_AGE_DAYS)
+    news_urls: list[tuple[str, str, str]] = []
+    for article in articles:
+        pub_dt = (article["original_published_at"]
+                  or article["published_at"]
+                  or article["discovered_at"])
+        if pub_dt is None:
+            continue
+        pub_aware = (pub_dt if pub_dt.tzinfo is not None
+                     else pub_dt.replace(tzinfo=timezone.utc))
+        if pub_aware < news_cutoff:
+            continue
+        if is_commerce(article["title"],
+                       url=article["original_url"]
+                       or article["published_url"]):
+            continue
+        title = clean_text(article["title"]) or article["slug"]
+        news_urls.append((_article_page_url(site_url, article["slug"]),
+                          _iso_dt(pub_dt), title))
+        if len(news_urls) >= NEWS_SITEMAP_MAX_URLS:
+            break
+    news_sitemap = (
+        "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"
+        "<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\"\n"
+        "        xmlns:news=\"http://www.google.com/schemas/sitemap-news/0.9\">\n")
+    for url, pub, title in news_urls:
+        news_sitemap += (
+            "  <url>\n"
+            f"    <loc>{esc(url)}</loc>\n"
+            "    <news:news>\n"
+            "      <news:publication>\n"
+            f"        <news:name>{esc(brand)}</news:name>\n"
+            "        <news:language>en</news:language>\n"
+            "      </news:publication>\n"
+            f"      <news:publication_date>{esc(pub)}</news:publication_date>\n"
+            f"      <news:title>{esc(title)}</news:title>\n"
+            "    </news:news>\n"
+            "  </url>\n")
+    news_sitemap += "</urlset>\n"
+    _write(out_dir / "news-sitemap.xml", news_sitemap)
+
     # feed.xml — RSS 2.0, 50 newest published.
     feed_items = articles[:FEED_MAX_ITEMS]
     feed = ("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"
@@ -1209,7 +1273,8 @@ def build_site(db_path: str | Path, out_dir: str | Path,
 
     _write(out_dir / "robots.txt",
            "User-agent: *\nAllow: /\n"
-           f"Sitemap: {site_url}/sitemap.xml\n")
+           f"Sitemap: {site_url}/sitemap.xml\n"
+           f"Sitemap: {site_url}/news-sitemap.xml\n")
 
     # 404.html — a real "page not found" page, self-contained
     # (inline styles only), written on every build. Cloudflare Pages
@@ -1252,6 +1317,7 @@ def build_site(db_path: str | Path, out_dir: str | Path,
             "categories": sorted(categories, key=slugify),
             "newsroom_stories": len(newsroom["stories"]),
             "sitemap_entries": len(sitemap_urls),
+            "news_sitemap_entries": len(news_urls),
             "feed_items": len(feed_items),
             "images_copied": len(copied),
             "gate_excluded": sorted(set(gate_excluded)),
