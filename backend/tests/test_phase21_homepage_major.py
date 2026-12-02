@@ -99,7 +99,9 @@ def test_war_topics():
     assert is_war(["iran-us", "world"])
     assert not is_war(["world"])
     assert not is_war([])
-    assert set(WAR_TOPICS) == {"iran-us", "iran-israel", "ukraine-russia"}
+    assert set(WAR_TOPICS) == {"iran-us", "iran-israel", "ukraine-russia",
+                              "israel-gaza", "sudan-rsf", "myanmar-rebels",
+                              "yemen-houthis", "syria-rebels"}
 
 
 # --- T21.2: newsroom major flag + major-only live/ticker ------------------

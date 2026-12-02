@@ -72,7 +72,9 @@ HOMEPAGE_NEWS_SECTIONS = (
 
 #: War topics (see backend/app/services/classifier.py). A story is a
 #: war story when any of its topics is one of these.
-WAR_TOPICS = ("iran-us", "iran-israel", "ukraine-russia")
+WAR_TOPICS = ("iran-us", "iran-israel", "ukraine-russia",
+              "israel-gaza", "sudan-rsf", "myanmar-rebels",
+              "yemen-houthis", "syria-rebels")
 
 # --- commerce detection ---------------------------------------------------
 

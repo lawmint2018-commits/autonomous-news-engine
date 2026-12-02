@@ -343,7 +343,7 @@ def test_t30_3_section_and_topic_pages(tmp_path):
                  "Tehran says Washington must step back."},
     ]
     stats, out_dir, slugs = _publish_set(tmp_path, specs)
-    assert stats["section_pages"] == 13  # 10 sections + 3 topics
+    assert stats["section_pages"] == 18  # 10 sections + 8 topics
 
     # /world/ — real page, lists its stories, self-canonical.
     world = _read(out_dir, "world", "index.html")

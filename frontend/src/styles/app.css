@@ -121,22 +121,21 @@ a.tag:hover { text-decoration: underline; text-underline-offset: 3px; }
 .masthead-main { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 16px; padding-block: 26px 22px; }
 .masthead-side.is-end { display: flex; justify-content: flex-end; }
 .masthead-logo { display: inline-flex; }
-.masthead-nav { display: flex; justify-content: center; gap: 4px clamp(14px, 2.4vw, 34px); border-top: 1px solid var(--rule); border-bottom: 1px solid var(--ink); overflow-x: auto; scrollbar-width: none; }
+/* The menu bar: ONE horizontal row (Home, every section, the
+   "War & Conflicts" label, every war topic — owner order
+   2026-12-02). It never wraps: flex is nowrap by default and the
+   row scrolls horizontally on narrow screens instead of spilling
+   to a second line. Compact gaps and type so all twenty items fit
+   a desktop width. The "War & Conflicts" label carries a left
+   rule to set the war group apart from the sections. */
+.masthead-nav { display: flex; justify-content: center; gap: 4px clamp(10px, 1.3vw, 22px); border-top: 1px solid var(--rule); border-bottom: 1px solid var(--ink); overflow-x: auto; scrollbar-width: none; }
 .masthead-nav::-webkit-scrollbar { display: none; }
-.masthead-nav a, .topbar-nav a { position: relative; flex: none; padding: 15px 2px; font-size: 14.5px; font-weight: 500; color: var(--ink-2); }
+.masthead-nav a, .topbar-nav a { position: relative; flex: none; padding: 13px 2px; font-size: 13.5px; font-weight: 500; color: var(--ink-2); }
 .masthead-nav a:hover, .topbar-nav a:hover { color: var(--ink); }
 .masthead-nav a[aria-current='page'], .topbar-nav a[aria-current='page'] { color: var(--ink); font-weight: 600; }
 .masthead-nav a[aria-current='page']::after, .topbar-nav a[aria-current='page']::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--red); }
-
-/* "More" overflow row and War & Conflicts row under the primary nav. */
-.nav-more, .nav-war { display: flex; justify-content: center; gap: 4px clamp(14px, 2.4vw, 34px); border-bottom: 1px solid var(--rule); overflow-x: auto; scrollbar-width: none; }
-.nav-more::-webkit-scrollbar, .nav-war::-webkit-scrollbar { display: none; }
-.nav-more a, .nav-war a { position: relative; flex: none; padding: 12px 2px; font-size: 14px; font-weight: 500; color: var(--ink-2); }
-.nav-more a:hover, .nav-war a:hover { color: var(--ink); }
-.nav-more a[aria-current='page'], .nav-war a[aria-current='page'] { color: var(--ink); font-weight: 600; }
-.nav-more a[aria-current='page']::after, .nav-war a[aria-current='page']::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--red); }
 .nav-row-label { flex: none; align-self: center; font: 600 12px/1 var(--sans); color: var(--ink-3); text-transform: uppercase; letter-spacing: 0.06em; }
-.nav-war { border-bottom: 1px solid var(--ink); }
+.masthead-nav .nav-row-label, .topbar-nav .nav-row-label { border-left: 1px solid var(--rule); padding-left: 14px; margin-left: 8px; }
 
 /* Latest empty state: honest, not a dressed-up stale list. */
 .empty-note { padding: 18px 0; font-size: 15px; color: var(--ink-2); max-width: 60ch; }
@@ -160,9 +159,9 @@ a.tag:hover { text-decoration: underline; text-underline-offset: 3px; }
 .topbar.is-shown { transform: none; }
 .topbar-inner { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 24px; min-height: 62px; }
 .topbar-logo { display: inline-flex; }
-.topbar-nav { display: flex; justify-content: center; gap: clamp(12px, 1.8vw, 26px); overflow-x: auto; scrollbar-width: none; }
+.topbar-nav { display: flex; justify-content: center; gap: clamp(10px, 1.2vw, 20px); overflow-x: auto; scrollbar-width: none; }
 .topbar-nav::-webkit-scrollbar { display: none; }
-.topbar-nav a { padding: 20px 2px; font-size: 14px; }
+.topbar-nav a { padding: 20px 2px; font-size: 13.5px; }
 .topbar .icon-btn { width: 38px; height: 38px; }
 .topbar-spacer { height: 63px; }
 
@@ -359,21 +358,25 @@ a.tag:hover { text-decoration: underline; text-underline-offset: 3px; }
 .news-error { color: var(--red-ink); font-weight: 600; font-size: 14px; }
 .newsletter-art { aspect-ratio: 4 / 3; }
 
-/* Footer */
-.footer { border-top: 1px solid var(--rule); background: var(--soft); padding-block: 64px 28px; }
-.footer-grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr); gap: 40px; }
+/* Footer — tidy and in proportion (owner order 2026-12-02): the
+   wordmark was a giant 64–214px banner dominating the page; it is
+   now a normal footer wordmark (26–40px), in scale with the footer
+   text and links. The grid is four columns — About, Sections, War
+   & Conflicts, Your news — so no column wraps to a second row. */
+.footer { border-top: 1px solid var(--rule); background: var(--soft); padding-block: 48px 24px; }
+.footer-grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr); gap: 40px; }
 .footer-about { display: flex; flex-direction: column; gap: 16px; }
-.footer-tagline { font: 400 28px/1.15 var(--display); max-width: 22ch; }
+.footer-tagline { font: 400 24px/1.15 var(--display); max-width: 22ch; }
 .footer-note { max-width: 46ch; color: var(--ink-3); font-size: 14px; }
 .footer-col { display: flex; flex-direction: column; gap: 2px; align-items: flex-start; }
 .footer-col h2 { font: 600 13px/1 var(--sans); color: var(--ink-3); margin-bottom: 12px; }
 .footer-col a, .linklike { padding: 5px 0; font-size: 15px; background: none; border: 0; text-align: left; color: var(--ink); }
 .footer-col a:hover, .linklike:hover { color: var(--red-ink); }
-.footer-giant { display: flex; align-items: center; margin-top: 56px; font-size: clamp(64px, 14.5vw, 214px); line-height: 0.9; color: var(--ink); overflow: hidden; }
+.footer-giant { display: flex; align-items: center; margin-top: 32px; font-size: clamp(26px, 3.4vw, 40px); line-height: 0.9; color: var(--ink); overflow: hidden; }
 .footer-giant .logo-us { font-size: 1em; }
 .footer-giant .logo-news { font-size: 1.14em; }
 .footer-giant-mark { width: 0.95em; height: 0.95em; margin-left: 0.08em; flex: none; }
-.footer-base { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; margin-top: 28px; padding-top: 18px; border-top: 1px solid #d7d7d2; font-size: 13px; color: var(--ink-3); }
+.footer-base { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; margin-top: 20px; padding-top: 18px; border-top: 1px solid #d7d7d2; font-size: 13px; color: var(--ink-3); }
 
 /* Sections sheet (TabBar "Sections" tab, phones) */
 .sheet-backdrop { position: fixed; inset: 0; z-index: 80; background: rgb(17 18 22 / 0.35); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); display: flex; align-items: flex-end; justify-content: center; animation: fade 0.15s ease-out; }
@@ -591,7 +594,7 @@ body:has(.dock) .story-layout { padding-bottom: 120px; }
   .masthead-main { grid-template-columns: auto auto; justify-content: space-between; padding-block: 18px 14px; }
   .masthead-main > .masthead-side:first-child { display: none; }
   .logo-xl { font-size: 34px; }
-  .masthead-nav, .nav-more, .nav-war { justify-content: flex-start; padding-inline: var(--gutter); gap: 18px; }
+  .masthead-nav { justify-content: flex-start; padding-inline: var(--gutter); gap: 18px; }
   .cover { padding-top: 0; padding-inline: 0; }
   .cover-photo { aspect-ratio: 4 / 5; min-height: 0; border-radius: 0; }
   .cover-scrim { border-radius: 0; }
@@ -619,7 +622,7 @@ body:has(.dock) .story-layout { padding-bottom: 120px; }
   .story-figure { padding-inline: 0; padding-top: 24px; }
   .story-photo { aspect-ratio: 4 / 3; border-radius: 0; }
   .story-figure figcaption { padding-inline: var(--gutter); }
-  .footer-giant { margin-top: 40px; }
+  .footer-giant { margin-top: 24px; }
 
   /* Mobile chrome is solid white, never translucent: the old 96%-white
      + blur let page text show through the tab bar while scrolling —
@@ -648,11 +651,11 @@ body:has(.dock) .story-layout { padding-bottom: 120px; }
      run past both edges of a 360px phone, clipped by overflow-x. */
   .toast { white-space: normal; max-width: calc(100vw - 32px); text-align: center; }
 
-  /* The giant footer wordmark is 64px minimum: at a 320px viewport
-     it is ~290px wide against 284px available, so the mark clipped
-     at the right edge (overflow hidden). Let it shrink with the
-     viewport on phones. */
-  .footer-giant { font-size: clamp(44px, 13vw, 64px); }
+  /* The footer wordmark is a normal 24–32px wordmark on phones
+     too (it used to be 44–64px minimum and clipped at the right
+     edge of a 320px viewport, ~290px wide against 284px
+     available). It shrinks with the viewport and never overflows. */
+  .footer-giant { font-size: clamp(24px, 8vw, 32px); }
 
   /* Today's 7 rows are cramped on a phone: a 44px number + 92px
      thumb left only ~160px for a 22px headline at 360px. Narrower

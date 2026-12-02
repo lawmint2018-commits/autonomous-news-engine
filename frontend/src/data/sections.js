@@ -27,13 +27,22 @@ export const sectionById = Object.fromEntries(SECTIONS.map((s) => [s.id, s]));
  * War / conflict topics. These are topic pages, not sections: an
  * article keeps its section and gains a topic when the classifier
  * finds both sides of the conflict named in it. A topic with no
- * matching articles stays hidden until articles exist — no empty
- * pages. Labels are the owner's own words.
+ * matching articles stays visible with an honest empty state
+ * (Topic.jsx) — no empty page is hidden from the menu.
+ * Labels are the owner's own words. ``slug`` is the plain topic
+ * URL (``/topic/<slug>/``), mirroring backend
+ * ``sitegen/build.py`` TOPIC_PAGES — the router links to the real
+ * static topic page, not a hash anchor.
  */
 export const TOPICS = [
-  { id: 'iran-us', name: 'Iran vs America', blurb: 'Tensions and talks between Iran and the United States.' },
-  { id: 'iran-israel', name: 'Iran vs Israel', blurb: 'The conflict between Iran and Israel.' },
-  { id: 'ukraine-russia', name: 'Ukraine vs Russia', blurb: 'The war in Ukraine.' },
+  { id: 'iran-us', slug: 'iran-vs-america', name: 'Iran vs America', blurb: 'Tensions and talks between Iran and the United States.' },
+  { id: 'iran-israel', slug: 'iran-israel', name: 'Iran vs Israel', blurb: 'The conflict between Iran and Israel.' },
+  { id: 'ukraine-russia', slug: 'ukraine-vs-russia', name: 'Ukraine vs Russia', blurb: 'The war in Ukraine.' },
+  { id: 'israel-gaza', slug: 'israel-vs-gaza', name: 'Israel vs Gaza', blurb: 'The war in Gaza.' },
+  { id: 'sudan-rsf', slug: 'sudan-vs-rsf', name: 'Sudan vs RSF', blurb: 'The war in Sudan between the Sudanese army and the RSF.' },
+  { id: 'myanmar-rebels', slug: 'myanmar-vs-rebels', name: 'Myanmar vs Rebels', blurb: 'The conflict in Myanmar between the military and rebel forces.' },
+  { id: 'yemen-houthis', slug: 'yemen-vs-houthis', name: 'Yemen vs Houthis', blurb: 'The conflict in Yemen with the Houthis.' },
+  { id: 'syria-rebels', slug: 'syria-vs-rebels', name: 'Syria vs Rebels', blurb: 'The civil war in Syria.' },
 ];
 
 export const TOPIC_IDS = TOPICS.map((t) => t.id);

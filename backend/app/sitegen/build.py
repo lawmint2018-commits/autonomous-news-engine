@@ -163,6 +163,19 @@ TOPIC_PAGES: dict[str, tuple[str, str, str]] = {
         "The conflict between Iran and Israel."),
     "ukraine-vs-russia": (
         "ukraine-russia", "Ukraine vs Russia", "The war in Ukraine."),
+    "israel-vs-gaza": (
+        "israel-gaza", "Israel vs Gaza", "The war in Gaza."),
+    "sudan-vs-rsf": (
+        "sudan-rsf", "Sudan vs RSF",
+        "The war in Sudan between the Sudanese army and the RSF."),
+    "myanmar-vs-rebels": (
+        "myanmar-rebels", "Myanmar vs Rebels",
+        "The conflict in Myanmar between the military and rebel forces."),
+    "yemen-vs-houthis": (
+        "yemen-houthis", "Yemen vs Houthis",
+        "The conflict in Yemen with the Houthis."),
+    "syria-vs-rebels": (
+        "syria-rebels", "Syria vs Rebels", "The civil war in Syria."),
 }
 
 #: Stories listed on one static section / topic page (newest

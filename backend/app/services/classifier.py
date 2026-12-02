@@ -247,19 +247,11 @@ _VS_RE = re.compile(r"\b[A-Z][A-Za-z']+(?: [A-Z][A-Za-z']+)* v [A-Z][A-Za-z']+")
 
 #: Topic id -> (label, side A terms, side B terms). A story matches a
 #: topic only when its headline/body names BOTH sides. Labels are
-#: the owner's wording.
+#: the owner's wording. Order is the menu order (same as
+#: frontend/src/data/sections.js TOPICS and sitegen TOPIC_PAGES):
+#: Iran vs America, Iran vs Israel, Ukraine vs Russia, then the
+#: newer topics — classify_topics returns matches in this order.
 TOPICS: dict[str, dict] = {
-    "ukraine-russia": {
-        "label": "Ukraine vs Russia",
-        "side_a": ("ukrain", "ukraine", "ukrainian", "kyiv", "kiev",
-                   "zelensky",),
-        "side_b": ("russia", "russian", "putin", "kremlin", "moscow"),
-    },
-    "iran-israel": {
-        "label": "Iran vs Israel",
-        "side_a": ("iran", "iranian", "tehran"),
-        "side_b": ("israel", "israeli", "netanyahu", "tel aviv", "idf"),
-    },
     "iran-us": {
         "label": "Iran vs America",
         "side_a": ("iran", "iranian", "tehran"),
@@ -269,6 +261,45 @@ TOPICS: dict[str, dict] = {
         # Case-sensitive: bare "US" in headlines means the country,
         # but case-insensitive "us" would match the pronoun everywhere.
         "side_b_cs": ("US",),
+    },
+    "iran-israel": {
+        "label": "Iran vs Israel",
+        "side_a": ("iran", "iranian", "tehran"),
+        "side_b": ("israel", "israeli", "netanyahu", "tel aviv", "idf"),
+    },
+    "ukraine-russia": {
+        "label": "Ukraine vs Russia",
+        "side_a": ("ukrain", "ukraine", "ukrainian", "kyiv", "kiev",
+                   "zelensky",),
+        "side_b": ("russia", "russian", "putin", "kremlin", "moscow"),
+    },
+    "israel-gaza": {
+        "label": "Israel vs Gaza",
+        "side_a": ("israel", "israeli", "netanyahu", "tel aviv", "idf"),
+        "side_b": ("gaza", "gazan", "hamas", "rafah", "khan younis"),
+    },
+    "sudan-rsf": {
+        "label": "Sudan vs RSF",
+        "side_a": ("sudan", "sudanese", "khartoum", "burhan"),
+        "side_b": ("rsf", "rapid support forces", "hemedti", "dagalo"),
+    },
+    "myanmar-rebels": {
+        "label": "Myanmar vs Rebels",
+        "side_a": ("myanmar", "burma", "burmese", "naypyidaw",
+                   "yangon", "tatmadaw"),
+        "side_b": ("rebel", "rebels", "resistance", "pdf",
+                   "people's defence force", "people's defense force"),
+    },
+    "yemen-houthis": {
+        "label": "Yemen vs Houthis",
+        "side_a": ("yemen", "yemeni", "sanaa", "aden"),
+        "side_b": ("houthi", "houthis", "ansar allah"),
+    },
+    "syria-rebels": {
+        "label": "Syria vs Rebels",
+        "side_a": ("syria", "syrian", "damascus", "aleppo", "assad"),
+        "side_b": ("rebel", "rebels", "hts", "hayat tahrir", "sdf",
+                   "kurdish"),
     },
 }
 

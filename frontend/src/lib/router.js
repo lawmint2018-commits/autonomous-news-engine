@@ -1,11 +1,18 @@
 import { useSyncExternalStore } from 'react';
 import { flushSync } from 'react-dom';
-import { SECTION_IDS, TOPIC_IDS } from '../data/sections.js';
+import { SECTION_IDS, TOPIC_IDS, topicById } from '../data/sections.js';
 
 /*
  * A tiny hash router built on useSyncExternalStore.
- * Routes are plain #names (e.g. #world, #story-water-accord, #saved) so they
- * survive any static host, including sandboxed previews.
+ * Story and saved routes are plain #names (e.g. #story-water-accord,
+ * #saved) so they survive any static host, including sandboxed
+ * previews. Section and topic links are NOT hash routes: they are
+ * plain URLs (``/world/``, ``/topic/iran-vs-america/``) pointing at
+ * the real static pages the site builder generates (Phase 30, E6)
+ * — the plain URLs were 404s and Google refused to index them
+ * (2026-12-02), so the menu links at the real pages. The hash
+ * spellings (#world, #topic-iran-us) still parse, for direct links
+ * and legacy bookmarks.
  * Navigations run inside a View Transition when the browser supports it.
  */
 
@@ -85,8 +92,12 @@ export function rememberedScroll(hash) {
 export const to = {
   home: '#',
   saved: '#saved',
-  section: (id) => `#${id}`,
-  topic: (id) => `#topic-${id}`,
+  // Plain URLs to the real static pages (Phase 30, E6): a section
+  // or topic link is a full navigation to /world/ or
+  // /topic/<slug>/, never a hash anchor — the static page is the
+  // indexable, canonical version.
+  section: (id) => `/${id}/`,
+  topic: (id) => `/topic/${topicById[id].slug}/`,
   story: (id) => `#story-${id}`,
 };
 

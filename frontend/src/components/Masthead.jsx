@@ -17,25 +17,31 @@ function useScrolledPast(px) {
   );
 }
 
-// The primary nav row: Home + the first five sections, in BBC
-// News menu order. The remaining sections live in the "More" row
-// below (Masthead) and in the Sections sheet (TabBar) — never hidden,
-// never in a dropdown that swallows them.
+// The menu bar: ONE horizontal row, never wrapped — Home, every
+// section, the "War & Conflicts" label, then every war topic, in
+// that order (owner order 2026-12-02, from a screenshot of the
+// three-row menu). The row scrolls horizontally on narrow screens
+// instead of wrapping to a second line (see .masthead-nav in
+// app.css). Section and topic links are the real static page URLs
+// (/world/, /topic/iran-vs-america/) — never hash anchors.
 // Every section is linked, even one with no stories yet: its page
 // now has an honest empty state (Section.jsx), so a missing section
 // is a dead end in the navigation, not a page that must stay hidden.
 // (The nav used to list only sections that already had stories, which
 // hid World/U.S./Sports/Opinion from the menu while the homepage was
 // already labelling stories with those sections.)
-function NavLinks({ route, sections }) {
-  const active = route.name === 'section' ? route.id : route.name === 'story' ? route.section : null;
-  const shown = SECTIONS;
-  const primary = shown.slice(0, 5);
+function NavLinks({ route }) {
+  const activeSection = route.name === 'section' ? route.id : route.name === 'story' ? route.section : null;
+  const activeTopic = route.name === 'topic' ? route.id : null;
   return (
     <>
       <a href={to.home} aria-current={route.name === 'home' ? 'page' : undefined}>Home</a>
-      {primary.map((s) => (
-        <a key={s.id} href={to.section(s.id)} aria-current={active === s.id ? 'page' : undefined}>{s.name}</a>
+      {SECTIONS.map((s) => (
+        <a key={s.id} href={to.section(s.id)} aria-current={activeSection === s.id ? 'page' : undefined}>{s.name}</a>
+      ))}
+      <span className="nav-row-label">War &amp; Conflicts</span>
+      {TOPICS.map((t) => (
+        <a key={t.id} href={to.topic(t.id)} aria-current={activeTopic === t.id ? 'page' : undefined}>{t.name}</a>
       ))}
     </>
   );
@@ -78,9 +84,6 @@ function Tools({ liveId, compact }) {
 
 /** The big editorial masthead at the top of the homepage. */
 export function Masthead({ route, liveId, liveTitle, sections, topics }) {
-  const more = shownSections(sections).slice(5);
-  const war = shownTopics(topics);
-  const activeTopic = route.name === 'topic' ? route.id : null;
   return (
     <header className="masthead">
       <div className="utility wrap">
@@ -102,25 +105,9 @@ export function Masthead({ route, liveId, liveTitle, sections, topics }) {
           <Tools liveId={liveId} />
         </div>
       </div>
-      <nav className="masthead-nav wrap" aria-label="Sections">
-        <NavLinks route={route} sections={sections} />
+      <nav className="masthead-nav wrap" aria-label="Sections and war topics">
+        <NavLinks route={route} />
       </nav>
-      {more.length > 0 && (
-        <nav className="nav-more wrap" aria-label="More sections">
-          <span className="nav-row-label">More</span>
-          {more.map((s) => (
-            <a key={s.id} href={to.section(s.id)} aria-current={route.name === 'section' && route.id === s.id ? 'page' : undefined}>{s.name}</a>
-          ))}
-        </nav>
-      )}
-      {war.length > 0 && (
-        <nav className="nav-war wrap" aria-label="War and conflicts">
-          <span className="nav-row-label">War &amp; Conflicts</span>
-          {war.map((t) => (
-            <a key={t.id} href={to.topic(t.id)} aria-current={activeTopic === t.id ? 'page' : undefined}>{t.name}</a>
-          ))}
-        </nav>
-      )}
     </header>
   );
 }
@@ -136,8 +123,8 @@ export function TopBar({ route, liveId, sections }) {
           <a className="topbar-logo" href={to.home} aria-label="USNews7 home">
             <Logo size="sm" />
           </a>
-          <nav className="topbar-nav" aria-label="Sections">
-            <NavLinks route={route} sections={sections} />
+          <nav className="topbar-nav" aria-label="Sections and war topics">
+            <NavLinks route={route} />
           </nav>
           <Tools liveId={liveId} compact />
         </div>
