@@ -1,12 +1,12 @@
 {
-  "discovered": 1,
+  "discovered": 0,
   "dry_run": false,
-  "duration_s": 177.512,
+  "duration_s": 175.224,
   "errors": {},
   "extracted": 0,
-  "finished_at": "2026-12-02T21:06:10+00:00",
+  "finished_at": "2026-12-02T21:12:26+00:00",
   "health": {
-    "checked_at": "2026-12-02T21:06:10Z",
+    "checked_at": "2026-12-02T21:12:26Z",
     "checks": {
       "database": {
         "integrity": "ok",
@@ -15,18 +15,18 @@
         "tables": 19
       },
       "disk": {
-        "free_mb": 88159.71,
+        "free_mb": 88160.16,
         "ok": true
       },
       "images": {
         "count": 354,
-        "dir_size_mb": 128.203,
+        "dir_size_mb": 128.468,
         "ok": true
       },
       "publishing": {
         "last_deploy_at": "2026-12-02T20:17:04.379427+00:00",
         "ok": true,
-        "published_total": 721
+        "published_total": 722
       },
       "queue": {
         "failed": 537,
@@ -36,8 +36,8 @@
         "stuck": 0
       },
       "scheduler": {
-        "age_min": 0.0,
-        "last_cycle_at": "2026-12-02T21:06:10Z",
+        "age_min": 0.01,
+        "last_cycle_at": "2026-12-02T21:12:26Z",
         "ok": true
       },
       "sources": {
@@ -55,18 +55,18 @@
   "image_rescued": 0,
   "jobs_failed": 0,
   "migrations_applied": [],
-  "newest_story_latency_s": 2594.2,
-  "published": 0,
+  "newest_story_latency_s": 694.2,
+  "published": 1,
   "refused": 1,
   "retired": 0,
   "retired_extracted": 0,
   "retired_old": 0,
   "rewritten": 0,
-  "rewritten_fresh": 0,
+  "rewritten_fresh": 1,
   "sources_checked": 8,
   "sources_failed": 0,
   "sources_ok": 8,
-  "started_at": "2026-12-02T21:03:12+00:00",
+  "started_at": "2026-12-02T21:09:31+00:00",
   "steps": {
     "image_rescue": {
       "attempted": 2,
@@ -86,7 +86,7 @@
       "status": "ok"
     },
     "monitor": {
-      "discovered": 1,
+      "discovered": 0,
       "jobs_enqueued": 0,
       "sources_checked": 8,
       "sources_failed": 0,
@@ -95,8 +95,8 @@
     },
     "publish": {
       "failed": 0,
-      "held_for_rewrite": 104,
-      "published": 0,
+      "held_for_rewrite": 103,
+      "published": 1,
       "refused": 1,
       "skipped_no_image": 56,
       "status": "ok"
@@ -117,33 +117,35 @@
       "attempted": 3,
       "by_kind": {
         "commons": 0,
-        "feed": 0,
+        "feed": 1,
         "openverse": 0
       },
       "by_source": {
-        "BBC News": 1
+        "BBC News": 1,
+        "CNN Top Stories": 1
       },
-      "done": 0,
+      "done": 1,
       "duration_s": 150.0,
       "errors": [
-        "3002: github-models: unexpected response shape: OK\r\n | github-models: unexpected response shape: OK\r\n | pollinations-text validation: too short (9 shipped words, need 200); opening paragraph lacks title key terms (found [], need >= 2 of ['drug', 'rape', 'husband', 'went', 'dark', 'path']); title key terms too rare in body (0 hits) | pollinations-text: Pollinations text HTTP 402: Free limit reached: 1 reply every 45 seconds per IP. Please wait 1 seconds or [get unlimited replies](https://enter.pollinat"
+        "2996: github-models: unexpected response shape: OK\r\n | github-models: github-models circuit open (repeated failures this cycle) | pollinations-text: Pollinations text HTTP 402: Free limit reached: 1 reply every 45 seconds per IP. Please wait 1 seconds or [get unlimited replies](https://enter.pollinations.ai/?ref=text), then try again.\n\nIf you're using someone else's app, ask | pollinations-text: Pollinations text HTTP 402: Free limit reached: 1 reply every 45 seconds per IP. Please wait 1 seconds or ["
       ],
       "failed": 1,
       "image_pending": 0,
       "job_durations_s": [
-        141.9
+        18.97,
+        141.79
       ],
-      "max_job_s": 141.9,
+      "max_job_s": 141.79,
       "pace_cap": 3,
-      "pace_capped": 62,
+      "pace_capped": 60,
       "status": "ok"
     },
     "sitegen": {
-      "articles": 720,
+      "articles": 721,
       "gate_excluded": [
         "celebrity-backed-protesters-march-to-protect-adelaide-parklands-as-motogp-tree"
       ],
-      "pages": 756,
+      "pages": 757,
       "status": "ok"
     }
   },
@@ -151,14 +153,14 @@
     "db_path": "data/ane.db",
     "db_size_bytes": 25505792,
     "db_size_mb": 24.324,
-    "disk_free_bytes": 92442177536,
-    "disk_free_mb": 88159.73,
+    "disk_free_bytes": 92442656768,
+    "disk_free_mb": 88160.19,
     "disk_free_warn_mb": 500,
     "disk_total_bytes": 154993672192,
-    "images_count": 1998,
+    "images_count": 2004,
     "images_dir": "/home/runner/work/autonomous-news-engine/autonomous-news-engine/storage/images",
-    "images_size_bytes": 134430691,
-    "images_size_mb": 128.203,
+    "images_size_bytes": 134708755,
+    "images_size_mb": 128.468,
     "ok": true
   },
   "temp_cleaned": {
