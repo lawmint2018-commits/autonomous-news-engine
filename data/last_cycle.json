@@ -1,21 +1,21 @@
 {
-  "discovered": 2,
+  "discovered": 0,
   "dry_run": false,
-  "duration_s": 138.652,
+  "duration_s": 119.504,
   "errors": {},
   "extracted": 0,
-  "finished_at": "2026-12-02T13:42:25+00:00",
+  "finished_at": "2026-12-02T13:46:13+00:00",
   "health": {
-    "checked_at": "2026-12-02T13:42:25Z",
+    "checked_at": "2026-12-02T13:46:13Z",
     "checks": {
       "database": {
         "integrity": "ok",
         "ok": true,
-        "size_bytes": 23945216,
+        "size_bytes": 23961600,
         "tables": 19
       },
       "disk": {
-        "free_mb": 88213.66,
+        "free_mb": 88213.46,
         "ok": true
       },
       "images": {
@@ -36,8 +36,8 @@
         "stuck": 0
       },
       "scheduler": {
-        "age_min": 0.02,
-        "last_cycle_at": "2026-12-02T13:42:25Z",
+        "age_min": 0.01,
+        "last_cycle_at": "2026-12-02T13:46:13Z",
         "ok": true
       },
       "sources": {
@@ -55,18 +55,18 @@
   "image_rescued": 0,
   "jobs_failed": 0,
   "migrations_applied": [],
-  "newest_story_latency_s": 596.9,
-  "published": 3,
+  "newest_story_latency_s": 824.8,
+  "published": 0,
   "refused": 1,
   "retired": 0,
   "retired_extracted": 0,
   "retired_old": 0,
   "rewritten": 0,
-  "rewritten_fresh": 2,
-  "sources_checked": 8,
-  "sources_failed": 0,
-  "sources_ok": 8,
-  "started_at": "2026-12-02T13:40:07+00:00",
+  "rewritten_fresh": 0,
+  "sources_checked": 25,
+  "sources_failed": 1,
+  "sources_ok": 24,
+  "started_at": "2026-12-02T13:44:14+00:00",
   "steps": {
     "image_rescue": {
       "attempted": 2,
@@ -86,17 +86,17 @@
       "status": "ok"
     },
     "monitor": {
-      "discovered": 2,
+      "discovered": 0,
       "jobs_enqueued": 0,
-      "sources_checked": 8,
-      "sources_failed": 0,
-      "sources_ok": 8,
+      "sources_checked": 25,
+      "sources_failed": 1,
+      "sources_ok": 24,
       "status": "ok"
     },
     "publish": {
       "failed": 0,
       "held_for_rewrite": 113,
-      "published": 3,
+      "published": 0,
       "refused": 1,
       "skipped_no_image": 57,
       "status": "ok"
@@ -117,28 +117,31 @@
       "attempted": 3,
       "by_kind": {
         "commons": 0,
-        "feed": 2,
+        "feed": 0,
         "openverse": 0
       },
       "by_source": {
-        "BBC News": 1,
-        "The Guardian US": 2
+        "BBC World": 1,
+        "The Guardian US": 1,
+        "The Guardian World": 1
       },
-      "done": 2,
-      "duration_s": 111.57,
+      "done": 0,
+      "duration_s": 96.78,
       "errors": [
-        "2876: github-models: unexpected response shape: OK\r\n | github-models: github-models circuit open (repeated failures this cycle) | pollinations-text: Pollinations text HTTP 503: {'status': 503, 'success': False, 'error': {'code': 'SERVICE_UNAVAILABLE', 'message': 'The Classic API is at its limit right now. Retry after 10s, or get full access to every model with a Pollinations"
+        "2865: github-models: unexpected response shape: OK\r\n | github-models: unexpected response shape: OK\r\n | pollinations-text: Pollinations text HTTP 503: {'status': 503, 'success': False, 'error': {'code': 'SERVICE_UNAVAILABLE', 'message': 'The Classic API is at its limit right now. Retry after 10s, or get full access to every model with a Pollinations",
+        "2864: github-models: unexpected response shape: OK\r\n | github-models: github-models circuit open (repeated failures this cycle) | pollinations-text: Pollinations text HTTP 503: {'status': 503, 'success': False, 'error': {'code': 'SERVICE_UNAVAILABLE', 'message': 'The Classic API is at its limit right now. Retry after 10s, or get full access to every model with a Pollinations",
+        "2882: github-models: github-models circuit open (repeated failures this cycle) | github-models: github-models circuit open (repeated failures this cycle) | pollinations-text: Pollinations text HTTP 503: {'status': 503, 'success': False, 'error': {'code': 'SERVICE_UNAVAILABLE', 'message': 'The Classic API is at its limit right now. Retry after 10s, or get full access to every model with a Pollinations"
       ],
-      "failed": 1,
+      "failed": 3,
       "image_pending": 0,
       "job_durations_s": [
-        20.95,
-        51.66,
-        111.56
+        7.76,
+        48.77,
+        96.77
       ],
-      "max_job_s": 111.56,
+      "max_job_s": 96.77,
       "pace_cap": 3,
-      "pace_capped": 19,
+      "pace_capped": 17,
       "status": "ok"
     },
     "sitegen": {
@@ -152,10 +155,10 @@
   },
   "storage": {
     "db_path": "data/ane.db",
-    "db_size_bytes": 23945216,
-    "db_size_mb": 22.836,
-    "disk_free_bytes": 92498739200,
-    "disk_free_mb": 88213.67,
+    "db_size_bytes": 23961600,
+    "db_size_mb": 22.852,
+    "disk_free_bytes": 92498538496,
+    "disk_free_mb": 88213.48,
     "disk_free_warn_mb": 500,
     "disk_total_bytes": 154993672192,
     "images_count": 1748,
