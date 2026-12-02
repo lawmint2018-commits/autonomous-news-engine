@@ -1,12 +1,12 @@
 {
   "discovered": 0,
   "dry_run": false,
-  "duration_s": 32.889,
+  "duration_s": 71.47,
   "errors": {},
   "extracted": 0,
-  "finished_at": "2026-12-02T04:38:05+00:00",
+  "finished_at": "2026-12-02T04:40:54+00:00",
   "health": {
-    "checked_at": "2026-12-02T04:38:05Z",
+    "checked_at": "2026-12-02T04:40:54Z",
     "checks": {
       "database": {
         "integrity": "ok",
@@ -15,7 +15,7 @@
         "tables": 19
       },
       "disk": {
-        "free_mb": 91797.54,
+        "free_mb": 88301.27,
         "ok": true
       },
       "images": {
@@ -37,7 +37,7 @@
       },
       "scheduler": {
         "age_min": 0.01,
-        "last_cycle_at": "2026-12-02T04:38:05Z",
+        "last_cycle_at": "2026-12-02T04:40:54Z",
         "ok": true
       },
       "sources": {
@@ -55,18 +55,18 @@
   "image_rescued": 0,
   "jobs_failed": 0,
   "migrations_applied": [],
-  "newest_story_latency_s": 1582.9,
+  "newest_story_latency_s": 1751.4,
   "published": 0,
   "refused": 1,
   "retired": 0,
   "retired_extracted": 0,
   "retired_old": 0,
   "rewritten": 0,
-  "rewritten_fresh": 1,
-  "sources_checked": 0,
+  "rewritten_fresh": 0,
+  "sources_checked": 8,
   "sources_failed": 0,
-  "sources_ok": 0,
-  "started_at": "2026-12-02T04:37:33+00:00",
+  "sources_ok": 8,
+  "started_at": "2026-12-02T04:39:43+00:00",
   "steps": {
     "image_rescue": {
       "attempted": 2,
@@ -88,9 +88,9 @@
     "monitor": {
       "discovered": 0,
       "jobs_enqueued": 0,
-      "sources_checked": 0,
+      "sources_checked": 8,
       "sources_failed": 0,
-      "sources_ok": 0,
+      "sources_ok": 8,
       "status": "ok"
     },
     "publish": {
@@ -118,28 +118,28 @@
       "by_kind": {
         "commons": 0,
         "feed": 0,
-        "openverse": 1
+        "openverse": 0
       },
       "by_source": {
-        "Al Jazeera": 2,
-        "BBC News": 1
+        "Al Jazeera": 3
       },
-      "done": 1,
-      "duration_s": 20.71,
+      "done": 0,
+      "duration_s": 48.88,
       "errors": [
-        "2646: source text too short (57 words)",
-        "2647: source text too short (47 words)"
+        "2608: source text too short (56 words)",
+        "2610: source text too short (70 words)",
+        "2609: github-models: unexpected response shape: OK\r\n | github-models: unexpected response shape: OK\r\n | pollinations-text validation: verbatim sentence from source: 'Can Germany\u2019s skills programme offer Namibia\u2019s young people a way forward?' | pollinations-text validation: opening paragraph lacks title key terms (found ['germany'], need >= 2 of ['germany', 'skills', 'programme', 'offer', 'namibia', 'young'])"
       ],
-      "failed": 2,
+      "failed": 3,
       "image_pending": 0,
       "job_durations_s": [
-        0.66,
-        18.05,
-        20.68
+        0.73,
+        20.55,
+        48.83
       ],
-      "max_job_s": 20.68,
+      "max_job_s": 48.83,
       "pace_cap": 3,
-      "pace_capped": 114,
+      "pace_capped": 111,
       "status": "ok"
     },
     "sitegen": {
@@ -155,8 +155,8 @@
     "db_path": "data/ane.db",
     "db_size_bytes": 21708800,
     "db_size_mb": 20.703,
-    "disk_free_bytes": 96256724992,
-    "disk_free_mb": 91797.57,
+    "disk_free_bytes": 92590620672,
+    "disk_free_mb": 88301.3,
     "disk_free_warn_mb": 500,
     "disk_total_bytes": 154993672192,
     "images_count": 1424,
