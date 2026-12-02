@@ -492,3 +492,106 @@ def classify(article: dict) -> dict:
         "section": classify_section(article),
         "topics": classify_topics(article),
     }
+
+
+# ---------------------------------------------------------------------------
+# One event = one section (#52 MAP-CATEGORY, 2026-12-03)
+# ---------------------------------------------------------------------------
+# The same event split across sections (live: Buffett's death in
+# World x4 + Business x2) is a mixed-category mapping. The
+# same-event publish guard (#51) stops a NEW second page for the
+# event, so a new split cannot arise; these helpers resolve the
+# section for a set of articles that ARE the same event (e.g. the
+# already-published Buffett set, or a story group at build time):
+# the dominant section is the majority section of the members
+# (each member classified by :func:`classify_section`), ties go
+# to the earliest-published member's section, then to
+# ``SECTION_PRIORITY`` order. Cross-file the rest as related
+# links, not as separate articles in other sections — the build
+# applies the winning section to every member of the event.
+
+def dominant_section_for_event(articles: list[dict]) -> str:
+    """The one section for a same-event article set. ``"world"``
+    for an empty set. Pure function over article dicts (each with
+    the keys :func:`classify_section` reads, plus optional
+    ``published_at`` / ``original_published_at`` for the
+    earliest-member tie-break)."""
+    if not articles:
+        return "world"
+    sections = [classify_section(a) for a in articles]
+    counts: dict[str, int] = {}
+    for section in sections:
+        counts[section] = counts.get(section, 0) + 1
+    best_count = max(counts.values())
+    winners = [s for s, c in counts.items() if c == best_count]
+    if len(winners) == 1:
+        return winners[0]
+    # Tie: the earliest-published member's section wins. A
+    # member with no date sorts last (it cannot be "earliest").
+    def _sort_key(item):
+        article, _section = item
+        stamp = (article.get("original_published_at")
+                 or article.get("published_at")
+                 or article.get("discovered_at"))
+        return (stamp is None, stamp)
+
+    earliest = min(zip(articles, sections), key=_sort_key)
+    if earliest[1] in winners:
+        return earliest[1]
+    for section in SECTION_PRIORITY:
+        if section in winners:
+            return section
+    return winners[0]
+
+
+def assign_event_sections(articles: list[dict]) -> list[str]:
+    """Sections for ``articles`` with one event = one section:
+    articles that are the same event (see
+    :func:`fingerprints.same_event`) all get their event's
+    dominant section; every other article keeps its own
+    :func:`classify_section` result. Returns a section per input
+    article, in input order. Pure function — the build applies
+    the returned sections (the related-links cross-filing is the
+    build's job, not this function's). Grouping is pairwise
+    (union-find over :func:`same_event`), not fingerprint
+    equality: "Warren Buffett, US investor who built Berkshire
+    Hathaway, dies at 96" names Berkshire Hathaway too, so its
+    dated fingerprint differs from "Warren Buffett dies at 96"
+    even though both are the same event."""
+    from backend.app.services.fingerprints import same_event
+    parent = list(range(len(articles)))
+
+    def _find(x: int) -> int:
+        while parent[x] != x:
+            parent[x] = parent[parent[x]]
+            x = parent[x]
+        return x
+
+    def _union(a: int, b: int) -> None:
+        ra, rb = _find(a), _find(b)
+        if ra != rb:
+            parent[rb] = ra
+
+    def _stamp(article: dict):
+        return (article.get("original_published_at")
+                or article.get("published_at")
+                or article.get("discovered_at"))
+
+    for i in range(len(articles)):
+        for j in range(i + 1, len(articles)):
+            if same_event(articles[i].get("title") or "",
+                          articles[j].get("title") or "",
+                          _stamp(articles[i]), _stamp(articles[j])):
+                _union(i, j)
+    groups: dict[int, list[int]] = {}
+    for i in range(len(articles)):
+        groups.setdefault(_find(i), []).append(i)
+    sections = [classify_section(a) for a in articles]
+    for members in groups.values():
+        if len(members) < 2:
+            continue
+        dominant = dominant_section_for_event(
+            [articles[i] for i in members])
+        for i in members:
+            sections[i] = dominant
+    return sections

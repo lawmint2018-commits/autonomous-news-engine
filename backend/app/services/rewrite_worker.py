@@ -63,6 +63,7 @@ from backend.app.services.rewrite import (
     BIG4_SOURCE_NAMES,
     build_prompt,
     build_retry_prompt,
+    rewrite_size_tier,
     title_keywords,
     validate_rewrite,
 )
@@ -131,6 +132,27 @@ def big4_source_ids(session: Session) -> set[int]:
     rows = (session.query(Source.id)
             .filter(Source.name.in_(BIG4_SOURCE_NAMES)).all())
     return {row[0] for row in rows}
+
+
+def _set_metadata_extra(session: Session, article: Article,
+                        key: str, value) -> None:
+    """Set (or, when ``value`` is falsy, drop) one key in the
+    article's metadata ``extra`` dict. Deferred write, like
+    :func:`_store_page_image` — no flush here (see the Phase 23
+    db-lock note there). Creates the metadata row when missing."""
+    metadata = (session.query(ArticleMetadata)
+                .filter(ArticleMetadata.article_id == article.id).first())
+    if metadata is None:
+        if not value:
+            return
+        metadata = ArticleMetadata(article_id=article.id, extra={})
+        session.add(metadata)
+    extra = dict(metadata.extra or {})
+    if value:
+        extra[key] = value
+    else:
+        extra.pop(key, None)
+    metadata.extra = extra or None
 
 
 def _feed_image_url(session: Session, article: Article) -> str | None:
@@ -254,6 +276,11 @@ def _rewrite_text(article: Article, source_text: str,
     the scrub cannot clean still fails honestly.
     """
     keywords = title_keywords(article.title)
+    # #36 BULK-AI: the brief follows the source's size tier, so a
+    # thin source is briefed short (and told to stop rather than
+    # pad) and a long source is briefed long. The tier is fixed
+    # for both attempts — a retry re-briefs the same shape.
+    tier = rewrite_size_tier(len(source_text.split()))
     # Keep every provider's failure reason: otherwise the fallback's
     # error overwrites the primary's and hides the real cause (e.g.
     # "no GITHUB_TOKEN available" was invisible behind a Pollinations
@@ -261,7 +288,8 @@ def _rewrite_text(article: Article, source_text: str,
     errors: list[str] = []
     for provider in providers:
         for attempt in (0, 1):
-            prompt = (build_prompt(article.title, source_text, keywords)
+            prompt = (build_prompt(article.title, source_text, keywords,
+                                   tier=tier)
                       if attempt == 0 else None)
             if attempt == 1:
                 # Rebuild from the first draft's failure reason.
@@ -270,7 +298,8 @@ def _rewrite_text(article: Article, source_text: str,
                     rewrite=last_text, min_words=settings.min_word_count)
                 prompt = build_retry_prompt(
                     article.title, source_text, keywords,
-                    "; ".join(problems) or "validation failed")
+                    "; ".join(problems) or "validation failed",
+                    tier=tier)
             result = provider.rewrite(prompt)
             if not result.ok:
                 error = f"{provider.name}: {result.error}"
@@ -414,6 +443,16 @@ def _run_one_job(session: Session, article: Article, settings: Settings,
         article.rewrite_status = IMAGE_PENDING
         article.rewrite_error = image.error or "no image available yet"
         return IMAGE_PENDING
+    # #56 IMG-ALT: the image's descriptive alt text (one sentence
+    # from the photo's own source record — Commons description /
+    # Openverse title — never the headline, never invented) is
+    # stored on the metadata row, next to the credit. A feed
+    # image carries no source description, so no alt is stored
+    # for it (the sitegen falls back to the title there — the
+    # known gap, not a guessed description). The sitegen reads
+    # metadata.extra["image_alt"] at build time.
+    _set_metadata_extra(session, article, "image_alt",
+                        image.alt_text)
     article.rewrite_status = DONE
     article.rewrite_error = None
     return DONE

@@ -501,9 +501,19 @@ def test_publish_ready_holds_pending_big4_publishes_done_and_mode_a(tmp_path):
         done = _add_article(session, big4.id, "done-b",
                             rewrite_status="done",
                             rewrite_text=GOOD_REWRITE)
+        # The three publishable rows need DISTINCT titles: the
+        # #51 same-title guard refuses a second publish with an
+        # identical title, and the old fixture gave every row the
+        # same default title (three pages for one headline is
+        # exactly the Kim-pair bug). The test's intent is about
+        # holding pending big4, not about titles.
         other_b = _add_article(session, gov.id, "other-b",
+                               title="Council approves new river "
+                                     "bridge funding",
                                rewrite_status="pending")
         mode_a = _add_article(session, gov.id, "good-a", mode="A",
+                              title="Local museum opens new wing "
+                                    "for visitors",
                               body=("word " * 300).strip(),
                               summary="Gov story.")
         img_file = images_dir / "good-a.jpg"

@@ -27,6 +27,7 @@ import re
 
 from backend.app.services.source_scrub import (
     SOURCE_MENTION_PATTERNS,
+    find_dek_leaks as _find_dek_leaks,
     find_source_mentions as _scrub_find_source_mentions,
 )
 
@@ -144,10 +145,60 @@ def person_topic_names(title: str, text: str = "") -> list[str]:
     return candidates[:4]
 
 
-def build_prompt(title: str, source_text: str, keywords: list[str]) -> str:
+# ---------------------------------------------------------------------------
+# Size tiers (#36 BULK-AI, 2026-12-03)
+# ---------------------------------------------------------------------------
+# The bulk pipeline had one shape for every story: 250-400 words,
+# 4-6 paragraphs, 2 subheads — whatever the source actually said.
+# A 60-word video description stretched to 400 words is padding
+# (article 2348 shipped at 191 honest words with a preamble on
+# top); an 800-word source squeezed to 400 loses coverage. The
+# tier follows the SOURCE word count, and the brief's target
+# follows the tier. The 200-word publish floor does not move:
+# a short-tier rewrite still needs 200 shipped words, and a
+# source too thin for that fails honestly instead of padding
+# (see :func:`validate_rewrite`).
+
+#: Source-word-count bands. "short" < 250, "standard" 250-799,
+#: "long" >= 800.
+SIZE_TIER_SHORT_MAX = 250
+SIZE_TIER_LONG_MIN = 800
+
+#: Tier -> brief shape: (target words, paragraphs, subheads).
+SIZE_TIER_SPECS = {
+    "short": {"words": "200-250", "paragraphs": "3-4",
+              "subheads": "1-2"},
+    "standard": {"words": "250-400", "paragraphs": "4-6",
+                 "subheads": "2"},
+    "long": {"words": "400-600", "paragraphs": "6-8",
+             "subheads": "3"},
+}
+
+
+def rewrite_size_tier(source_word_count: int) -> str:
+    """Size tier for a source text: "short" / "standard" / "long"."""
+    if source_word_count < SIZE_TIER_SHORT_MAX:
+        return "short"
+    if source_word_count >= SIZE_TIER_LONG_MIN:
+        return "long"
+    return "standard"
+
+
+def tier_spec(tier: str) -> dict:
+    """The brief shape for a tier (unknown tier -> standard)."""
+    return dict(SIZE_TIER_SPECS.get(tier)
+                or SIZE_TIER_SPECS["standard"])
+
+
+def build_prompt(title: str, source_text: str, keywords: list[str],
+                 tier: str = "standard") -> str:
     """The rewrite brief sent to the text provider. Facts only,
-    original wording, human voice, SEO terms carried naturally."""
+    original wording, human voice, SEO terms carried naturally.
+    ``tier`` shapes the brief to the source's size (see
+    :func:`rewrite_size_tier`); the 200-word floor is enforced
+    by validation, not by the brief."""
     kw = ", ".join(keywords[:8]) if keywords else "the story's subject"
+    spec = tier_spec(tier)
     return (
         "Rewrite the news story below in your own words, as a human "
         "journalist would write it for a general news site. Keep the "
@@ -158,15 +209,23 @@ def build_prompt(title: str, source_text: str, keywords: list[str]) -> str:
         "use natural variations of them in subheadings and later "
         "paragraphs.\n\n"
         "Rules (all mandatory):\n"
-        "- 250-400 words, 4-6 short paragraphs, with 2 short "
+        f"- {spec['words']} words, {spec['paragraphs']} short "
+        f"paragraphs, with {spec['subheads']} short "
         "subheadings (plain text, no markdown, no numbering).\n"
         "- Use ONLY facts present in the source below. Never invent "
         "quotes, statistics, names, dates or details. If the source "
-        "does not state something, do not add it.\n"
+        "does not state something, do not add it."
+        " If the source is too thin to reach the word target, "
+        "write what the facts support and stop — never pad with "
+        "invented detail.\n"
         "- Never copy a sentence from the source. Restate every fact "
         "in completely different words and sentence structure.\n"
         "- Never name, credit or link to the news organisation the "
         "story came from. Never write 'according to' a publisher.\n"
+        "- Never write about the rewriting task itself. Do not "
+        "explain what the source does or does not say, do not say "
+        "you will keep to the facts, and do not introduce the "
+        "rewrite — start with the news.\n"
         "- Write in a natural human voice: vary sentence length and "
         "structure, use plain everyday language and smooth "
         "transitions. Never use these phrases: 'in conclusion', "
@@ -179,9 +238,10 @@ def build_prompt(title: str, source_text: str, keywords: list[str]) -> str:
 
 
 def build_retry_prompt(title: str, source_text: str,
-                       keywords: list[str], reason: str) -> str:
+                       keywords: list[str], reason: str,
+                       tier: str = "standard") -> str:
     """Stricter second attempt after a validation failure."""
-    return build_prompt(title, source_text, keywords) + (
+    return build_prompt(title, source_text, keywords, tier=tier) + (
         f"\n\nYour previous draft was rejected because: {reason}. "
         "Rewrite again, fixing exactly that problem and nothing else."
     )
@@ -240,6 +300,25 @@ def validate_rewrite(*, title: str, source_text: str,
     for phrase in BANNED_PHRASES:
         if phrase in lowered:
             problems.append(f"banned phrase: {phrase!r}")
+    # #36 pre-publish gate, validation leg: a rewriter preamble
+    # ("The source provides only a brief description...",
+    # "I'll keep the rewrite within those stated facts...") is
+    # meta-commentary about the rewriting task, not news — it
+    # must REJECT the draft, never ship as the dek + body opening
+    # (article 2348 shipped exactly that). The scrub in the
+    # worker strips it first, so a draft that still carries one
+    # after scrubbing is rejected here; the publish gate re-checks
+    # the stored text as defence in depth.
+    if "rewrite_meta" in _find_dek_leaks(rewrite, title=title):
+        problems.append("rewriter preamble in draft "
+                        "(meta-commentary about the rewrite, not news)")
+    for phrase in ("the source provides",
+                   "i'll keep the rewrite", "i will keep the rewrite",
+                   "here is a rewrite", "here's a rewrite",
+                   "here is the rewrite", "here's the rewrite"):
+        if phrase in lowered:
+            problems.append(f"rewriter preamble in draft: {phrase!r}")
+            break
     # Word-boundary matched (via find_source_mentions): a plain
     # substring check false-fires ("npr" inside "nonprofit" /
     # "unprecedented", "the hill" inside "the hills"). The

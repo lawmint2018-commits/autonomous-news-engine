@@ -260,6 +260,157 @@ def find_near_duplicates(article: Any, session: Session, *,
 
 
 # ---------------------------------------------------------------------------
+# Same-event detection (#51 CLUSTER-1PAGE, 2026-12-03)
+# ---------------------------------------------------------------------------
+# :func:`find_near_duplicates` above only LINKS same-event articles
+# into a story group — every member still publishes as its own
+# page (the Kim pair and the five Buffett death reports are the
+# live proof). :func:`find_same_event` is the publish-side check:
+# a stored article that IS the same event as the candidate, so the
+# publish gate can refuse the second page. The candidate is
+# compared with :func:`fingerprints.same_event` (identical title,
+# same lead name + event verb, or Jaccard >= 0.75, within 48h).
+# Tributes, profiles and analyses of the same person do NOT match
+# (see ``fingerprints.same_event``) — they stay their own articles.
+
+def find_same_event(article: Any, session: Session, *,
+                    window_hours: int = NEAR_DUPLICATE_WINDOW_HOURS,
+                    now: datetime | None = None) -> list[dict]:
+    """Stored articles about the same event as ``article``.
+
+    Same 48-hour window and coarse time filter as
+    :func:`find_near_duplicates`. Returns a list of dicts, best
+    first::
+
+        {"article": Article, "reason": "identical_title" |
+         "same_event" | "headline_similarity", "score": float}
+
+    ``score`` is the headline Jaccard similarity (1.0 for an
+    identical normalised title). The candidate itself (by id) and
+    exact duplicates (same fingerprint / URL) are excluded — they
+    belong to :func:`find_exact`, not here. Read-only."""
+    from backend.app.services.fingerprints import (
+        event_group_key,
+        normalize_title,
+        same_event_core as _same_event_core,
+    )
+    ref_time = _coerce_naive(_effective_time(article, now))
+    if ref_time is None:
+        return []
+    window = timedelta(hours=window_hours)
+    title = _field(article, "title") or ""
+    if not title.strip():
+        return []
+    fingerprint = _field(article, "fingerprint")
+    canonical_url = _field(article, "canonical_url")
+    normalized_url = _field(article, "normalized_url") or canonical_url
+    own_id = _field(article, "id")
+    earliest = ref_time - window
+    latest = ref_time + window
+    # Candidate-side work is hoisted out of the loop, and the
+    # window query fetches COLUMNS, not whole rows: the live
+    # window holds ~1,850 articles, and materialising full
+    # Article objects (wide Text bodies) cost 2.1 s before any
+    # comparison ran. Full rows are fetched only for hits. Per
+    # row the cheap token-overlap check runs first (only 41 of
+    # 1,851 rows share a token with a Buffett headline) and the
+    # name-regex core key runs only on those; the Jaccard score
+    # is computed lazily, only for a match.
+    ref_tokens = headline_tokens(title)
+    ref_norm = normalize_title(title)
+    ref_key = event_group_key(title)
+    rows = (
+        session.query(
+            Article.id, Article.title, Article.fingerprint,
+            Article.canonical_url, Article.normalized_url,
+            Article.published_at, Article.discovered_at,
+            Article.original_published_at,
+            Article.processing_status)
+        .filter(
+            ((Article.published_at >= earliest)
+             & (Article.published_at <= latest))
+            | ((Article.discovered_at >= earliest)
+               & (Article.discovered_at <= latest))
+        )
+        .all()
+    )
+    results: list[dict] = []
+    for (row_id, other_title, other_fp, other_canonical,
+         other_normalized, other_published, other_discovered,
+         other_original, other_status) in rows:
+        if own_id is not None and row_id == own_id:
+            continue
+        if fingerprint and other_fp == fingerprint:
+            continue
+        if canonical_url and other_canonical == canonical_url:
+            continue
+        if normalized_url and other_normalized == normalized_url:
+            continue
+        other_time = _coerce_naive(
+            other_original or other_published or other_discovered)
+        if other_time is None or abs(other_time - ref_time) > window:
+            continue
+        other_title = other_title or ""
+        if not other_title.strip():
+            continue
+        if ref_norm and ref_norm == normalize_title(other_title):
+            reason = "identical_title"
+            score = 1.0
+        else:
+            other_tokens = headline_tokens(other_title)
+            if not (ref_tokens & other_tokens):
+                continue
+            if (ref_key is not None
+                    and ref_key == event_group_key(other_title)):
+                # Lead name + event verb: the strong same-event
+                # signal (a reworded death report, a re-filed
+                # wire story). This is the only
+                # similarity-independent reason the publish gate
+                # blocks on. The key comparison IS the core
+                # comparison (same lead name + same verbs),
+                # computed once per side.
+                reason = "same_event"
+                score = jaccard_similarity(ref_tokens, other_tokens)
+            else:
+                score = jaccard_similarity(ref_tokens, other_tokens)
+                if score < 0.75:
+                    continue
+                # Headline similarity alone (>= 0.75, no shared
+                # event core): a near-duplicate candidate for
+                # review — NOT a publish block (a next-day market
+                # report can share 0.85 of its headline with
+                # yesterday's and still be a different event).
+                reason = "headline_similarity"
+        other = session.get(Article, row_id)
+        if other is None:
+            continue
+        results.append({"article": other, "reason": reason,
+                        "score": score})
+    results.sort(key=lambda r: (r["reason"] != "identical_title",
+                                -r["score"]))
+    return results
+
+
+def find_published_same_event(article: Any,
+                              session: Session) -> Article | None:
+    """An already-published article about the same event as
+    ``article``, or None. The publish gate's one-page-per-cluster
+    check: when this returns an article, the candidate must not
+    publish as a second page for the same event. Only the strong
+    reasons block: ``identical_title`` and ``same_event`` (lead
+    name + event verb). A ``headline_similarity``-only match does
+    NOT block — a next-day report can share most of its headline
+    with yesterday's and still be a different event."""
+    for hit in find_same_event(article, session):
+        if hit["reason"] not in ("identical_title", "same_event"):
+            continue
+        other = hit["article"]
+        if getattr(other, "processing_status", None) == "published":
+            return other
+    return None
+
+
+# ---------------------------------------------------------------------------
 # Combined check (used by discovery)
 # ---------------------------------------------------------------------------
 
