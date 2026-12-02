@@ -62,6 +62,22 @@ NEW_TOPICS = (
     ("syria-rebels", "syria-vs-rebels", "Syria vs Rebels"),
 )
 
+#: Hub titles for the five new topics (#6 TITLE-CHECK, site-hubs):
+#: 50-60 chars, keyword first, brand at the end — the old
+#: "<label> — USNews7" short titles are gone on every hub page.
+NEW_TOPIC_TITLES = {
+    "israel-vs-gaza":
+        "Israel vs Gaza — War News, Aid and Ceasefire Talks | USNews7",
+    "sudan-vs-rsf":
+        "Sudan vs RSF — War News, Aid, Humanitarian Crisis | USNews7",
+    "myanmar-vs-rebels":
+        "Myanmar vs Rebels — Conflict News and Resistance | USNews7",
+    "yemen-vs-houthis":
+        "Yemen vs Houthis — Conflict, Strikes and Aid News | USNews7",
+    "syria-vs-rebels":
+        "Syria vs Rebels — Civil War News and Aftermath | USNews7",
+}
+
 
 # ---------------------------------------------------------------------------
 # T31.1 — the five new topics classify on both sides named, never one.
@@ -171,7 +187,7 @@ def test_t31_3_new_topic_pages_and_sitemap(tmp_path):
 
     for i, (topic_id, slug, label) in enumerate(NEW_TOPICS):
         page = _read(out_dir, "topic", slug, "index.html")
-        assert f"<title>{label} — USNews7</title>" in page
+        assert (f"<title>{NEW_TOPIC_TITLES[slug]}</title>" in page)
         assert ('<link rel="canonical" '
                 f'href="{SITE_URL}/topic/{slug}/">') in page
         assert f'href="{SITE_URL}/article/{slugs[i]}/"' in page
