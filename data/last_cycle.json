@@ -1,12 +1,12 @@
 {
-  "discovered": 0,
+  "discovered": 2,
   "dry_run": false,
-  "duration_s": 82.156,
+  "duration_s": 170.083,
   "errors": {},
   "extracted": 0,
-  "finished_at": "2026-12-02T05:19:30+00:00",
+  "finished_at": "2026-12-02T05:24:01+00:00",
   "health": {
-    "checked_at": "2026-12-02T05:19:30Z",
+    "checked_at": "2026-12-02T05:24:01Z",
     "checks": {
       "database": {
         "integrity": "ok",
@@ -15,18 +15,18 @@
         "tables": 19
       },
       "disk": {
-        "free_mb": 88300.75,
+        "free_mb": 88282.21,
         "ok": true
       },
       "images": {
         "count": 335,
-        "dir_size_mb": 93.022,
+        "dir_size_mb": 93.466,
         "ok": true
       },
       "publishing": {
-        "last_deploy_at": "2026-12-02T05:10:07.171741+00:00",
+        "last_deploy_at": "2026-12-01T19:00:00+00:00",
         "ok": true,
-        "published_total": 520
+        "published_total": 521
       },
       "queue": {
         "failed": 494,
@@ -36,8 +36,8 @@
         "stuck": 0
       },
       "scheduler": {
-        "age_min": 0.0,
-        "last_cycle_at": "2026-12-02T05:19:30Z",
+        "age_min": 0.01,
+        "last_cycle_at": "2026-12-02T05:24:01Z",
         "ok": true
       },
       "sources": {
@@ -55,18 +55,18 @@
   "image_rescued": 0,
   "jobs_failed": 0,
   "migrations_applied": [],
-  "newest_story_latency_s": 900.1,
-  "published": 0,
+  "newest_story_latency_s": 1171.8,
+  "published": 1,
   "refused": 1,
   "retired": 0,
   "retired_extracted": 0,
   "retired_old": 0,
   "rewritten": 0,
-  "rewritten_fresh": 0,
-  "sources_checked": 0,
+  "rewritten_fresh": 1,
+  "sources_checked": 8,
   "sources_failed": 0,
-  "sources_ok": 0,
-  "started_at": "2026-12-02T05:18:08+00:00",
+  "sources_ok": 8,
+  "started_at": "2026-12-02T05:21:11+00:00",
   "steps": {
     "image_rescue": {
       "attempted": 2,
@@ -86,17 +86,17 @@
       "status": "ok"
     },
     "monitor": {
-      "discovered": 0,
+      "discovered": 2,
       "jobs_enqueued": 0,
-      "sources_checked": 0,
+      "sources_checked": 8,
       "sources_failed": 0,
-      "sources_ok": 0,
+      "sources_ok": 8,
       "status": "ok"
     },
     "publish": {
       "failed": 0,
       "held_for_rewrite": 105,
-      "published": 0,
+      "published": 1,
       "refused": 1,
       "skipped_no_image": 43,
       "status": "ok"
@@ -117,39 +117,38 @@
       "attempted": 3,
       "by_kind": {
         "commons": 0,
-        "feed": 0,
+        "feed": 1,
         "openverse": 0
       },
       "by_source": {
         "Al Jazeera": 1,
-        "BBC News": 1,
+        "The Guardian US": 1,
         "The Guardian World": 1
       },
-      "done": 0,
-      "duration_s": 69.28,
+      "done": 1,
+      "duration_s": 146.97,
       "errors": [
-        "2515: source text too short (150 words)",
-        "2510: source text too short (62 words)",
-        "2693: github-models: unexpected response shape: OK\r\n | github-models: unexpected response shape: OK\r\n | pollinations-text validation: too short (195 shipped words, need 200); verbatim sentence from source: 'New episodes of Comfort Eating with Siobh\u00e1n McSweeney are released every Wednesd' | pollinations-text: Pollinations text HTTP 402: Free limit reached: 1 reply every 45 seconds per IP. Please wait 1 seconds or [get unlimited replies](https://enter.pollinations.ai/?ref=text), then try again.\n\nIf you'"
+        "2694: github-models: unexpected response shape: OK\r\n | github-models: unexpected response shape: OK\r\n | pollinations-text: Pollinations text HTTP 503: {'status': 503, 'success': False, 'error': {'code': 'SERVICE_UNAVAILABLE', 'message': 'The Classic API is at its limit right now. Retry after 10s, or get full access to every model with a Pollinations",
+        "2693: github-models: unexpected response shape: OK\r\n | github-models: github-models circuit open (repeated failures this cycle) | pollinations-text: Pollinations text HTTP 402: Free limit reached: 1 reply every 45 seconds per IP. Please wait 1 seconds or [get unlimited replies](https://enter.pollinations.ai/?ref=text), then try again.\n\nIf you're using someone else's app, ask | pollinations-text: Pollinations text HTTP 503: {'status': 503, 'success': False, 'error': {'code': 'SERVICE_UNAVAILABLE', 'mes"
       ],
-      "failed": 3,
+      "failed": 2,
       "image_pending": 0,
       "job_durations_s": [
-        6.66,
-        20.38,
-        69.25
+        23.18,
+        101.62,
+        146.92
       ],
-      "max_job_s": 69.25,
+      "max_job_s": 146.92,
       "pace_cap": 3,
       "pace_capped": 95,
       "status": "ok"
     },
     "sitegen": {
-      "articles": 519,
+      "articles": 520,
       "gate_excluded": [
         "celebrity-backed-protesters-march-to-protect-adelaide-parklands-as-motogp-tree"
       ],
-      "pages": 532,
+      "pages": 546,
       "status": "ok"
     }
   },
@@ -157,14 +156,14 @@
     "db_path": "data/ane.db",
     "db_size_bytes": 22016000,
     "db_size_mb": 20.996,
-    "disk_free_bytes": 92590088192,
-    "disk_free_mb": 88300.79,
+    "disk_free_bytes": 92570624000,
+    "disk_free_mb": 88282.23,
     "disk_free_warn_mb": 500,
     "disk_total_bytes": 154993672192,
-    "images_count": 1444,
+    "images_count": 1446,
     "images_dir": "/home/runner/work/autonomous-news-engine/autonomous-news-engine/storage/images",
-    "images_size_bytes": 97540601,
-    "images_size_mb": 93.022,
+    "images_size_bytes": 98005911,
+    "images_size_mb": 93.466,
     "ok": true
   },
   "temp_cleaned": {
