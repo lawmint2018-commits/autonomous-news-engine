@@ -109,8 +109,12 @@ def test_t37_2_static_grid_css_columns_aspect_and_alignment():
     assert ("@media (max-width:1100px){" in css
             and ".section-grid{grid-template-columns:"
             "repeat(2,minmax(0,1fr));}" in css)
-    assert ("@media (max-width:860px){"
-            ".section-grid{grid-template-columns:minmax(0,1fr);}}" in css)
+    assert ("@media (max-width:860px){" in css
+            and ".section-grid{grid-template-columns:minmax(0,1fr);}"
+            in css)
+    # Design audit 2026-12-03 (R-03): the 860 block now also steps
+    # .more-grid and .next down to 1 column, so the exact block
+    # string is no longer pinned — only the section-grid rule is.
     # Card images are 16/9, same height on every card.
     assert (".section-card .card-photo img{width:100%;"
             "aspect-ratio:16/9;object-fit:cover;") in css

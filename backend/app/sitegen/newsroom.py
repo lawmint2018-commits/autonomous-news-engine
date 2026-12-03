@@ -429,6 +429,7 @@ def build_newsroom(articles: list[dict], copied: dict,
             thumb_url = None
             thumb_width = None
             image_width = None
+            image_height = None
             image_credits = None
         elif mode == "R":
             # Mode R: stored rewrite image served from the repo's
@@ -446,6 +447,10 @@ def build_newsroom(articles: list[dict], copied: dict,
                 thumb_url = None
                 thumb_width = None
                 image_width = image.get("width")
+                # Design audit 2026-12-03 (L-19): the measured height
+                # travels with the width so static cards can emit
+                # width/height attributes (never guessed).
+                image_height = image.get("height")
                 # Phase 26b (live 2026-12-01): the thumb is served
                 # from the repo raw host, like the main image — NOT
                 # a relative /images/ URL. The frontend renders the
@@ -470,6 +475,7 @@ def build_newsroom(articles: list[dict], copied: dict,
                 thumb_url = None
                 thumb_width = None
                 image_width = None
+                image_height = None
         else:
             local_path = image.get("local_path")
             dist_rel = copied.get(local_path) if local_path else None
@@ -484,6 +490,7 @@ def build_newsroom(articles: list[dict], copied: dict,
                     thumb_url = f"/{thumb_rel}"
                     thumb_width = width
             image_width = image.get("width")
+            image_height = image.get("height")
             image_credits = image.get("credits")
         # The dek is our own words for a rewrite: the first sentence
         # of the rewrite body. The feed summary is the publisher's
@@ -536,6 +543,7 @@ def build_newsroom(articles: list[dict], copied: dict,
             "image": image_url,
             "imageThumb": thumb_url,
             "imageWidth": image_width,
+            "imageHeight": image_height,
             "thumbWidth": thumb_width,
             "imageAlt": (_plain(article.get("image_alt"))
                          or _plain(article.get("title"))),
