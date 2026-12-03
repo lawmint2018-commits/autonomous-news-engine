@@ -134,7 +134,7 @@ def test_r03_more_grid_and_next_step_down():
 def test_r04_pagination_styled():
     assert (".pagination{display:flex;flex-wrap:wrap;align-items:center;"
             "gap:8px;") in _CHROME_CSS
-    assert ".pagination a,.pagination .page-current{" in _CHROME_CSS
+    assert ".pagination a,.pagination .page-prev,.pagination .page-num,.pagination .page-current{" in _CHROME_CSS
     assert "min-height:44px" in _CHROME_CSS
     assert (".pagination .page-current{background:#e0182d;"
             "border-color:#e0182d;color:#fff;}") in _CHROME_CSS
@@ -175,7 +175,11 @@ def test_r07_base_guards():
 def test_r09_tap_targets():
     assert (".footer-col a{display:flex;align-items:center;"
             "min-height:44px;") in _CHROME_CSS
-    assert ".dock a{display:inline-flex;align-items:center;gap:8px;" in _CHROME_CSS
+    # Integration (layout L-12 + responsive R-09): the dock rule
+    # keeps layout's live client-side buttons (.dock a,.dock button)
+    # at responsive's 44px tap target.
+    assert (".dock a,.dock button{display:inline-flex;align-items:center;"
+            "gap:8px;") in _CHROME_CSS
     assert "min-height:44px;" in _CHROME_CSS
     # Topbar Latest pill: 12px 16px padding (~45px tall, was ~37px).
     assert "padding:12px 16px;" in _CHROME_CSS
@@ -274,9 +278,10 @@ def test_l19_hero_without_thumb_has_no_srcset():
 
 
 # ---------------------------------------------------------------------------
-# Guardrail — no new #c8102a red: any red this desk adds is #e0182d
-# (the #c8102a unification belongs to Desk 1).
+# Guardrail — no #c8102a red anywhere: the layout desk's single-red
+# fix (L-17) removed all 5 occurrences this desk's base carried,
+# so the count is now 0, not 5. Any red this desk adds is #e0182d.
 # ---------------------------------------------------------------------------
 
 def test_no_new_c8102a_red():
-    assert _CHROME_CSS.count("#c8102a") == 5
+    assert _CHROME_CSS.count("#c8102a") == 0

@@ -94,7 +94,13 @@ def test_s02_404_red_link_no_orange_no_external_deps():
     assert "#E04D1A" not in page
     assert "styles.css" not in page  # no stylesheet dependency
     assert "<link" not in page  # no external resources at all
-    assert "<script" not in page
+    # The GA4 tag rides along (installed by the site team
+    # 2026-12-03, commit 4e62d44): exactly the loader + the inline
+    # gtag config, and no other script.
+    scripts = re.findall(r"<script[^>]*>", page)
+    assert len(scripts) == 2, scripts
+    assert 'src="https://www.googletagmanager.com/gtag/js?id=G-L5SN3RPDP7"' in page
+    assert "gtag('config', 'G-L5SN3RPDP7')" in page
     assert "<svg" in page and "E0182D" in page  # the red 7 mark
     assert page.count("<h1") == 1  # exactly one H1
 

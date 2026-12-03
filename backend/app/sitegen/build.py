@@ -746,7 +746,7 @@ def _render_not_found(*, site_url: str, brand: str) -> str:
     is never linked from the site itself."""
     return ("<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n"
             f"{GA4_TAG}\n"
-            "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n"
+            "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1, viewport-fit=cover\">\n"
             f"<title>Page not found — {esc(brand)}</title>\n"
             f"<style>{_CHROME_CSS}</style>\n"
             "</head>\n<body>\n"
@@ -1828,6 +1828,10 @@ _CHROME_CSS = (
     # step — 3 skinny cards through 641-1100px. Mirrors
     # .section-grid: 2 columns here, 1 column at <=860px.
     ".more-grid{grid-template-columns:repeat(2,minmax(0,1fr));}"
+    # .next is 2 columns by default (text + photo) and only stacks
+    # at <=640px; the rule pins the tablet step explicitly so the
+    # 1100px block states the whole tablet grid.
+    ".next{grid-template-columns:repeat(2,minmax(0,1fr));}"
     # Design audit 2026-12-03 (R-01 + R-02): the topbar is a
     # 3-child grid that became 2 columns here, so the "Latest" pill
     # wrapped onto a second row under the logo — the middle item
@@ -1899,7 +1903,11 @@ _CHROME_CSS = (
     # 44px-tall buttons; the current page is a solid #e0182d chip.
     ".pagination{display:flex;flex-wrap:wrap;align-items:center;gap:8px;"
     "margin:36px 0 0;}"
-    ".pagination a,.pagination .page-current{display:inline-flex;align-items:center;"
+    # The pagination nav's emitted classes are named explicitly
+    # (.page-prev / .page-num / .page-current are all <a> inside
+    # .pagination, so the declarations are shared — the selector
+    # list states the markup/CSS contract).
+    ".pagination a,.pagination .page-prev,.pagination .page-num,.pagination .page-current{display:inline-flex;align-items:center;"
     "justify-content:center;min-width:44px;min-height:44px;padding:8px 14px;"
     "border:1px solid #e3e3df;border-radius:6px;font-size:14px;font-weight:600;"
     "color:#111216;text-decoration:none;}"

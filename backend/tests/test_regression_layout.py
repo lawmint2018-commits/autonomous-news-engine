@@ -406,7 +406,7 @@ def _fixture_articles():
         _body("From the ruins of Bara and al-Obeid, Sudan's "
               "shifting front lines", "Sudan dek.",
               "Sudan marker alpha: the front lines shifted near "
-              "Bara as fighting moved across the region.",
+              "Bara as RSF units advanced across the region.",
               "Sudan marker beta: aid groups warned of famine as "
               "displacement grew. " + _words(220)),
         "Sudan dek.", "world", datetime(2026, 12, 2, 15, 0, 0)))
@@ -418,8 +418,8 @@ def _fixture_articles():
               "held in France", "Syria dek.",
               "Syria marker alpha: the former general was held in "
               "France over chemical weapons charges.",
-              "Syria marker beta: the case concerns attacks "
-              "documented a decade ago. " + _words(220)),
+              "Syria marker beta: the case concerns attacks on "
+              "rebel-held areas documented a decade ago. " + _words(220)),
         "Syria dek.", "world", datetime(2026, 12, 2, 11, 0, 0)))
     out.append((
         "iran-and-the-united-states-hold-new-round-of-nuclear-talks",
@@ -626,15 +626,18 @@ def _story_body_first_p(page):
     # repeats a Key point, so the first rendered <p> may be the
     # body's second paragraph — that is the paragraph the test
     # compares against the dek.)
+    # Phase 41 (T-09): the renderer adds a `has-dropcap` class to
+    # the story-body div when the drop cap is gated on, so the
+    # class attribute is not exactly "story-body".
     match = re.search(
-        r'<div class="story-body">.*?<p>(.*?)</p>', page, re.S)
+        r'<div class="story-body[^"]*">.*?<p>(.*?)</p>', page, re.S)
     assert match, "article page has no story-body paragraph"
     return _html.unescape(
         re.sub(r"<[^>]+>", "", match.group(1))).strip()
 
 
 def _story_body_paras(page):
-    match = re.search(r'<div class="story-body">(.*?)</div>',
+    match = re.search(r'<div class="story-body[^"]*">(.*?)</div>',
                       page, re.S)
     assert match, "article page has no story-body"
     return [_html.unescape(re.sub(r"<[^>]+>", "", p)).strip()
@@ -711,14 +714,16 @@ def test_hub_panels_present(fixture_site):
         else:
             assert 'class="hub-data"' not in page, slug
     for slug in ("iran-vs-america", "ukraine-vs-russia",
-                 "israel-vs-gaza"):
+                 "israel-vs-gaza", "sudan-vs-rsf", "syria-vs-rebels"):
         page = _read(fixture_site, f"topic/{slug}/index.html")
         assert page.count('class="hub-outline"') == 1, slug
         assert page.count('class="hub-data"') == 1, slug
     # Empty topics still carry the outline (general context) but
-    # no coverage data (nothing to cover).
-    for slug in ("sudan-vs-rsf", "myanmar-vs-rebels",
-                 "syria-vs-rebels"):
+    # no coverage data (nothing to cover). Myanmar is the only
+    # empty topic in the fixture: the Sudan and Syria stories name
+    # both sides of their conflicts, so the classifier files them
+    # and their topics carry coverage data (QA-02).
+    for slug in ("myanmar-vs-rebels",):
         page = _read(fixture_site, f"topic/{slug}/index.html")
         assert page.count('class="hub-outline"') == 1, slug
         assert 'class="hub-data"' not in page, slug
@@ -792,8 +797,8 @@ def test_pagination_links(fixture_site):
     working /page/2/ and /page/3/ with prev links and a
     current-page marker; page 1 vs page 2 share no article URLs;
     out-of-range pages are absent (404 by construction); article
-    'More in' bands link the section's page 2 only when the
-    section has 2+ pages, and never link a page beyond the last."""
+    'More in' bands link the section's pages 2..N (structure
+    S-05), and never link a page beyond the last."""
     page1 = _read(fixture_site, "ai/index.html")
     page2 = _read(fixture_site, "ai/page/2/index.html")
     page3 = _read(fixture_site, "ai/page/3/index.html")
@@ -807,11 +812,14 @@ def test_pagination_links(fixture_site):
     assert len(_article_links(page2)) == 50
     assert len(_article_links(page3)) == 5
     assert not _exists(fixture_site, "ai/page/4/index.html")
-    # "More in" bands: AI articles link page 2, never page 3.
+    # "More in" bands (structure S-05): AI articles link pages
+    # 2..N — page 2 and page 3 for this 3-page section — never
+    # beyond the last page.
     ai_page = _read(
         fixture_site, "article/ai-research-breakthrough-number-1/index.html")
     assert "/ai/page/2/" in ai_page
-    assert "/ai/page/3/" not in ai_page
+    assert "/ai/page/3/" in ai_page
+    assert "/ai/page/4/" not in ai_page
     # Single-page sections have no Older link.
     pol_page = _read(
         fixture_site, "article/senate-passes-infrastructure-bill/index.html")
@@ -1269,10 +1277,10 @@ def test_sudan_syria_topics_list_matching_stories(fixture_site):
     """QA-02 (Medium): the Sudan and Syria topic pages list the
     published stories that match them — a story whose title/body
     names the conflict belongs on its topic page even when the
-    classifier filed it with no topic id. EXPECTED FAILURE until
-    the classifier (or a manual filing pass) tags these stories:
-    the fixture Sudan/Syria stories name the conflict but carry
-    no topic id, so the pages are empty."""
+    classifier filed it with no topic id. The fixture Sudan/Syria
+    stories name BOTH sides of their conflicts (Sudan + RSF,
+    Syria + rebels), so the classifier files them — a story naming
+    only one side is correctly filed nowhere (both-sides rule)."""
     site = fixture_site
     for slug, keyword in (("sudan-vs-rsf", "sudan"),
                           ("syria-vs-rebels", "syria")):
