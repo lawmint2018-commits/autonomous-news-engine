@@ -117,18 +117,29 @@ def test_site_hubs_every_hub_has_outline():
             assert not re.search(r"\b\d{2,}%\b", text), (key, text)
 
 
-def test_site_hubs_empty_topics_say_no_stories_yet():
-    for slug in ("sudan-vs-rsf", "myanmar-vs-rebels",
-                 "syria-vs-rebels"):
-        html = _hub_outline_html(kind="topic", page_slug=slug)
-        assert "No stories in this topic have been published" in html
+def test_site_hubs_empty_topics_say_no_stories_yet_once():
+    # Design/layout L-14: the empty message is stated ONCE — by
+    # the standalone empty state, not by the outline copy too.
+    for slug, label in (("sudan-vs-rsf", "Sudan vs RSF"),
+                        ("myanmar-vs-rebels", "Myanmar vs Rebels"),
+                        ("syria-vs-rebels", "Syria vs Rebels")):
+        outline = _hub_outline_html(kind="topic", page_slug=slug)
+        assert "No stories in this topic have been published" \
+            not in outline
+        page = _page("topic", slug, label, stories=[])
+        assert page.count(f"No {label} stories yet") == 1
+        assert "No stories in this topic have been published" \
+            not in page
 
 
-def test_site_hubs_outline_renders_on_page_before_cards():
+def test_site_hubs_outline_renders_on_page_after_cards():
+    # Design/layout L-01: the news comes first — the outline panel
+    # renders AFTER the lead feature (and the card grid), not
+    # above it.
     page = _page("section", "world", "World")
     assert '<section class="hub-outline"' in page
-    assert (page.index('<section class="hub-outline"')
-            < page.index('<article class="story-feature">'))
+    assert (page.index('<article class="story-feature">')
+            < page.index('<section class="hub-outline"'))
     assert "<h2>Wars and conflicts</h2>" in page
     # Outline renders even on an empty hub (general context).
     empty = _page("topic", "sudan-vs-rsf", "Sudan vs RSF", stories=[])
@@ -160,11 +171,13 @@ def test_site_hubs_data_block_from_stories_only():
     assert "1 newest World story" in html2
 
 
-def test_site_hubs_data_block_renders_on_page_before_cards():
+def test_site_hubs_data_block_renders_on_page_after_cards():
+    # Design/layout L-01: the coverage panel, like the outline,
+    # renders AFTER the lead feature — the first viewport is news.
     page = _page("topic", "ukraine-vs-russia", "Ukraine vs Russia")
     assert '<section class="hub-data"' in page
-    assert (page.index('<section class="hub-data"')
-            < page.index('<article class="story-feature">'))
+    assert (page.index('<article class="story-feature">')
+            < page.index('<section class="hub-data"'))
     assert "Coverage on this page" in page
 
 

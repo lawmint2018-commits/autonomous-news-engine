@@ -625,7 +625,10 @@ def test_t8_14_newsroom_newest_first_and_redirect_pages(tmp_path):
         assert "http-equiv=\"refresh\"" not in page
         assert (f'<link rel="canonical" href="{SITE_URL}/article/{slug}/">'
                 in page)
-        assert f'href="/#story-{slug}"' in page  # SPA route link stays
+        # Design/layout L-12: the reader dock is real
+        # client-side tools now, not a link to the SPA anchor.
+        assert 'data-dock-action="share"' in page
+        assert 'href="/#story-' not in page
     assert "First paragraph of the climate story." in _read(
         out_dir, "article/government-announces-new-climate-plan/index.html")
     # Phase 40 (E3): sitegen DOES write the pre-rendered homepage
@@ -634,9 +637,18 @@ def test_t8_14_newsroom_newest_first_and_redirect_pages(tmp_path):
     # merges frontend/dist/ into dist/).
     home = _read(out_dir, "index.html")
     assert "Government announces new climate plan" in home
-    assert "Markets rally after rate decision" in home
+    # Design/layout L-13: the homepage carries major Politics /
+    # US / war news only. The markets story is major but none of
+    # those, so it leaves the homepage — it still lives on its
+    # section page.
+    assert "Markets rally after rate decision" not in home
+    markets_section = next(
+        s["section"] for s in newsroom["stories"]
+        if s["id"] == "markets-rally-after-rate-decision")
+    assert "Markets rally after rate decision" in _read(
+        out_dir, f"{markets_section}/index.html")
     assert "/article/government-announces-new-climate-plan/" in home
-    assert "/article/markets-rally-after-rate-decision/" in home
+    assert "/article/markets-rally-after-rate-decision/" not in home
     assert not (out_dir / "styles.css").is_file()
 
 
@@ -672,7 +684,10 @@ def test_t8_15_newsroom_attribution_origin_and_redirect(tmp_path):
     assert ('<link rel="canonical" href="'
             'https://usnews7.com/article/'
             'government-announces-new-climate-plan/">') in page
-    assert 'href="/#story-government-announces-new-climate-plan"' in page
+    # Design/layout L-12: the reader dock is real client-side
+    # tools now, not a link to the SPA story anchor.
+    assert 'data-dock-action="share"' in page
+    assert 'href="/#story-' not in page
     assert "First paragraph of the climate story." in page
 
 
@@ -833,11 +848,17 @@ def test_t8_18_feed_capped_at_50_and_sitemap_complete(tmp_path):
         "{http://www.sitemaps.org/schemas/sitemap/0.9}loc")]
     # 55 world stories paginate the hub (site-links #5): page 2 is a
     # real indexable page and belongs in the sitemap; the 5 trust
-    # pages (site-seo #60) are indexable too.
-    assert len(locs) == 1 + 55 + 1 + 1 + 5  # homepage + 55 articles
+    # pages (site-seo #60) are indexable too. Design/layout L-07:
+    # the homepage paginates as well — 55 major stories (the L-13
+    # pool falls back to major-only here: no Politics/US/war story
+    # qualifies) spill onto /page/2/ and /page/3/, both sitemapped.
+    assert len(locs) == 1 + 55 + 1 + 1 + 5 + 2  # homepage + 55 articles
     #   + world section + world page 2 + 5 trust pages
+    #   + 2 homepage pagination pages
     assert "https://usnews7.com/world/page/2/" in locs
-    assert stats["sitemap_entries"] == 63
+    assert "https://usnews7.com/page/2/" in locs
+    assert "https://usnews7.com/page/3/" in locs
+    assert stats["sitemap_entries"] == 65
 
 
 def test_t8_19_empty_db_honest_empty_newsroom(tmp_path):
@@ -905,14 +926,16 @@ def test_t8_20_xss_body_never_reaches_json_as_markup(tmp_path):
     assert "More text." in body_text
     # The static article page carries the body as escaped text —
     # the hostile markup never reaches it as markup (only the
-    # JSON-LD <script type="..."> block may contain "<script").
-    # The one bare <script> on the page is the GA4 config block
-    # (2026-12-03) — the hostile body's <script> never appears.
+    # JSON-LD <script type="..."> blocks may contain "<script").
+    # The two bare <script> blocks on the page are the GA4 config
+    # (2026-12-03) and the design/layout L-12 reader-dock script
+    # (Listen/Save/Share) — our own code, never body content.
     page = _read(out_dir, "article/story-with-hostile-body/index.html")
-    assert page.count("<script>") == 1
+    assert page.count("<script>") == 2
     assert "gtag('config', 'G-L5SN3RPDP7')" in page
     assert "<script>alert" not in page
     assert 'onerror="alert(2)"' not in page
+    assert "data-dock-action" in page
     # Tag-stripped in the newsroom, the script's text survives only
     # as harmless escaped text — never as live markup.
     assert "alert(&quot;pwned&quot;)" in page
@@ -1420,7 +1443,10 @@ def test_t8_32_clean_db_builds_and_writes_404(tmp_path):
         assert "http-equiv=\"refresh\"" not in page
         assert (f'<link rel="canonical" href="{SITE_URL}/article/{slug}/">'
                 in page)
-        assert f'href="/#story-{slug}"' in page
+        # Design/layout L-12: the reader dock is real
+        # client-side tools now, not a link to the SPA anchor.
+        assert 'data-dock-action="share"' in page
+        assert 'href="/#story-' not in page
     # The images live in the newsroom AND on the static article
     # pages (hero <img>), not only in the JSON.
     newsroom = json.loads(_read(out_dir, "data/newsroom.json"))

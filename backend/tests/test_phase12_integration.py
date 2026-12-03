@@ -379,7 +379,10 @@ def test_publishing_integration(tmp_path):
             f'{slug}/">') in html
     assert "<script type=\"application/ld+json\">" in html
     assert '"@type": "NewsArticle"' in html
-    assert f'href="/#story-{slug}"' in html  # SPA route link stays
+    # Design/layout L-12: the reader dock is real client-side
+    # tools now, not a link to the SPA story anchor.
+    assert 'data-dock-action="share"' in html
+    assert 'href="/#story-' not in html
     newsroom = json.loads((out_dir / "data" / "newsroom.json").read_text(
         encoding="utf-8"))
     assert len(newsroom["stories"]) == 1

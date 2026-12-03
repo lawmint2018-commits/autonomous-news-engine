@@ -480,7 +480,10 @@ def test_t28_7_spa_untouched(tmp_path):
     # point readers at — the static page is an addition, not a
     # replacement for the app.
     page = _article_page(out_dir, slugs[0])
-    assert f'href="/#story-{slugs[0]}"' in page
+    # Design/layout L-12: the reader dock is real client-side
+    # tools now, not a link to the SPA story anchor.
+    assert 'data-dock-action="share"' in page
+    assert 'href="/#story-' not in page
     assert 'href="/"' in page
 
 
@@ -528,14 +531,20 @@ def test_t28_9_page_self_contained_no_js_required(tmp_path):
     _, out_dir, slugs = _publish_three(tmp_path)
     for slug in slugs:
         page = _article_page(out_dir, slug)
-        # No executable JS: the only <script> blocks are the
-        # JSON-LD data blocks (Fix #64: NewsArticle + BreadcrumbList;
-        # #18/#70 Q&A adds a third, FAQPage, on articles whose body
-        # has subheads — these fixture articles have none) plus the
-        # GA4 pair (2026-12-03, async analytics — the page still
-        # needs no JS to render).
-        assert page.count("<script") == 4
+        # No executable JS except data + analytics + the reader
+        # dock: the <script> blocks are the JSON-LD data blocks
+        # (Fix #64: NewsArticle + BreadcrumbList; #18/#70 Q&A adds
+        # a third, FAQPage, on articles whose body has subheads —
+        # these fixture articles have none), the GA4 pair
+        # (2026-12-03, async analytics — the page still needs no JS
+        # to render), and the design/layout L-12 dock inline script
+        # (Listen/Save/Share — no external dependency, no SPA
+        # bundle).
+        assert page.count("<script") == 5
         assert page.count("<script type=\"application/ld+json\">") == 2
+        # Two bare <script> blocks: the GA4 config and the L-12
+        # dock script.
+        assert page.count("<script>") == 2
         # No external stylesheet or script dependency: a crawler
         # with JS disabled still gets title, body and image. The
         # only external script is the GA4 loader (async).

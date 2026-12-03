@@ -475,7 +475,10 @@ def test_t15_6_build_writes_newsroom_redirects_and_thumbs(tmp_path):
         assert "http-equiv=\"refresh\"" not in page
         assert (f'<link rel="canonical" href="{SITE_URL}/article/{slug}/">'
                 in page)
-        assert f'href="/#story-{slug}"' in page  # SPA route link stays
+        # Design/layout L-12: the reader dock is real
+        # client-side tools now, not a link to the SPA anchor.
+        assert 'data-dock-action="share"' in page
+        assert 'href="/#story-' not in page
         assert "<script type=\"application/ld+json\">" in page
         assert '"@type": "NewsArticle"' in page
     assert "First paragraph of the climate story." in (
@@ -500,9 +503,19 @@ def test_t15_6_build_writes_newsroom_redirects_and_thumbs(tmp_path):
     # categories.
     home = (out_dir / "index.html").read_text(encoding="utf-8")
     assert "Government announces new climate plan" in home
-    assert "Wire story with summary ready" in home
+    # Design/layout L-13: the homepage carries major Politics /
+    # US / war news only. The wire story is major but none of
+    # those, so it leaves the homepage — it still lives on its
+    # section page.
+    assert "Wire story with summary ready" not in home
+    wire_section = next(
+        s["section"] for s in newsroom["stories"]
+        if s["id"] == "wire-story-with-summary-ready")
+    assert "Wire story with summary ready" in (
+        out_dir / wire_section / "index.html").read_text(
+            encoding="utf-8")
     assert "/article/government-announces-new-climate-plan/" in home
-    assert "/article/wire-story-with-summary-ready/" in home
+    assert "/article/wire-story-with-summary-ready/" not in home
     assert not (out_dir / "styles.css").is_file()
     sitemap = ET.parse(str(out_dir / "sitemap.xml"))
     locs = [el.text for el in sitemap.getroot().iter(

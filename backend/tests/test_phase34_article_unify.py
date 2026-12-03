@@ -287,10 +287,16 @@ def test_t34_7_reader_dock(tmp_path):
             "transform:translateX(-50%);") in css
     assert ('<div class="dock" role="toolbar" '
             'aria-label="Story tools">') in page
-    # The tools live in the app, so each button links to the SPA
-    # story (the P0 indexing tests pin that anchor down).
-    for label in ("Listen", "Save", "Share"):
-        assert f'href="/#story-{slugs[0]}">{label}</a>' in page
+    # Design/layout L-12: the dock buttons are real client-side
+    # tools now (buttons + inline script), NOT dead links to the
+    # SPA story anchor — the old href="/#story-..." pins were
+    # removed with the dead links.
+    for action in ("listen", "save", "share"):
+        assert f'data-dock-action="{action}"' in page
+    assert 'href="/#story-' not in page
+    assert "navigator.share" in page
+    assert "speechSynthesis" in page
+    assert "usnews7-saved" in page
 
 
 # ---------------------------------------------------------------------------
