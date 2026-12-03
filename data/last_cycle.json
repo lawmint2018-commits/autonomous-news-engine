@@ -1,32 +1,32 @@
 {
-  "discovered": 0,
+  "discovered": 6,
   "dry_run": false,
-  "duration_s": 180.421,
+  "duration_s": 136.538,
   "errors": {},
   "extracted": 0,
-  "finished_at": "2026-12-03T00:16:21+00:00",
+  "finished_at": "2026-12-03T00:20:37+00:00",
   "health": {
-    "checked_at": "2026-12-03T00:16:21Z",
+    "checked_at": "2026-12-03T00:20:36Z",
     "checks": {
       "database": {
         "integrity": "ok",
         "ok": true,
-        "size_bytes": 26255360,
+        "size_bytes": 26259456,
         "tables": 19
       },
       "disk": {
-        "free_mb": 88142.58,
+        "free_mb": 88134.12,
         "ok": true
       },
       "images": {
         "count": 357,
-        "dir_size_mb": 136.753,
+        "dir_size_mb": 137.093,
         "ok": true
       },
       "publishing": {
         "last_deploy_at": "2026-12-02T23:28:00.775288+00:00",
         "ok": true,
-        "published_total": 768
+        "published_total": 771
       },
       "queue": {
         "failed": 553,
@@ -36,8 +36,8 @@
         "stuck": 0
       },
       "scheduler": {
-        "age_min": 0.01,
-        "last_cycle_at": "2026-12-03T00:16:21Z",
+        "age_min": 0.02,
+        "last_cycle_at": "2026-12-03T00:20:36Z",
         "ok": true
       },
       "sources": {
@@ -55,18 +55,18 @@
   "image_rescued": 0,
   "jobs_failed": 0,
   "migrations_applied": [],
-  "newest_story_latency_s": 496.7,
-  "published": 1,
+  "newest_story_latency_s": 752.0,
+  "published": 3,
   "refused": 1,
   "retired": 0,
   "retired_extracted": 0,
   "retired_old": 0,
   "rewritten": 0,
-  "rewritten_fresh": 1,
-  "sources_checked": 25,
-  "sources_failed": 2,
-  "sources_ok": 23,
-  "started_at": "2026-12-03T00:13:21+00:00",
+  "rewritten_fresh": 2,
+  "sources_checked": 8,
+  "sources_failed": 0,
+  "sources_ok": 8,
+  "started_at": "2026-12-03T00:18:20+00:00",
   "steps": {
     "image_rescue": {
       "attempted": 2,
@@ -86,19 +86,19 @@
       "status": "ok"
     },
     "monitor": {
-      "discovered": 0,
+      "discovered": 6,
       "jobs_enqueued": 0,
-      "sources_checked": 25,
-      "sources_failed": 2,
-      "sources_ok": 23,
+      "sources_checked": 8,
+      "sources_failed": 0,
+      "sources_ok": 8,
       "status": "ok"
     },
     "publish": {
       "failed": 0,
-      "held_for_rewrite": 95,
-      "published": 1,
+      "held_for_rewrite": 98,
+      "published": 3,
       "refused": 1,
-      "skipped_no_image": 59,
+      "skipped_no_image": 57,
       "status": "ok"
     },
     "retire": {
@@ -117,46 +117,51 @@
       "attempted": 3,
       "by_kind": {
         "commons": 0,
-        "feed": 1,
+        "feed": 2,
         "openverse": 0
       },
       "by_source": {
-        "Al Jazeera": 1
+        "Al Jazeera": 2,
+        "The Guardian World": 1
       },
-      "done": 1,
-      "duration_s": 150.0,
-      "errors": [],
-      "failed": 0,
+      "done": 2,
+      "duration_s": 108.07,
+      "errors": [
+        "3209: source text too short (75 words)"
+      ],
+      "failed": 1,
       "image_pending": 0,
       "job_durations_s": [
-        63.49
+        0.69,
+        22.49,
+        108.05
       ],
-      "max_job_s": 63.49,
+      "max_job_s": 108.05,
       "pace_cap": 3,
-      "pace_capped": 54,
+      "pace_capped": 57,
       "status": "ok"
     },
     "sitegen": {
-      "articles": 767,
+      "articles": 770,
       "gate_excluded": [
         "celebrity-backed-protesters-march-to-protect-adelaide-parklands-as-motogp-tree"
       ],
-      "pages": 800,
+      "pages": 803,
       "status": "ok"
     }
   },
   "storage": {
     "db_path": "data/ane.db",
-    "db_size_bytes": 26255360,
-    "db_size_mb": 25.039,
-    "disk_free_bytes": 92424224768,
-    "disk_free_mb": 88142.61,
+    "db_size_bytes": 26259456,
+    "db_size_mb": 25.043,
+    "disk_free_bytes": 92415336448,
+    "disk_free_mb": 88134.13,
     "disk_free_warn_mb": 500,
     "disk_total_bytes": 154993672192,
-    "images_count": 2126,
+    "images_count": 2130,
     "images_dir": "/home/runner/work/autonomous-news-engine/autonomous-news-engine/storage/images",
-    "images_size_bytes": 143396048,
-    "images_size_mb": 136.753,
+    "images_size_bytes": 143752616,
+    "images_size_mb": 137.093,
     "ok": true
   },
   "temp_cleaned": {
