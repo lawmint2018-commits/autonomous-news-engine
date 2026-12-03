@@ -8,6 +8,59 @@
   },
   "stories": [
     {
+      "id": "first-thing-jensen-huang-to-give-public-testimony-after-lawmakers-criticise",
+      "section": "business",
+      "topics": [],
+      "major": true,
+      "title": "First Thing: Jensen Huang to give public testimony after lawmakers criticise earlier evidence",
+      "dek": "Jensen Huang is due to give public testimony to the Senate banking committee in Washington, his first public appearance since becoming embroiled in an alleged international espionage scandal.",
+      "author": "usnews7-newsroom",
+      "mode": "R",
+      "published": "2026-12-03T11:59:59Z",
+      "readMins": 3,
+      "summary": [
+        "Jensen Huang is due to give public testimony to the Senate banking committee in Washington, his first public appearance since becoming embroiled in an alleged international espionage scandal.",
+        "The planned hearing follows closed-door testimony from Huang earlier this week.",
+        "Mast said there were several points where he believed “I don’t know” or “I don’t recall” were not suitable responses from the head of the company."
+      ],
+      "body": [
+        "Jensen Huang is due to give public testimony to the Senate banking committee in Washington, his first public appearance since becoming embroiled in an alleged international espionage scandal. Senators are expected to ask the Nvidia chief executive about his contact with a suspected Chinese spy and the alleged diversion of the company’s advanced chips to China, where US law largely bars Nvidia from selling them.",
+        {
+          "type": "h",
+          "text": "Lawmakers question earlier evidence"
+        },
+        "The planned hearing follows closed-door testimony from Huang earlier this week. Brian Mast, a Florida Republican who chairs the House foreign affairs committee, said Nvidia’s chief lawyer, Tim Teter, had contradicted Huang’s account when questioned the following day.",
+        "Mast said there were several points where he believed “I don’t know” or “I don’t recall” were not suitable responses from the head of the company. The source of the senators’ concerns is the alleged movement of Nvidia semiconductors to China and Huang’s relationship with the alleged spy.",
+        {
+          "type": "h",
+          "text": "Tech firms call for stronger encryption"
+        },
+        "Anthropic, Microsoft and OpenAI are among the US technology companies urging organisations to adopt advanced encryption as soon as they can. Their joint call came after the National Security Agency warned that discoveries by leading AI firms posed a serious risk to systems used to protect sensitive information.",
+        "The companies backed the NSA’s recommendation to move quickly to post-quantum cryptography, which is intended to withstand attempts to decode data using powerful quantum computers. Separately, Bernie Sanders described AI as a “national emergency” in a Senate speech. The Vermont senator urged colleagues to heed warnings from experts and industry leaders, arguing that companies and wealthy technology figures could not be relied on to regulate themselves.",
+        {
+          "type": "h",
+          "text": "Epstein settlement approved"
+        },
+        "A federal judge has approved a settlement that could provide up to $35m to survivors of Jeffrey Epstein. The civil case was brought against Darren Indyke and Richard D Kahn, Epstein’s longtime lawyer and accountant. Both men have denied wrongdoing and said they knew nothing of Epstein’s crimes.",
+        "The Senate also unanimously passed legislation requiring the justice department to release more records from its Epstein investigation. The measure, passed on Wednesday after the House approved it, was sent to Donald Trump for his signature.",
+        {
+          "type": "h",
+          "text": "Dispute over Ukraine deepens"
+        },
+        "Elbridge Colby, the US undersecretary of defense, said he strongly disagreed with Britain’s defense secretary, who had argued that Kyiv’s allies should not dictate how Ukraine fights Russia. The exchange intensified a dispute over Colby’s earlier suggestion that Ukraine stop attacks deep inside Russian territory.",
+        "The Trump administration has criticised those strikes, arguing they could strengthen Moscow’s resistance to a peace agreement. The disagreement has underscored divisions between the US and European allies over the war.",
+        "Elsewhere, Nidal Hasan has asked the supreme court to stop his scheduled execution by firing squad. He was convicted of killing 13 people in a 2009 mass shooting. Flock, the maker of AI-powered surveillance cameras, plans to cut hundreds of jobs amid a nationwide backlash over privacy concerns. California has also sued prediction market Kalshi, accusing it of facilitating illegal sports gambling and evading state oversight. An independent team said a lead azide detonation in Iowa left no toxic dust."
+      ],
+      "image": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-first-thing-bb9a2263e2569d2f.jpg",
+      "imageThumb": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-first-thing-bb9a2263e2569d2f-thumb.jpg",
+      "imageWidth": 700,
+      "imageHeight": 560,
+      "thumbWidth": 400,
+      "imageAlt": "First Thing: Jensen Huang to give public testimony after lawmakers criticise earlier evidence",
+      "imageCredit": null,
+      "live": false
+    },
+    {
       "id": "trumps-cyber-chief-pick-bought-oracle-shares-before-announcing-7bn-deal",
       "section": "business",
       "topics": [],
@@ -229,7 +282,7 @@
       "section": "health",
       "topics": [],
       "major": true,
-      "title": "Flu hospital admissions in England more than double those of last year",
+      "title": "Flu hospital admissions in England put NHS under intense strain as winter bites",
       "dek": "Hospitals in England are treating more than twice as many flu patients as at the same point last year, with an average of 3,834 people in hospital each day last week.",
       "author": "usnews7-newsroom",
       "mode": "R",
@@ -262,7 +315,7 @@
       "imageWidth": 700,
       "imageHeight": 560,
       "thumbWidth": 400,
-      "imageAlt": "Flu hospital admissions in England more than double those of last year",
+      "imageAlt": "Flu hospital admissions in England put NHS under intense strain as winter bites",
       "imageCredit": null,
       "live": false
     },
@@ -40870,10 +40923,16 @@
   ],
   "live": [
     {
+      "text": "First Thing: Jensen Huang to give public testimony after lawmakers criticise earlier evidence",
+      "at": "2026-12-03T11:59:59Z",
+      "story": "first-thing-jensen-huang-to-give-public-testimony-after-lawmakers-criticise",
+      "key": true
+    },
+    {
       "text": "Trump’s cyber chief pick bought Oracle shares before announcing $7bn deal",
       "at": "2026-12-03T11:50:06Z",
       "story": "trumps-cyber-chief-pick-bought-oracle-shares-before-announcing-7bn-deal",
-      "key": true
+      "key": false
     },
     {
       "text": "Transportation Secretary Sean Duffy: FAA needs to do a ‘better job’ of oversight after air traffic system meltdown",
@@ -40900,20 +40959,18 @@
       "key": false
     },
     {
-      "text": "Flu hospital admissions in England more than double those of last year",
+      "text": "Flu hospital admissions in England put NHS under intense strain as winter bites",
       "at": "2026-12-03T11:31:10Z",
       "story": "flu-hospital-admissions-in-england-more-than-double-those-of-last-year",
-      "key": false
-    },
-    {
-      "text": "Sudan welcomes UAE’s Quad exit, calls for end to ‘interference’ in affairs",
-      "at": "2026-12-03T11:26:56Z",
-      "story": "sudan-welcomes-uaes-quad-exit-calls-for-end-to-interference-in-affairs",
       "key": false
     }
   ],
   "liveQueued": [],
   "ticker": [
+    {
+      "text": "First Thing: Jensen Huang to give public testimony after lawmakers criticise earlier evidence",
+      "story": "first-thing-jensen-huang-to-give-public-testimony-after-lawmakers-criticise"
+    },
     {
       "text": "Trump’s cyber chief pick bought Oracle shares before announcing $7bn deal",
       "story": "trumps-cyber-chief-pick-bought-oracle-shares-before-announcing-7bn-deal"
@@ -40929,10 +40986,6 @@
     {
       "text": "Bielle-Biarrey to miss Six Nations after leg break",
       "story": "bielle-biarrey-to-miss-six-nations-after-leg-break"
-    },
-    {
-      "text": "Husband denies murder of GP at Norfolk home",
-      "story": "husband-denies-murder-of-gp-at-norfolk-home"
     }
   ]
 }
