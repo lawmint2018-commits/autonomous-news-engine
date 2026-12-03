@@ -8,6 +8,47 @@
   },
   "stories": [
     {
+      "id": "trump-denies-planning-to-fire-smart-and-tough-defence-secretary-hegseth",
+      "section": "politics",
+      "topics": [],
+      "major": true,
+      "title": "Trump denies planning to fire ‘smart’ and ‘tough’ defence secretary Hegseth",
+      "dek": "Trump has denied planning to fire defence secretary Pete Hegseth, rejecting a report that he had asked advisers about possible successors.",
+      "author": "usnews7-newsroom",
+      "mode": "R",
+      "published": "2026-12-03T15:42:21Z",
+      "readMins": 1,
+      "summary": [
+        "Trump has denied planning to fire defence secretary Pete Hegseth, rejecting a report that he had asked advisers about possible successors.",
+        "In a post on Truth Social on Thursday, Trump called the report false and without merit.",
+        "The report said Trump had discussed candidates during a five-day Thanksgiving stay at his Mar-a-Lago resort in Florida."
+      ],
+      "body": [
+        "Trump has denied planning to fire defence secretary Pete Hegseth, rejecting a report that he had asked advisers about possible successors. The president said he was pleased with Hegseth’s work and praised him as “smart” and “tough”.",
+        "In a post on Truth Social on Thursday, Trump called the report false and without merit. He also said Hegseth “truly loves the USA”.",
+        {
+          "type": "h",
+          "text": "Questions about possible replacements"
+        },
+        "The report said Trump had discussed candidates during a five-day Thanksgiving stay at his Mar-a-Lago resort in Florida. People familiar with the conversations said those mentioned included CIA Director John Ratcliffe, Florida Governor Ron DeSantis and Alaska Senator Dan Sullivan, who lost his re-election bid last month.",
+        "It was unclear whether Trump planned to remove Hegseth. White House spokeswoman Olivia Wales said the defence secretary was doing an “exceptional job”. Hegseth’s spokesman, Sean Parnell, said he intended to stay in the role for Trump’s full term.",
+        {
+          "type": "h",
+          "text": "Scrutiny of the Pentagon chief"
+        },
+        "The report comes as Hegseth faces mounting pressure following sweeping midterm victories for Democrats. An impeachment effort led by Republican Representative Thomas Massie was blocked in the House last month, but Democrats have said they will keep investigating him.",
+        "“If he’s not removed by January, we will impeach him,” Democratic Representative Melanie Stansbury said on Thursday. A member of the House Oversight Committee, she said Democrats would continue to examine what she described as illegal activities, including mass firings at the Department of Defense and Hegseth’s involvement in awarding contracts to Trump’s children."
+      ],
+      "image": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-trump-denies-369ccb80ccf19740.jpg",
+      "imageThumb": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-trump-denies-369ccb80ccf19740-thumb.jpg",
+      "imageWidth": 1280,
+      "imageHeight": 960,
+      "thumbWidth": 400,
+      "imageAlt": "Trump denies planning to fire ‘smart’ and ‘tough’ defence secretary Hegseth",
+      "imageCredit": null,
+      "live": false
+    },
+    {
       "id": "andrew-stripped-of-freedom-of-city-of-london",
       "section": "world",
       "topics": [],
@@ -269,7 +310,7 @@
       "section": "world",
       "topics": [],
       "major": true,
-      "title": "White House won’t say whether Trump will sign the new Epstein bill",
+      "title": "White House won’t commit to Trump signing new Epstein files bill",
       "dek": "The White House has not said whether President Donald Trump will sign a new Epstein bill aimed at increasing access to records.",
       "author": "usnews7-newsroom",
       "mode": "R",
@@ -301,7 +342,7 @@
       "imageWidth": 1200,
       "imageHeight": 800,
       "thumbWidth": 400,
-      "imageAlt": "White House won’t say whether Trump will sign the new Epstein bill",
+      "imageAlt": "White House won’t commit to Trump signing new Epstein files bill",
       "imageCredit": null,
       "live": false
     },
@@ -43638,10 +43679,16 @@
   ],
   "live": [
     {
+      "text": "Trump denies planning to fire ‘smart’ and ‘tough’ defence secretary Hegseth",
+      "at": "2026-12-03T15:42:21Z",
+      "story": "trump-denies-planning-to-fire-smart-and-tough-defence-secretary-hegseth",
+      "key": true
+    },
+    {
       "text": "Andrew stripped of Freedom of City of London",
       "at": "2026-12-03T15:39:07Z",
       "story": "andrew-stripped-of-freedom-of-city-of-london",
-      "key": true
+      "key": false
     },
     {
       "text": "Russian embassy demands release of state journalist allegedly detained by ICE",
@@ -43672,16 +43719,14 @@
       "at": "2026-12-03T15:10:21Z",
       "story": "us-oil-reserve-hits-lowest-level-in-more-than-four-decades",
       "key": false
-    },
-    {
-      "text": "White House won’t say whether Trump will sign the new Epstein bill",
-      "at": "2026-12-03T15:05:50Z",
-      "story": "white-house-wont-say-whether-trump-will-sign-the-new-epstein-bill",
-      "key": false
     }
   ],
   "liveQueued": [],
   "ticker": [
+    {
+      "text": "Trump denies planning to fire ‘smart’ and ‘tough’ defence secretary Hegseth",
+      "story": "trump-denies-planning-to-fire-smart-and-tough-defence-secretary-hegseth"
+    },
     {
       "text": "Andrew stripped of Freedom of City of London",
       "story": "andrew-stripped-of-freedom-of-city-of-london"
@@ -43697,10 +43742,6 @@
     {
       "text": "Russia strikes shopping centre in third day in a row of attacks on Kyiv",
       "story": "russia-strikes-shopping-centre-in-third-day-in-a-row-of-attacks-on-kyiv"
-    },
-    {
-      "text": "Man, 93, who killed wife told he must spend rest of life in care home",
-      "story": "husband-93-who-killed-wife-spared-time-in-prison"
     }
   ]
 }
