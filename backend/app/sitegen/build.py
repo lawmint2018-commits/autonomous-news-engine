@@ -954,6 +954,37 @@ def _article_body_html(blocks: list, links: list | None = None) -> str:
     return "\n".join(out)
 
 
+#: Minimum first-paragraph length (chars) for the drop cap
+#: (Phase 41, T-09): 155 chars is ~3 lines at 19px Newsreader in
+#: the 640px column — the 4.2em float is ~2 lines tall, so anything
+#: shorter lets it intrude into paragraph 2.
+_DROPCAP_MIN_CHARS = 155
+
+
+def _dropcap_class(body: list) -> str:
+    """``" has-dropcap"`` when the rendered first paragraph can
+    carry the 4.2em drop cap (Phase 41, T-09), else ``""``.
+
+    The float is ~64px tall (~2 lines at 19px/1.7), so a 2-line
+    opener lets it intrude into paragraph 2. Measured on the 20
+    sampled articles (Newsreader 19px, 640px column), 2-line
+    openers run 89–150 chars and 3-line openers 158+ chars, so
+    155 chars is the cut. The first character must be a letter:
+    a numeral opener (``"9 ..."``) renders as a stray large
+    figure, not a designed initial. Leading quote marks are
+    skipped before the letter check. The input is the RENDERED
+    body (deduped by the caller), so the paragraph measured is
+    the paragraph the reader sees."""
+    first = next((clean_text(b) for b in (body or [])
+                  if isinstance(b, str) and clean_text(b)), "")
+    if len(first) < _DROPCAP_MIN_CHARS:
+        return ""
+    stripped = first.lstrip(" \t\"'\u201c\u201d\u2018\u2019\u00ab\u00bb(")
+    if not stripped or not stripped[0].isalpha():
+        return ""
+    return " has-dropcap"
+
+
 def _story_body_text(story: dict) -> str:
     """Shipped body as plain text: the newsroom story's string
     blocks joined (``{"type": "h"}`` subheads excluded — they are
@@ -1281,6 +1312,21 @@ def _json_ld_script(data: dict) -> str:
 _LOGO_URL_PATH = "/usnews7-logo.png"
 
 
+#: Webfont files shipped into dist/fonts/ (Phase 41, T-08): the
+#: latin woff2 files already in the repo under
+#: ``frontend/src/assets/fonts/`` (the same files the SPA bundles
+#: as base64). Copied by :func:`build_site` next to the logo; the
+#: @font-face rules at the top of :data:`_CHROME_CSS` point at
+#: ``/fonts/<name>``.
+_FONT_FILES: tuple[str, ...] = (
+    "instrument-serif-latin-400-normal.woff2",
+    "instrument-serif-latin-400-italic.woff2",
+    "inter-tight-latin-wght-normal.woff2",
+    "newsreader-latin-opsz-normal.woff2",
+    "newsreader-latin-opsz-italic.woff2",
+)
+
+
 #: Classifier topic id -> (topic-page slug, display label), the
 #: reverse of :data:`TOPIC_PAGES`, for article breadcrumbs.
 _TOPIC_BY_ID: dict[str, tuple[str, str]] = {
@@ -1426,6 +1472,28 @@ def _inject_json_ld(html: str, script: str) -> str:
 #: scrollLeft cannot go negative. `safe center` falls back to
 #: left-aligned (scrollable right) when the row overflows.
 _CHROME_CSS = (
+    # Webfonts on static pages (Phase 41, T-08): the five latin
+    # woff2 files are copied into dist/fonts/ by build_site (see
+    # _FONT_FILES) — small local files with font-display:swap, NOT
+    # the SPA's 530KB base64 bundle inlined per page. Same family
+    # names/weights as frontend/src/styles/fonts.css, so the static
+    # pages finally render in the designed type instead of
+    # Times/Arial fallbacks.
+    "@font-face{font-family:'Instrument Serif';font-style:normal;"
+    "font-weight:400;font-display:swap;"
+    "src:url('/fonts/instrument-serif-latin-400-normal.woff2') format('woff2');}"
+    "@font-face{font-family:'Instrument Serif';font-style:italic;"
+    "font-weight:400;font-display:swap;"
+    "src:url('/fonts/instrument-serif-latin-400-italic.woff2') format('woff2');}"
+    "@font-face{font-family:'Inter Tight';font-style:normal;"
+    "font-weight:100 900;font-display:swap;"
+    "src:url('/fonts/inter-tight-latin-wght-normal.woff2') format('woff2-variations');}"
+    "@font-face{font-family:'Newsreader';font-style:normal;"
+    "font-weight:200 800;font-display:swap;"
+    "src:url('/fonts/newsreader-latin-opsz-normal.woff2') format('woff2-variations');}"
+    "@font-face{font-family:'Newsreader';font-style:italic;"
+    "font-weight:200 800;font-display:swap;"
+    "src:url('/fonts/newsreader-latin-opsz-italic.woff2') format('woff2-variations');}"
     "body{margin:0;background:#fff;color:#111216;"
     "font-family:'Inter Tight','Helvetica Neue',Arial,system-ui,sans-serif;"
     "font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased;}"
@@ -1515,11 +1583,12 @@ _CHROME_CSS = (
     ".story-tags{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 16px;"
     "align-items:center;margin:0 0 18px;}"
     ".story-title{font-family:'Instrument Serif','Times New Roman',Georgia,serif;"
-    "font-size:clamp(40px,5.6vw,78px);line-height:1;font-weight:400;"
-    "letter-spacing:-.015em;margin:0;}"
+    "font-size:clamp(40px,5.6vw,78px);line-height:1.05;font-weight:400;"
+    "letter-spacing:-.015em;margin:0;text-wrap:balance;overflow-wrap:break-word;}"
     ".story-dek{margin:22px auto 0;max-width:44ch;"
     "font-family:'Newsreader','Iowan Old Style',Georgia,serif;font-style:italic;"
-    "font-size:clamp(19px,1.7vw,23px);line-height:1.45;color:#464953;}"
+    "font-size:clamp(19px,1.7vw,23px);line-height:1.45;color:#464953;"
+    "text-wrap:pretty;overflow-wrap:break-word;}"
     ".byline{display:inline-flex;align-items:center;gap:12px;margin-top:28px;text-align:left;}"
     ".monogram{display:inline-grid;place-items:center;width:44px;height:44px;flex:none;"
     "border-radius:50%;background:#111216;color:#fff;"
@@ -1542,30 +1611,35 @@ _CHROME_CSS = (
     # (`body:has(.dock)` rule).
     ".story-layout{max-width:680px;margin:0 auto;padding:40px 20px 16px;}"
     ".story-body{font-family:'Newsreader','Iowan Old Style',Georgia,serif;"
-    "font-size:19px;line-height:1.7;color:#1d1f24;}"
+    "font-size:19px;line-height:1.7;color:#1d1f24;overflow-wrap:break-word;}"
     ".story-body>p{margin:0 0 1.15em;}"
-    ".story-body>p:first-of-type::first-letter{float:left;"
+    # Drop cap (Phase 41, T-09): gated by the .has-dropcap class
+    # the renderers add only when the first paragraph is long
+    # enough to contain the ~2-line float and opens with a letter
+    # (see _dropcap_class) — a 2-line opener or a numeral opener
+    # ("9 ...") used to let the float intrude into paragraph 2.
+    ".story-body.has-dropcap>p:first-of-type::first-letter{float:left;"
     "font-family:'Instrument Serif','Times New Roman',Georgia,serif;"
     "font-size:4.2em;line-height:.8;margin:.06em .1em 0 0;color:#111216;}"
     ".story-body>h2{font-family:'Instrument Serif','Times New Roman',Georgia,serif;"
     "font-size:34px;line-height:1.1;font-weight:400;margin:1.5em 0 .5em;}"
     ".keypoints{margin:0 0 40px;padding:18px 0 8px;border-top:2px solid #111216;"
+    "border-bottom:1px solid #e3e3df;font-family:'Inter Tight','Helvetica Neue',Arial,"
+    "system-ui,sans-serif;}"
     ".qa{max-width:680px;margin:28px auto 0;padding:20px 0 0;border-top:1px solid #e5e5e5;}"
     ".qa h2{font-size:20px;margin:0 0 12px;}"
     ".qa h3{font-size:16px;margin:14px 0 4px;}"
-    ".qa p{margin:0 0 10px;}"
-    "border-bottom:1px solid #e3e3df;font-family:'Inter Tight','Helvetica Neue',Arial,"
-    "system-ui,sans-serif;}"
+    ".qa p{margin:0 0 10px;overflow-wrap:break-word;}"
     ".keypoints h2{font-size:13px;font-weight:600;color:#e0182d;margin:0 0 8px;}"
     ".keypoints ul{margin:0;padding:0;list-style:none;}"
     ".keypoints li{display:grid;grid-template-columns:24px minmax(0,1fr);gap:8px;"
-    "padding:8px 0;font-size:16px;line-height:1.5;}"
+    "padding:8px 0;font-size:16px;line-height:1.5;overflow-wrap:break-word;}"
     ".keypoints li::before{content:'✓';color:#0a7a52;font-weight:700;}"
     # More in section + Up next (Phase 34): the SPA's card rows,
     # replacing the Phase 30 text "Related coverage" list.
     ".more{max-width:1320px;margin:0 auto;padding:28px 20px 0;}"
-    ".band-head{display:flex;align-items:baseline;justify-content:space-between;"
-    "gap:16px;padding-top:14px;border-top:2px solid #111216;margin-bottom:26px;}"
+    ".band-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;"
+    "gap:8px 16px;padding-top:14px;border-top:2px solid #111216;margin-bottom:26px;}"
     ".band-head h2{font-family:'Instrument Serif','Times New Roman',Georgia,serif;"
     "font-size:clamp(30px,3vw,40px);line-height:1;font-weight:400;margin:0;}"
     ".band-head a{font-size:14px;font-weight:600;color:#111216;text-decoration:none;}"
@@ -1575,7 +1649,8 @@ _CHROME_CSS = (
     ".more-card img{width:100%;aspect-ratio:16/9;object-fit:cover;"
     "object-position:center 25%;border-radius:4px;}"
     ".more-card h3{font-family:'Instrument Serif','Times New Roman',Georgia,serif;"
-    "font-size:22px;line-height:1.35;font-weight:400;margin:12px 0 6px;}"
+    "font-size:22px;line-height:1.35;font-weight:400;margin:12px 0 6px;"
+    "text-wrap:balance;overflow-wrap:break-word;}"
     ".more-card h3 a{color:#111216;text-decoration:none;}"
     ".more-card h3 a:hover{color:#e0182d;text-decoration:underline;}"
     ".more-card .meta{font-size:13px;color:#74777f;margin:0;}"
@@ -1584,11 +1659,15 @@ _CHROME_CSS = (
     "margin:72px auto 120px;padding:36px 20px 0;border-top:2px solid #111216;}"
     ".next-label{font-size:13px;font-weight:600;color:#e0182d;margin:0 0 14px;}"
     ".next-title{font-family:'Instrument Serif','Times New Roman',Georgia,serif;"
-    "font-size:clamp(32px,3.6vw,50px);line-height:1.02;font-weight:400;margin:0;}"
+    "font-size:clamp(32px,3.6vw,50px);line-height:1.05;font-weight:400;margin:0;"
+    "display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;"
+    "overflow:hidden;text-wrap:balance;overflow-wrap:break-word;}"
     ".next-title a{color:#111216;text-decoration:none;}"
     ".next-title a:hover{text-decoration:underline;}"
     ".next-dek{margin-top:14px;font-family:'Newsreader','Iowan Old Style',Georgia,serif;"
-    "font-size:18px;line-height:1.5;color:#464953;}"
+    "font-size:18px;line-height:1.5;color:#464953;"
+    "display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;"
+    "overflow:hidden;text-wrap:pretty;overflow-wrap:break-word;}"
     ".next-photo img{width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:4px;}"
     # Reader dock (Phase 34): the SPA's fixed Listen / Save /
     # Share pill. Design/layout L-12: the buttons are real
@@ -1629,7 +1708,7 @@ _CHROME_CSS = (
     ".story-feature h2 a:hover{color:#e0182d;text-decoration:underline;}"
     ".story-feature .meta{font-size:13px;color:#74777f;margin:0 0 6px;}"
     ".story-feature .dek{font-family:'Newsreader','Iowan Old Style',Georgia,serif;"
-    "font-size:17px;line-height:1.5;color:#444;margin:0;}"
+    "font-size:17px;line-height:1.5;color:#444;margin:0;overflow-wrap:break-word;}"
     ".tag{display:inline-block;font-size:13px;font-weight:600;color:#e0182d;"
     "margin:0 0 6px;text-decoration:none;}"
     "a.tag:hover{text-decoration:underline;text-underline-offset:3px;}"
@@ -1654,15 +1733,16 @@ _CHROME_CSS = (
     ".section-card .tag{margin:12px 0 6px;}"
     ".section-card h3{font-family:'Instrument Serif','Times New Roman',Georgia,serif;"
     "font-size:22px;line-height:1.35;margin:0 0 6px;font-weight:400;"
-    "display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;"
-    "overflow:hidden;min-height:calc(1.35em * 3);}"
+    "display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;"
+    "overflow:hidden;min-height:calc(1.35em * 3);"
+    "text-wrap:balance;overflow-wrap:break-word;}"
     ".section-card h3 a{color:#111216;text-decoration:none;}"
     ".section-card h3 a:hover{color:#e0182d;text-decoration:underline;}"
     ".section-card .meta{font-size:13px;color:#74777f;margin:0 0 6px;}"
     ".section-card .dek{font-family:'Newsreader','Iowan Old Style',Georgia,serif;"
     "font-size:15px;line-height:1.5;margin:0;color:#444;"
-    "display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;"
-    "overflow:hidden;}"
+    "display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;"
+    "overflow:hidden;text-wrap:pretty;overflow-wrap:break-word;}"
     ".empty{color:#5a5a5a;}"
     # Reader dock (Phase 34): the SPA's fixed Listen / Save /
     # Share pill — on a static page the tools live in the app, so
@@ -1700,12 +1780,24 @@ _CHROME_CSS = (
     ".topbar-nav,.topbar-nav-war{display:none;}"
     ".topbar-inner{grid-template-columns:auto auto;justify-content:space-between;"
     "min-height:62px;}}"
+    # Single column below 860px (Phase 41, T-10): no row to align
+    # to, so the 3-line title min-height is just a hole under
+    # short titles — drop it; and the dek clamp serves no purpose
+    # in a stacked list either, so the full dek shows (0 mobile
+    # dek truncations, measured over all 462 cards).
     "@media (max-width:860px){"
-    ".section-grid{grid-template-columns:minmax(0,1fr);}}"
+    ".section-grid{grid-template-columns:minmax(0,1fr);}"
+    ".section-card h3{min-height:0;}"
+    ".section-card .dek{display:block;-webkit-line-clamp:unset;overflow:visible;}}"
     "@media (max-width:640px){"
     ".footer-grid{grid-template-columns:minmax(0,1fr);}"
     ".more-grid{grid-template-columns:minmax(0,1fr);}"
-    ".next{grid-template-columns:minmax(0,1fr);}}"
+    ".next{grid-template-columns:minmax(0,1fr);}"
+    # Up next stacks below 640px (Phase 41, T-16): no photo column
+    # to bound the block against, so the 4-line clamps come off
+    # and the full next title/dek show.
+    ".next-title{display:block;-webkit-line-clamp:unset;overflow:visible;}"
+    ".next-dek{display:block;-webkit-line-clamp:unset;overflow:visible;}}"
     # Hub outline + coverage data (site-hubs, #4/#12): two matching
     # guide panels under the blurb — the outline ("What this page
     # covers") and the "Coverage on this page" box — both in the
@@ -1946,7 +2038,8 @@ def _render_static_page(*, path: str, page_title: str,
             f"<h1 class=\"story-title\">{esc(heading)}</h1>",
             f"<p class=\"story-dek\">{esc(intro)}</p>",
             "</div>",
-            "<div class=\"story-layout\"><div class=\"story-body\">"]
+            "<div class=\"story-layout\"><div class=\"story-body"
+            f"{_dropcap_class([sections[0][1][0]] if sections and sections[0][1] else [])}\">"]
     for section_heading, paragraphs in sections:
         body.append(f"<h2>{esc(section_heading)}</h2>")
         for paragraph in paragraphs:
@@ -2629,7 +2722,8 @@ def _render_article_page(article: dict, story: dict, *,
     # 19px/1.7 with a drop cap and 34px subheads — in a 680px
     # column, with the Key points panel on top (the SPA's summary
     # panel; the dek is its first item, so it is deduped).
-    body.append("<div class=\"story-layout\"><div class=\"story-body\">")
+    body.append("<div class=\"story-layout\"><div class=\"story-body"
+                f"{_dropcap_class(story.get('body'))}\">")
     key_points = _key_points(story)
     if key_points:
         items = "".join(f"<li>{esc(point)}</li>" for point in key_points)
@@ -4531,6 +4625,18 @@ def build_site(db_path: str | Path, out_dir: str | Path,
         # yet, so make it first.
         out_dir.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(logo_src, out_dir / "usnews7-logo.png")
+
+    # Phase 41 (T-08): ship the webfonts into dist/fonts/ so the
+    # @font-face rules in _CHROME_CSS resolve on every static
+    # page. A missing file is skipped, never fatal — the page
+    # still renders in its fallback stack.
+    fonts_dir = out_dir / "fonts"
+    for font_name in _FONT_FILES:
+        font_src = (PROJECT_ROOT / "frontend" / "src" / "assets"
+                    / "fonts" / font_name)
+        if font_src.is_file():
+            fonts_dir.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(font_src, fonts_dir / font_name)
 
     # Deploy-time gate (owner order 2026-11-29): a published article
     # without a full body or a stored HD image never reaches the

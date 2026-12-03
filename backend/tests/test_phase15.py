@@ -595,7 +595,10 @@ def test_t15_8_no_sample_strings_in_built_site(tmp_path):
         "most read", "fictional", "sample story"]
     for path in sorted(out_dir.rglob("*")):
         if not path.is_file() or path.suffix.lower() in {
-                ".jpg", ".jpeg", ".png"}:
+                ".jpg", ".jpeg", ".png",
+                # Phase 41 (T-08): the shipped webfonts are binary
+                # woff2, like the images — not text to scan.
+                ".woff", ".woff2"}:
             continue
         text = path.read_text(encoding="utf-8", errors="strict").lower()
         for needle in forbidden:

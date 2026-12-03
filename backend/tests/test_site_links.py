@@ -151,7 +151,9 @@ def _article_slugs_on_page(html):
 
 def _inbody_anchors(html):
     """(href, anchor text) pairs inside the .story-body div."""
-    m = re.search(r'<div class="story-body">(.*?)</div>\s*</div>',
+    # Phase 41 (T-09): the div carries has-dropcap when the opener
+    # qualifies, so the class is optional here.
+    m = re.search(r'<div class="story-body(?: has-dropcap)?">(.*?)</div>\s*</div>',
                   html, re.S)
     if not m:
         return []
