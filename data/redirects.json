@@ -6,6 +6,18 @@
       "to": "/article/weeks-after-ghosting-trump-north-koreas-kim-gets-the-red-carpet-treatment-in/",
       "status": 301,
       "note": "Kim duplicate (audit 2026-12-03 item 1): keep id 1313 (plain slug, published 2026-12-01 14:42), remove id 1286 (-2 slug)."
+    },
+    {
+      "from": "/topic/iran-vs-israel",
+      "to": "/topic/iran-israel/",
+      "status": 301,
+      "note": "Near-miss slug (design audit 2026-12-03, S-03): iran-vs-israel matches the X-vs-Y pattern of the other topic slugs; the real topic page is /topic/iran-israel/."
+    },
+    {
+      "from": "/topic/iran-vs-israel/",
+      "to": "/topic/iran-israel/",
+      "status": 301,
+      "note": "Near-miss slug, slashed variant (design audit 2026-12-03, S-03)."
     }
   ]
 }

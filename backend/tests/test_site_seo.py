@@ -291,7 +291,9 @@ def test_s63_1_legacy_rules_are_real_301s():
 def test_s63_2_extra_redirects_validated(tmp_path):
     # The repo's redirects file now carries the Kim duplicate 301
     # (audit fix 2026-12-03, item 1: the -2 copy 301s to the plain
-    # slug). The loader must return exactly that rule, validated.
+    # slug) and the iran-vs-israel near-miss 301s (design audit
+    # 2026-12-03, S-03: both spellings 301 to /topic/iran-israel/).
+    # The loader must return exactly those rules, validated.
     rules = _load_extra_redirects(
         PROJECT_ROOT / "data" / "redirects.json")
     assert rules == [{"from": "/article/weeks-after-ghosting-trump-"
@@ -300,6 +302,12 @@ def test_s63_2_extra_redirects_validated(tmp_path):
                      "to": "/article/weeks-after-ghosting-trump-"
                            "north-koreas-kim-gets-the-red-carpet-"
                            "treatment-in/",
+                     "status": "301"},
+                    {"from": "/topic/iran-vs-israel",
+                     "to": "/topic/iran-israel/",
+                     "status": "301"},
+                    {"from": "/topic/iran-vs-israel/",
+                     "to": "/topic/iran-israel/",
                      "status": "301"}]
     bad = tmp_path / "bad-redirects.json"
     bad.write_text(json.dumps({"redirects": [

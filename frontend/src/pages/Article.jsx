@@ -256,6 +256,11 @@ export default function Article({ story, data }) {
   // second incoming link (the hub page 1 alone counts as one).
   const sectionCount = data.latest.filter((s) => s.section === story.section).length;
   const hasOlderPage = sectionCount > 50;
+  // Design fix (2026-12-03, S-05): a section with 3+ pages also
+  // links pages 3..N here, mirroring the pre-rendered article
+  // pages — deep pagination is reachable from an article instead
+  // of only via page 2's nav.
+  const totalPages = Math.ceil(sectionCount / 50);
   const idx = data.latest.findIndex((s) => s.id === story.id);
   const next = data.latest[(idx + 1) % data.latest.length];
 
@@ -337,6 +342,9 @@ export default function Article({ story, data }) {
           {hasOlderPage && (
             <a href={to.sectionPage(section.id, 2)}>Older {section.name} stories</a>
           )}
+          {totalPages >= 3 && Array.from({ length: totalPages - 2 }, (_, i) => i + 3).map((p) => (
+            <a key={p} href={to.sectionPage(section.id, p)}>Page {p}</a>
+          ))}
           <a href={to.section(section.id)}>See all</a>
         </div>
         <div className="more-grid">

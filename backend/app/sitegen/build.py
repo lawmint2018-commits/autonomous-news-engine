@@ -727,44 +727,42 @@ def _render_redirect(*, target: str, title: str, note: str) -> str:
             "</body>\n</html>\n")
 
 
-#: The red 7 tile (same mark as the SPA favicon), inlined into the
-#: 404 page so the page needs no external asset.
-_SEVEN_SVG = ("<svg width=\"64\" height=\"64\" viewBox=\"0 0 40 40\" "
-              "role=\"img\" aria-label=\"USNews7\">"
-              "<rect width=\"40\" height=\"40\" rx=\"11\" fill=\"#E0182D\"/>"
-              "<path d=\"M9.5 9.2H30.8V14.1L20.6 31.2H14.3L24.3 14.6H9.5Z\" "
-              "fill=\"#fff\"/>"
-              "<rect x=\"17\" y=\"19.6\" width=\"15\" height=\"1.7\" fill=\"#E0182D\"/>"
-              "<rect x=\"17\" y=\"24.2\" width=\"15\" height=\"1.7\" fill=\"#E0182D\"/>"
-              "<polygon points=\"12.40,21.50 13.31,23.95 15.92,24.06 "
-              "13.87,25.68 14.57,28.19 12.40,26.75 10.23,28.19 10.93,25.68 "
-              "8.88,24.06 11.49,23.95\" fill=\"#fff\"/></svg>")
-
-
 def _render_not_found(*, site_url: str, brand: str) -> str:
     """The 404 page (``dist/404.html``): an article (or any page)
-    that does not exist. Self-contained — inline styles and the
-    inlined 7 mark only, no stylesheet dependency — so it renders
-    correctly even though the old ``styles.css`` is gone. The
-    GA4 tag rides along (async, never blocks the render).
-    Cloudflare Pages serves this file for unknown paths; it is
-    never linked from the site itself."""
+    that does not exist. Rebuilt from the shared chrome (design
+    audit 2026-12-03, S-02): the old page was a bare standalone
+    document with no masthead, nav or footer and an orange
+    (#e04d1a) home link — the superseded accent. This version is
+    a real site page: the shared masthead (two-line menu), the
+    shared four-column footer with the trust links, and the red
+    #e0182d home link. Still self-contained — the chrome CSS is
+    inlined in a ``<style>`` block, no external stylesheet,
+    script or link, so it renders correctly even though the old
+    ``styles.css`` is gone. No ``<link>`` tag (T15.7 pins that:
+    the 404 carries no canonical — a 404 has nothing to
+    canonicalise to). ``site_url`` is retained for interface
+    parity with the other renderers; the page needs no absolute
+    URL. Cloudflare Pages serves this file for unknown paths; it
+    is never linked from the site itself."""
     return ("<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n"
             f"{GA4_TAG}\n"
             "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n"
             f"<title>Page not found — {esc(brand)}</title>\n"
-            "</head>\n<body style=\"margin:0;background:#ffffff;color:#1a1a1a;"
-            "font-family:Georgia,'Times New Roman',serif;line-height:1.6;\">\n"
-            "<main style=\"max-width:640px;margin:0 auto;padding:64px 20px;"
+            f"<style>{_CHROME_CSS}</style>\n"
+            "</head>\n<body>\n"
+            f"{_static_masthead()}\n"
+            "<main class=\"section-main\">\n"
+            "<div style=\"max-width:640px;margin:0 auto;padding:64px 20px;"
             "text-align:center;\">\n"
-            f"{_SEVEN_SVG}\n"
             "<h1 style=\"font-size:32px;line-height:1.25;margin:24px 0 8px;\">"
             "Page not found</h1>\n"
             "<p style=\"color:#5a5a5a;\">The article you were looking for "
             "does not exist or has been removed.</p>\n"
-            "<p><a href=\"/\" style=\"color:#e04d1a;\">Read the latest "
+            "<p><a href=\"/\" style=\"color:#e0182d;\">Read the latest "
             "news</a> instead, or check the address and try again.</p>\n"
-            "</main>\n</body>\n</html>\n")
+            "</div>\n</main>\n"
+            f"{_static_footer()}\n"
+            "</body>\n</html>\n")
 
 
 def _absolute_url(site_url: str, url: str | None) -> str | None:
@@ -2593,12 +2591,22 @@ def _older_link(section: str | None, section_label: str,
     in that section now also links to the older-stories page, so
     the pagination page has many incoming links instead of one.
     The anchor is descriptive ("Older AI stories") — never
-    "click here". Empty when the section has a single page."""
+    "click here". Empty when the section has a single page.
+    Design fix (2026-12-03, S-05): a section with 3+ pages also
+    gets compact numbered links to pages 3..N next to the
+    "Older stories" link, so deep pagination is reachable from
+    an article instead of only via page 2's nav."""
     if section_total_pages < 2:
         return ""
     sec = section or "world"
-    return (f" <a href=\"{esc(_hub_page_url('section', sec, 2))}\">"
-            f"Older {esc(section_label)} stories</a>")
+    out = (f" <a href=\"{esc(_hub_page_url('section', sec, 2))}\">"
+           f"Older {esc(section_label)} stories</a>")
+    if section_total_pages >= 3:
+        out += "".join(
+            f" <a href=\"{esc(_hub_page_url('section', sec, p))}\">"
+            f"Page {p}</a>"
+            for p in range(3, section_total_pages + 1))
+    return out
 
 
 def _render_article_page(article: dict, story: dict, *,
@@ -4029,7 +4037,7 @@ def _render_section_page(*, kind: str, page_slug: str, label: str,
     ``page`` / ``total_pages`` (GRAPE #5) paginate a hub over
     ``/<hub>/page/<n>/`` — page 1 is the hub itself and keeps its
     URL, title and canonical; page 2+ carries a page suffix in its
-    title/description and its own canonical, and every page links
+    title/description/H1 and its own canonical, and every page links
     every other page so all spokes stay hub-linked.
     The page is a real site page (Phase 33): the shared masthead
     (big wordmark, two-line menu), a section head, the lead story
@@ -4058,12 +4066,16 @@ def _render_section_page(*, kind: str, page_slug: str, label: str,
     # Hub pagination (GRAPE #5, site-links): page 2+ is its own
     # URL with its own canonical, and its title/description carry
     # the page number so paginated hubs never share a title or
-    # meta description with page 1.
+    # meta description with page 1. Design fix (2026-12-03,
+    # S-07): the H1 carries the page number too, so a reader can
+    # tell which page of the series they are on.
+    h1_label = label
     if page > 1:
         path = _hub_page_url(kind, page_slug, page)
         page_title = f"{page_title} — Page {page}"
         description = f"{description} Page {page}."
         canonical = f"{site_url.rstrip('/')}{path}"
+        h1_label = f"{label} — Page {page}"
     image_abs = f"{site_url.rstrip('/')}/og-image.png"
 
     head = ["<!DOCTYPE html>", "<html lang=\"en\">", "<head>",
@@ -4101,7 +4113,7 @@ def _render_section_page(*, kind: str, page_slug: str, label: str,
             "<div class=\"section-head\">",
             "<nav class=\"crumbs\" aria-label=\"Breadcrumb\">"
             f"<a href=\"/\">Home</a> › <span>{esc(label)}</span></nav>",
-            f"<h1>{esc(label)}</h1>",
+            f"<h1>{esc(h1_label)}</h1>",
             f"<p class=\"blurb\">{esc(blurb)}</p>"]
     count = len(stories)
     body.append(f"<p class=\"count\">{count} "
@@ -5384,8 +5396,10 @@ def build_site(db_path: str | Path, out_dir: str | Path,
            f"Sitemap: {site_url}/sitemap.xml\n"
            f"Sitemap: {site_url}/news-sitemap.xml\n")
 
-    # 404.html — a real "page not found" page, self-contained
-    # (inline styles only), written on every build. Cloudflare Pages
+    # 404.html — a real "page not found" page in the site's shared
+    # chrome (masthead, nav, footer — design audit 2026-12-03,
+    # S-02), self-contained (the chrome CSS is inlined, no
+    # external stylesheet), written on every build. Cloudflare Pages
     # serves dist/404.html for unknown paths once the dashboard-side
     # homepage fallback is removed; until then this file is the
     # correct page waiting for that fix (see the soft-404 note in
