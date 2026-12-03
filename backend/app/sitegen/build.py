@@ -1104,6 +1104,17 @@ _SENTENCE_RE = re.compile(r"(?<=[.!?])\s+")
 #: never a Q&A answer (see _qa_pairs).
 _INITIAL_FRAGMENT_RE = re.compile(r"\b[A-Z]\.$")
 
+#: An attribution fragment produced when the splitter cuts on an
+#: abbreviated title ("Idaho Gov." from "Idaho Gov. Brad Little:
+#: ..."): a name + abbreviated title, not a sentence. The 10-char
+#: answer floor lets "Idaho Gov." (exactly 10 chars) through, so
+#: it needs its own guard — without it the Governors Q&A answer
+#: for the bipartisan article (id 2681) shipped as the fragment
+#: "Idaho Gov." (QA-04, 2026-12-03). Never a Q&A answer.
+_TITLE_FRAGMENT_RE = re.compile(
+    r"\b(?:Gov|Sen|Rep|Dr|Mr|Mrs|Ms|St|Jr|Sr|Lt|Col|Gen|Sgt|Capt|"
+    r"Prof|Amb|Sec)\.$")
+
 
 def _is_stub_description(text: str | None) -> bool:
     """True when ``text`` is only a generic stub (a placeholder
@@ -2500,14 +2511,16 @@ def _qa_pairs(story: dict) -> list[tuple[str, str]]:
     places above the body (Fix 4), and repeating them in a Q&A
     section would reintroduce the duplication Fix 4 removed. A
     candidate answer sentence that IS the dek or a Key point is
-    skipped for the same reason. At most 2 pairs; empty when the
-    body has no subhead with a following paragraph."""
+    skipped for the same reason. At most 5 pairs — one per subhead
+    (QA-04, 2026-12-03: the old cap of 2 cut the NIH article to 2
+    of 3 subheads and the bipartisan article to 2 of 5); empty when
+    the body has no subhead with a following paragraph."""
     blocks = story.get("body") or []
     dek = (story.get("dek") or "").strip()
     points = set(_key_points(story))
     pairs: list[tuple[str, str]] = []
     i = 0
-    while i < len(blocks) and len(pairs) < 2:
+    while i < len(blocks) and len(pairs) < 5:
         block = blocks[i]
         if isinstance(block, dict) and block.get("type") == "h":
             heading = (block.get("text") or "").strip()
@@ -2517,14 +2530,23 @@ def _qa_pairs(story: dict) -> list[tuple[str, str]]:
             # next sentence is the answer instead). The answer must
             # be a real sentence: the sentence splitter cuts on
             # initials ("Donald J. Trump" -> "Donald J." +
-            # "Trump..."), so a candidate ending in a single capital
-            # letter + period is a fragment, not a sentence, and is
-            # skipped (audit fix 2026-12-03, item 5: the bipartisan
-            # article shipped "President Donald J." as an answer).
-            # The floor is 10 chars, not 20: a short complete
-            # sentence ("It was unanimous.", 17 chars) is a valid
-            # answer. The 300-char ceiling matches
-            # ``newsroom._first_sentence``.
+            # "Trump...") and on abbreviated titles ("Idaho Gov.
+            # Brad Little" -> "Idaho Gov." + "Brad Little: ..."),
+            # so a candidate ending in a single capital letter +
+            # period or an abbreviated title is a fragment, not a
+            # sentence, and is skipped (audit fix 2026-12-03, item
+            # 5: the bipartisan article shipped "President Donald
+            # J." as an answer; QA-04: it also shipped "Idaho
+            # Gov."). A quote-led paragraph is NOT skipped as a
+            # whole: its first qualifying sentence is the answer
+            # (the quote itself is the content — the bipartisan
+            # article's answers are quotes), and when a paragraph
+            # yields no qualifying sentence the scan moves to the
+            # next paragraph under the same subhead instead of
+            # dropping the subhead. The floor is 10 chars, not 20:
+            # a short complete sentence ("It was unanimous.", 17
+            # chars) is a valid answer. The 300-char ceiling
+            # matches ``newsroom._first_sentence``.
             answer = ""
             j = i + 1
             while j < len(blocks):
@@ -2535,6 +2557,7 @@ def _qa_pairs(story: dict) -> list[tuple[str, str]]:
                     sent = sent.strip()
                     if sent and 10 <= len(sent) <= 300 \
                             and not _INITIAL_FRAGMENT_RE.search(sent) \
+                            and not _TITLE_FRAGMENT_RE.search(sent) \
                             and sent != dek and sent not in points:
                         answer = sent
                         break
