@@ -13,3 +13,17 @@
 # Verify live with: curl -I https://usnews7.com/ (and www).
 /*
   Strict-Transport-Security: max-age=63072000; includeSubDomains
+
+# Article pages (QA-01, 2026-12-03): the purged Cyber Monday
+# articles stayed live on some Cloudflare edges for days because
+# the stale copies were cached under s-maxage=604800 (7 days) —
+# a Cloudflare-side default, not a repo header (no Cache-Control
+# string exists anywhere in the repo or its history; the live
+# origin now serves "public, max-age=0, must-revalidate"). Bound
+# the edge TTL explicitly: an article page caches at most 1 hour
+# at the edge and in the browser, so a purged article is gone
+# from every edge within an hour of the purge deploy. The
+# regression check (backend/tests/test_regression_layout.py)
+# pins s-maxage <= 3600 for /article/*.
+/article/*
+  Cache-Control: public, max-age=3600, s-maxage=3600
