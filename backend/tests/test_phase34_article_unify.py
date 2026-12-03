@@ -232,15 +232,18 @@ def test_t34_4_head_matches_spa(tmp_path):
 
 
 # ---------------------------------------------------------------------------
-# T34.5 — hero is the SPA's 16/8 frame (max-height 760px).
+# T34.5 — hero is a 16/9 frame (max-height 760px), cropped toward
+# the top (design audit 2026-12-03, R-05: was 16/8 centre-cropped,
+# which cut ~50% off the Fort Hood photo).
 # ---------------------------------------------------------------------------
 
-def test_t34_5_hero_is_16_by_8_frame(tmp_path):
+def test_t34_5_hero_is_16_by_9_frame(tmp_path):
     _, out_dir, slugs = _world_fixture(tmp_path)
     page = _read(out_dir, "article", slugs[0], "index.html")
     css = _style_block(page)
-    assert (".story-figure img{width:100%;aspect-ratio:16/8;"
-            "max-height:760px;object-fit:cover;}") in css
+    assert (".story-figure img{width:100%;aspect-ratio:16/9;"
+            "max-height:760px;object-fit:cover;"
+            "object-position:center 25%;}") in css
     assert '<figure class="story-figure">' in page
 
 
@@ -287,8 +290,11 @@ def test_t34_7_reader_dock(tmp_path):
     _, out_dir, slugs = _world_fixture(tmp_path)
     page = _read(out_dir, "article", slugs[0], "index.html")
     css = _style_block(page)
-    assert (".dock{position:fixed;left:50%;bottom:22px;"
+    assert (".dock{position:fixed;left:50%;"
+            "bottom:calc(22px + env(safe-area-inset-bottom,0px));"
             "transform:translateX(-50%);") in css
+    # Design audit 2026-12-03 (R-10): the dock clears the iPhone
+    # home indicator via the safe-area inset (was a flat 22px).
     assert ('<div class="dock" role="toolbar" '
             'aria-label="Story tools">') in page
     # Design/layout L-12: the dock buttons are real client-side

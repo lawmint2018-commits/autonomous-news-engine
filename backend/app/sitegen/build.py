@@ -718,7 +718,7 @@ def _render_redirect(*, target: str, title: str, note: str) -> str:
     target is a site-relative route built by this module."""
     return ("<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n"
             f"{GA4_TAG}\n"
-            "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n"
+            "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1, viewport-fit=cover\">\n"
             f"<title>{esc(title)}</title>\n"
             f"<link rel=\"canonical\" href=\"{esc(target)}\">\n"
             f"<meta http-equiv=\"refresh\" content=\"0; url={esc(target)}\">\n"
@@ -1494,6 +1494,14 @@ _CHROME_CSS = (
     "@font-face{font-family:'Newsreader';font-style:italic;"
     "font-weight:200 800;font-display:swap;"
     "src:url('/fonts/newsreader-latin-opsz-italic.woff2') format('woff2-variations');}"
+    # Design audit 2026-12-03 (R-07): global border-box so every
+    # max-width + padding box renders at its nominal width, and an
+    # overflow-x guard so a future overflowing element cannot drag
+    # the whole page sideways on a phone. `clip` (not `hidden`) so
+    # sticky headers keep working; `hidden` first is the fallback
+    # for browsers without `clip` support.
+    "*,*::before,*::after{box-sizing:border-box}"
+    "html,body{overflow-x:hidden;overflow-x:clip;}"
     "body{margin:0;background:#fff;color:#111216;"
     "font-family:'Inter Tight','Helvetica Neue',Arial,system-ui,sans-serif;"
     "font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased;}"
@@ -1516,7 +1524,9 @@ _CHROME_CSS = (
     ".masthead-nav-war{border-bottom:1px solid #111216;}"
     ".masthead-nav a,.masthead-nav-war a{position:relative;flex:none;"
     "padding:13px 2px;font-size:13.5px;font-weight:500;color:#464953;"
-    "text-decoration:none;white-space:nowrap;}"
+    "text-decoration:none;white-space:nowrap;min-width:24px;text-align:center;}"
+    # Design audit 2026-12-03 (R-09): nav links were ~14px wide for
+    # short labels ("AI") — below even the 24px WCAG 2.2 AA minimum.
     ".masthead-nav a:hover,.masthead-nav-war a:hover{color:#111216;}"
     ".masthead-nav a[aria-current='page'],"
     ".masthead-nav-war a[aria-current='page']{color:#111216;font-weight:600;}"
@@ -1554,7 +1564,7 @@ _CHROME_CSS = (
     ".topbar-nav::-webkit-scrollbar,.topbar-nav-war::-webkit-scrollbar{display:none;}"
     ".topbar-nav a,.topbar-nav-war a{position:relative;flex:none;"
     "padding:11px 2px;font-size:13.5px;font-weight:500;color:#464953;"
-    "text-decoration:none;white-space:nowrap;}"
+    "text-decoration:none;white-space:nowrap;min-width:24px;text-align:center;}"
     # Phase 36: the war row must FIT the TopBar nav column, not
     # just scroll in it (see the SPA note) — 12px gaps and 13px
     # links so it measures ~962px. The section row keeps its
@@ -1568,7 +1578,9 @@ _CHROME_CSS = (
     ".topbar-nav-war a[aria-current='page']::after{content:'';position:absolute;"
     "left:0;right:0;bottom:-1px;height:2px;background:#e0182d;}"
     ".topbar-latest{flex:none;font-size:13.5px;font-weight:600;color:#111216;"
-    "text-decoration:none;padding:8px 14px;border:1px solid #e3e3df;border-radius:999px;}"
+    "text-decoration:none;padding:12px 16px;border:1px solid #e3e3df;border-radius:999px;}"
+    # Design audit 2026-12-03 (R-09): was padding 8px 14px (~37px
+    # tall); 12px 16px brings the pill to ~45px.
     ".topbar-latest:hover{border-color:#111216;}"
     "main.section-main{width:100%;max-width:1360px;margin:0 auto;"
     "padding:0 max(4vw,18px) 48px;}"
@@ -1596,7 +1608,15 @@ _CHROME_CSS = (
     ".byline-name{font-weight:600;font-size:14.5px;margin:0;}"
     ".byline-role{display:flex;flex-wrap:wrap;gap:2px 12px;font-size:13px;color:#74777f;margin:0;}"
     ".story-figure{max-width:1320px;margin:0 auto;padding:36px 20px 0;}"
-    ".story-figure img{width:100%;aspect-ratio:16/8;max-height:760px;object-fit:cover;}"
+    ".story-figure img{width:100%;aspect-ratio:16/9;max-height:760px;object-fit:cover;"
+    "object-position:center 25%;}"
+    # Design audit 2026-12-03 (R-05): was 16/8 with no
+    # object-position — the Fort Hood photo lost ~50% of its height
+    # to a centre crop. 16/9 + center 25% matches every other image
+    # rule on the site (.more-card, .section-card, .story-feature).
+    # Mobile hero stays 16/9 (no 4/3 switch): the SPA's 4/3 hero
+    # pushes the body further down a phone screen, and 16/9 keeps
+    # every image slot on the site at one ratio.
     ".story-figure figcaption{margin-top:10px;font-size:13px;color:#74777f;}"
     # Article body (Phase 34): Newsreader 19px/1.7, drop cap, 34px
     # subheads — the SPA's reading text, NOT the Inter Tight sans
@@ -1674,14 +1694,20 @@ _CHROME_CSS = (
     # client-side tools on the static page now (tiny inline script
     # next to the dock in _render_article_page) — no more dead
     # links to the SPA story anchor.
-    ".dock{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);"
+    # Design audit 2026-12-03 (R-10): the fixed dock sat 22px from
+    # the viewport bottom with no safe-area allowance, so it could
+    # sit under the iPhone home indicator.
+    ".dock{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom,0px));"
+    "transform:translateX(-50%);"
     "z-index:70;display:flex;align-items:center;gap:2px;padding:5px;"
     "border-radius:999px;background:#fff;border:1px solid #e3e3df;"
     "box-shadow:0 24px 60px -28px rgb(17 18 22/.4),0 2px 6px rgb(17 18 22/.06);}"
-    ".dock a,.dock button{display:inline-flex;align-items:center;gap:8px;min-height:42px;"
+    ".dock a,.dock button{display:inline-flex;align-items:center;gap:8px;min-height:44px;"
     "padding:0 16px;border:0;border-radius:999px;background:transparent;"
     "font:inherit;font-size:14px;font-weight:600;color:#111216;text-decoration:none;"
     "cursor:pointer;}"
+    # Design audit 2026-12-03 (R-09): dock buttons were 42px tall;
+    # 44px is the tap-target bar.
     ".dock a:hover,.dock button:hover{background:#f5f5f3;}"
     ".dock button[aria-pressed=\"true\"]{background:#e0182d;color:#fff;}"
     ".section-head{border-top:2px solid #111216;padding-top:14px;margin-top:28px;}"
@@ -1761,7 +1787,11 @@ _CHROME_CSS = (
     ".footer-note{max-width:46ch;color:#74777f;font-size:14px;margin:0;}"
     ".footer-col{display:flex;flex-direction:column;gap:2px;align-items:flex-start;}"
     ".footer-col h2{font-size:13px;font-weight:600;color:#74777f;margin:0 0 12px;}"
-    ".footer-col a{padding:5px 0;font-size:15px;color:#111216;text-decoration:none;}"
+    ".footer-col a{display:flex;align-items:center;min-height:44px;padding:5px 0;"
+    "font-size:15px;color:#111216;text-decoration:none;}"
+    # Design audit 2026-12-03 (R-09): footer links were ~25px tall
+    # (padding 5px 0) — below the 24px WCAG minimum in height and
+    # far below the 44px tap-target bar.
     ".footer-col a:hover{color:#e0182d;}"
     ".footer-giant{display:flex;align-items:center;width:100%;max-width:1360px;"
     "margin:32px auto 0;padding:0 max(4vw,18px);"
@@ -1775,11 +1805,33 @@ _CHROME_CSS = (
     "font-size:13px;color:#74777f;}"
     "@media (max-width:1100px){"
     ".masthead-nav,.masthead-nav-war{justify-content:flex-start;}"
+    # Design audit 2026-12-03 (R-02): home/section pages had no
+    # persistent navigation — the masthead scrolled away and nothing
+    # replaced it. The masthead is sticky at <=1100px (logo
+    # compacted so the sticky chrome stays small); the nav rows
+    # never scroll away.
+    ".masthead{position:sticky;top:0;z-index:60;background:#fff;}"
+    ".masthead-logo{padding:12px 20px 10px;}"
+    ".masthead .logo{font-size:32px;}"
     ".footer-grid{grid-template-columns:repeat(2,minmax(0,1fr));}"
     ".section-grid{grid-template-columns:repeat(2,minmax(0,1fr));}"
-    ".topbar-nav,.topbar-nav-war{display:none;}"
-    ".topbar-inner{grid-template-columns:auto auto;justify-content:space-between;"
-    "min-height:62px;}}"
+    # Design audit 2026-12-03 (R-03): "More in" had no 2-column
+    # step — 3 skinny cards through 641-1100px. Mirrors
+    # .section-grid: 2 columns here, 1 column at <=860px.
+    ".more-grid{grid-template-columns:repeat(2,minmax(0,1fr));}"
+    # Design audit 2026-12-03 (R-01 + R-02): the topbar is a
+    # 3-child grid that became 2 columns here, so the "Latest" pill
+    # wrapped onto a second row under the logo — the middle item
+    # (.topbar-navs) was empty at this width (both rows
+    # display:none) yet still occupied its grid cell. Fix: the nav
+    # rows are KEPT (scrollable, like .masthead-nav) and moved to a
+    # full-width second row, so logo + Latest stay on row 1 and the
+    # article page keeps persistent navigation.
+    ".topbar-inner{grid-template-columns:auto auto;grid-template-rows:auto auto;"
+    "justify-content:space-between;min-height:0;padding-top:8px;padding-bottom:8px;}"
+    ".topbar-latest{grid-column:2;grid-row:1;}"
+    ".topbar-navs{grid-column:1/-1;grid-row:2;}"
+    ".topbar-nav,.topbar-nav-war{display:flex;}}"
     # Single column below 860px (Phase 41, T-10): no row to align
     # to, so the 3-line title min-height is just a hole under
     # short titles — drop it; and the dek clamp serves no purpose
@@ -1788,7 +1840,9 @@ _CHROME_CSS = (
     "@media (max-width:860px){"
     ".section-grid{grid-template-columns:minmax(0,1fr);}"
     ".section-card h3{min-height:0;}"
-    ".section-card .dek{display:block;-webkit-line-clamp:unset;overflow:visible;}}"
+    ".section-card .dek{display:block;-webkit-line-clamp:unset;overflow:visible;}"
+    ".more-grid{grid-template-columns:minmax(0,1fr);}"
+    ".next{grid-template-columns:minmax(0,1fr);}}"
     "@media (max-width:640px){"
     ".footer-grid{grid-template-columns:minmax(0,1fr);}"
     ".more-grid{grid-template-columns:minmax(0,1fr);}"
@@ -1798,6 +1852,10 @@ _CHROME_CSS = (
     # and the full next title/dek show.
     ".next-title{display:block;-webkit-line-clamp:unset;overflow:visible;}"
     ".next-dek{display:block;-webkit-line-clamp:unset;overflow:visible;}}"
+    # Design audit 2026-12-03 (R-12): the article head kept its
+    # 48px desktop top padding on phones (~20px dead space above
+    # every story title). 28px at <=760px, matching the SPA.
+    "@media (max-width:760px){.story-head{padding-top:28px;}}"
     # Hub outline + coverage data (site-hubs, #4/#12): two matching
     # guide panels under the blurb — the outline ("What this page
     # covers") and the "Coverage on this page" box — both in the
@@ -1826,6 +1884,18 @@ _CHROME_CSS = (
     # stay attached to its title — the dash + date never wraps
     # alone onto a following line.
     ".hub-data .hub-data-date{white-space:nowrap;}"
+    # Design audit 2026-12-03 (R-04): the pagination nav had ZERO
+    # CSS rules — plain red underlined links wrapping over ~3 lines
+    # at 390px, ~25px tap height. Now a wrapping flex row of
+    # 44px-tall buttons; the current page is a solid #e0182d chip.
+    ".pagination{display:flex;flex-wrap:wrap;align-items:center;gap:8px;"
+    "margin:36px 0 0;}"
+    ".pagination a,.pagination .page-current{display:inline-flex;align-items:center;"
+    "justify-content:center;min-width:44px;min-height:44px;padding:8px 14px;"
+    "border:1px solid #e3e3df;border-radius:6px;font-size:14px;font-weight:600;"
+    "color:#111216;text-decoration:none;}"
+    ".pagination a:hover{border-color:#111216;}"
+    ".pagination .page-current{background:#e0182d;border-color:#e0182d;color:#fff;}"
 )
 
 
@@ -1990,7 +2060,7 @@ def _render_static_page(*, path: str, page_title: str,
     head = ["<!DOCTYPE html>", "<html lang=\"en\">", "<head>",
             "<meta charset=\"utf-8\">",
             "<meta name=\"viewport\" content=\"width=device-width, "
-            "initial-scale=1\">",
+            "initial-scale=1, viewport-fit=cover\">",
             f"<title>{esc(page_title)}</title>",
             f"<meta name=\"description\" content=\"{esc(description)}\">",
             f"<link rel=\"canonical\" href=\"{esc(canonical)}\">",
@@ -2585,7 +2655,7 @@ def _render_article_page(article: dict, story: dict, *,
     head = ["<!DOCTYPE html>", "<html lang=\"en\">", "<head>",
             "<meta charset=\"utf-8\">",
             "<meta name=\"viewport\" content=\"width=device-width, "
-            "initial-scale=1\">",
+            "initial-scale=1, viewport-fit=cover\">",
             f"<title>{esc(page_title)}</title>"]
     if description:
         head.append(
@@ -2705,13 +2775,25 @@ def _render_article_page(article: dict, story: dict, *,
         # the space before the photo loads (no layout shift). The
         # dimensions are Pillow-measured at ingest, never guessed;
         # an image without stored dimensions simply omits them.
-        dims = ""
-        if isinstance(img_width, int):
-            dims += f" width=\"{img_width}\""
-        if isinstance(img_height, int):
-            dims += f" height=\"{img_height}\""
-        figure = (f"<figure class=\"story-figure\"><img src=\"{esc(image_url)}\"{dims} "
-                   f"alt=\"{esc(alt)}\">")
+        # Design audit 2026-12-03 (L-19/R-11): the hero also gets
+        # the thumb srcset when the pipeline produced one, and
+        # fetchpriority high — it is the page's LCP image.
+        # The story dict carries the measured values (imageWidth /
+        # imageHeight / imageThumb / thumbWidth); the article image
+        # dict is the fallback for callers that pass a bare story.
+        width = story.get("imageWidth")
+        if not isinstance(width, int):
+            width = img_width
+        height = story.get("imageHeight")
+        if not isinstance(height, int):
+            height = img_height
+        figure = ("<figure class=\"story-figure\">"
+                  + _responsive_img(src=image_url, alt=alt,
+                                    width=width, height=height,
+                                    thumb=story.get("imageThumb"),
+                                    thumb_width=story.get("thumbWidth"),
+                                    sizes="(max-width: 1320px) 100vw, 1320px",
+                                    loading=None, fetchpriority="high"))
         credit = story.get("imageCredit")
         if credit:
             figure += (f"<figcaption>{esc(_short_credit(credit))}"
@@ -2756,10 +2838,22 @@ def _render_article_page(article: dict, story: dict, *,
             card = ["<article class=\"more-card\">"]
             img = _absolute_url(site_url, rel.get("image"))
             if img:
+                # Raw alt — _responsive_img escapes it once.
+                # Design audit 2026-12-03 (L-19/R-11): measured
+                # dimensions + thumb srcset when available; lazy
+                # (below the fold).
                 card.append(f"<a href=\"{esc(rel['url'])}\">"
-                            f"<img src=\"{esc(img)}\" "
-                            f"alt=\"{esc(rel.get('image_alt') or rel['title'])}\" "
-                            "loading=\"lazy\"></a>")
+                            + _responsive_img(
+                                src=img,
+                                alt=rel.get('image_alt') or rel['title'],
+                                width=rel.get("image_width"),
+                                height=rel.get("image_height"),
+                                thumb=_absolute_url(
+                                    site_url, rel.get("image_thumb")),
+                                thumb_width=rel.get("thumb_width"),
+                                sizes="(max-width: 860px) 100vw, "
+                                "(max-width: 1100px) 50vw, 33vw")
+                            + "</a>")
             card.append(f"<h3><a href=\"{esc(rel['url'])}\">"
                         f"{esc(rel['title'])}</a></h3>")
             if rel.get("published"):
@@ -2786,9 +2880,19 @@ def _render_article_page(article: dict, story: dict, *,
         nxt.append("</div>")
         img = _absolute_url(site_url, next_up.get("image"))
         if img:
-            nxt.append(f"<div class=\"next-photo\"><img src=\"{esc(img)}\" "
-                       f"alt=\"{esc(next_up.get('image_alt') or next_up['title'])}\" "
-                       "loading=\"lazy\"></div>")
+            # Design audit 2026-12-03 (L-19/R-11): measured
+            # dimensions + thumb srcset when available; lazy.
+            nxt.append("<div class=\"next-photo\">"
+                       + _responsive_img(
+                           src=img,
+                           alt=next_up.get('image_alt') or next_up['title'],
+                           width=next_up.get("image_width"),
+                           height=next_up.get("image_height"),
+                           thumb=_absolute_url(
+                               site_url, next_up.get("image_thumb")),
+                           thumb_width=next_up.get("thumb_width"),
+                           sizes="(max-width: 860px) 100vw, 50vw")
+                       + "</div>")
         body.append("".join(nxt) + "</a>")
     body.append("</article>")
     body.append("</main>")
@@ -3021,12 +3125,55 @@ def _fill_related(articles: list[dict], by_slug: dict,
             peer_story = by_slug.get(link["slug"]) or {}
             link["image"] = peer_story.get("image")
             link["image_alt"] = peer_story.get("imageAlt")
+            # Design audit 2026-12-03 (L-19/R-11): measured
+            # dimensions + thumb variant for the "More in" cards.
+            link["image_thumb"] = peer_story.get("imageThumb")
+            link["image_width"] = peer_story.get("imageWidth")
+            link["image_height"] = peer_story.get("imageHeight")
+            link["thumb_width"] = peer_story.get("thumbWidth")
             link["dek"] = peer_story.get("dek")
             published_dt = (peer.get("original_published_at")
                             or peer.get("published_at")
                             or peer.get("discovered_at"))
             link["published"] = _fmt_datetime(published_dt)
 
+
+
+def _responsive_img(*, src: str, alt: str, width=None, height=None,
+                    thumb: str | None = None, thumb_width=None,
+                    sizes: str | None = None, loading: str | None = "lazy",
+                    fetchpriority: str | None = None) -> str:
+    """One <img> tag (design audit 2026-12-03, L-03 / L-19 / R-11).
+
+    Measured ``width``/``height`` attributes when known (never
+    guessed) so the browser reserves the space before the photo
+    loads, plus a ``srcset`` when the image pipeline already
+    produced a second size: the ``<stem>-thumb.jpg`` sibling (max
+    400px wide, Pillow-measured) the rewrite chain writes for every
+    stored photo. A srcset needs all three measured values (thumb
+    URL + thumb width + full width) plus ``sizes``; a story without
+    a thumb ships a plain <img> with width/height only. No new
+    image pipeline was built for this — the thumb variant already
+    exists and is already copied into dist/ by the build.
+    ``loading=None`` omits the attribute entirely (eager by
+    default, for the hero)."""
+    parts = [f"<img src=\"{esc(src)}\""]
+    if isinstance(width, int):
+        parts.append(f" width=\"{width}\"")
+    if isinstance(height, int):
+        parts.append(f" height=\"{height}\"")
+    if (thumb and isinstance(thumb_width, int)
+            and isinstance(width, int) and sizes):
+        parts.append(f" srcset=\"{esc(thumb)} {thumb_width}w, "
+                     f"{esc(src)} {width}w\"")
+        parts.append(f" sizes=\"{esc(sizes)}\"")
+    parts.append(f" alt=\"{esc(alt)}\"")
+    if loading:
+        parts.append(f" loading=\"{loading}\"")
+    if fetchpriority:
+        parts.append(f" fetchpriority=\"{fetchpriority}\"")
+    parts.append(">")
+    return "".join(parts)
 
 
 def _story_feature(story: dict, site_url: str) -> str:
@@ -3040,9 +3187,23 @@ def _story_feature(story: dict, site_url: str) -> str:
     parts = ["<article class=\"story-feature\">"]
     img = _absolute_url(site_url, story.get("image"))
     if img:
-        alt = esc(story.get("image_alt") or story["title"])
-        parts.append(f"<a href=\"{url}\"><img src=\"{esc(img)}\" "
-                     f"alt=\"{alt}\" loading=\"lazy\"></a>")
+        # Raw alt here — _responsive_img escapes it once.
+        alt = story.get("image_alt") or story["title"]
+        # Design audit 2026-12-03 (L-03): the lead story is the
+        # page's LCP image — eager + fetchpriority high, never lazy.
+        # (L-19/R-11): measured dimensions + the thumb srcset when
+        # the pipeline produced one.
+        parts.append(f"<a href=\"{url}\">"
+                     + _responsive_img(
+                         src=img, alt=alt,
+                         width=story.get("image_width"),
+                         height=story.get("image_height"),
+                         thumb=_absolute_url(
+                             site_url, story.get("image_thumb")),
+                         thumb_width=story.get("thumb_width"),
+                         sizes="(max-width: 1320px) 100vw, 1320px",
+                         loading="eager", fetchpriority="high")
+                     + "</a>")
     if story.get("section_label"):
         parts.append(f"<a class=\"tag\" "
                      f"href=\"{esc(story['section_url'])}\">"
@@ -3071,10 +3232,23 @@ def _story_card(story: dict, site_url: str) -> str:
     img = _absolute_url(site_url, story.get("image"))
     parts = ["<article class=\"section-card\">"]
     if img:
-        alt = esc(story.get("image_alt") or story["title"])
+        # Raw alt here — _responsive_img escapes it once.
+        alt = story.get("image_alt") or story["title"]
+        # Design audit 2026-12-03 (L-19/R-11): measured dimensions
+        # + thumb srcset when the pipeline produced one. Grid cards
+        # stay loading="lazy" (below the fold); only the lead
+        # feature is eager (L-03).
         parts.append(f"<a class=\"card-photo\" href=\"{url}\">"
-                     f"<img src=\"{esc(img)}\" alt=\"{alt}\" "
-                     "loading=\"lazy\"></a>")
+                     + _responsive_img(
+                         src=img, alt=alt,
+                         width=story.get("image_width"),
+                         height=story.get("image_height"),
+                         thumb=_absolute_url(
+                             site_url, story.get("image_thumb")),
+                         thumb_width=story.get("thumb_width"),
+                         sizes="(max-width: 860px) 100vw, "
+                         "(max-width: 1100px) 50vw, 33vw")
+                     + "</a>")
     else:
         parts.append(f"<a class=\"card-photo no-photo\" href=\"{url}\" "
                      "aria-hidden=\"true\"><span>7</span></a>")
@@ -3895,7 +4069,7 @@ def _render_section_page(*, kind: str, page_slug: str, label: str,
     head = ["<!DOCTYPE html>", "<html lang=\"en\">", "<head>",
             "<meta charset=\"utf-8\">",
             "<meta name=\"viewport\" content=\"width=device-width, "
-            "initial-scale=1\">",
+            "initial-scale=1, viewport-fit=cover\">",
             f"<title>{esc(page_title)}</title>",
             f"<meta name=\"description\" content=\"{esc(description)}\">",
             f"<link rel=\"canonical\" href=\"{esc(canonical)}\">",
@@ -4233,6 +4407,13 @@ def _homepage_entry_from_story(story: dict, site_url: str,
         "dek": clean_text(story.get("dek")),
         "image": story.get("image"),
         "image_alt": story.get("imageAlt"),
+        # Design audit 2026-12-03 (L-19/R-11): measured dimensions
+        # + thumb variant, carried through so the feature/card
+        # emitters can emit width/height + srcset.
+        "image_thumb": story.get("imageThumb"),
+        "image_width": story.get("imageWidth"),
+        "image_height": story.get("imageHeight"),
+        "thumb_width": story.get("thumbWidth"),
         "section": section,
         "section_label": SECTION_INFO.get(section, (section, ""))[0],
         "section_url": f"/{section}/",
@@ -4773,7 +4954,14 @@ def build_site(db_path: str | Path, out_dir: str | Path,
                        "url": _article_page_url(site_url, nxt["slug"]),
                        "dek": nxt_story.get("dek"),
                        "image": nxt_story.get("image"),
-                       "image_alt": nxt_story.get("imageAlt")}
+                       "image_alt": nxt_story.get("imageAlt"),
+                       # Design audit 2026-12-03 (L-19/R-11):
+                       # measured dimensions + thumb variant for
+                       # the "Up next" photo.
+                       "image_thumb": nxt_story.get("imageThumb"),
+                       "image_width": nxt_story.get("imageWidth"),
+                       "image_height": nxt_story.get("imageHeight"),
+                       "thumb_width": nxt_story.get("thumbWidth")}
         _write(out_dir / "article" / article["slug"] / "index.html",
                _render_article_page(article, story, site_url=site_url,
                                     brand=brand, next_up=next_up,
@@ -4858,6 +5046,13 @@ def build_site(db_path: str | Path, out_dir: str | Path,
             # the section pages showed no images at all.
             "image": story.get("image"),
             "image_alt": story.get("imageAlt"),
+            # Design audit 2026-12-03 (L-19/R-11): measured
+            # dimensions + thumb variant, carried through so the
+            # feature/card emitters can emit width/height + srcset.
+            "image_thumb": story.get("imageThumb"),
+            "image_width": story.get("imageWidth"),
+            "image_height": story.get("imageHeight"),
+            "thumb_width": story.get("thumbWidth"),
             "section": section,
             "section_label": SECTION_INFO.get(
                 section, (section, ""))[0],
@@ -4971,6 +5166,13 @@ def build_site(db_path: str | Path, out_dir: str | Path,
             "dek": clean_text(story.get("dek")),
             "image": story.get("image"),
             "image_alt": story.get("imageAlt"),
+            # Design audit 2026-12-03 (L-19/R-11): measured
+            # dimensions + thumb variant, carried through so the
+            # feature/card emitters can emit width/height + srcset.
+            "image_thumb": story.get("imageThumb"),
+            "image_width": story.get("imageWidth"),
+            "image_height": story.get("imageHeight"),
+            "thumb_width": story.get("thumbWidth"),
             "section": section,
             "section_label": SECTION_INFO.get(
                 section, (section, ""))[0],
