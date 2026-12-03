@@ -202,7 +202,31 @@ SECTION_PAGE_MAX_STORIES = 50
 #: (lead + 20). Same major-only rule as the SPA homepage (owner
 #: order 2026-11-30): major stories only, falling back to all
 #: stories when a build somehow ships zero major ones.
+#: One page of the homepage holds this many stories; a larger
+#: pool spills onto /page/2/ … (design/layout L-07).
 HOMEPAGE_MAX_STORIES = 21
+
+#: Homepage sections (design/layout L-13, owner order
+#: 2026-11-30): the homepage carries major news only from
+#: Politics, US and War. "War" is a story filed to one of the
+#: war-topic ids in :data:`TOPIC_PAGES` — the only machine-readable
+#: war signal the generator has. (War stories filed to no topic
+#: — the QA-02 classifier gap — do not qualify until the
+#: classifier files them; see the design/layout handover.)
+HOMEPAGE_SECTIONS = ("politics", "us")
+WAR_TOPIC_IDS = frozenset(tid for tid, _, _ in TOPIC_PAGES.values())
+
+
+def _is_homepage_story(entry: dict) -> bool:
+    """Homepage rule (L-13): major AND (Politics or US section,
+    or filed to a war topic). Anything else — AI, Tech, Business,
+    Science, Sports, non-war World — belongs on its section page,
+    not the front page."""
+    if not entry.get("major", True):
+        return False
+    if entry.get("section") in HOMEPAGE_SECTIONS:
+        return True
+    return bool(set(entry.get("topics") or []) & WAR_TOPIC_IDS)
 
 #: Related-story links on one static article page (Phase 30, E5).
 RELATED_MAX_LINKS = 5
@@ -1532,7 +1556,7 @@ _CHROME_CSS = (
     ".qa p{margin:0 0 10px;}"
     "border-bottom:1px solid #e3e3df;font-family:'Inter Tight','Helvetica Neue',Arial,"
     "system-ui,sans-serif;}"
-    ".keypoints h2{font-size:13px;font-weight:600;color:#c8102a;margin:0 0 8px;}"
+    ".keypoints h2{font-size:13px;font-weight:600;color:#e0182d;margin:0 0 8px;}"
     ".keypoints ul{margin:0;padding:0;list-style:none;}"
     ".keypoints li{display:grid;grid-template-columns:24px minmax(0,1fr);gap:8px;"
     "padding:8px 0;font-size:16px;line-height:1.5;}"
@@ -1545,7 +1569,7 @@ _CHROME_CSS = (
     ".band-head h2{font-family:'Instrument Serif','Times New Roman',Georgia,serif;"
     "font-size:clamp(30px,3vw,40px);line-height:1;font-weight:400;margin:0;}"
     ".band-head a{font-size:14px;font-weight:600;color:#111216;text-decoration:none;}"
-    ".band-head a:hover{color:#c8102a;}"
+    ".band-head a:hover{color:#e0182d;}"
     ".more-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));"
     "gap:clamp(24px,3vw,40px);}"
     ".more-card img{width:100%;aspect-ratio:16/9;object-fit:cover;"
@@ -1558,7 +1582,7 @@ _CHROME_CSS = (
     ".next{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);"
     "gap:clamp(24px,4vw,64px);align-items:center;max-width:1320px;"
     "margin:72px auto 120px;padding:36px 20px 0;border-top:2px solid #111216;}"
-    ".next-label{font-size:13px;font-weight:600;color:#c8102a;margin:0 0 14px;}"
+    ".next-label{font-size:13px;font-weight:600;color:#e0182d;margin:0 0 14px;}"
     ".next-title{font-family:'Instrument Serif','Times New Roman',Georgia,serif;"
     "font-size:clamp(32px,3.6vw,50px);line-height:1.02;font-weight:400;margin:0;}"
     ".next-title a{color:#111216;text-decoration:none;}"
@@ -1567,16 +1591,20 @@ _CHROME_CSS = (
     "font-size:18px;line-height:1.5;color:#464953;}"
     ".next-photo img{width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:4px;}"
     # Reader dock (Phase 34): the SPA's fixed Listen / Save /
-    # Share pill. On a static page the tools live in the app, so
-    # each button links to the SPA story where it works.
+    # Share pill. Design/layout L-12: the buttons are real
+    # client-side tools on the static page now (tiny inline script
+    # next to the dock in _render_article_page) — no more dead
+    # links to the SPA story anchor.
     ".dock{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);"
     "z-index:70;display:flex;align-items:center;gap:2px;padding:5px;"
     "border-radius:999px;background:#fff;border:1px solid #e3e3df;"
     "box-shadow:0 24px 60px -28px rgb(17 18 22/.4),0 2px 6px rgb(17 18 22/.06);}"
-    ".dock a{display:inline-flex;align-items:center;gap:8px;min-height:42px;"
+    ".dock a,.dock button{display:inline-flex;align-items:center;gap:8px;min-height:42px;"
     "padding:0 16px;border:0;border-radius:999px;background:transparent;"
-    "font-size:14px;font-weight:600;color:#111216;text-decoration:none;}"
-    ".dock a:hover{background:#f5f5f3;}"
+    "font:inherit;font-size:14px;font-weight:600;color:#111216;text-decoration:none;"
+    "cursor:pointer;}"
+    ".dock a:hover,.dock button:hover{background:#f5f5f3;}"
+    ".dock button[aria-pressed=\"true\"]{background:#e0182d;color:#fff;}"
     ".section-head{border-top:2px solid #111216;padding-top:14px;margin-top:28px;}"
     ".section-head h1{font-family:'Instrument Serif','Times New Roman',Georgia,serif;"
     "font-size:clamp(30px,3vw,40px);line-height:1;margin:0 0 8px;font-weight:400;}"
@@ -1602,7 +1630,7 @@ _CHROME_CSS = (
     ".story-feature .meta{font-size:13px;color:#74777f;margin:0 0 6px;}"
     ".story-feature .dek{font-family:'Newsreader','Iowan Old Style',Georgia,serif;"
     "font-size:17px;line-height:1.5;color:#444;margin:0;}"
-    ".tag{display:inline-block;font-size:13px;font-weight:600;color:#c8102a;"
+    ".tag{display:inline-block;font-size:13px;font-weight:600;color:#e0182d;"
     "margin:0 0 6px;text-decoration:none;}"
     "a.tag:hover{text-decoration:underline;text-underline-offset:3px;}"
     # Section / topic card grid (Phase 37): 3 columns on desktop,
@@ -1654,7 +1682,7 @@ _CHROME_CSS = (
     ".footer-col{display:flex;flex-direction:column;gap:2px;align-items:flex-start;}"
     ".footer-col h2{font-size:13px;font-weight:600;color:#74777f;margin:0 0 12px;}"
     ".footer-col a{padding:5px 0;font-size:15px;color:#111216;text-decoration:none;}"
-    ".footer-col a:hover{color:#c8102a;}"
+    ".footer-col a:hover{color:#e0182d;}"
     ".footer-giant{display:flex;align-items:center;width:100%;max-width:1360px;"
     "margin:32px auto 0;padding:0 max(4vw,18px);"
     "font-size:clamp(26px,3.4vw,40px);line-height:.9;color:#111216;overflow:hidden;}"
@@ -1702,6 +1730,10 @@ _CHROME_CSS = (
     ".hub-data p{margin:0 0 10px;color:#333;font-size:15px;line-height:1.6;}"
     ".hub-data ul{margin:0;padding-left:20px;}"
     ".hub-data li{margin:0 0 6px;line-height:1.55;}"
+    # Design/layout T-12: the date suffix on a hub-list item must
+    # stay attached to its title — the dash + date never wraps
+    # alone onto a following line.
+    ".hub-data .hub-data-date{white-space:nowrap;}"
 )
 
 
@@ -2667,13 +2699,72 @@ def _render_article_page(article: dict, story: dict, *,
     body.append("</article>")
     body.append("</main>")
     # Reader dock (Phase 34): the SPA's fixed Listen / Save /
-    # Share pill. The tools themselves live in the app, so each
-    # button links to the SPA story — the P0 indexing tests
-    # (T8.14/15/32) pin that anchor down.
+    # Share pill. Design/layout L-12: the old dock linked all
+    # three buttons to the SPA story anchor (/#story-<slug>), so
+    # on a static page they did nothing but navigate away to the
+    # homepage. The buttons are real client-side tools now, driven
+    # by the tiny inline script below (no external JS, no
+    # dependency on the SPA bundle): Share uses the Web Share API
+    # with a copy-link fallback; Save toggles a localStorage
+    # bookmark for this story; Listen reads the story aloud with
+    # speechSynthesis and stops on a second tap. The script hides
+    # Listen outright where speechSynthesis is unavailable.
+    dock_script = (
+        "<script>(function(){var dock=document.querySelector('.dock');"
+        "if(!dock)return;"
+        "var url=" + json.dumps(canonical) + ";"
+        "var title=" + json.dumps(title) + ";"
+        "var slug=" + json.dumps(slug) + ";"
+        "function setLabel(btn,label){btn.textContent=label;}"
+        "var share=dock.querySelector('[data-dock-action=\"share\"]');"
+        "share.addEventListener('click',function(){"
+        "if(navigator.share){navigator.share({title:title,url:url})"
+        ".catch(function(){});return;}"
+        "function copied(){setLabel(share,'Link copied');"
+        "setTimeout(function(){setLabel(share,'Share');},2000);}"
+        "if(navigator.clipboard&&navigator.clipboard.writeText){"
+        "navigator.clipboard.writeText(url).then(copied,"
+        "function(){window.prompt('Copy this link:',url);});return;}"
+        "window.prompt('Copy this link:',url);});"
+        "var save=dock.querySelector('[data-dock-action=\"save\"]');"
+        "function readSaved(){try{return JSON.parse("
+        "localStorage.getItem('usnews7-saved')||'[]');}catch(e){"
+        "return [];}}"
+        "function writeSaved(list){try{localStorage.setItem("
+        "'usnews7-saved',JSON.stringify(list));}catch(e){}}"
+        "function paintSaved(){var saved=readSaved().indexOf(slug)>-1;"
+        "save.setAttribute('aria-pressed',saved?'true':'false');"
+        "setLabel(save,saved?'Saved':'Save');}"
+        "paintSaved();"
+        "save.addEventListener('click',function(){var list=readSaved();"
+        "var at=list.indexOf(slug);if(at>-1){list.splice(at,1);}"
+        "else{list.push(slug);}writeSaved(list);paintSaved();});"
+        "var listen=dock.querySelector('[data-dock-action=\"listen\"]');"
+        "if(!('speechSynthesis' in window)){listen.style.display='none';}"
+        "else{listen.addEventListener('click',function(){"
+        "if(window.speechSynthesis.speaking){"
+        "window.speechSynthesis.cancel();"
+        "listen.setAttribute('aria-pressed','false');"
+        "setLabel(listen,'Listen');return;}"
+        "var body=document.querySelector('.story-body');"
+        "var dek=document.querySelector('.story-dek');"
+        "var text=title+'. '+((dek&&dek.innerText)||'')+' '"
+        "+((body&&body.innerText)||'');"
+        "var say=new SpeechSynthesisUtterance(text.slice(0,8000));"
+        "say.onend=function(){listen.setAttribute('aria-pressed',"
+        "'false');setLabel(listen,'Listen');};"
+        "listen.setAttribute('aria-pressed','true');"
+        "setLabel(listen,'Stop');"
+        "window.speechSynthesis.speak(say);});}"
+        "})();</script>")
     body.append("<div class=\"dock\" role=\"toolbar\" aria-label=\"Story tools\">"
-                f"<a href=\"/#story-{esc(slug)}\">Listen</a>"
-                f"<a href=\"/#story-{esc(slug)}\">Save</a>"
-                f"<a href=\"/#story-{esc(slug)}\">Share</a></div>")
+                "<button type=\"button\" data-dock-action=\"listen\" "
+                "aria-pressed=\"false\">Listen</button>"
+                "<button type=\"button\" data-dock-action=\"save\" "
+                "aria-pressed=\"false\">Save</button>"
+                "<button type=\"button\" data-dock-action=\"share\">"
+                "Share</button></div>")
+    body.append(dock_script)
     body.append(_static_footer())
     body.append("</body>")
     body.append("</html>")
@@ -2998,9 +3089,10 @@ def _hub_title(*, kind: str, page_slug: str, label: str,
 HUB_OUTLINES: dict[tuple[str, str], tuple[tuple[str, str], ...]] = {
     ("section", "world"): (
         ("Wars and conflicts",
-         "Coverage on this page follows the wars and conflicts "
-         "shaping the world, including the war in Ukraine and the "
-         "war in Gaza. Stories report strikes, diplomacy and the "
+         "Armed conflict is the defining thread of world news: "
+         "wars, their diplomacy and their cost to civilians, from "
+         "Ukraine and Gaza to conflicts that draw less attention. "
+         "Stories report strikes, diplomacy and the "
          "impact on civilians as events unfold."),
         ("Politics beyond borders",
          "World coverage also follows elections, governments and "
@@ -3397,10 +3489,10 @@ HUB_OUTLINES: dict[tuple[str, str], tuple[tuple[str, str], ...]] = {
          "known as the RSF. The fighting began in the capital, "
          "Khartoum, and spread across the country."),
         ("What this page will follow",
-         "No stories in this topic have been published on USNews7 "
-         "yet. When they are, this page will collect them here: the "
-         "fighting, the humanitarian crisis and the search for a "
-         "settlement."),
+         "When stories publish, this page will collect them here: "
+         "the fighting, the humanitarian crisis and the search for "
+         "a settlement. The threads to follow are the front lines, "
+         "the aid crisis and any move toward a settlement."),
     ),
     ("topic", "myanmar-vs-rebels"): (
         ("What this conflict is",
@@ -3409,10 +3501,10 @@ HUB_OUTLINES: dict[tuple[str, str], tuple[tuple[str, str], ...]] = {
          "military across the country. The war has displaced large "
          "numbers of people and drawn in neighbouring countries."),
         ("What this page will follow",
-         "No stories in this topic have been published on USNews7 "
-         "yet. When they are, this page will collect them here: the "
-         "fighting, the resistance and the lives of people caught in "
-         "the war."),
+         "When stories publish, this page will collect them here: "
+         "the fighting, the resistance and the lives of people "
+         "caught in the war. The threads to follow are the front "
+         "lines, the resistance groups and the toll on civilians."),
     ),
     ("topic", "syria-vs-rebels"): (
         ("What this conflict is",
@@ -3421,24 +3513,39 @@ HUB_OUTLINES: dict[tuple[str, str], tuple[tuple[str, str], ...]] = {
          "country remains divided, with different forces holding "
          "different regions."),
         ("What this page will follow",
-         "No stories in this topic have been published on USNews7 "
-         "yet. When they are, this page will collect them here: the "
-         "fighting, the politics and the aftermath for Syrians."),
+         "When stories publish, this page will collect them here: "
+         "the fighting, the politics and the aftermath for Syrians. "
+         "The threads to follow are the front lines, the divided "
+         "map and any move toward a settlement."),
     ),
 }
 
 
-def _hub_outline_html(*, kind: str, page_slug: str) -> str:
+def _hub_outline_html(*, kind: str, page_slug: str,
+                      page: int = 1, label: str = "") -> str:
     """Hub outline block (#4 GAP-MINE): the hub's subtopic H2s with
     2-3 sentences each, from :data:`HUB_OUTLINES`. Returns ``""``
     for a hub with no outline entry (the page keeps its blurb and
-    cards). All text is the site's own copy, escaped on render."""
+    cards). All text is the site's own copy, escaped on render.
+
+    Design/layout T-06: the outline is page-aware. Page 1 carries
+    the full introduction; page 2+ must NOT repeat page 1's copy
+    (its "Recent stories include…" lines describe page-1 stories
+    the reader is not looking at) — it gets a short continuation
+    note pointing back to page 1 instead."""
     entries = HUB_OUTLINES.get((kind, page_slug))
     if not entries:
         return ""
     parts = ['<section class="hub-outline" '
              'aria-label="What this page covers">',
              '<p class="hub-outline-label">What this page covers</p>']
+    if page > 1:
+        parts.append(
+            f"<p>Continued from page 1 — older {esc(label)} stories. "
+            "The introduction to this page, and the newest stories, "
+            "are on page 1.</p>")
+        parts.append("</section>")
+        return "\n".join(parts)
     for heading, text in entries:
         parts.append(f"<h2>{esc(heading)}</h2>")
         parts.append(f"<p>{esc(text)}</p>")
@@ -3447,17 +3554,27 @@ def _hub_outline_html(*, kind: str, page_slug: str) -> str:
 
 
 def _hub_data_html(*, kind: str, page_slug: str,
-                   stories: list[dict], label: str) -> str:
+                   stories: list[dict], label: str,
+                   page: int = 1,
+                   page_size: int = SECTION_PAGE_MAX_STORIES,
+                   total_stories: int | None = None) -> str:
     """Hub coverage data block (#12 MAGNET-LINK): a citable
     "coverage at a glance" box built ONLY from the stories passed
-    to the hub page — the number of newest stories shown, the date
+    to the hub page — the number of stories shown, the date
     range they cover, the sections they are filed under (topics
     span sections), and a linked list of the main stories. Nothing
     is invented: with no stories the block renders nothing (the
     page's honest empty state speaks instead), and with stories
     lacking dates the range sentence is omitted rather than
     guessed. ``published_dt`` may be a datetime or an ISO string;
-    unparseable values are skipped."""
+    unparseable values are skipped.
+
+    Design/layout L-02 / T-06 / T-11 / T-12: the block is
+    page-aware. Page 1 describes the newest stories; page 2+
+    says "older stories" and gives its true range (e.g. "stories
+    51–100"), never "newest". The linked list is labelled as the
+    newest 8 on page 1 (the first 8 on page 2+), and each item's
+    date suffix is wrapped so it never orphans onto its own line."""
     if not stories:
         return ""
     dates: list[datetime] = []
@@ -3475,8 +3592,17 @@ def _hub_data_html(*, kind: str, page_slug: str,
             dates.append(dt)
     count = len(stories)
     noun = "story" if count == 1 else "stories"
-    summary = (f"This page shows the {count} newest {label} "
-               f"{noun}")
+    if page > 1:
+        start = (page - 1) * page_size + 1
+        end = start + count - 1
+        range_text = f"stories {start}–{end}"
+        if total_stories is not None:
+            range_text += f" of {total_stories}"
+        summary = (f"This page shows older {label} {noun} — "
+                   f"{range_text}")
+    else:
+        summary = (f"This page shows the {count} newest {label} "
+                   f"{noun}")
     if dates:
         oldest = min(dates)
         newest = max(dates)
@@ -3493,13 +3619,25 @@ def _hub_data_html(*, kind: str, page_slug: str,
         parts.append(
             "<p>These stories are filed under: "
             f"{esc(', '.join(sections))}.</p>")
+    shown = min(8, count)
+    list_noun = "story" if shown == 1 else "stories"
+    if page > 1:
+        list_label = (f"The first {shown} {list_noun} on this page:")
+    else:
+        list_label = (f"The newest {shown} {list_noun} on this page:")
+    parts.append(f"<p>{esc(list_label)}</p>")
     parts.append("<ul>")
     for story in stories[:8]:
         title = story.get("title") or ""
         url = story.get("url") or ""
         item = f'<li><a href="{esc(url)}">{esc(title)}</a>'
         if story.get("published"):
-            item += f" — {esc(story['published'])}"
+            # Non-breaking date suffix (T-12): the dash + date
+            # rides in a nowrap span with non-breaking spaces, so
+            # it stays attached to its title.
+            date = str(story["published"]).replace(" ", "\u00a0")
+            item += (" <span class=\"hub-data-date\">— "
+                     f"{esc(date)}</span>")
         item += "</li>"
         parts.append(item)
     parts.append("</ul>")
@@ -3560,10 +3698,58 @@ def _render_hub_pagination(*, kind: str, page_slug: str, label: str,
     return "".join(parts)
 
 
+#: Title/dek keywords that mark a story as genuinely about a
+#: war topic (design/layout L-05). The hero of a topic page must
+#: be on-topic: the newest story filed to a topic is not always
+#: about it (a UK petrol-prices story was filed to both Iran
+#: topics, a Melania Trump story to Ukraine vs Russia — see the
+#: classifier handover in the design/layout report). The match
+#: runs on title + dek only, never on the filing. Deliberately
+#: narrow: "america"/"us" are NOT keywords for Iran vs America
+#: (they match almost any dek), and neither is "oil" (it is what
+#: mis-filed the petrol story). No keyword match at all falls
+#: back to the newest story — the hero is never empty.
+_TOPIC_LEAD_KEYWORDS: dict[str, tuple[str, ...]] = {
+    "iran-vs-america": ("iran", "iranian", "tehran", "teheran"),
+    "iran-israel": ("iran", "iranian", "tehran", "teheran",
+                    "israel", "israeli", "tel aviv", "jerusalem"),
+    "ukraine-vs-russia": ("ukraine", "ukrainian", "kyiv", "kiev",
+                          "russia", "russian", "moscow", "putin",
+                          "zelensky"),
+    "israel-vs-gaza": ("israel", "israeli", "gaza", "palestin",
+                       "hamas", "netanyahu", "tel aviv"),
+    "sudan-vs-rsf": ("sudan", "sudanese", "khartoum", "rsf"),
+    "myanmar-vs-rebels": ("myanmar", "burma", "burmese",
+                          "naypyidaw"),
+    "yemen-vs-houthis": ("yemen", "yemeni", "houthi", "sanaa"),
+    "syria-vs-rebels": ("syria", "syrian", "damascus", "assad"),
+}
+
+
+def _pick_topic_lead(stories: list[dict], page_slug: str) -> int:
+    """Index of the lead story for a topic page: the first (newest)
+    story whose title or dek actually mentions the topic. Section
+    pages and unknown topics always lead with the newest story
+    (index 0); a topic page with no on-topic title/dek also falls
+    back to the newest story, so the hero is never empty — the
+    loose filing behind that fallback is the site team's
+    classifier gap, not a renderer decision."""
+    keywords = _TOPIC_LEAD_KEYWORDS.get(page_slug)
+    if not keywords:
+        return 0
+    for index, story in enumerate(stories):
+        haystack = (f"{story.get('title') or ''} "
+                    f"{story.get('dek') or ''}").lower()
+        if any(keyword in haystack for keyword in keywords):
+            return index
+    return 0
+
+
 def _render_section_page(*, kind: str, page_slug: str, label: str,
                          blurb: str, stories: list[dict],
                          site_url: str, brand: str,
-                         page: int = 1, total_pages: int = 1) -> str:
+                         page: int = 1, total_pages: int = 1,
+                         total_stories: int | None = None) -> str:
     """One real static section / topic page (Phase 30, E6).
 
     ``kind`` is ``"section"`` (URL ``/<page_slug>/``) or ``"topic"``
@@ -3653,27 +3839,46 @@ def _render_section_page(*, kind: str, page_slug: str, label: str,
     body.append(f"<p class=\"count\">{count} "
                 f"{'story' if count == 1 else 'stories'}</p>")
     body.append("</div>")
-    # Hub outline + coverage data (#4/#12, site-hubs): rendered
-    # right after the blurb, before the story cards (and before the
-    # empty state on a hub with no stories yet). The outline call
-    # sits here, near the top; the pagination region at the END of
-    # this function is untouched.
-    body.append(_hub_outline_html(kind=kind, page_slug=page_slug))
-    body.append(_hub_data_html(kind=kind, page_slug=page_slug,
-                               stories=stories, label=label))
+    # Design/layout L-01: the news comes first. The lead story
+    # feature and the card grid render BEFORE the hub outline and
+    # coverage panels, so the first viewport of a hub page is news,
+    # not text boxes. The panels keep their styling; only their
+    # document order changes. (The outline + data calls sit after
+    # the cards; the pagination region at the END of this function
+    # is untouched.) On a hub with no stories yet there is no news
+    # to lead with, so the outline and the honest empty state
+    # render in that order instead.
     if not stories:
+        body.append(_hub_outline_html(kind=kind, page_slug=page_slug,
+                                      page=page, label=label))
         body.append(f"<p class=\"empty\">No {esc(label)} stories yet. "
                     "Stories will appear here as soon as they are "
                     "collected, checked and published.</p>")
     else:
         # Lead story as a full-width feature card, the rest as a
         # uniform card grid (Phase 37) — the river list is gone.
-        body.append(_story_feature(stories[0], site_url))
-        if len(stories) > 1:
+        # Design/layout L-05: on a topic page the lead is the
+        # first ON-TOPIC story, not blindly stories[0]; the
+        # remaining stories (including the skipped newest one)
+        # still appear in the grid, in order, so nothing is lost.
+        if kind == "topic":
+            lead_index = _pick_topic_lead(stories, page_slug)
+        else:
+            lead_index = 0
+        lead = stories[lead_index]
+        rest = stories[:lead_index] + stories[lead_index + 1:]
+        body.append(_story_feature(lead, site_url))
+        if rest:
             body.append("<div class=\"section-grid\">")
-            for story in stories[1:]:
+            for story in rest:
                 body.append(_story_card(story, site_url))
             body.append("</div>")
+        body.append(_hub_outline_html(kind=kind, page_slug=page_slug,
+                                      page=page, label=label))
+        body.append(_hub_data_html(kind=kind, page_slug=page_slug,
+                                   stories=stories, label=label,
+                                   page=page,
+                                   total_stories=total_stories))
     # Hub pagination (GRAPE #5, site-links): the nav goes at the
     # END of the hub page, after the story cards — page 1 links
     # every later page, so every spoke is hub-linked.
@@ -3751,8 +3956,42 @@ _FAVICON_HREF = (
     "28.19 10.93,25.68 8.88,24.06 11.49,23.95' fill='%23fff'/%3E%3C/svg%3E")
 
 
+def _render_homepage_pagination(*, page: int, total_pages: int) -> str:
+    """Pagination nav for the pre-rendered homepage (design/layout
+    L-07): the same shape as the hub pagination (GRAPE #5) but
+    rooted at ``/`` — page 1 is ``/``, page 2+ lives at
+    ``/page/<n>/``. Empty when the homepage fits on one page.
+    Class names match the hub nav (``pagination`` / ``page-prev`` /
+    ``page-num`` / ``page-current`` / ``page-next``) so the one
+    pagination style serves both."""
+    if total_pages <= 1:
+        return ""
+    parts = ['<nav class="pagination" aria-label="More stories">']
+    if page > 1:
+        prev = "/" if page == 2 else f"/page/{page - 1}/"
+        parts.append(
+            f"<a class=\"page-prev\" href=\"{esc(prev)}\">"
+            "Newer stories</a>")
+    for num in range(1, total_pages + 1):
+        href = "/" if num == 1 else f"/page/{num}/"
+        if num == page:
+            parts.append(f"<span class=\"page-current\" "
+                         f"aria-current=\"page\">{num}</span>")
+        else:
+            parts.append(
+                f"<a class=\"page-num\" href=\"{esc(href)}\">"
+                f"Page {num}</a>")
+    if page < total_pages:
+        parts.append(
+            f"<a class=\"page-next\" href=\"/page/{page + 1}/\">"
+            "Older stories</a>")
+    parts.append("</nav>")
+    return "".join(parts)
+
+
 def _render_homepage(*, stories: list[dict], site_url: str,
-                     brand: str, spa_tags: str = "") -> str:
+                     brand: str, spa_tags: str = "",
+                     page: int = 1, total_pages: int = 1) -> str:
     """The pre-rendered homepage (Phase 40, E3) — the fix for the
     JS-only shell: the raw HTML of ``dist/index.html`` carries the
     stories and links, so a no-JS fetch or a crawler sees the front
@@ -3763,6 +4002,11 @@ def _render_homepage(*, stories: list[dict], site_url: str,
     static article URL), ``published`` (human date string or None),
     ``dek``, ``image`` (story photo URL or None) and the story's
     section label/url — the same shape as the section-page entries.
+    Which stories qualify is the caller's rule (design/layout L-13:
+    major Politics / US / war-topic stories, falling back to
+    major-only when none qualify — see :func:`_is_homepage_story`).
+    ``page`` / ``total_pages`` paginate the homepage over
+    ``/page/<n>/`` (design/layout L-07); page 1 is ``/``.
     Titles are used word-for-word (owner law: never shortened).
     The page is the shared masthead (big wordmark, two-line menu),
     a "Latest news" head with the slogan, the lead story as a
@@ -3782,10 +4026,18 @@ def _render_homepage(*, stories: list[dict], site_url: str,
     still complete. All values are escaped; the page is
     self-contained (inline styles only, plus the SPA assets when
     given)."""
+    # Design/layout L-07: page 2+ is its own URL with its own
+    # canonical, and its title/description carry the page number
+    # so paginated homepage pages never share a title or meta
+    # description with page 1 (same rule as hub pagination).
     canonical = f"{site_url.rstrip('/')}/"
     page_title = f"{brand} — News from around the world, as it happens"
     description = (f"{brand} — News from around the world, as it "
                    "happens. Full stories, updated as they publish.")
+    if page > 1:
+        canonical = f"{site_url.rstrip('/')}/page/{page}/"
+        page_title = f"{page_title} — Page {page}"
+        description = f"{description} Page {page}."
     image_abs = f"{site_url.rstrip('/')}/og-image.png"
 
     head = ["<!DOCTYPE html>", "<html lang=\"en\">", "<head>",
@@ -3845,6 +4097,12 @@ def _render_homepage(*, stories: list[dict], site_url: str,
             for story in stories[1:]:
                 body.append(_story_card(story, site_url))
             body.append("</div>")
+    # Design/layout L-07: the homepage is no longer a dead end —
+    # the pagination nav links older homepage stories, like the
+    # hubs do.
+    if total_pages > 1:
+        body.append(_render_homepage_pagination(page=page,
+                                                total_pages=total_pages))
     body.append("</main>")
     body.append(_static_footer())
     body.append("</div>")
@@ -3864,6 +4122,7 @@ def _homepage_entry_from_story(story: dict, site_url: str,
     slug = story.get("id") or ""
     section = story.get("section") or "world"
     published = None
+    dt = None
     raw = story.get("published")
     if raw:
         try:
@@ -3871,10 +4130,12 @@ def _homepage_entry_from_story(story: dict, site_url: str,
             published = _fmt_date(dt)
         except ValueError:
             published = None
+            dt = None
     return {
         "title": clean_text(story.get("title")) or slug,
         "url": _article_page_url(site_url, slug),
         "published": published,
+        "published_dt": dt,
         "dek": clean_text(story.get("dek")),
         "image": story.get("image"),
         "image_alt": story.get("imageAlt"),
@@ -3882,6 +4143,10 @@ def _homepage_entry_from_story(story: dict, site_url: str,
         "section_label": SECTION_INFO.get(section, (section, ""))[0],
         "section_url": f"/{section}/",
         "major": story.get("major", True),
+        # Design/layout L-13: topic filing rides along so the
+        # homepage-only rebuild can apply the same Politics / US /
+        # war rule as the full build.
+        "topics": list(story.get("topics") or []),
     }
 
 
@@ -3889,12 +4154,16 @@ def build_homepage_only(out_dir: str | Path,
                         site_url: str = "https://usnews7.com",
                         brand: str = "USNews7",
                         vite_dist: str | Path | None = None) -> dict:
-    """Regenerate ONLY ``index.html`` in an already-built ``out_dir``
-    (Phase 40, E3): the deploy workflow merges the Vite build into
-    ``dist/`` AFTER the full sitegen run, and that merge overwrites
-    ``index.html`` with the JS-only shell — this step runs last and
-    writes the pre-rendered homepage back, with the SPA bundle tags
-    from the fresh Vite build (``vite_dist``) so the app still boots.
+    """Regenerate ONLY the homepage pages (``index.html`` plus
+    ``/page/<n>/`` when the pool spills past one page) in an
+    already-built ``out_dir`` (Phase 40, E3; pagination per
+    design/layout L-07): the deploy workflow merges the Vite build
+    into ``dist/`` AFTER the full sitegen run, and that merge
+    overwrites ``index.html`` with the JS-only shell — this step
+    runs last and writes the pre-rendered homepage back, with the
+    SPA bundle tags from the fresh Vite build (``vite_dist``) so
+    the app still boots. The SPA tags ride on page 1 only; page
+    2+ is pure static.
 
     The stories come from ``out_dir/data/newsroom.json`` (written by
     the full build just before): no database access, no migrations,
@@ -3911,20 +4180,37 @@ def build_homepage_only(out_dir: str | Path,
     entries = [_homepage_entry_from_story(story, site_url, brand)
                for story in newsroom.get("stories", [])]
     major = [e for e in entries if e.get("major", True)] or entries
-    stories = major[:HOMEPAGE_MAX_STORIES]
-    # Fix #64: the homepage-only rebuild is the deploy's last
-    # writer of index.html, so the WebSite JSON-LD must be added
-    # here too — otherwise the full build's schema would be lost
-    # on every deploy.
-    homepage = _inject_json_ld(
-        _render_homepage(stories=stories, site_url=site_url,
-                         brand=brand,
-                         spa_tags=_spa_tags(vite_dist)),
-        _website_json_ld(site_url=site_url, brand=brand,
-                         description=_HOMEPAGE_DESCRIPTION.format(
-                             brand=brand)))
-    _write(out_dir / "index.html", homepage)
+    # Design/layout L-13 + L-07: the same Politics / US / war
+    # rule and the same pagination as the full build (see
+    # build_site) — the homepage-only rebuild is the deploy's last
+    # writer of the homepage, so it must regenerate every
+    # homepage page, not just index.html.
+    pool = [e for e in major if _is_homepage_story(e)] or major
+    home_pages = [pool[i:i + HOMEPAGE_MAX_STORIES]
+                  for i in range(0, len(pool), HOMEPAGE_MAX_STORIES)] or [[]]
+    stories = home_pages[0]
+    total_pages = len(home_pages)
+    for page_no, chunk in enumerate(home_pages, start=1):
+        if page_no == 1:
+            home_path = out_dir / "index.html"
+        else:
+            home_path = out_dir / "page" / str(page_no) / "index.html"
+        # Fix #64: the homepage-only rebuild is the deploy's last
+        # writer of the homepage, so the WebSite JSON-LD must be
+        # added here too — otherwise the full build's schema would
+        # be lost on every deploy.
+        homepage = _inject_json_ld(
+            _render_homepage(stories=chunk, site_url=site_url,
+                             brand=brand,
+                             spa_tags=_spa_tags(vite_dist)
+                             if page_no == 1 else "",
+                             page=page_no, total_pages=total_pages),
+            _website_json_ld(site_url=site_url, brand=brand,
+                             description=_HOMEPAGE_DESCRIPTION.format(
+                                 brand=brand)))
+        _write(home_path, homepage)
     return {"homepage_stories": len(stories),
+            "homepage_pages": total_pages,
             "out_dir": str(out_dir)}
 
 
@@ -4518,7 +4804,8 @@ def build_site(db_path: str | Path, out_dir: str | Path,
                            kind=kind, page_slug=page_slug, label=label,
                            blurb=blurb, stories=chunk,
                            site_url=site_url, brand=brand,
-                           page=page_no, total_pages=total),
+                           page=page_no, total_pages=total,
+                           total_stories=len(group)),
                        _hub_json_ld(kind=kind, page_slug=page_slug,
                                     label=label, blurb=blurb,
                                     site_url=site_url, brand=brand)))
@@ -4553,14 +4840,14 @@ def build_site(db_path: str | Path, out_dir: str | Path,
     # ``index.html`` carries the lead story + the latest stories
     # with links to their static article pages, so a no-JS fetch
     # or a crawler sees the front page instead of the empty Vite
-    # shell. Same major-only rule as the SPA homepage (owner order
-    # 2026-11-30): major stories only, falling back to all stories
-    # when a build somehow ships zero major ones. Articles are
-    # newest-first, so the homepage list is too. Written here, in
-    # the full build, so a plain local build ships a complete site;
-    # the deploy workflow re-generates it AFTER the Vite merge
-    # (``--homepage-only``) because that merge overwrites
-    # ``index.html`` with the shell.
+    # shell. Design/layout L-13: major news only from Politics, US
+    # and War (owner order 2026-11-30), falling back to major-only
+    # when a build somehow ships zero qualifying stories.
+    # Articles are newest-first, so the homepage list is too.
+    # Written here, in the full build, so a plain local build ships
+    # a complete site; the deploy workflow re-generates it AFTER
+    # the Vite merge (``--homepage-only``) because that merge
+    # overwrites ``index.html`` with the shell.
     home_entries = []
     for article in articles:
         story = by_slug.get(article["slug"])
@@ -4574,6 +4861,7 @@ def build_site(db_path: str | Path, out_dir: str | Path,
             "title": clean_text(article["title"]) or article["slug"],
             "url": _article_page_url(site_url, article["slug"]),
             "published": _fmt_date(pub_dt),
+            "published_dt": pub_dt,
             "dek": clean_text(story.get("dek")),
             "image": story.get("image"),
             "image_alt": story.get("imageAlt"),
@@ -4582,23 +4870,55 @@ def build_site(db_path: str | Path, out_dir: str | Path,
                 section, (section, ""))[0],
             "section_url": f"/{section}/",
             "major": story.get("major", True),
+            # Design/layout L-13: topic filing rides along so the
+            # homepage rule can recognise war stories.
+            "topics": list(story.get("topics") or []),
         })
     home_major = ([e for e in home_entries if e.get("major", True)]
                   or home_entries)
-    home_stories = home_major[:HOMEPAGE_MAX_STORIES]
+    # Design/layout L-13: major news only from Politics, US and
+    # War. When no story qualifies (e.g. a fixture build with
+    # only World stories) fall back to major-only, so a build
+    # never ships an empty homepage.
+    home_pool = ([e for e in home_major if _is_homepage_story(e)]
+                 or home_major)
+    # Design/layout L-07: the homepage paginates like the hubs —
+    # 21 stories a page, page 1 at / and page 2+ at /page/<n>/.
+    home_pages = [home_pool[i:i + HOMEPAGE_MAX_STORIES]
+                  for i in range(0, len(home_pool),
+                                 HOMEPAGE_MAX_STORIES)] or [[]]
+    home_stories = home_pages[0]
+    homepage_total_pages = len(home_pages)
+    # Lastmod per homepage pagination page (page 2+ only — page 1
+    # joins the sitemap with the homepage URL below): newest story
+    # ON THAT PAGE.
+    homepage_page_lastmods: dict[str, object] = {}
     # Fix #64: WebSite JSON-LD on the pre-rendered homepage,
     # injected into the rendered page's <head> here (and in
     # build_homepage_only, the deploy's last writer of
     # index.html — the renderer itself belongs to another worker).
-    _write(out_dir / "index.html",
-           _inject_json_ld(
-               _render_homepage(stories=home_stories, site_url=site_url,
-                                brand=brand,
-                                spa_tags=_spa_tags(vite_dist)),
-               _website_json_ld(
-                   site_url=site_url, brand=brand,
-                   description=_HOMEPAGE_DESCRIPTION.format(
-                       brand=brand))))
+    for home_page_no, home_chunk in enumerate(home_pages, start=1):
+        if home_page_no == 1:
+            home_path = out_dir / "index.html"
+        else:
+            home_path = (out_dir / "page" / str(home_page_no)
+                         / "index.html")
+            if home_chunk:
+                homepage_page_lastmods[
+                    f"{site_url}/page/{home_page_no}/"] = \
+                    home_chunk[0]["published_dt"]
+        _write(home_path,
+               _inject_json_ld(
+                   _render_homepage(stories=home_chunk, site_url=site_url,
+                                    brand=brand,
+                                    spa_tags=_spa_tags(vite_dist)
+                                    if home_page_no == 1 else "",
+                                    page=home_page_no,
+                                    total_pages=homepage_total_pages),
+                   _website_json_ld(
+                       site_url=site_url, brand=brand,
+                       description=_HOMEPAGE_DESCRIPTION.format(
+                           brand=brand))))
 
     # sitemap.xml — homepage + articles + the real section/topic
     # pages (Phase 30, E6). Article URLs are the full static pages
@@ -4651,6 +4971,10 @@ def build_site(db_path: str | Path, out_dir: str | Path,
     # PAGE as lastmod (recorded when the pages were written above).
     for url in sorted(hub_page_lastmods):
         sitemap_urls.append((url, _iso_dt(hub_page_lastmods[url])))
+    # Homepage pagination pages (design/layout L-07): same
+    # treatment — every /page/<n>/ is a real indexable page.
+    for url in sorted(homepage_page_lastmods):
+        sitemap_urls.append((url, _iso_dt(homepage_page_lastmods[url])))
     # The trust pages (Fix #60) are real indexable pages too.
     for page_slug, *_rest in _STATIC_PAGES:
         sitemap_urls.append((f"{site_url}/{page_slug}/", None))
@@ -4795,6 +5119,7 @@ def build_site(db_path: str | Path, out_dir: str | Path,
             "static_pages": static_pages,
             "images_rehosted": images_rehosted,
             "homepage_stories": len(home_stories),
+            "homepage_pages": homepage_total_pages,
             "categories": sorted(categories, key=slugify),
             "newsroom_stories": len(newsroom["stories"]),
             "sitemap_entries": len(sitemap_urls),
@@ -4817,7 +5142,7 @@ def main(argv: list[str] | None = None) -> int:
     as JSON ERROR lines, listed under ``gate_excluded`` in the
     stats) instead of failing it.
 
-    ``--homepage-only`` regenerates ONLY ``index.html`` from the
+    ``--homepage-only`` regenerates ONLY the homepage pages from the
     already-built ``<out>/data/newsroom.json`` (no database
     access): the deploy workflow runs it after merging the Vite
     build, because that merge overwrites ``index.html`` with the

@@ -241,9 +241,13 @@ def test_t33_4_article_page_shared_chrome_body_unchanged(tmp_path):
     assert "Up next" in page
     assert '<div class="dock" role="toolbar" aria-label="Story tools">' in page
     assert "Listen" in page and "Save" in page and "Share" in page
-    # The SPA anchor survives (P0 indexing tests pin it down):
-    # the dock links to the app story.
-    assert f'href="/#story-{slugs[0]}"' in page
+    # Design/layout L-12: the dock buttons are real client-side
+    # tools (buttons + inline script), not links to the SPA story
+    # anchor.
+    assert 'data-dock-action="listen"' in page
+    assert 'data-dock-action="save"' in page
+    assert 'data-dock-action="share"' in page
+    assert 'href="/#story-' not in page
     # The old Phase 30/33 article chrome is gone: no big masthead,
     # no kicker, no "Related coverage" text list, no article-tools
     # nav, no "Read this story in the app" text link.
