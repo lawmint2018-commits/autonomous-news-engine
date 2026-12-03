@@ -25,9 +25,10 @@ and SPA ``app.css`` + Section.jsx / Topic.jsx):
   image on top, tag, title, date, dek. No river rows anywhere.
 * T37.2 — Static CSS: the grid is 3 columns on desktop, 2 at
   <=1100px, 1 at <=860px (same breakpoints as the SPA); card
-  images are 16/9; titles are clamped to 3 lines over a 3-line
-  min-height and deks to 3 lines, so every card in a row lines
-  up. No ``.story-row`` rules remain.
+  images are 16/9; titles are clamped to 5 lines over a 3-line
+  min-height and deks to 6 lines (Phase 41: the old 3-line
+  clamps cut 8/462 titles and 115/462 deks on desktop), so every
+  card in a row lines up. No ``.story-row`` rules remain.
 * T37.3 — Topic pages render the same grid as section pages.
 * T37.4 — SPA Section.jsx / Topic.jsx: full-width feature card
   on top, the rest as ``StoryCard`` cards in a
@@ -109,18 +110,29 @@ def test_t37_2_static_grid_css_columns_aspect_and_alignment():
     assert ("@media (max-width:1100px){" in css
             and ".section-grid{grid-template-columns:"
             "repeat(2,minmax(0,1fr));}" in css)
-    assert ("@media (max-width:860px){"
-            ".section-grid{grid-template-columns:minmax(0,1fr);}}" in css)
+    # 1 column at <=860px (SPA parity). Phase 41 (T-10) adds the
+    # min-height:0 + dek-unclamp rules to the same block, so the
+    # grid rule is pinned on its own, not as the block's end.
+    assert "@media (max-width:860px){" in css
+    assert (".section-grid{grid-template-columns:minmax(0,1fr);}"
+            in css)
     # Card images are 16/9, same height on every card.
     assert (".section-card .card-photo img{width:100%;"
             "aspect-ratio:16/9;object-fit:cover;") in css
-    # Titles: clamped to 3 lines over a 3-line min-height, so the
+    # Titles: clamped to 5 lines over a 3-line min-height, so the
     # date and dek start at the same height in every card of a row.
-    assert "-webkit-line-clamp:3" in css
+    # Phase 41 (T-03): 3 lines cut 8/462 titles on desktop and
+    # 34/462 on mobile (measured); 5 lines covers the longest live
+    # title (204 ch) at both widths.
     assert ".section-card h3{" in css
     assert "min-height:calc(1.35em * 3);" in css
-    # Deks are clamped to 3 lines too.
+    assert "-webkit-line-clamp:5" in css
+    # Deks are clamped to 6 lines (Phase 41, T-04): 3 lines cut
+    # 115/462 on desktop and 206/462 on mobile; 6 covers the
+    # longest live dek (340 ch) on desktop, and below 860px the
+    # dek is unclamped entirely (stacked list, no row to align).
     assert (".section-card .dek{font-family:'Newsreader'") in css
+    assert "-webkit-line-clamp:6" in css
     # No river-row rules remain anywhere in the static stylesheet.
     assert ".story-row" not in css
     assert "class=\"thumb\"" not in css

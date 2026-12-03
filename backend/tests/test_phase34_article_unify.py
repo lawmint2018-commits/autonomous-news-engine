@@ -117,9 +117,10 @@ def test_t34_1_body_font_is_newsreader_19px_17(tmp_path):
     page = _read(out_dir, "article", slugs[0], "index.html")
     css = _style_block(page)
     # The SPA's reading text: Newsreader 19px/1.7, ink #1d1f24.
+    # Phase 41 (T-14) adds overflow-wrap to the same rule.
     assert (".story-body{font-family:'Newsreader','Iowan Old Style',"
             "Georgia,serif;font-size:19px;line-height:1.7;"
-            "color:#1d1f24;}") in css
+            "color:#1d1f24;overflow-wrap:break-word;}") in css
     # The Phase 33 article body inherited the Inter Tight sans
     # (16px/1.55) — no article rule may still do that.
     assert "article p{margin:0 0 16px;}" not in css
@@ -135,8 +136,10 @@ def test_t34_2_drop_cap_and_subheads(tmp_path):
     page = _read(out_dir, "article", slugs[0], "index.html")
     css = _style_block(page)
     # Drop cap: Instrument Serif 4.2em/0.8, floated left — the
-    # SPA's first-letter rule.
-    assert (".story-body>p:first-of-type::first-letter{float:left;"
+    # SPA's first-letter rule. Phase 41 (T-09) gates it on the
+    # .has-dropcap class (long, letter-led opener only), so the
+    # selector carries the class; the float itself is unchanged.
+    assert (".story-body.has-dropcap>p:first-of-type::first-letter{float:left;"
             "font-family:'Instrument Serif','Times New Roman',Georgia,serif;"
             "font-size:4.2em;line-height:.8;") in css
     # Subheads: Instrument Serif 34px/1.1 (Phase 33 had 22px/1.35).
@@ -208,10 +211,11 @@ def test_t34_4_head_matches_spa(tmp_path):
     assert (".story-head{max-width:940px;margin:0 auto;"
             "padding:48px 20px 8px;text-align:center;}") in css
     # Giant Instrument Serif title (clamp 40–78px), not the
-    # Phase 33 32px left-aligned one.
+    # Phase 33 32px left-aligned one. Phase 41 (T-05): leading
+    # 1.05 with text-wrap:balance (was 1.0, orphaned last words).
     assert (".story-title{font-family:'Instrument Serif',"
             "'Times New Roman',Georgia,serif;"
-            "font-size:clamp(40px,5.6vw,78px);line-height:1;") in css
+            "font-size:clamp(40px,5.6vw,78px);line-height:1.05;") in css
     assert '<h1 class="story-title">World story one</h1>' in page
     # Centred italic Newsreader dek, 44ch measure.
     assert (".story-dek{margin:22px auto 0;max-width:44ch;"
@@ -352,7 +356,9 @@ def test_t34_9_old_and_new_articles_identical(tmp_path):
                '<span class="monogram" aria-hidden="true">US</span>',
                '<figure class="story-figure">',
                '<div class="story-layout">',
-               '<div class="story-body">',
+               # Phase 41 (T-09): the div carries has-dropcap when
+               # the opener qualifies, so match the opening tag.
+               '<div class="story-body',
                '<section class="more"',
                '<div class="dock"',
                '<footer class="site-footer">')
