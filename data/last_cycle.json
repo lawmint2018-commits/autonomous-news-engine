@@ -1,12 +1,12 @@
 {
   "discovered": 0,
   "dry_run": false,
-  "duration_s": 21.23,
+  "duration_s": 17.066,
   "errors": {},
   "extracted": 0,
-  "finished_at": "2026-12-03T04:16:37+00:00",
+  "finished_at": "2026-12-03T04:18:45+00:00",
   "health": {
-    "checked_at": "2026-12-03T04:16:37Z",
+    "checked_at": "2026-12-03T04:18:45Z",
     "checks": {
       "database": {
         "integrity": "ok",
@@ -15,7 +15,7 @@
         "tables": 19
       },
       "disk": {
-        "free_mb": 88116.96,
+        "free_mb": 91708.84,
         "ok": true
       },
       "images": {
@@ -36,8 +36,8 @@
         "stuck": 0
       },
       "scheduler": {
-        "age_min": 0.0,
-        "last_cycle_at": "2026-12-03T04:16:37Z",
+        "age_min": 0.01,
+        "last_cycle_at": "2026-12-03T04:18:45Z",
         "ok": true
       },
       "sources": {
@@ -55,7 +55,7 @@
   "image_rescued": 0,
   "jobs_failed": 0,
   "migrations_applied": [],
-  "newest_story_latency_s": 1568.0,
+  "newest_story_latency_s": 1696.4,
   "published": 0,
   "refused": 2,
   "retired": 0,
@@ -66,7 +66,7 @@
   "sources_checked": 0,
   "sources_failed": 0,
   "sources_ok": 0,
-  "started_at": "2026-12-03T04:16:15+00:00",
+  "started_at": "2026-12-03T04:18:28+00:00",
   "steps": {
     "image_rescue": {
       "attempted": 2,
@@ -95,7 +95,7 @@
     },
     "publish": {
       "failed": 0,
-      "held_for_rewrite": 94,
+      "held_for_rewrite": 93,
       "published": 0,
       "refused": 2,
       "skipped_no_image": 57,
@@ -122,7 +122,7 @@
       },
       "by_source": {},
       "done": 0,
-      "duration_s": 0.01,
+      "duration_s": 0.0,
       "errors": [],
       "failed": 0,
       "image_pending": 0,
@@ -145,8 +145,8 @@
     "db_path": "data/ane.db",
     "db_size_bytes": 27185152,
     "db_size_mb": 25.926,
-    "disk_free_bytes": 92397350912,
-    "disk_free_mb": 88116.98,
+    "disk_free_bytes": 96163733504,
+    "disk_free_mb": 91708.88,
     "disk_free_warn_mb": 500,
     "disk_total_bytes": 154993672192,
     "images_count": 2256,
