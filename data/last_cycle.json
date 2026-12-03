@@ -1,12 +1,12 @@
 {
   "discovered": 0,
   "dry_run": false,
-  "duration_s": 16.068,
+  "duration_s": 18.97,
   "errors": {},
   "extracted": 0,
-  "finished_at": "2026-12-03T09:27:41+00:00",
+  "finished_at": "2026-12-03T09:29:47+00:00",
   "health": {
-    "checked_at": "2026-12-03T09:27:41Z",
+    "checked_at": "2026-12-03T09:29:47Z",
     "checks": {
       "database": {
         "integrity": "ok",
@@ -15,7 +15,7 @@
         "tables": 19
       },
       "disk": {
-        "free_mb": 88060.92,
+        "free_mb": 88069.54,
         "ok": true
       },
       "images": {
@@ -36,8 +36,8 @@
         "stuck": 0
       },
       "scheduler": {
-        "age_min": 0.01,
-        "last_cycle_at": "2026-12-03T09:27:41Z",
+        "age_min": 0.0,
+        "last_cycle_at": "2026-12-03T09:29:47Z",
         "ok": true
       },
       "sources": {
@@ -55,7 +55,7 @@
   "image_rescued": 0,
   "jobs_failed": 0,
   "migrations_applied": [],
-  "newest_story_latency_s": 1426.6,
+  "newest_story_latency_s": 1552.0,
   "published": 0,
   "refused": 1,
   "retired": 0,
@@ -66,7 +66,7 @@
   "sources_checked": 0,
   "sources_failed": 0,
   "sources_ok": 0,
-  "started_at": "2026-12-03T09:27:25+00:00",
+  "started_at": "2026-12-03T09:29:28+00:00",
   "steps": {
     "image_rescue": {
       "attempted": 2,
@@ -146,8 +146,8 @@
     "db_path": "data/ane.db",
     "db_size_bytes": 28217344,
     "db_size_mb": 26.91,
-    "disk_free_bytes": 92338581504,
-    "disk_free_mb": 88060.93,
+    "disk_free_bytes": 92347625472,
+    "disk_free_mb": 88069.56,
     "disk_free_warn_mb": 500,
     "disk_total_bytes": 154993672192,
     "images_count": 2406,
