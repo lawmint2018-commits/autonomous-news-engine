@@ -1648,21 +1648,30 @@ _CHROME_CSS = (
     ".footer-grid{grid-template-columns:minmax(0,1fr);}"
     ".more-grid{grid-template-columns:minmax(0,1fr);}"
     ".next{grid-template-columns:minmax(0,1fr);}}"
-    # Hub outline + coverage data (site-hubs, #4/#12): prose
-    # sections under the blurb and the "coverage at a glance" box.
-    ".hub-outline{max-width:760px;margin:28px 0 8px;"
-    "border-top:1px solid #e3e3df;padding-top:20px;}"
+    # Hub outline + coverage data (site-hubs, #4/#12): two matching
+    # guide panels under the blurb — the outline ("What this page
+    # covers") and the "Coverage on this page" box — both in the
+    # site's warm-grey panel language, so they read as one designed
+    # unit above the card grid instead of loose prose. Headings stay
+    # H2s (SEO) but are styled smaller; outline entries are
+    # separated by hairlines.
+    ".hub-outline{max-width:760px;margin:28px 0 16px;padding:20px 22px 14px;"
+    "border:1px solid #e3e3df;background:#fafaf7;}"
+    ".hub-outline .hub-outline-label{margin:0 0 2px;font-size:12px;font-weight:700;"
+    "letter-spacing:.12em;text-transform:uppercase;color:#e0182d;}"
     ".hub-outline h2{font-family:'Instrument Serif','Times New Roman',"
-    "Georgia,serif;font-size:26px;line-height:1.25;margin:18px 0 6px;}"
-    ".hub-outline h2:first-child{margin-top:0;}"
-    ".hub-outline p{margin:0 0 14px;color:#333;}"
-    ".hub-data{max-width:760px;margin:24px 0 28px;padding:16px 18px;"
+    "Georgia,serif;font-size:20px;line-height:1.3;margin:16px 0 4px;"
+    "border-top:1px solid #e9e9e4;padding-top:14px;}"
+    ".hub-outline h2:first-of-type{margin-top:10px;border-top:0;padding-top:0;}"
+    ".hub-outline p{margin:0 0 6px;color:#333;font-size:15px;line-height:1.6;}"
+    ".hub-outline p:last-child{margin-bottom:0;}"
+    ".hub-data{max-width:760px;margin:0 0 28px;padding:20px 22px 16px;"
     "border:1px solid #e3e3df;background:#fafaf7;}"
     ".hub-data h2{font-family:'Instrument Serif','Times New Roman',"
-    "Georgia,serif;font-size:24px;line-height:1.25;margin:0 0 8px;}"
-    ".hub-data p{margin:0 0 10px;color:#333;}"
+    "Georgia,serif;font-size:20px;line-height:1.3;margin:0 0 8px;}"
+    ".hub-data p{margin:0 0 10px;color:#333;font-size:15px;line-height:1.6;}"
     ".hub-data ul{margin:0;padding-left:20px;}"
-    ".hub-data li{margin:0 0 6px;}"
+    ".hub-data li{margin:0 0 6px;line-height:1.55;}"
 )
 
 
@@ -3206,7 +3215,8 @@ def _hub_outline_html(*, kind: str, page_slug: str) -> str:
     if not entries:
         return ""
     parts = ['<section class="hub-outline" '
-             'aria-label="What this page covers">']
+             'aria-label="What this page covers">',
+             '<p class="hub-outline-label">What this page covers</p>']
     for heading, text in entries:
         parts.append(f"<h2>{esc(heading)}</h2>")
         parts.append(f"<p>{esc(text)}</p>")
