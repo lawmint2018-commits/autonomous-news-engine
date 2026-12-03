@@ -1,5 +1,5 @@
 {
-  "checked_at": "2026-12-03T03:24:12Z",
+  "checked_at": "2026-12-03T03:27:29Z",
   "checks": {
     "database": {
       "integrity": "ok",
@@ -8,7 +8,7 @@
       "tables": 19
     },
     "disk": {
-      "free_mb": 88209.71,
+      "free_mb": 88117.39,
       "ok": true
     },
     "images": {
@@ -29,14 +29,14 @@
       "stuck": 0
     },
     "scheduler": {
-      "age_min": 0.02,
-      "last_cycle_at": "2026-12-03T03:24:12Z",
+      "age_min": 0.0,
+      "last_cycle_at": "2026-12-03T03:27:29Z",
       "ok": true
     },
     "sources": {
       "active": 33,
-      "failed": 13,
-      "healthy": 50,
+      "failed": 15,
+      "healthy": 48,
       "never_checked": 0,
       "total": 63
     }
