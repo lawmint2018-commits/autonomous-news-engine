@@ -1,21 +1,21 @@
 {
   "discovered": 0,
   "dry_run": false,
-  "duration_s": 83.681,
+  "duration_s": 67.772,
   "errors": {},
   "extracted": 0,
-  "finished_at": "2026-12-03T08:48:00+00:00",
+  "finished_at": "2026-12-03T08:50:58+00:00",
   "health": {
-    "checked_at": "2026-12-03T08:48:00Z",
+    "checked_at": "2026-12-03T08:50:58Z",
     "checks": {
       "database": {
         "integrity": "ok",
         "ok": true,
-        "size_bytes": 27987968,
+        "size_bytes": 27992064,
         "tables": 19
       },
       "disk": {
-        "free_mb": 88071.82,
+        "free_mb": 88072.19,
         "ok": true
       },
       "images": {
@@ -37,7 +37,7 @@
       },
       "scheduler": {
         "age_min": 0.01,
-        "last_cycle_at": "2026-12-03T08:48:00Z",
+        "last_cycle_at": "2026-12-03T08:50:58Z",
         "ok": true
       },
       "sources": {
@@ -55,7 +55,7 @@
   "image_rescued": 0,
   "jobs_failed": 0,
   "migrations_applied": [],
-  "newest_story_latency_s": 1313.4,
+  "newest_story_latency_s": 1491.8,
   "published": 0,
   "refused": 1,
   "retired": 0,
@@ -63,10 +63,10 @@
   "retired_old": 0,
   "rewritten": 0,
   "rewritten_fresh": 0,
-  "sources_checked": 33,
-  "sources_failed": 1,
-  "sources_ok": 32,
-  "started_at": "2026-12-03T08:46:36+00:00",
+  "sources_checked": 0,
+  "sources_failed": 0,
+  "sources_ok": 0,
+  "started_at": "2026-12-03T08:49:51+00:00",
   "steps": {
     "image_rescue": {
       "attempted": 2,
@@ -88,9 +88,9 @@
     "monitor": {
       "discovered": 0,
       "jobs_enqueued": 0,
-      "sources_checked": 33,
-      "sources_failed": 1,
-      "sources_ok": 32,
+      "sources_checked": 0,
+      "sources_failed": 0,
+      "sources_ok": 0,
       "status": "ok"
     },
     "publish": {
@@ -124,16 +124,16 @@
         "The Guardian World": 1
       },
       "done": 0,
-      "duration_s": 48.78,
+      "duration_s": 48.97,
       "errors": [
         "3363: github-models: unexpected response shape: OK\r\n | github-models: unexpected response shape: OK\r\n | pollinations-text validation: too short (157 shipped words, need 200) | pollinations-text validation: too short (199 shipped words, need 200)"
       ],
       "failed": 1,
       "image_pending": 0,
       "job_durations_s": [
-        48.78
+        48.96
       ],
-      "max_job_s": 48.78,
+      "max_job_s": 48.96,
       "pace_cap": 3,
       "pace_capped": 0,
       "status": "ok"
@@ -150,10 +150,10 @@
   },
   "storage": {
     "db_path": "data/ane.db",
-    "db_size_bytes": 27987968,
-    "db_size_mb": 26.691,
-    "disk_free_bytes": 92350038016,
-    "disk_free_mb": 88071.86,
+    "db_size_bytes": 27992064,
+    "db_size_mb": 26.695,
+    "disk_free_bytes": 92350398464,
+    "disk_free_mb": 88072.2,
     "disk_free_warn_mb": 500,
     "disk_total_bytes": 154993672192,
     "images_count": 2388,
