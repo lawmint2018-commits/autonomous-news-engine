@@ -1,12 +1,12 @@
 {
   "discovered": 0,
   "dry_run": false,
-  "duration_s": 23.661,
+  "duration_s": 23.835,
   "errors": {},
   "extracted": 0,
-  "finished_at": "2026-12-03T12:58:04+00:00",
+  "finished_at": "2026-12-03T13:00:24+00:00",
   "health": {
-    "checked_at": "2026-12-03T12:58:04Z",
+    "checked_at": "2026-12-03T13:00:24Z",
     "checks": {
       "database": {
         "integrity": "ok",
@@ -15,7 +15,7 @@
         "tables": 19
       },
       "disk": {
-        "free_mb": 88018.34,
+        "free_mb": 88034.5,
         "ok": true
       },
       "images": {
@@ -37,7 +37,7 @@
       },
       "scheduler": {
         "age_min": 0.01,
-        "last_cycle_at": "2026-12-03T12:58:04Z",
+        "last_cycle_at": "2026-12-03T13:00:24Z",
         "ok": true
       },
       "sources": {
@@ -55,7 +55,7 @@
   "image_rescued": 0,
   "jobs_failed": 0,
   "migrations_applied": [],
-  "newest_story_latency_s": 576.7,
+  "newest_story_latency_s": 716.4,
   "published": 0,
   "refused": 1,
   "retired": 0,
@@ -66,7 +66,7 @@
   "sources_checked": 0,
   "sources_failed": 0,
   "sources_ok": 0,
-  "started_at": "2026-12-03T12:57:41+00:00",
+  "started_at": "2026-12-03T13:00:00+00:00",
   "steps": {
     "image_rescue": {
       "attempted": 2,
@@ -124,16 +124,16 @@
         "BBC News": 1
       },
       "done": 0,
-      "duration_s": 0.64,
+      "duration_s": 0.69,
       "errors": [
         "3471: source text too short (126 words)"
       ],
       "failed": 1,
       "image_pending": 0,
       "job_durations_s": [
-        0.63
+        0.68
       ],
-      "max_job_s": 0.63,
+      "max_job_s": 0.68,
       "pace_cap": 3,
       "pace_capped": 0,
       "status": "ok"
@@ -152,8 +152,8 @@
     "db_path": "data/ane.db",
     "db_size_bytes": 29331456,
     "db_size_mb": 27.973,
-    "disk_free_bytes": 92293939200,
-    "disk_free_mb": 88018.36,
+    "disk_free_bytes": 92310888448,
+    "disk_free_mb": 88034.52,
     "disk_free_warn_mb": 500,
     "disk_total_bytes": 154993672192,
     "images_count": 2536,
