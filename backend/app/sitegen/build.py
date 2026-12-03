@@ -1021,6 +1021,12 @@ _FEED_FOOTER_MARKER = "continue reading"
 #: at . ! ? followed by whitespace.
 _SENTENCE_RE = re.compile(r"(?<=[.!?])\s+")
 
+#: A sentence fragment produced when the splitter cuts on a
+#: person's initial ("President Donald J." from "Donald J. Trump"):
+#: ends in a single capital letter + period. Such a fragment is
+#: never a Q&A answer (see _qa_pairs).
+_INITIAL_FRAGMENT_RE = re.compile(r"\b[A-Z]\.$")
+
 
 def _is_stub_description(text: str | None) -> bool:
     """True when ``text`` is only a generic stub (a placeholder
@@ -1902,7 +1908,7 @@ def _render_static_page(*, path: str, page_title: str,
 #: newsroom's X profile, both real. No source names, no invented
 #: credentials, no invented contact address.
 _STATIC_PAGES: tuple = (
-    ("about", "About USNews7",
+    ("about", "About USNews7 — News from around the world, as it happens",
      "About USNews7 — an automated newsroom publishing full "
      "stories from around the world, as they happen.",
      "About USNews7",
@@ -1937,6 +1943,44 @@ _STATIC_PAGES: tuple = (
         "Questions about the newsroom belong on the "
         "<a href=\"/contact/\">contact page</a>; mistakes belong "
         "on the <a href=\"/corrections/\">corrections page</a>.",
+        ),
+       ),
+      ("How to read the site",
+       ("The homepage carries the major stories of the day. "
+        "Every section — World, U.S., Politics, Business, Tech, "
+        "AI, Science, Health, Sports, Culture and Opinion — has "
+        "its own page, newest first, and every war and conflict "
+        "topic has a standing page of its own.",
+        "Every story opens as a full article on this site, with "
+        "its whole body and a real photograph. Nothing here is "
+        "excerpt-only: a story you can open is a story you can "
+        "read to the end.",
+        "Stories are published continuously, as they happen. "
+        "The newest stories are always first, on the homepage "
+        "and on every section page.",
+        ),
+       ),
+      ("Standards",
+       ("Every story must pass the same checks before it "
+        "publishes. It must carry its full body on the page. "
+        "It must carry a real photograph that matches the story. "
+        "And it must stick to the facts of the reporting it is "
+        "based on — no invented quotes, no fabricated "
+        "experience, no made-up detail. A story that fails a "
+        "check does not publish.",
+        "Headlines are kept as they were reported. The body is "
+        "written in the newsroom's own words, keeping the facts "
+        "and dropping nothing the reader needs.",
+        ),
+       ),
+      ("What this site is not",
+       ("There is no paywall. There is no sign-up, no account, "
+        "no comment section and no newsletter. Reading is free, "
+        "and the site does not ask readers for a name, an email "
+        "address or any other personal detail.",
+        "The site carries no shopping or deals content. It does "
+        "not republish reporting from behind a paywall, and it "
+        "does not run stories that are only a paragraph long.",
         ),
        ),
       ),
@@ -1980,6 +2024,37 @@ _STATIC_PAGES: tuple = (
         "<a href=\"/corrections/\">corrections page</a>.",
         ),
        ),
+      ("Standards",
+       ("Every story must pass the same checks before it "
+        "publishes. It must carry its full body on the page, a "
+        "real photograph that matches the story, and facts only "
+        "from the reporting it is based on. No invented quotes, "
+        "no fabricated experience, no made-up detail. A story "
+        "that fails a check does not publish.",
+        "Headlines are kept as they were reported. The body is "
+        "written in the newsroom's own words, keeping the facts "
+        "and dropping nothing the reader needs.",
+        ),
+       ),
+      ("How stories are chosen",
+       ("The desk follows the day's major reporting and "
+        "publishes the stories that matter most, newest first. "
+        "The homepage carries the major stories; each section "
+        "and each war and conflict topic has its own page.",
+        "A story is published as it happens, not held for a "
+        "daily edition. The newest stories are always first.",
+        ),
+       ),
+      ("What the newsroom does not publish",
+       ("The newsroom does not publish excerpt-only stories — "
+        "every story on the site can be read in full here. It "
+        "does not publish shopping or deals roundups, and it "
+        "does not copy reporting from behind a paywall.",
+        "A story that is too short to stand on its own, or that "
+        "has no real photograph, does not publish until it can "
+        "meet the checks above.",
+        ),
+       ),
       ),
      ),
     ("contact", "Contact — USNews7",
@@ -2004,6 +2079,33 @@ _STATIC_PAGES: tuple = (
         "answered in writing.",
         ),
        ),
+      ("Story tips",
+       ("A useful tip names the story it concerns and says what "
+        "is missing or wrong. A link to the reporting behind it "
+        "helps the newsroom check it quickly.",
+        "Tips about a story that is already on the site go to "
+        "the same place. The newsroom checks every tip against "
+        "the reporting before acting on it.",
+        ),
+       ),
+      ("Reporting a mistake",
+       ("If a published story gets a fact wrong, say which story "
+        "it is and what is wrong. The newsroom checks the story "
+        "against the reporting it is based on before changing "
+        "anything. When a mistake stands, the story is fixed and "
+        "the fix is listed on the "
+        "<a href=\"/corrections/\">corrections page</a>.",
+        ),
+       ),
+      ("What to expect after you message",
+       ("Messages are read by the newsroom and answered in "
+        "writing on X. There is no phone line and no separate "
+        "inbox, so a reply comes the same way the message did.",
+        "The newsroom is a small desk and answers take time. A "
+        "correction that stands is fixed and listed; a tip that "
+        "checks out becomes a story.",
+        ),
+       ),
       ),
      ),
     ("corrections", "Corrections — USNews7",
@@ -2026,6 +2128,39 @@ _STATIC_PAGES: tuple = (
         "published. No corrections have been recorded yet.",
         ),
        ),
+      ("What counts as a correction",
+       ("A correction is a factual error in a published story: "
+        "a wrong name, date, number, place or quote. A story "
+        "that gets a fact wrong is fixed, and the fix is listed "
+        "here.",
+        "A disagreement about emphasis, or about which stories "
+        "the newsroom chooses to cover, is not a correction — "
+        "but the newsroom still reads it. Send it the same way, "
+        "on X.",
+        ),
+       ),
+      ("How a correction is made",
+       ("The newsroom checks the story against the reporting it "
+        "is based on before changing anything. If the mistake "
+        "stands, the story itself is fixed — the correction is "
+        "made in the article, not only noted here — and the fix "
+        "is listed in the log with the date, the story and what "
+        "changed.",
+        "A story that is fixed this way keeps its headline and "
+        "its date. The correction is the change to the facts, "
+        "recorded here.",
+        ),
+       ),
+      ("What is listed here",
+       ("Corrections to published stories are listed here, "
+        "newest first, from the date this page was published. "
+        "Each entry names the story, the date of the fix and "
+        "what changed.",
+        "Small typos that do not change the facts are fixed in "
+        "the story without a log entry. Anything that changes "
+        "what the story says is listed.",
+        ),
+       ),
       ),
      ),
     ("privacy", "Privacy — USNews7",
@@ -2044,6 +2179,33 @@ _STATIC_PAGES: tuple = (
       ("Contacting the newsroom",
        ("If you message the newsroom on X, that message is held "
         "by X under X's own privacy rules.",
+        ),
+       ),
+      ("What the site does not collect",
+       ("The site runs no accounts, no comments, no newsletter "
+        "and no sign-up, so there is no place where a reader "
+        "hands over a name, an email address or a location. "
+        "There is no reader data to sell or share, because none "
+        "is collected.",
+        "The site does not ask readers for personal details of "
+        "any kind. Reading does not require giving anything "
+        "away.",
+        ),
+       ),
+      ("Reading without an account",
+       ("The whole site is readable without signing in. No story "
+        "is locked behind a login, and no page asks a reader to "
+        "register before reading it.",
+        "There is no paywall. The site is free to read, and "
+        "stays free to read without an account.",
+        ),
+       ),
+      ("Images and content",
+       ("The photographs on this site are hosted here, on the "
+        "site itself. Stories open as full articles on this "
+        "site, with their whole body and a real photograph.",
+        "The site carries no shopping or deals content, and it "
+        "does not republish reporting from behind a paywall.",
         ),
        ),
       ),
@@ -2134,7 +2296,17 @@ def _qa_pairs(story: dict) -> list[tuple[str, str]]:
             # First paragraph after this subhead; take its first
             # sentence that is neither the dek nor a Key point (a
             # paragraph can open with a Key point sentence — then the
-            # next sentence is the answer instead).
+            # next sentence is the answer instead). The answer must
+            # be a real sentence: the sentence splitter cuts on
+            # initials ("Donald J. Trump" -> "Donald J." +
+            # "Trump..."), so a candidate ending in a single capital
+            # letter + period is a fragment, not a sentence, and is
+            # skipped (audit fix 2026-12-03, item 5: the bipartisan
+            # article shipped "President Donald J." as an answer).
+            # The floor is 10 chars, not 20: a short complete
+            # sentence ("It was unanimous.", 17 chars) is a valid
+            # answer. The 300-char ceiling matches
+            # ``newsroom._first_sentence``.
             answer = ""
             j = i + 1
             while j < len(blocks):
@@ -2143,7 +2315,9 @@ def _qa_pairs(story: dict) -> list[tuple[str, str]]:
                     break
                 for sent in _SENTENCE_RE.split((nxt or "").strip()):
                     sent = sent.strip()
-                    if sent and sent != dek and sent not in points:
+                    if sent and 10 <= len(sent) <= 300 \
+                            and not _INITIAL_FRAGMENT_RE.search(sent) \
+                            and sent != dek and sent not in points:
                         answer = sent
                         break
                 if answer:
@@ -2190,10 +2364,28 @@ def _faq_json_ld(story: dict) -> str:
     })
 
 
+def _older_link(section: str | None, section_label: str,
+                section_total_pages: int) -> str:
+    """"Older stories" link for an article page's "More in" band
+    (audit fix, 2026-12-03): a section with 2+ pages has a
+    pagination page (/<section>/page/2/) that only ever got one
+    incoming link — from the hub's own page 1. Every article page
+    in that section now also links to the older-stories page, so
+    the pagination page has many incoming links instead of one.
+    The anchor is descriptive ("Older AI stories") — never
+    "click here". Empty when the section has a single page."""
+    if section_total_pages < 2:
+        return ""
+    sec = section or "world"
+    return (f" <a href=\"{esc(_hub_page_url('section', sec, 2))}\">"
+            f"Older {esc(section_label)} stories</a>")
+
+
 def _render_article_page(article: dict, story: dict, *,
                          site_url: str, brand: str,
                          next_up: dict | None = None,
-                         seen_descriptions: dict | None = None) -> str:
+                         seen_descriptions: dict | None = None,
+                         section_total_pages: int = 1) -> str:
     """One full static article page (P0 indexing fix, 2026-12-01;
     head markup per ``~/workspace/usnews7-p0-seo-spec.md``): the
     complete on-site body, hero image, visible publish date,
@@ -2424,7 +2616,11 @@ def _render_article_page(article: dict, story: dict, *,
         body.append("<section class=\"more\" aria-label=\"More in this section\">"
                     "<div class=\"band-head\">"
                     f"<h2>More in {esc(section_label)}</h2>"
-                    f"<a href=\"{esc(section_url)}\">See all</a></div>"
+                    f"<a href=\"{esc(section_url)}\">See all</a>"
+                    + (_older_link(section, section_label,
+                                  section_total_pages) if
+                       section_total_pages >= 2 else "")
+                    + "</div>"
                     "<div class=\"more-grid\">"
                     + "".join(cards) + "</div></section>")
     # Up next (Phase 34): the SPA's full-width next story — the
@@ -3710,35 +3906,36 @@ def build_homepage_only(out_dir: str | Path,
 
 #: The SPA's own hash routes, kept verbatim from
 #: ``frontend/public/_redirects``: plain paths with no static
-#: counterpart that the app serves at ``/#<route>``. A static
-#: file is served before a redirect is evaluated on Cloudflare
-#: Pages, so ``/world/`` still serves the real section page and
-#: only the bare ``/world`` form falls through to the hash route.
+#: counterpart that the app serves at ``/#<route>``.
+#:
+#: Audit fix (2026-12-03): the old section rules redirected the
+#: section paths to SPA hash fragments (``/world`` -> ``/#world``).
+#: That was written when sections were SPA-only, but the section
+#: pages are real static pages now (Phase 30) — a bare ``/world``
+#: must 301 to the real ``/world/`` page, not to a hash fragment,
+#: and the trailing-slash rules (``/world/`` -> ``/#world``) are
+#: removed outright: a static file is served before a redirect is
+#: evaluated on Cloudflare Pages, so they never fired — but if
+#: that precedence ever changed they would break the real page.
+#: The same applies to ``/section/*`` (now -> the real section
+#: page) and ``/story/*`` (now -> the real article page).
+#: ``/saved`` stays a hash route: it is a SPA-only view with no
+#: static page.
 _SPA_REDIRECT_RULES: tuple[str, ...] = (
-    "/world /#world 301",
-    "/world/ /#world 301",
-    "/us /#us 301",
-    "/us/ /#us 301",
-    "/politics /#politics 301",
-    "/politics/ /#politics 301",
-    "/business /#business 301",
-    "/business/ /#business 301",
-    "/tech /#tech 301",
-    "/tech/ /#tech 301",
-    "/science /#science 301",
-    "/science/ /#science 301",
-    "/health /#health 301",
-    "/health/ /#health 301",
-    "/sports /#sports 301",
-    "/sports/ /#sports 301",
-    "/culture /#culture 301",
-    "/culture/ /#culture 301",
-    "/opinion /#opinion 301",
-    "/opinion/ /#opinion 301",
-    "/section/* /#:splat 301",
+    "/world /world/ 301",
+    "/us /us/ 301",
+    "/politics /politics/ 301",
+    "/business /business/ 301",
+    "/tech /tech/ 301",
+    "/science /science/ 301",
+    "/health /health/ 301",
+    "/sports /sports/ 301",
+    "/culture /culture/ 301",
+    "/opinion /opinion/ 301",
+    "/section/* /:splat/ 301",
     "/saved /#saved 301",
     "/saved/ /#saved 301",
-    "/story/* /#story-:splat 301",
+    "/story/* /article/:splat/ 301",
 )
 
 #: Statuses Cloudflare Pages _redirects accepts for a redirect.
@@ -4113,6 +4310,21 @@ def build_site(db_path: str | Path, out_dir: str | Path,
     # Related-story links (Phase 30, E5) — computed after the gate
     # so a related link never points at an excluded article.
     _fill_related(articles, by_slug, site_url)
+    # Section page counts (audit fix, 2026-12-03): a section with
+    # more than SECTION_PAGE_MAX_STORIES stories spills onto
+    # /<section>/page/2/ — and that pagination page needs more than
+    # one incoming link (it only got one, from the hub's own page 1).
+    # The per-section story counts are computed here, before the
+    # article loop, so each article page can link to its section's
+    # page 2 in its "More in" band (see _render_article_page).
+    _section_story_counts: dict[str, int] = {}
+    for _a in articles:
+        _s = by_slug.get(_a["slug"])
+        if _s is None:
+            continue
+        _sec = _s.get("section") or "world"
+        _section_story_counts[_sec] = \
+            _section_story_counts.get(_sec, 0) + 1
     pages = 0
     # Fix #54: one description -> slug map for the whole build,
     # so _seo_description can keep every meta description unique.
@@ -4145,7 +4357,12 @@ def build_site(db_path: str | Path, out_dir: str | Path,
         _write(out_dir / "article" / article["slug"] / "index.html",
                _render_article_page(article, story, site_url=site_url,
                                     brand=brand, next_up=next_up,
-                                    seen_descriptions=seen_descriptions))
+                                    seen_descriptions=seen_descriptions,
+                                    section_total_pages=-(-
+                                        _section_story_counts.get(
+                                            story.get("section")
+                                            or "world", 0)
+                                        // SECTION_PAGE_MAX_STORIES)))
         pages += 1
     # Redirects for the old category/topic URLs (Fix #63, CANON-301):
     # the old meta-refresh pages are gone — a crawler now gets a

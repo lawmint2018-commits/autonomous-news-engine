@@ -62,6 +62,19 @@ API = "https://api.cloudflare.com/client/v4"
 #: Files never uploaded (same exclusion as pages_deploy.py).
 EXCLUDE = {"README.md"}
 
+#: Cloudflare Pages special files (wrangler's IGNORE_LIST in
+#: packages/wrangler/src/pages/validate.ts). These are NOT assets:
+#: they are fields on the deployment-creation request. Uploading
+#: them as ordinary assets (the old behaviour) makes the deploy
+#: succeed while no rule is ever registered — _redirects ships as
+#: a downloadable file (HTTP 200) and _headers is ignored the
+#: same way. Audit fix 2026-12-03: _redirects had never worked
+#: on this project via this deploy path; _headers would not have
+#: either. They are excluded from the manifest here and sent as
+#: multipart fields in step 5 instead.
+SPECIAL_FILES = {"_redirects", "_headers", "_routes.json",
+                 "_worker.js"}
+
 
 class DeployError(RuntimeError):
     """A deployment step failed (message is safe to print)."""
@@ -141,6 +154,12 @@ def _collect_files(site_dir: Path) -> list[tuple[str, str, str, str]]:
                 continue
             full = Path(root) / name
             rel = "/" + full.relative_to(site_dir).as_posix()
+            # Special files are not assets (see SPECIAL_FILES above):
+            # only the site-root copies are deployment fields, so a
+            # nested _redirects/_headers (if one ever appears) is
+            # skipped here too rather than shipped as a stray file.
+            if rel in {"/" + special for special in SPECIAL_FILES}:
+                continue
             raw = full.read_bytes()
             b64 = base64.b64encode(raw).decode()
             ext = name.rsplit(".", 1)[-1] if "." in name else ""
@@ -227,16 +246,35 @@ def deploy(project: str, site_dir: Path, account_id: str, token: str,
         raise DeployError(f"UPSERT_FAILED: {json.dumps(upsert)[:600]}")
 
     # 5. Create the deployment (manifest + branch, multipart form).
+    # Special files (_redirects, _headers) are NOT assets — they
+    # travel as their own multipart fields (wrangler's behaviour),
+    # so the platform parses them instead of serving them as
+    # downloadable files. A missing special file is simply omitted
+    # (no field), never an error.
     manifest = {p: h for (p, h, _b, _c) in files}
     boundary = "----cfpagesboundary7d1a"
-    parts = []
-    for field, value in [("manifest", json.dumps(manifest)),
-                         ("branch", branch)]:
-        parts.append(
-            f"--{boundary}\r\n"
-            f"Content-Disposition: form-data; name=\"{field}\"\r\n\r\n"
-            f"{value}\r\n")
-    body = ("".join(parts) + f"--{boundary}--\r\n").encode()
+    parts: list[bytes] = []
+
+    def _field(name: str, value: str) -> bytes:
+        return (f"--{boundary}\r\n"
+                f"Content-Disposition: form-data; name=\"{name}\"\r\n\r\n"
+                f"{value}\r\n").encode()
+
+    def _file_field(name: str, path: Path) -> bytes:
+        return (f"--{boundary}\r\n"
+                f"Content-Disposition: form-data; name=\"{name}\"; "
+                f"filename=\"{name}\"\r\n"
+                f"Content-Type: text/plain\r\n\r\n").encode() + \
+            path.read_bytes() + b"\r\n"
+
+    parts.append(_field("manifest", json.dumps(manifest)))
+    parts.append(_field("branch", branch))
+    for special in ("_redirects", "_headers"):
+        special_path = site_dir / special
+        if special_path.is_file():
+            parts.append(_file_field(special, special_path))
+    parts.append(f"--{boundary}--\r\n".encode())
+    body = b"".join(parts)
     dep = _api_call(
         "POST",
         f"{API}/accounts/{account_id}/pages/projects/{project}/deployments",

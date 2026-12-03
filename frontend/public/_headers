@@ -1,0 +1,15 @@
+# Cloudflare Pages headers for usnews7.com.
+# HSTS (audit fix, 2026-12-03): the Semrush audit flagged both
+# usnews7.com and www.usnews7.com as "subdomains without HSTS".
+# Strict-Transport-Security with includeSubDomains covers the apex
+# and www (and every other subdomain). max-age is two years.
+# No preload directive: preload-list submission is a separate,
+# hard-to-reverse commitment the owner has not ordered.
+# NOTE: this file uses the same mechanism as _redirects. If Pages
+# does not honour it (as it currently does not honour _redirects —
+# see the _redirects investigation), HSTS must be set at the zone
+# level instead: Cloudflare Dashboard -> usnews7.com zone ->
+# SSL/TLS -> Edge Certificates -> HTTP Strict Transport Security.
+# Verify live with: curl -I https://usnews7.com/ (and www).
+/*
+  Strict-Transport-Security: max-age=63072000; includeSubDomains

@@ -97,6 +97,11 @@ export const to = {
   // /topic/<slug>/, never a hash anchor — the static page is the
   // indexable, canonical version.
   section: (id) => `/${id}/`,
+  // A section pagination page (page 2+): the real static page
+  // /<section>/page/2/ (audit fix 2026-12-03, item 4 — the
+  // pre-rendered article pages link "Older stories" here, and the
+  // SPA mirrors it so client-side navigation matches).
+  sectionPage: (id, page) => `/${id}/page/${page}/`,
   topic: (id) => `/topic/${topicById[id].slug}/`,
   story: (id) => `#story-${id}`,
 };

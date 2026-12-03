@@ -234,6 +234,23 @@ def _first_sentence(text: str | None) -> str | None:
     return None
 
 
+#: A feed date line ("Friday, November 20, 2026"): weekday, month,
+#: day, year. Mode A bodies open with one after the title line.
+_DATE_LINE_RE = re.compile(
+    r"^(Mon|Tue|Wed|Thu|Fri|Sat|Sun)[a-z]*,?\s+"
+    r"(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\s+"
+    r"\d{1,2},?\s+\d{4}\s*$", re.IGNORECASE)
+
+
+def _norm_line(line: str) -> str:
+    """Line comparison, insensitive to case, quotes/apostrophes
+    and trailing punctuation (mirrors ``rewrite._norm_title_line``:
+    the feed echoes the title with straight quotes while the
+    stored title uses curly ones)."""
+    return "".join(ch for ch in line.lower()
+                   if ch.isalnum() or ch.isspace()).strip()
+
+
 def _split_body(article: dict) -> tuple[list, list[tuple[str | None, list[str]]]]:
     """Split a published article's shipped text into JSON body blocks
     and the section list key points are drawn from.
@@ -263,7 +280,44 @@ def _split_body(article: dict) -> tuple[list, list[tuple[str | None, list[str]]]
         paragraphs = [_plain(line) for line in
                       (article.get("body_text") or "").splitlines()]
         paragraphs = [para for para in paragraphs if para]
-        return paragraphs, [(None, paragraphs)]
+        # Audit fix (2026-12-03, item 5): Mode A bodies open with
+        # feed boilerplate — the title line (sometimes twice), a
+        # date line, and the summary/dek repeated as a paragraph.
+        # Those lines are NOT body content: they repeat the title,
+        # the date and the dek, which already render in their own
+        # places above the body, and they poison the Key points
+        # (which lift the first sentences of the first paragraphs)
+        # and the Fix-4 dedup (which can strip a dek prefix and
+        # leave a fragment). Drop them, but ONLY from the leading
+        # position — a title or date repeated mid-body is content.
+        # A "## " line is an editorial subhead marker (inserted by
+        # a repair script, never by a feed): it becomes a subhead
+        # dict, which is what makes Q&A/FAQPage fire for Mode A.
+        title_norm = _norm_line(article.get("title") or "")
+        dek_norm = _norm_line(article.get("summary") or "")
+        blocks: list = []
+        sections_a: list[tuple[str | None, list[str]]] = []
+        current_a: tuple[str | None, list[str]] = (None, [])
+        sections_a.append(current_a)
+        leading = True
+        for para in paragraphs:
+            if leading:
+                norm = _norm_line(para)
+                if (title_norm and norm == title_norm) or \
+                        _DATE_LINE_RE.match(para) or \
+                        (dek_norm and norm == dek_norm):
+                    continue
+                leading = False
+            if para.startswith("## "):
+                heading = para[3:].strip().rstrip(".")
+                if heading:
+                    blocks.append({"type": "h", "text": heading})
+                    current_a = (heading, [])
+                    sections_a.append(current_a)
+                continue
+            blocks.append(para)
+            current_a[1].append(para)
+        return blocks, sections_a
     if mode == "C":
         text = article.get("independent_summary") or ""
         blocks: list = []
