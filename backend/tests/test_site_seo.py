@@ -19,6 +19,7 @@ from pathlib import Path
 from backend.app.database import get_engine, get_session
 from backend.app.models import Article, ArticleMetadata
 from backend.app.sitegen.build import (
+    GA4_MEASUREMENT_ID,
     SiteGateError,
     _article_json_ld,
     _description_sentences,
@@ -27,7 +28,12 @@ from backend.app.sitegen.build import (
     _is_stub_description,
     _load_extra_redirects,
     _rehost_story_images,
+    _render_article_page,
+    _render_homepage,
     _render_llms_txt,
+    _render_not_found,
+    _render_redirect,
+    _render_section_page,
     _render_static_page,
     _seo_description,
     _website_json_ld,
@@ -585,3 +591,68 @@ def test_e2e_2_hubs_homepage_static_llms_redirects(tmp_path):
             if url and url.startswith("/images/"):
                 assert (out_dir / url.lstrip("/")).is_file(), url
     assert (out_dir / "usnews7-logo.png").is_file()
+
+
+# ---------------------------------------------------------------------------
+# GA4 — Google tag on every page (2026-12-03)
+# ---------------------------------------------------------------------------
+
+def _assert_ga4_tag_once(page: str, where: str) -> None:
+    """The gtag.js loader and the config call each appear exactly
+    once, inside <head> (before </head>), on every rendered page.
+    The measurement id appears twice per page by design — once in
+    the loader URL, once in the config call — so the two parts
+    are counted separately, never the bare id."""
+    assert GA4_MEASUREMENT_ID == "G-L5SN3RPDP7"
+    loader = ("https://www.googletagmanager.com/gtag/js"
+              f"?id={GA4_MEASUREMENT_ID}")
+    config = f"gtag('config', '{GA4_MEASUREMENT_ID}')"
+    assert page.count(loader) == 1, f"{where}: loader count"
+    assert page.count(config) == 1, f"{where}: config count"
+    head = page.split("</head>")[0]
+    assert loader in head, f"{where}: loader not in <head>"
+    assert config in head, f"{where}: config not in <head>"
+
+
+def test_ga4_tag_on_every_rendered_page():
+    """GA4 (property "US News 7"): the tag is in the <head> of
+    the article, section, trust, homepage, 404 and redirect
+    pages, exactly once each — and in the SPA shell too, so a
+    shell-served route is also measured. Titles are untouched."""
+    article = {"slug": "minister-resigns",
+               "title": "Minister resigns after damning report",
+               "original_published_at": None, "published_at": None,
+               "discovered_at": None, "modified_at": None,
+               "image": {"width": 1200, "height": 675}, "tags": [],
+               "related": []}
+    story = {"section": "politics", "topics": [],
+             "dek": "The minister resigned after the report.",
+             "summary": ["The minister resigned after the report."],
+             "body": ["The minister resigned after the report."],
+             "image": None, "imageAlt": None, "readMins": 1}
+    pages = {
+        "article": _render_article_page(
+            article, story, site_url=SITE_URL, brand="USNews7"),
+        "section": _render_section_page(
+            kind="section", page_slug="world", label="World",
+            blurb="Test blurb.", stories=[], site_url=SITE_URL,
+            brand="USNews7"),
+        "static": _render_static_page(
+            path="/about/", page_title="About USNews7",
+            description="About USNews7.", heading="About USNews7",
+            intro="Intro.",
+            sections=(("How stories are made", ("Body text.",)),),
+            site_url=SITE_URL, brand="USNews7"),
+        "homepage": _render_homepage(
+            stories=[], site_url=SITE_URL, brand="USNews7"),
+        "not-found": _render_not_found(
+            site_url=SITE_URL, brand="USNews7"),
+        "redirect": _render_redirect(
+            target="/world/", title="World news",
+            note="This page has moved."),
+    }
+    for where, page in pages.items():
+        _assert_ga4_tag_once(page, where)
+    shell = (PROJECT_ROOT / "frontend" / "index.html").read_text(
+        encoding="utf-8")
+    _assert_ga4_tag_once(shell, "spa-shell")

@@ -906,8 +906,11 @@ def test_t8_20_xss_body_never_reaches_json_as_markup(tmp_path):
     # The static article page carries the body as escaped text —
     # the hostile markup never reaches it as markup (only the
     # JSON-LD <script type="..."> block may contain "<script").
+    # The one bare <script> on the page is the GA4 config block
+    # (2026-12-03) — the hostile body's <script> never appears.
     page = _read(out_dir, "article/story-with-hostile-body/index.html")
-    assert "<script>" not in page
+    assert page.count("<script>") == 1
+    assert "gtag('config', 'G-L5SN3RPDP7')" in page
     assert "<script>alert" not in page
     assert 'onerror="alert(2)"' not in page
     # Tag-stripped in the newsroom, the script's text survives only

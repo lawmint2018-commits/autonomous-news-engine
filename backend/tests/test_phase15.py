@@ -563,7 +563,12 @@ def test_t15_7_404_self_contained(tmp_path):
     assert "styles.css" not in text  # no stylesheet dependency
     assert "<link" not in text  # no external resources at all
     assert "<svg" in text and "E0182D" in text  # the red 7 mark, inlined
-    assert "<script" not in text
+    # The only scripts are the GA4 pair (2026-12-03): async
+    # analytics — the page renders identically with JS disabled,
+    # so the self-contained intent stands.
+    assert text.count("<script") == 2
+    assert "googletagmanager.com/gtag/js?id=G-L5SN3RPDP7" in text
+    assert "gtag('config', 'G-L5SN3RPDP7')" in text
 
 
 # ---------------------------------------------------------------------------

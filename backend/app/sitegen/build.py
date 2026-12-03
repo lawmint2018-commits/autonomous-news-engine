@@ -213,6 +213,26 @@ def esc(value: object) -> str:
     return html_lib.escape("" if value is None else str(value), quote=True)
 
 
+#: Google Analytics 4 measurement ID (property "US News 7",
+#: created 2026-12-03 in the Law Mint GA account). The gtag.js
+#: snippet goes in the <head> of every rendered page (article,
+#: section/topic, trust, homepage, 404, redirect) plus the SPA
+#: shell (``frontend/index.html``) so Analytics records sessions.
+#: It is the only GA on the site; no consent banner, no extra
+#: config. The snippet is two tags: the async loader (which
+#: carries the id in its URL) and the inline config call — both
+#: must appear exactly once per page.
+GA4_MEASUREMENT_ID = "G-L5SN3RPDP7"
+GA4_TAG = (
+    "<script async src=\"https://www.googletagmanager.com/gtag/js"
+    "?id=G-L5SN3RPDP7\"></script>"
+    "<script>window.dataLayer = window.dataLayer || [];"
+    "function gtag(){dataLayer.push(arguments);}"
+    "gtag('js', new Date());"
+    "gtag('config', 'G-L5SN3RPDP7');</script>"
+)
+
+
 def strip_tags(text: str | None) -> str:
     """Remove any HTML tags from text (defensive: bodies are plain
     text, but feed metadata can carry markup)."""
@@ -668,10 +688,12 @@ def _render_redirect(*, target: str, title: str, note: str) -> str:
     """Tiny static redirect page for a retired URL (an old
     ``/article/<slug>/`` or ``/category/<slug>/``) sending the
     reader to the matching SPA route. Meta refresh + canonical +
-    a visible link — no JavaScript, no stylesheet — so it works
-    even when nothing else loads. All values are escaped; the
+    a visible link — no stylesheet — so it works even when
+    nothing else loads. The GA4 tag rides along (async, so it
+    never blocks the refresh). All values are escaped; the
     target is a site-relative route built by this module."""
     return ("<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n"
+            f"{GA4_TAG}\n"
             "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n"
             f"<title>{esc(title)}</title>\n"
             f"<link rel=\"canonical\" href=\"{esc(target)}\">\n"
@@ -699,10 +721,12 @@ def _render_not_found(*, site_url: str, brand: str) -> str:
     """The 404 page (``dist/404.html``): an article (or any page)
     that does not exist. Self-contained — inline styles and the
     inlined 7 mark only, no stylesheet dependency — so it renders
-    correctly even though the old ``styles.css`` is gone.
+    correctly even though the old ``styles.css`` is gone. The
+    GA4 tag rides along (async, never blocks the render).
     Cloudflare Pages serves this file for unknown paths; it is
     never linked from the site itself."""
     return ("<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n"
+            f"{GA4_TAG}\n"
             "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n"
             f"<title>Page not found — {esc(brand)}</title>\n"
             "</head>\n<body style=\"margin:0;background:#ffffff;color:#1a1a1a;"
@@ -1878,6 +1902,7 @@ def _render_static_page(*, path: str, page_title: str,
                      "name": heading, "item": canonical},
                 ],
             }),
+            GA4_TAG,
             "</head>"]
     body = ["<body>",
             _static_topbar(),
@@ -2496,6 +2521,7 @@ def _render_article_page(article: dict, story: dict, *,
     faq_script = _faq_json_ld(story)
     if faq_script:
         head.append(faq_script)
+    head.append(GA4_TAG)
     head.append("</head>")
 
     # Compact top bar (Phase 34): the SPA article page's header —
@@ -3611,6 +3637,7 @@ def _render_section_page(*, kind: str, page_slug: str, label: str,
             "<meta name=\"twitter:image\" "
             f"content=\"{esc(image_abs)}\">",
             f"<style>{_CHROME_CSS}</style>",
+            GA4_TAG,
             "</head>"]
 
     active_kind = "topic" if kind == "topic" else "section"
@@ -3791,6 +3818,7 @@ def _render_homepage(*, stories: list[dict], site_url: str,
             f"<style>{_CHROME_CSS}</style>"]
     if spa_tags:
         head.append(spa_tags)
+    head.append(GA4_TAG)
     head.append("</head>")
 
     body = ["<body>", "<div id=\"root\">",

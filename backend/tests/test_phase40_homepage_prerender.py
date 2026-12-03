@@ -258,10 +258,13 @@ def test_t40_4a_homepage_with_vite_dist_carries_spa_tags(tmp_path):
 def test_t40_4b_homepage_without_vite_dist_has_no_scripts(tmp_path):
     _, out_dir, _ = _home_fixture(tmp_path)
     home = _read(out_dir, "index.html")
-    # No executable JS without the Vite bundle: the only <script>
-    # is the WebSite JSON-LD data block (Fix #64).
-    assert home.count("<script") == 1
+    # No executable JS without the Vite bundle: the only <script>s
+    # are the WebSite JSON-LD data block (Fix #64) and the GA4 pair
+    # (2026-12-03, async analytics — the page renders without JS).
+    assert home.count("<script") == 3
     assert '<script type="application/ld+json">' in home
+    assert "googletagmanager.com/gtag/js?id=G-L5SN3RPDP7" in home
+    assert "gtag('config', 'G-L5SN3RPDP7')" in home
     assert "World story one breaks overnight" in home
 
 

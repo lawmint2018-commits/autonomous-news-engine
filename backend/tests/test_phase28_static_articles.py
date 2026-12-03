@@ -531,13 +531,17 @@ def test_t28_9_page_self_contained_no_js_required(tmp_path):
         # No executable JS: the only <script> blocks are the
         # JSON-LD data blocks (Fix #64: NewsArticle + BreadcrumbList;
         # #18/#70 Q&A adds a third, FAQPage, on articles whose body
-        # has subheads — these fixture articles have none).
-        assert page.count("<script") == 2
+        # has subheads — these fixture articles have none) plus the
+        # GA4 pair (2026-12-03, async analytics — the page still
+        # needs no JS to render).
+        assert page.count("<script") == 4
         assert page.count("<script type=\"application/ld+json\">") == 2
         # No external stylesheet or script dependency: a crawler
-        # with JS disabled still gets title, body and image.
+        # with JS disabled still gets title, body and image. The
+        # only external script is the GA4 loader (async).
         assert "<link rel=\"stylesheet\"" not in page
-        assert "<script src=" not in page
+        assert page.count("<script async src=") == 1
+        assert "googletagmanager.com/gtag/js?id=G-L5SN3RPDP7" in page
         assert "<title>" in page and "</title>" in page
         # The <h1> carries the story-title class (Phase 34: the
         # SPA's giant centred Instrument Serif title).
