@@ -1,21 +1,21 @@
 {
-  "discovered": 3,
+  "discovered": 0,
   "dry_run": false,
-  "duration_s": 185.126,
+  "duration_s": 78.262,
   "errors": {},
   "extracted": 0,
-  "finished_at": "2026-12-03T09:16:30+00:00",
+  "finished_at": "2026-12-03T09:19:54+00:00",
   "health": {
-    "checked_at": "2026-12-03T09:16:30Z",
+    "checked_at": "2026-12-03T09:19:54Z",
     "checks": {
       "database": {
         "integrity": "ok",
         "ok": true,
-        "size_bytes": 28114944,
+        "size_bytes": 28135424,
         "tables": 19
       },
       "disk": {
-        "free_mb": 88060.9,
+        "free_mb": 88060.75,
         "ok": true
       },
       "images": {
@@ -26,7 +26,7 @@
       "publishing": {
         "last_deploy_at": "2026-12-03T09:10:09.514378+00:00",
         "ok": true,
-        "published_total": 888
+        "published_total": 889
       },
       "queue": {
         "failed": 568,
@@ -37,7 +37,7 @@
       },
       "scheduler": {
         "age_min": 0.01,
-        "last_cycle_at": "2026-12-03T09:16:30Z",
+        "last_cycle_at": "2026-12-03T09:19:54Z",
         "ok": true
       },
       "sources": {
@@ -55,18 +55,18 @@
   "image_rescued": 0,
   "jobs_failed": 0,
   "migrations_applied": [],
-  "newest_story_latency_s": 755.5,
+  "newest_story_latency_s": 959.5,
   "published": 1,
   "refused": 1,
   "retired": 0,
   "retired_extracted": 0,
   "retired_old": 0,
   "rewritten": 0,
-  "rewritten_fresh": 1,
+  "rewritten_fresh": 0,
   "sources_checked": 8,
   "sources_failed": 0,
   "sources_ok": 8,
-  "started_at": "2026-12-03T09:13:25+00:00",
+  "started_at": "2026-12-03T09:18:36+00:00",
   "steps": {
     "image_rescue": {
       "attempted": 2,
@@ -86,7 +86,7 @@
       "status": "ok"
     },
     "monitor": {
-      "discovered": 3,
+      "discovered": 0,
       "jobs_enqueued": 0,
       "sources_checked": 8,
       "sources_failed": 0,
@@ -95,7 +95,7 @@
     },
     "publish": {
       "failed": 0,
-      "held_for_rewrite": 96,
+      "held_for_rewrite": 94,
       "published": 1,
       "refused": 1,
       "skipped_no_image": 55,
@@ -114,44 +114,46 @@
       "status": "ok"
     },
     "rewrite_fresh": {
-      "attempted": 3,
+      "attempted": 1,
       "by_kind": {
         "commons": 0,
-        "feed": 1,
+        "feed": 0,
         "openverse": 0
       },
       "by_source": {
-        "The Guardian World": 1
+        "The Guardian US": 1
       },
-      "done": 1,
-      "duration_s": 150.0,
-      "errors": [],
-      "failed": 0,
+      "done": 0,
+      "duration_s": 48.93,
+      "errors": [
+        "3377: github-models: unexpected response shape: OK\r\n | github-models: unexpected response shape: OK\r\n | pollinations-text validation: opening paragraph lacks title key terms (found [], need >= 2 of ['deadly', 'crash', 'campaigners', 'warning', 'mixing', 'cocaine']) | pollinations-text: Pollinations text HTTP 402: Free limit reached: 1 reply every 45 seconds per IP. Please wait 1 seconds or [get unlimited replies](https://enter.pollinations.ai/?ref=text), then try again.\n\nIf you're using someone else's"
+      ],
+      "failed": 1,
       "image_pending": 0,
       "job_durations_s": [
-        108.73
+        48.92
       ],
-      "max_job_s": 108.73,
+      "max_job_s": 48.92,
       "pace_cap": 3,
       "pace_capped": 0,
       "status": "ok"
     },
     "sitegen": {
-      "articles": 886,
+      "articles": 887,
       "gate_excluded": [
         "celebrity-backed-protesters-march-to-protect-adelaide-parklands-as-motogp-tree",
         "congressional-bills-h-r-2302-h-r-2400-h-r-5254-h-r-7834-and-h-r-8454-signed"
       ],
-      "pages": 921,
+      "pages": 922,
       "status": "ok"
     }
   },
   "storage": {
     "db_path": "data/ane.db",
-    "db_size_bytes": 28114944,
-    "db_size_mb": 26.812,
-    "disk_free_bytes": 92338561024,
-    "disk_free_mb": 88060.91,
+    "db_size_bytes": 28135424,
+    "db_size_mb": 26.832,
+    "disk_free_bytes": 92338421760,
+    "disk_free_mb": 88060.78,
     "disk_free_warn_mb": 500,
     "disk_total_bytes": 154993672192,
     "images_count": 2406,
