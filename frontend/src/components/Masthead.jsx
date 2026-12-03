@@ -280,6 +280,16 @@ export function Footer({ sections, topics }) {
           <a href={to.home}>Home</a>
           <a href={to.saved}>Saved stories</a>
           <button type="button" className="linklike" onClick={() => setSearchOpen(true)}>Search</button>
+          {/* Trust pages (design audit 2026-12-03, S-01): the
+              pre-rendered homepage footer links these, but the SPA
+              Footer did not — once the app mounted, every JS
+              visitor lost the footer path to them. Plain URLs to
+              the real static pages, mirroring _static_footer(). */}
+          <a href="/about/">About USNews7</a>
+          <a href="/newsroom/">Newsroom</a>
+          <a href="/contact/">Contact</a>
+          <a href="/corrections/">Corrections</a>
+          <a href="/privacy/">Privacy</a>
         </div>
       </div>
       <div className="footer-giant wrap" aria-hidden="true">
