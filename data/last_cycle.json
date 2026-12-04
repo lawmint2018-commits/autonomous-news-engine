@@ -1,12 +1,12 @@
 {
   "discovered": 0,
   "dry_run": false,
-  "duration_s": 174.624,
+  "duration_s": 176.951,
   "errors": {},
   "extracted": 0,
-  "finished_at": "2026-12-04T02:14:23+00:00",
+  "finished_at": "2026-12-04T02:19:04+00:00",
   "health": {
-    "checked_at": "2026-12-04T02:14:23Z",
+    "checked_at": "2026-12-04T02:19:04Z",
     "checks": {
       "database": {
         "integrity": "ok",
@@ -15,7 +15,7 @@
         "tables": 19
       },
       "disk": {
-        "free_mb": 88020.39,
+        "free_mb": 88020.34,
         "ok": true
       },
       "images": {
@@ -37,7 +37,7 @@
       },
       "scheduler": {
         "age_min": 0.01,
-        "last_cycle_at": "2026-12-04T02:14:23Z",
+        "last_cycle_at": "2026-12-04T02:19:04Z",
         "ok": true
       },
       "sources": {
@@ -55,7 +55,7 @@
   "image_rescued": 0,
   "jobs_failed": 0,
   "migrations_applied": [],
-  "newest_story_latency_s": 1347.7,
+  "newest_story_latency_s": 1628.3,
   "published": 0,
   "refused": 1,
   "retired": 0,
@@ -63,10 +63,10 @@
   "retired_old": 0,
   "rewritten": 0,
   "rewritten_fresh": 0,
-  "sources_checked": 0,
+  "sources_checked": 8,
   "sources_failed": 0,
-  "sources_ok": 0,
-  "started_at": "2026-12-04T02:11:29+00:00",
+  "sources_ok": 8,
+  "started_at": "2026-12-04T02:16:07+00:00",
   "steps": {
     "image_rescue": {
       "attempted": 2,
@@ -88,9 +88,9 @@
     "monitor": {
       "discovered": 0,
       "jobs_enqueued": 0,
-      "sources_checked": 0,
+      "sources_checked": 8,
       "sources_failed": 0,
-      "sources_ok": 0,
+      "sources_ok": 8,
       "status": "ok"
     },
     "publish": {
@@ -128,15 +128,15 @@
       "duration_s": 150.0,
       "errors": [
         "3847: source text too short (50 words)",
-        "3845: github-models: unexpected response shape: OK\r\n | github-models: unexpected response shape: OK\r\n | pollinations-text validation: too short (138 shipped words, need 200); opening paragraph lacks title key terms (found [], need >= 2 of ['scott', 'huang', 'hearing', 'allegiance', 'country', 'negotiable']) | pollinations-text validation: too short (186 shipped words, need 200); opening paragraph lacks title key terms (found [], need >= 2 of ['scott', 'huang', 'hearing', 'allegiance', 'country', 'nego"
+        "3844: github-models: unexpected response shape: OK\r\n | github-models: unexpected response shape: OK\r\n | pollinations-text validation: too short (94 shipped words, need 200); opening paragraph lacks title key terms (found [], need >= 2 of ['warren', 'huang', 'telling', 'truth']) | pollinations-text validation: too short (176 shipped words, need 200); opening paragraph lacks title key terms (found [], need >= 2 of ['warren', 'huang', 'telling', 'truth'])"
       ],
       "failed": 2,
       "image_pending": 0,
       "job_durations_s": [
-        0.97,
-        127.98
+        0.47,
+        125.2
       ],
-      "max_job_s": 127.98,
+      "max_job_s": 125.2,
       "pace_cap": 3,
       "pace_capped": 2,
       "status": "ok"
@@ -155,8 +155,8 @@
     "db_path": "data/ane.db",
     "db_size_bytes": 33112064,
     "db_size_mb": 31.578,
-    "disk_free_bytes": 92296089600,
-    "disk_free_mb": 88020.41,
+    "disk_free_bytes": 92296048640,
+    "disk_free_mb": 88020.37,
     "disk_free_warn_mb": 500,
     "disk_total_bytes": 154993672192,
     "images_count": 2950,
