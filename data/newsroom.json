@@ -8,6 +8,47 @@
   },
   "stories": [
     {
+      "id": "exiled-opposition-leader-edmundo-gonzalez-returns-to-venezuela",
+      "section": "politics",
+      "topics": [],
+      "major": true,
+      "title": "Exiled opposition leader Edmundo González returns to Venezuela",
+      "dek": "Exiled opposition leader Edmundo González Urrutia has returned to Venezuela after two years abroad.",
+      "author": "usnews7-newsroom",
+      "mode": "R",
+      "published": "2026-12-04T04:22:31Z",
+      "readMins": 1,
+      "summary": [
+        "Exiled opposition leader Edmundo González Urrutia has returned to Venezuela after two years abroad.",
+        "The 77-year-old left Venezuela for Spain after an arrest warrant was issued against him.",
+        "Before departing Madrid with his wife, González said they were heading home with enthusiasm and joy, and hoped to help restore Venezuela’s democratic institutions."
+      ],
+      "body": [
+        "Exiled opposition leader Edmundo González Urrutia has returned to Venezuela after two years abroad. The former presidential candidate, whom many regarded as the winner of the 2024 election claimed by Nicolás Maduro, arrived to crowds calling for “elections now” and was met by his political ally María Corina Machado.",
+        {
+          "type": "h",
+          "text": "González’s return"
+        },
+        "The 77-year-old left Venezuela for Spain after an arrest warrant was issued against him. Maduro’s government accused him of conspiracy and document forgery, among other offences. Machado said at the time that González had fled because his life was at risk amid a severe crackdown.",
+        "Before departing Madrid with his wife, González said they were heading home with enthusiasm and joy, and hoped to help restore Venezuela’s democratic institutions. Machado, who returned from exile in October, had taken the Nobel Peace Prize for her leadership of peaceful resistance to Maduro’s rule.",
+        {
+          "type": "h",
+          "text": "Disputed election and political shift"
+        },
+        "Machado was prevented from standing in the 2024 election, prompting González to come out of retirement and lead the opposition campaign. The United States, the European Parliament and many Latin American countries recognised him as the winner, while Maduro claimed victory.",
+        "Last month, National Assembly speaker Jorge Rodríguez said the country would repeal a law barring opposition figures from holding public office. The measure had been introduced two years earlier, soon after the disputed election.",
+        "Venezuela is now governed on an interim basis by Delcy Rodríguez, Maduro’s former vice-president. Maduro and his wife, Cilia Flores, remain jailed in New York, facing charges that include narco-terrorism, drug trafficking and conspiracy to commit torture; both deny the allegations. Machado is calling for elections to be held in Venezuela next year."
+      ],
+      "image": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-exiled-opposition-e28283497e043d1b.jpg",
+      "imageThumb": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-exiled-opposition-e28283497e043d1b-thumb.jpg",
+      "imageWidth": 1024,
+      "imageHeight": 576,
+      "thumbWidth": 400,
+      "imageAlt": "Exiled opposition leader Edmundo González returns to Venezuela",
+      "imageCredit": null,
+      "live": false
+    },
+    {
       "id": "a-widow-on-finding-love-again-after-her-husbands-death",
       "section": "health",
       "topics": [],
@@ -8725,7 +8766,7 @@
       "section": "politics",
       "topics": [],
       "major": true,
-      "title": "Native forest logging to cease in NSW by 2030, protecting 1.5m hectares of bushland, if Labor wins election",
+      "title": "Minns denies pledge to end logging a bid to head off Greens at election after Victorian success",
       "dek": "Native forest logging in NSW is set to cease by July 2030 if Labor wins the state election in March, under a plan that would protect more than 1.5 million hectares of bushland.",
       "author": "usnews7-newsroom",
       "mode": "R",
@@ -50703,10 +50744,16 @@
   ],
   "live": [
     {
+      "text": "Exiled opposition leader Edmundo González returns to Venezuela",
+      "at": "2026-12-04T04:22:31Z",
+      "story": "exiled-opposition-leader-edmundo-gonzalez-returns-to-venezuela",
+      "key": true
+    },
+    {
       "text": "A widow on finding love again after her husband’s death",
       "at": "2026-12-04T04:15:17Z",
       "story": "a-widow-on-finding-love-again-after-her-husbands-death",
-      "key": true
+      "key": false
     },
     {
       "text": "Big Build royal commission: ex-Daniel Andrews staffer describes ‘sleazy’ lunch with CFMEU",
@@ -50737,16 +50784,14 @@
       "at": "2026-12-04T03:27:17Z",
       "story": "moscow-warns-of-reciprocal-action-unless-us-frees-russian-reporter",
       "key": false
-    },
-    {
-      "text": "Salvadoran troops in Haiti seize critical infrastructure from gangs",
-      "at": "2026-12-04T02:23:24Z",
-      "story": "salvadoran-troops-in-haiti-seize-critical-infrastructure-from-gangs",
-      "key": false
     }
   ],
   "liveQueued": [],
   "ticker": [
+    {
+      "text": "Exiled opposition leader Edmundo González returns to Venezuela",
+      "story": "exiled-opposition-leader-edmundo-gonzalez-returns-to-venezuela"
+    },
     {
       "text": "A widow on finding love again after her husband’s death",
       "story": "a-widow-on-finding-love-again-after-her-husbands-death"
@@ -50762,10 +50807,6 @@
     {
       "text": "US 'concerned' by reported plans to fund BBC with streaming service fee",
       "story": "us-concerned-by-reported-plans-to-charge-streaming-service-users-to-fund-bbc"
-    },
-    {
-      "text": "Venezuela opposition figure Edmundo González returns from exile after escaping Maduro crackdown",
-      "story": "venezuela-opposition-figure-edmundo-gonzalez-returns-from-exile-after-escaping"
     }
   ]
 }
