@@ -954,7 +954,7 @@ def _article_body_html(blocks: list, links: list | None = None) -> str:
 
 
 #: Minimum first-paragraph length (chars) for the drop cap
-#: (Phase 41, T-09): 155 chars is ~3 lines at 19px Newsreader in
+#: (Phase 41, T-09): 155 chars is ~3 lines at 19px body text in
 #: the 640px column — the 4.2em float is ~2 lines tall, so anything
 #: shorter lets it intrude into paragraph 2.
 _DROPCAP_MIN_CHARS = 155
@@ -966,7 +966,7 @@ def _dropcap_class(body: list) -> str:
 
     The float is ~64px tall (~2 lines at 19px/1.7), so a 2-line
     opener lets it intrude into paragraph 2. Measured on the 20
-    sampled articles (Newsreader 19px, 640px column), 2-line
+    sampled articles (body text 19px, 640px column), 2-line
     openers run 89–150 chars and 3-line openers 158+ chars, so
     155 chars is the cut. The first character must be a letter:
     a numeral opener (``"9 ..."``) renders as a stray large
@@ -1323,9 +1323,8 @@ _LOGO_URL_PATH = "/usnews7-logo.png"
 
 
 #: Webfont files shipped into dist/fonts/ (Phase 41, T-08;
-#: Phase 3 React redesign: the old Instrument Serif / Inter Tight /
-#: Newsreader files are gone — the new design's Libre Caslon
-#: Display / Text, Libre Franklin and logo faces live under
+#: Phase 3 React redesign: the old font files are gone — the
+#: new design's Libre Caslon Display / Text, Libre Franklin and logo faces live under
 #: ``frontend/src/assets/fonts/`` (the same files the SPA bundles).
 #: Copied by :func:`build_site` next to the logo; the @font-face
 #: rules at the top of :data:`_CHROME_CSS` point at
@@ -1645,7 +1644,7 @@ _CHROME_CSS = (
     ".story-figure figcaption{margin-top:10px;font-size:13px;color:#5d697f;}"
     # Article body (Phase 34; Phase 3 React redesign): Libre
     # Caslon Text 19px/1.7, drop cap, 34px subheads — the SPA's
-    # reading text, NOT the Inter Tight sans Phase 33 put here. The
+    # reading text, NOT the sans Phase 33 put here. The
     # 680px column is the reading measure.
     # Bottom padding is 16px (Phase 36, was 32px in Phase 35):
     # the dock clearance comes from the "More in" / Up next /
