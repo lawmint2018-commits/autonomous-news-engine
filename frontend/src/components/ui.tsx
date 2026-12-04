@@ -57,12 +57,16 @@ export function Photo({ s, sizes, ratio = 'r32', eager }: { s: LStory; sizes: st
   return <a className={`ph ${ratio}`} href={storyHref(s.id)} tabIndex={-1} aria-hidden="true"><Img s={s} sizes={sizes} eager={eager} /></a>
 }
 
-export function Kicker({ s, liveLabel, extra }: { s: LStory; liveLabel?: string; extra?: string }) {
+export function Kicker({ s, liveLabel, extra, live }: { s: LStory; liveLabel?: string; extra?: string; live?: boolean }) {
   const { sec } = useContent()
+  // `live` overrides the per-story flag: real per-story `live` is
+  // always false, so a story the live wire points at passes live
+  // explicitly (StoryPage computes it from the live array).
+  const showLive = live ?? s.live
   return (
     <div className="kick">
       <a href={to.section(s.section)}>{sec(s.section).name}</a>
-      {s.live ? <span className="tag tag-live">{liveLabel ?? t('live')}</span>
+      {showLive ? <span className="tag tag-live">{liveLabel ?? t('live')}</span>
         : extra ? <span className="tag">{extra}</span> : null}
     </div>
   )

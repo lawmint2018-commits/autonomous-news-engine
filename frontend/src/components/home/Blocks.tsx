@@ -25,11 +25,15 @@ export function LiveBand() {
   )
 }
 
-export function Timeline({ count }: { count: number }) {
+export function Timeline({ count, onlyStory }: { count: number; onlyStory?: string }) {
   const { live, fmt } = useContent()
+  // An inline panel for one story shows only that story's updates
+  // (queued items have no story yet — they are new updates for the
+  // live story, so they stay). Without a filter, the whole wire shows.
+  const items = onlyStory ? live.filter(u => u.story === onlyStory || u.src === 'queued') : live
   return (
     <ol className="tl">
-      {live.slice(0, count).map(u => (
+      {items.slice(0, count).map(u => (
         <li key={`${u.src}${u.i}`} className={`${u.key ? 'key' : ''} ${u.fresh ? 'fresh' : ''}`}>
           <time>{fmt.clock(u.ts)}</time><p>{u.text}</p>
         </li>

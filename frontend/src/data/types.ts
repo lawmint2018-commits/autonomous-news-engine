@@ -57,4 +57,6 @@ export interface LiveItem {
   src: 'live' | 'queued'
   i: number
   fresh?: boolean
+  /** The story this update belongs to (base-list updates only); absent on queued items. */
+  story?: string
 }

@@ -1666,6 +1666,13 @@ _CHROME_CSS = (
     ".story-body.has-dropcap>p:first-of-type::first-letter{float:left;"
     "font-family:'Libre Caslon Display','Times New Roman',Georgia,serif;"
     "font-size:4.2em;line-height:.8;margin:.06em .1em 0 0;color:#0b1a33;}"
+    # End-mark (Phase 5): the SPA appends its red-7 end-mark after
+    # the last body paragraph; the static page draws the same small
+    # red mark in pure CSS. Scoped to a plain last paragraph, so a
+    # trailing in-body link paragraph never carries it.
+    ".story-body>p:not(.body-link):last-of-type::after{content:\"\";display:inline-block;"
+    "width:.78em;height:.78em;margin-left:.35em;background:#e0182d;border-radius:2px;"
+    "vertical-align:-.04em;}"
     ".story-body>h2{font-family:'Libre Caslon Display','Times New Roman',Georgia,serif;"
     "font-size:34px;line-height:1.1;font-weight:400;margin:1.5em 0 .5em;}"
     ".keypoints{margin:0 0 40px;padding:18px 0 8px;border-top:2px solid #0b1a33;"
@@ -1735,6 +1742,12 @@ _CHROME_CSS = (
     # 44px is the tap-target bar.
     ".dock a:hover,.dock button:hover{background:#f2f5f9;}"
     ".dock button[aria-pressed=\"true\"]{background:#e0182d;color:#fff;}"
+    # Reading-progress bar (Phase 5): the SPA StoryPage's 3px red
+    # bar, pinned to the top of the viewport and filled by the
+    # inline script in _render_article_page.
+    ".progress{position:fixed;inset:0 0 auto;height:3px;z-index:80;pointer-events:none;}"
+    ".progress i{display:block;height:100%;background:#e0182d;transform:scaleX(0);"
+    "transform-origin:0 50%;}"
     ".section-head{border-top:2px solid #0b1a33;padding-top:14px;margin-top:28px;}"
     ".section-head h1{font-family:'Libre Caslon Display','Times New Roman',Georgia,serif;"
     "font-size:clamp(30px,3vw,40px);line-height:1;margin:0 0 8px;font-weight:400;}"
@@ -2785,6 +2798,10 @@ def _render_article_page(article: dict, story: dict, *,
     # matches the old (SPA) article layout the owner screenshotted.
     # Section/topic pages keep the big masthead (Phase 33).
     body = ["<body>",
+            # Reading-progress bar (Phase 5): the SPA StoryPage's
+            # 3px red bar, filled by the inline script next to the
+            # dock below.
+            "<div class=\"progress\" aria-hidden=\"true\"><i></i></div>",
             _static_topbar("section", section),
             "<main>",
             "<article class=\"story\">"]
@@ -2958,17 +2975,20 @@ def _render_article_page(article: dict, story: dict, *,
         body.append("".join(nxt) + "</a>")
     body.append("</article>")
     body.append("</main>")
-    # Reader dock (Phase 34): the SPA's fixed Listen / Save /
-    # Share pill. Design/layout L-12: the old dock linked all
-    # three buttons to the SPA story anchor (/#story-<slug>), so
-    # on a static page they did nothing but navigate away to the
-    # homepage. The buttons are real client-side tools now, driven
-    # by the tiny inline script below (no external JS, no
-    # dependency on the SPA bundle): Share uses the Web Share API
-    # with a copy-link fallback; Save toggles a localStorage
-    # bookmark for this story; Listen reads the story aloud with
-    # speechSynthesis and stops on a second tap. The script hides
-    # Listen outright where speechSynthesis is unavailable.
+    # Reader dock (Phase 34; Phase 5 adds Text size): the SPA's
+    # fixed Listen / Save / Share / Text size pill. Design/layout
+    # L-12: the old dock linked all three buttons to the SPA story
+    # anchor (/#story-<slug>), so on a static page they did nothing
+    # but navigate away to the homepage. The buttons are real
+    # client-side tools now, driven by the tiny inline script below
+    # (no external JS, no dependency on the SPA bundle): Share uses
+    # the Web Share API with a copy-link fallback; Save toggles a
+    # localStorage bookmark for this story; Listen reads the story
+    # aloud with speechSynthesis and stops on a second tap; Text
+    # size cycles the body 17/19/22px and remembers the choice.
+    # The script hides Listen outright where speechSynthesis is
+    # unavailable. The same script also fills the reading-progress
+    # bar at the top of the page (Phase 5).
     dock_script = (
         "<script>(function(){var dock=document.querySelector('.dock');"
         "if(!dock)return;"
@@ -3016,6 +3036,37 @@ def _render_article_page(article: dict, story: dict, *,
         "listen.setAttribute('aria-pressed','true');"
         "setLabel(listen,'Stop');"
         "window.speechSynthesis.speak(say);});}"
+        # Text size (Phase 5): the SPA rail's size cycler — 17 /
+        # 19 / 22px on .story-body, remembered in localStorage
+        # under the old frontend's 'usnews7:size' key.
+        "var sizeBtn=dock.querySelector('[data-dock-action=\"size\"]');"
+        "var sizes=[17,19,22];var sizeNames=['Small','Default','Large'];"
+        "var bodyEl=document.querySelector('.story-body');"
+        "function applySize(px){if(bodyEl){bodyEl.style.fontSize=px+'px';}"
+        "var at=sizes.indexOf(px);"
+        "setLabel(sizeBtn,'Text size: '+(at>-1?sizeNames[at]:'Default'));}"
+        "var savedSize=19;try{savedSize=parseInt("
+        "localStorage.getItem('usnews7:size')||'19',10)||19;}catch(e){savedSize=19;}"
+        "if(sizes.indexOf(savedSize)<0)savedSize=19;applySize(savedSize);"
+        "sizeBtn.addEventListener('click',function(){"
+        "var cur=sizes.indexOf(parseInt("
+        "(bodyEl&&bodyEl.style.fontSize)||'19',10));"
+        "var nxt=sizes[(cur+1)%sizes.length];"
+        "try{localStorage.setItem('usnews7:size',String(nxt));}catch(e){}"
+        "applySize(nxt);});"
+        # Reading-progress bar (Phase 5): the same fill math as the
+        # SPA StoryPage Progress — proportion of the body travelled.
+        "var prog=document.querySelector('.progress i');"
+        "function paintProg(){if(!prog||!bodyEl)return;"
+        "var r=bodyEl.getBoundingClientRect();"
+        "var total=r.height-window.innerHeight*0.6;"
+        "var p=Math.min(1,Math.max(0,-r.top/Math.max(1,total)));"
+        "prog.style.transform='scaleX('+p+')';}"
+        "var progRaf=0;"
+        "function onProgScroll(){if(progRaf)return;"
+        "progRaf=requestAnimationFrame(function(){progRaf=0;paintProg();});}"
+        "window.addEventListener('scroll',onProgScroll,{passive:true});"
+        "window.addEventListener('resize',onProgScroll);paintProg();"
         "})();</script>")
     body.append("<div class=\"dock\" role=\"toolbar\" aria-label=\"Story tools\">"
                 "<button type=\"button\" data-dock-action=\"listen\" "
@@ -3023,7 +3074,9 @@ def _render_article_page(article: dict, story: dict, *,
                 "<button type=\"button\" data-dock-action=\"save\" "
                 "aria-pressed=\"false\">Save</button>"
                 "<button type=\"button\" data-dock-action=\"share\">"
-                "Share</button></div>")
+                "Share</button>"
+                "<button type=\"button\" data-dock-action=\"size\">"
+                "Text size: Default</button></div>")
     body.append(dock_script)
     body.append(_static_footer())
     body.append("</body>")

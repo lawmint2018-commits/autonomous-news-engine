@@ -62,7 +62,10 @@ export function ContentProvider({ children }: { children: ReactNode }) {
   const [live, setLive] = useState<LiveItem[]>([])
 
   const applyLive = (a: AdaptedNewsroom) => {
-    setLive(a.live.map((u, i) => ({ ts: Date.now() - u.minsAgo * 60000, key: !!u.key, src: 'live' as const, i })))
+    // The story id rides along so an article page can tell whether
+    // the live wire points at it (per-story `live` is always false
+    // in real data — liveness comes from this array, not the flag).
+    setLive(a.live.map((u, i) => ({ ts: Date.now() - u.minsAgo * 60000, key: !!u.key, src: 'live' as const, i, story: u.story })))
   }
 
   // Load the real newsroom (fast path + fallback, see lib/api) and

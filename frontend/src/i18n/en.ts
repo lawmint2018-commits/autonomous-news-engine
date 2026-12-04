@@ -51,7 +51,6 @@ const en = {
   storyCount_other: '{{count}} stories',
   latestAt: 'latest {{time}}',
   allSection: 'All {{name}} stories',
-  moreFrom: 'More from {{name}}',
   readNext: 'Read next',
   inThisStory: 'In this story',
   moreIn: 'More in {{name}}',
