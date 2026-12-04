@@ -1,0 +1,731 @@
+{
+ "authors": {
+  "mara": {
+   "name": "Mara Lindqvist",
+   "role": "Climate correspondent",
+   "bio": "Mara reports on cities and water from New Orleans. She has covered six hurricane seasons and one very long flood drill."
+  },
+  "tomas": {
+   "name": "Tomás Ayala",
+   "role": "Transport reporter",
+   "bio": "Tomás writes about trains, ports and the infrastructure that moves people. He takes the night train whenever he can."
+  },
+  "lena": {
+   "name": "Lena Vogel",
+   "role": "Europe correspondent",
+   "bio": "Lena covers borders, regions and local government from Vienna."
+  },
+  "ole": {
+   "name": "Ole Brekke",
+   "role": "Explainers editor",
+   "bio": "Ole leads the explainers desk, turning complicated systems into a few clear steps."
+  },
+  "priya": {
+   "name": "Priya Raman",
+   "role": "Markets editor",
+   "bio": "Priya edits markets coverage and writes about risk, insurance and trade."
+  },
+  "saira": {
+   "name": "Saira Qureshi",
+   "role": "Work and economy",
+   "bio": "Saira reports on labor markets, workplaces and how people earn a living."
+  },
+  "rafael": {
+   "name": "Rafael Mendes",
+   "role": "Business reporter",
+   "bio": "Rafael covers retail, food and the built environment."
+  },
+  "hana": {
+   "name": "Hana Sato",
+   "role": "Technology correspondent",
+   "bio": "Hana covers chips, computing and the companies building them."
+  },
+  "daniel": {
+   "name": "Daniel Okafor",
+   "role": "Science and technology",
+   "bio": "Daniel writes about energy storage, oceans and the instruments scientists build."
+  },
+  "yusuf": {
+   "name": "Yusuf Demir",
+   "role": "Technology reporter",
+   "bio": "Yusuf covers accessibility, language technology and open-source software."
+  },
+  "ifeoma": {
+   "name": "Ifeoma Chukwu",
+   "role": "Climate reporter",
+   "bio": "Ifeoma reports on energy transitions in towns and coastlines."
+  },
+  "camille": {
+   "name": "Camille Laurent",
+   "role": "Science editor",
+   "bio": "Camille edits the science desk and writes about astronomy and the brain."
+  },
+  "noor": {
+   "name": "Noor Haddad",
+   "role": "Books and culture editor",
+   "bio": "Noor edits culture coverage and reads more novels than is strictly healthy."
+  },
+  "elif": {
+   "name": "Elif Aksoy",
+   "role": "Columnist",
+   "bio": "Elif writes a weekly column on work, families and policy."
+  },
+  "kwame": {
+   "name": "Kwame Asante",
+   "role": "Contributing writer",
+   "bio": "Kwame is an urban planner who writes about streets and how cities price them."
+  },
+  "mira": {
+   "name": "Mira Holm",
+   "role": "Columnist",
+   "bio": "Mira has spent twenty years maintaining software nobody notices until it breaks."
+  }
+ },
+ "stories": [
+  {
+   "id": "gulf-compact",
+   "section": "us",
+   "title": "Nine Gulf Coast cities sign the first pact written for rising water",
+   "dek": "Meeting in New Orleans, delegations from Brownsville to Tampa agreed to share flood data in real time and pool money for defenses no single city could afford.",
+   "author": "mara",
+   "minsAgo": 14,
+   "readMins": 7,
+   "reads": 98200,
+   "live": true,
+   "image": "gulf-skyline",
+   "imageAlt": "A coastal city skyline at sunset, seen across open water",
+   "summary": [
+    "Nine Gulf Coast cities signed the Gulf Water Compact after three days of talks.",
+    "A shared flood model will push surge warnings to every member city within 90 seconds.",
+    "A $2.8 billion fund, weighted by port tonnage, will pay for barriers and relocation over ten years."
+   ],
+   "body": [
+    "Just after nine on Sunday evening, the last of nine delegations signed a document that most of them had, a year ago, assumed would never exist. The Gulf Water Compact commits port and delta cities from South Texas to Florida to share live flood data, train each other’s engineers and pay into a common fund for defenses that are too expensive for any one of them to build alone.",
+    "It is not a law. None of the signatories is a state or federal agency, and the compact carries no penalties. Its authors say that is the point. “Cities feel the water first,” said Ray Thibodeaux, the hydraulic engineer who chaired the technical working group. “We stopped waiting for permission to talk to each other.”",
+    {
+     "type": "h",
+     "text": "A forecast that crosses oceans"
+    },
+    "The core of the agreement is a shared model. Tide gauges, river sensors and satellite readings from each member city now feed one forecast, so a surge building off the Yucatán adjusts the risk picture in Galveston within ninety seconds. On Saturday, engineers replayed a past hurricane in the convention hall and showed warnings reaching Mobile before the local network had flagged it.",
+    "Delegates said the data-sharing annex, twelve of the compact’s thirty-one pages, was the hardest part to write. Several cities treat their flood maps as sensitive, because they show which neighborhoods insurers and investors might abandon. The compromise lets each city publish its own maps on its own timetable, while raw sensor readings flow to the shared model immediately.",
+    {
+     "type": "quote",
+     "text": "A barrier is a twenty-year promise. Most city budgets are a one-year promise.",
+     "by": "Danielle Fontenot, finance lead for the Houston delegation"
+    },
+    {
+     "type": "h",
+     "text": "Who pays"
+    },
+    "The common fund starts at $2.8 billion over ten years. Contributions are weighted by how much cargo each port handles, which means the busiest harbors pay the most. Cities can draw on the fund for barriers, pumping stations and, more controversially, buyouts of homes on land that cannot be defended.",
+    "That last clause drew a small but persistent protest outside the venue. Residents of low-lying neighborhoods argued that buyout money should come first and arrive faster. The final text sets aside a fifth of the fund for buyouts and requires that affected residents be consulted before any plan is approved.",
+    "Shipping groups welcomed the shared forecasts but warned that the fund is small next to the cost of the work. A single movable storm barrier can cost more than the entire pot. The compact’s first joint flood drill is scheduled for March, before hurricane season."
+   ]
+  },
+  {
+   "id": "heat-clauses",
+   "section": "business",
+   "title": "Insurers start pricing heat into every shipping contract",
+   "dek": "A low Mississippi, buckled rails and port shutdowns have turned summer heat into a line item. Winter renewals are the first to carry it.",
+   "author": "priya",
+   "minsAgo": 55,
+   "readMins": 6,
+   "reads": 38800,
+   "image": "ship-open-water",
+   "imageAlt": "A ship crossing open blue water, seen from above",
+   "body": [
+    "For most of its history, marine cargo insurance treated weather as storms. That is changing. Three of the largest underwriters of freight risk have added heat clauses to contracts renewing this winter, pricing in the chance that a heatwave next summer closes a port, lowers a river or halts a rail link.",
+    "The clauses work like a thermostat. If temperatures at a named location pass a set level for a set number of days, the policy pays a fixed sum, whether or not cargo was physically damaged. Brokers say that kind of trigger settles in days, where a traditional claim can take months.",
+    "Shippers are less enthusiastic about the cost. Early quotes add between one and four percent to premiums on routes that depend on rivers, with the steepest increases on barge routes along rivers that ran low for weeks during recent summers.",
+    {
+     "type": "quote",
+     "text": "Once one large underwriter prices a risk, the rest have to explain why they don’t.",
+     "by": "Martin Hale, insurance analyst"
+    },
+    "Analysts expect the clauses to spread quickly. The first real test comes in spring, when the earliest policies written with heat triggers begin to run and the first payouts, or disputes, follow."
+   ]
+  },
+  {
+   "id": "light-chips",
+   "section": "tech",
+   "title": "The quiet race to build chips that compute with light",
+   "dek": "Photonic processors promise to do the heaviest maths in AI for a fraction of the energy. The hard part is everything around them.",
+   "author": "hana",
+   "minsAgo": 70,
+   "readMins": 7,
+   "reads": 61500,
+   "image": "glass-building",
+   "imageAlt": "A glass-walled building angled against the sky",
+   "summary": [
+    "Photonic chips multiply matrices by passing laser light through tunable waveguides.",
+    "Lumenfold says its test chips use about a tenth of the energy of an electronic accelerator.",
+    "Converting signals between electricity and light still eats much of the saving."
+   ],
+   "body": [
+    "Inside a converted textile mill in Lowell, Massachusetts, a startup called Lumenfold is building processors that do arithmetic with light instead of electricity. Its first chips, the size of a postage stamp, multiply matrices, the core operation of modern AI, by passing laser light through a mesh of tiny tunable waveguides.",
+    "The appeal is energy. Light moving through glass generates almost no heat, and a photonic chip can finish a large multiplication in the time it takes light to cross it. Lumenfold says its test chips use about a tenth of the energy of a comparable electronic accelerator for the same calculation.",
+    "The catch is that only part of the work happens in light. Data still has to be converted from electrical signals into light and back again, and those converters consume much of the energy saved.",
+    {
+     "type": "quote",
+     "text": "The optics are the easy bit now. The edges are where we lose.",
+     "by": "Erin Castillo, chief engineer at Lumenfold"
+    },
+    "At least a dozen companies are chasing the same idea, and several large chipmakers have photonics teams of their own. Most analysts expect light to arrive first as a co-processor inside data centers, handling one stubborn workload, rather than replacing electronic chips outright."
+   ]
+  },
+  {
+   "id": "night-trains",
+   "section": "world",
+   "title": "Europe’s night trains are back, and December is sold out",
+   "dek": "A new generation of sleeper services is filling cabins faster than operators can buy carriages. The bottleneck is no longer demand.",
+   "author": "tomas",
+   "minsAgo": 95,
+   "readMins": 5,
+   "reads": 41300,
+   "image": "elevated-train",
+   "imageAlt": "A train crossing an elevated bridge in autumn",
+   "body": [
+    "Sleeper routes that were cancelled a decade ago are running again, and on the busiest of them every berth for the December holidays sold within a day of going on sale. Nordlys Rail, a small operator that began with one route between Hamburg and Stockholm, now runs six and says it could fill twice as many.",
+    "The constraint is hardware. Only a handful of factories build sleeper carriages, and orders placed this year will not be delivered until 2029. Operators are refurbishing decades-old coaches in the meantime, fitting new berths, showers and quieter couplings into shells built for a different era.",
+    "Pricing remains the sore point. A private cabin can cost more than a flight on the same route, and track-access charges, which vary sharply between countries, can make up a third of the fare. Several governments are now discussing a common, lower charge for overnight services.",
+    {
+     "type": "quote",
+     "text": "We are not selling a train. We are selling a hotel night that moves.",
+     "by": "Ingrid Solheim, head of planning at Nordlys Rail"
+    },
+    "Passengers seem willing to pay for now. Operator surveys suggest that most sleeper travelers are not rail enthusiasts but people who want to arrive rested and skip an airport."
+   ]
+  },
+  {
+   "id": "salt-batteries",
+   "section": "tech",
+   "title": "Your next phone battery may be made with salt",
+   "dek": "Sodium-ion cells are cheaper and safer than lithium. A new pilot line suggests they are finally small enough for your pocket.",
+   "author": "daniel",
+   "minsAgo": 130,
+   "readMins": 5,
+   "reads": 44700,
+   "image": "blue-crystal",
+   "imageAlt": "A blue crystal on a dark surface",
+   "body": [
+    "Sodium is about a thousand times more abundant than lithium, and it is in every grain of table salt. That has made sodium-ion batteries the subject of enormous interest and, until recently, a disappointment for anything smaller than a car.",
+    "The problem was density. Sodium ions are bigger and heavier than lithium ions, so cells stored less energy for their size. This month a pilot line run by Ostra Cells in Michigan began shipping sodium batteries that close much of that gap, storing about 85 percent as much energy as a mid-range phone battery of the same volume.",
+    "Their advantages are practical. The cells can be shipped fully discharged, which makes them safer to transport, and they keep more of their capacity in freezing weather. They also avoid cobalt and nickel, whose mining has long drawn criticism.",
+    "Ostra says the first devices to use its cells will be budget phones and wearables, where cost matters more than the last hour of battery life. Premium phones, it concedes, will stay with lithium for a few more years."
+   ]
+  },
+  {
+   "id": "remote-metric",
+   "section": "opinion",
+   "title": "We measured the wrong thing about remote work",
+   "dek": "Five years of arguing about productivity missed the number that actually changed.",
+   "author": "elif",
+   "minsAgo": 150,
+   "readMins": 4,
+   "reads": 29800,
+   "image": "city-train",
+   "imageAlt": "An elevated train passing between city towers",
+   "body": [
+    "For five years, the debate about remote work has been a debate about productivity. Are people working as hard at home? Do they get as much done? Executives and economists have produced study after study, and the honest summary is that it depends on the job.",
+    "That argument has crowded out the figure that changed most clearly: who gets to work at all. Parents of young children, disabled workers and people living far from big cities joined the workforce in large numbers once commuting stopped being a requirement. Many of them are now the first to be told to come back.",
+    "Measuring output per hour is useful, but it treats the workforce as fixed. A policy that lowers productivity slightly while drawing in thousands of capable people who could not otherwise work is not a loss. It may be the best labor-market reform of the decade, achieved by accident.",
+    "Before another company announces a return to the office, it should answer a simpler question than whether its staff are as productive at home: who will leave?"
+   ]
+  },
+  {
+   "id": "server-heat",
+   "section": "us",
+   "title": "The Minnesota town that heats its homes with server waste",
+   "dek": "In Carver Falls, a data center’s exhaust now warms two thousand apartments. The contract took longer to write than the pipes took to lay.",
+   "author": "ifeoma",
+   "minsAgo": 160,
+   "readMins": 5,
+   "reads": 47300,
+   "image": "river-town-dusk",
+   "imageAlt": "Steam rising over a riverside town at dusk",
+   "body": [
+    "Every winter morning, the radiators in about two thousand apartments in Carver Falls warm up using heat that, until last year, was blown into the sky. It comes from a data center on the edge of town, where thousands of servers run day and night and need constant cooling.",
+    "The system is simple in principle. Water cooling the servers leaves the building at about 86°F; a heat pump lifts it to the 158°F the town’s district heating network needs, and it travels through two and a half miles of insulated pipe to homes.",
+    "The complicated part was the contract. The data center wanted a guarantee that it would not be blamed if heat dropped during maintenance; the town wanted a guarantee of supply in a cold snap. The final agreement keeps the old gas boilers on standby to satisfy both.",
+    "Residents have seen heating bills fall by about a fifth. The city council now requires any new data center within its limits to connect to the heating network as a condition of planning permission."
+   ]
+  },
+  {
+   "id": "four-day-week",
+   "section": "business",
+   "title": "Two years into a four-day week, here is what 61 firms kept",
+   "dek": "Most of them stayed. Almost none kept the version they started with.",
+   "author": "saira",
+   "minsAgo": 180,
+   "readMins": 6,
+   "reads": 52100,
+   "image": "coffee-table",
+   "imageAlt": "Coffee cups left on an empty office table",
+   "body": [
+    "Two years ago, 61 U.S. companies in a pilot program cut their working week to four days without cutting pay. A follow-up survey published this week finds that 52 of them still work four days. What almost none of them kept was the original plan.",
+    "The commonest change was flexibility over which day is off. Firms that started with a shared Friday found that customers still called on Fridays, so most moved to rotating days. Several added an optional half day for meetings that could not be moved.",
+    "The firms that went back to five days were mostly in hospitality and logistics, where hours are tied to opening times rather than output. Their managers described the experiment as worth trying but impossible to staff without hiring.",
+    "Researchers caution that the companies volunteered for the pilot, so they were likely to be well suited to it. But the survey’s most striking figure is about people rather than productivity: staff turnover at the firms that stayed fell by roughly a third."
+   ]
+  },
+  {
+   "id": "whale-dialect",
+   "section": "science",
+   "title": "A humpback song changed in a single season, and the microphones caught it",
+   "dek": "Hydrophones in the South Pacific recorded a new song sweeping through a population in under four months.",
+   "author": "daniel",
+   "minsAgo": 210,
+   "readMins": 6,
+   "reads": 39900,
+   "image": "divers-manta",
+   "imageAlt": "Divers and a manta ray above the sea floor",
+   "body": [
+    "Male humpback whales in the same population sing the same song, and it slowly changes over the years. Occasionally, an entirely new song arrives from a neighbouring population and replaces the old one. Researchers had pieced those revolutions together after the fact. This year, a network of underwater microphones caught one as it happened.",
+    "The recordings, from twelve hydrophones spread across 900 kilometers of ocean, show the first whales singing the new song in early July. By late October, every recorded singer had switched. The song traveled east to west faster than the whales themselves typically move, suggesting it spread by singers learning from one another along the way.",
+    {
+     "type": "quote",
+     "text": "It is the closest thing we have to watching a culture change in real time.",
+     "by": "Talia Morningstar, Pacific Bioacoustics Institute"
+    },
+    "Why whales abandon one song for another is still unclear. One hypothesis is novelty: females may favor unfamiliar songs. The team plans to keep the hydrophones listening through next season to see whether the new song begins to drift, as older songs did."
+   ]
+  },
+  {
+   "id": "border-bus",
+   "section": "world",
+   "title": "On the Danube, a town split by a border now shares one bus timetable",
+   "dek": "Brenzau’s two halves use different currencies, phone networks and school calendars. Their buses finally agree.",
+   "author": "lena",
+   "minsAgo": 240,
+   "readMins": 4,
+   "reads": 12800,
+   "image": "river-bend-town",
+   "imageAlt": "A river bending past a small town and its church",
+   "body": [
+    "For thirty years, the bus from the east bank of Brenzau stopped four hundred metres short of the bridge, and the bus from the west bank stopped four hundred metres short on the other side. Passengers walked the gap. As of this month, a single line crosses the river every twelve minutes, on one timetable, with one ticket.",
+    "Getting there took two transport authorities, two sets of driving rules and an argument over which currency the ticket machines should take. The answer was both. Machines on each bank accept either, and the operators settle the difference monthly.",
+    "The change sounds small, but local businesses say it has already shifted who shops where. A bakery on the west bank reports a third more customers in the mornings, most of them commuters who used to turn back at the bridge.",
+    "Other twin towns along the river are watching. Officials from three of them visited in November to ride the new line and, in one case, to borrow the ticketing software."
+   ]
+  },
+  {
+   "id": "short-novels",
+   "section": "culture",
+   "title": "Why so many new novels are under 200 pages",
+   "dek": "Publishers say readers want books they can finish. Writers say the form was always there.",
+   "author": "noor",
+   "minsAgo": 270,
+   "readMins": 5,
+   "reads": 34400,
+   "image": "open-book",
+   "imageAlt": "An open book with daisies resting on the pages",
+   "body": [
+    "Look at this fall’s prize shortlists and a pattern appears: more than half the novels are shorter than two hundred pages. Publishers say short fiction, long dismissed as hard to sell, is now one of the few categories growing.",
+    "Booksellers offer a practical explanation. Readers squeezed for time are choosing books they can finish in a weekend, and a slim novel is an easier gift and an easier risk. Short books are also cheaper to print and ship, which has mattered as paper costs rose.",
+    "Writers tend to frame it differently. Several of this year’s shortlisted authors said they were drawn to the novella for its intensity: a single situation, followed closely, without subplots. Many of the most enduring books of the last century are short, they point out.",
+    "Not everyone is pleased. Some agents worry that publishers now ask for shorter manuscripts by default, and that long, ambitious debuts will struggle to find a home."
+   ]
+  },
+  {
+   "id": "storm-barrier",
+   "section": "us",
+   "format": "explainer",
+   "title": "How a storm barrier decides when to close",
+   "dek": "Closing too early strands ships. Closing too late floods a city. Here is how the call gets made.",
+   "author": "ole",
+   "minsAgo": 300,
+   "readMins": 4,
+   "reads": 26500,
+   "image": "storm-waves",
+   "imageAlt": "Storm waves crashing against coastal rocks",
+   "body": [
+    "Movable storm barriers spend most of their lives open, because shipping depends on it. The decision to close one is made by a forecast, a threshold and a countdown, and the whole sequence usually takes about a day.",
+    {
+     "type": "h",
+     "text": "1. The forecast"
+    },
+    "Roughly 24 hours ahead, models combine predicted wind, air pressure, river flow and the tide. If the expected water level at the barrier crosses a warning line, harbor pilots and shipping lines are told that a closure is possible.",
+    {
+     "type": "h",
+     "text": "2. The threshold"
+    },
+    "Each barrier has a closing level, set by how high the water can rise before the city behind it floods. Because forecasts carry error, operators close for a margin below that line, and the margin grows the further ahead the forecast looks.",
+    {
+     "type": "h",
+     "text": "3. The countdown"
+    },
+    "About six hours out, ship traffic is halted. The gates take between one and three hours to swing or sink into place, and they close at slack water, when the current is weakest, to reduce strain on the hinges.",
+    {
+     "type": "h",
+     "text": "4. The reopening"
+    },
+    "Gates open again once the water outside falls back to the level inside. Rising seas mean closures are becoming more frequent, which is why shared forecasts like the new Gulf compact matter."
+   ]
+  },
+  {
+   "id": "telescope-array",
+   "section": "science",
+   "title": "A telescope the size of a town, built from 900 small dishes",
+   "dek": "The array just made its first image of the whole southern sky. Its trick is to act as a single instrument.",
+   "author": "camille",
+   "minsAgo": 320,
+   "readMins": 5,
+   "reads": 30200,
+   "image": "desert-hills",
+   "imageAlt": "Desert hills seen from above",
+   "body": [
+    "Spread across a high desert plateau, 900 radio dishes, each about six metres wide, have spent the past year learning to act as one telescope. Last week the array published its first image of the whole southern sky, assembled from 40 nights of observations.",
+    "Combining small dishes this way is called interferometry. Signals from every pair of dishes are compared, and tiny differences in arrival time reveal where in the sky the radio waves came from. With 900 dishes there are more than 400,000 pairs, and the data rate is so high that most of it is processed on site and discarded within seconds.",
+    "Astronomers will use the array to map hydrogen gas in distant galaxies and to catch fast radio bursts, millisecond flashes whose origins are still debated. The first image already contains about two million sources, many never catalogued.",
+    "The builders are now working on a harder problem: keeping the sky quiet. Satellite constellations and mobile networks leak radio noise into the frequencies the dishes listen to, and the team has asked regulators for a wider protected zone."
+   ]
+  },
+  {
+   "id": "sign-language",
+   "section": "tech",
+   "title": "An open sign-language translator, built by Deaf researchers first",
+   "dek": "The model covers 41 sign languages and was trained only on video that signers chose to share, and can withdraw.",
+   "author": "yusuf",
+   "minsAgo": 360,
+   "readMins": 6,
+   "reads": 23900,
+   "image": "wooden-shapes",
+   "imageAlt": "Wooden shapes on a table",
+   "body": [
+    "Most attempts to translate sign language with software have been built by hearing engineers, trained on video scraped from the web and judged by people who do not sign. A project released this week was built the other way round.",
+    "The Signbridge model, led by Deaf linguists and engineers across eight universities, translates between 41 sign languages and written text. Every video in its training set came from signers who opted in, and a withdrawal system lets them remove their footage and have the next version retrained without it.",
+    "The researchers are frank about its limits. It handles everyday conversation well, but struggles with regional variation, fast fingerspelling and the facial expressions that carry grammar in many sign languages. They describe it as a tool for quick exchanges, not a replacement for interpreters.",
+    "The code and model are free to use, with one condition: any product built on it must be tested with Deaf users before release."
+   ]
+  },
+  {
+   "id": "touch-museum",
+   "section": "culture",
+   "title": "The museum where you are asked to touch everything",
+   "dek": "Every object in Chicago’s new Haptic Collection can be handled. Conservators spent four years working out how.",
+   "author": "noor",
+   "minsAgo": 390,
+   "readMins": 4,
+   "reads": 21000,
+   "image": "marble-colonnade",
+   "imageAlt": "A marble colonnade hung with lanterns",
+   "body": [
+    "The first thing visitors notice at the Haptic Collection is the absence of glass. Bronze casts, carved wood, woven baskets and ceramic bowls sit on open tables, and staff encourage people to pick them up.",
+    "The museum was designed with blind and partially sighted visitors, but its curators say everyone behaves differently once touching is allowed. Visitors linger, compare weights and textures, and talk to one another more than in a conventional gallery.",
+    "Making that possible took years of testing. Conservators chose objects that tolerate handling, commissioned exact replicas of fragile ones and developed a coating that protects wood and metal from the oils on human skin. Each piece is checked and cleaned weekly.",
+    "Some wear is accepted as part of the deal. The museum keeps a record of every scuff, and its director describes the slow polish as part of the collection’s history."
+   ]
+  },
+  {
+   "id": "bakery-margins",
+   "section": "business",
+   "title": "The bakery chain that prints its profit margin on the menu",
+   "dek": "Forty shops, one unusual policy: every price tag shows what the bakery keeps.",
+   "author": "rafael",
+   "minsAgo": 420,
+   "readMins": 4,
+   "reads": 27400,
+   "image": "bakery-plate",
+   "imageAlt": "Crackers on a plate beside ceramic jars",
+   "body": [
+    "At every Hearth & Grain bakery, the label under a loaf of rye shows four numbers: flour and ingredients, wages, rent and energy, and what the company keeps. On a typical loaf, that last figure is eleven cents.",
+    "The Portland chain started printing the breakdown during an energy price spike, when customers accused bakeries of profiteering. Sales dipped for a month, then rose. The founders say shoppers who could see the cost of ovens and wages stopped arguing about price increases.",
+    "The policy has costs of its own. Hearth & Grain has to recalculate labels whenever flour or energy prices move, and competitors can see its margins as easily as customers can. The company’s response has been to publish its method, too.",
+    "Other food retailers are watching, though none has followed. A larger grocery chain tried a similar label on its own-brand milk this fall and dropped it after six weeks, citing the cost of updating thousands of shelves."
+   ]
+  },
+  {
+   "id": "parking-pricing",
+   "section": "opinion",
+   "title": "Price parking the way we price electricity",
+   "dek": "Charge more when demand peaks and less when it doesn’t. The empty spaces will follow.",
+   "author": "kwame",
+   "minsAgo": 450,
+   "readMins": 4,
+   "reads": 16700,
+   "image": "evening-traffic",
+   "imageAlt": "Evening traffic streaming along a city road",
+   "body": [
+    "Most cities charge the same for a parking space at 3am as at 6pm on a Saturday. No power company would sell electricity that way, and the result is predictable: streets that are full when people need them and empty when they don’t.",
+    "Variable pricing fixes this. Set the price block by block, adjust it every few weeks, and aim for one or two free spaces on every street. Drivers stop circling, which accounts for a surprising share of city traffic, and shops get customers who can actually stop.",
+    "The objection is fairness, and it deserves an answer. Revenue should go back to the streets that generate it, as wider sidewalks, bus lanes and benches, so residents can see what the money buys. Discounts for disabled drivers and essential workers are simple to build in.",
+    "Cities that have tried this report fewer cruising cars and steadier occupancy. The rest are still giving away their most valuable land at a flat rate, and wondering why it is always full."
+   ]
+  },
+  {
+   "id": "seaweed-permits",
+   "section": "us",
+   "title": "Seaweed farms are growing faster than the rules that govern them",
+   "dek": "Kelp absorbs carbon, cleans water and shelters fish. It also needs a license nobody quite knows how to issue.",
+   "author": "ifeoma",
+   "minsAgo": 480,
+   "readMins": 5,
+   "reads": 15600,
+   "image": "rocky-shore",
+   "imageAlt": "Waves breaking over a rocky shoreline",
+   "body": [
+    "Off the coast of Maine, ropes strung between buoys now carry several hundred tons of kelp each season. Growers say demand from food companies, fertilizer makers and packaging start-ups is outstripping what they can harvest.",
+    "The rules have not kept up. Seaweed farming falls between fisheries, shipping and nature protection, and growers often need permits from three different agencies. Applications that should take weeks can take two years.",
+    "There are reasons for caution. Large farms can shade the seabed, entangle marine mammals and change local currents. Scientists want better monitoring before farms grow much bigger, and some fishing communities worry about losing access to waters they have worked for generations.",
+    "A proposal now before regulators would create a single license for small farms, with stricter reviews only above a certain size. Growers say it would let the industry expand without waiting for a perfect answer."
+   ]
+  },
+  {
+   "id": "sleep-rinse",
+   "section": "science",
+   "title": "The sleeping brain rinses itself on a timetable, study suggests",
+   "dek": "Waves of fluid washed through volunteers’ brains roughly every 20 seconds during deep sleep.",
+   "author": "camille",
+   "minsAgo": 540,
+   "readMins": 4,
+   "reads": 56800,
+   "image": "morning-window",
+   "imageAlt": "Morning light through a curtained window",
+   "body": [
+    "During deep sleep, the brain appears to flush itself with fluid in slow, regular pulses, according to a study of 46 volunteers who slept inside a brain scanner.",
+    "The researchers measured the flow of cerebrospinal fluid, the clear liquid that cushions the brain, and found it surging in waves roughly every twenty seconds. Each surge followed a dip in blood volume in the brain, as if one made room for the other.",
+    "The finding fits a growing body of work suggesting that sleep helps clear waste proteins from the brain, including some associated with dementia. But the authors stress that their study shows timing, not benefit; it does not prove that the pulses remove anything harmful.",
+    "Volunteers who slept poorly in the scanner showed weaker, less regular waves. The team now plans to test whether sounds played at the right moment, which can deepen sleep, also strengthen the rinse."
+   ]
+  },
+  {
+   "id": "freight-index",
+   "section": "business",
+   "format": "explainer",
+   "title": "How to read a freight index without a finance degree",
+   "dek": "The number that tells you what it costs to move a box across the sea, and why it swings so much.",
+   "author": "ole",
+   "minsAgo": 600,
+   "readMins": 3,
+   "reads": 9100,
+   "image": "mooring-rope",
+   "imageAlt": "Mooring rope wound around a dock bollard",
+   "body": [
+    "A freight index tracks the average price of shipping a standard container on a set of routes. It is quoted per forty-foot box, roughly the size of a semi-trailer, and updated weekly or daily.",
+    {
+     "type": "h",
+     "text": "What moves it"
+    },
+    "Prices rise when there are more boxes than ships, and fall when there are more ships than boxes. Port closures, canal disruptions and the rush before holidays push it up; a wave of newly built ships pushes it down.",
+    {
+     "type": "h",
+     "text": "Why it matters to you"
+    },
+    "Shipping is a small share of the cost of most goods, so a doubling of the index does not double prices in shops. For cheap, bulky goods such as furniture or toys, though, freight can be a fifth of what you pay.",
+    {
+     "type": "h",
+     "text": "What to watch"
+    },
+    "Look at the direction over a month rather than a single week. A sharp, sustained rise usually shows up on shelves three to six months later."
+   ]
+  },
+  {
+   "id": "rubble-architecture",
+   "section": "world",
+   "title": "The architects rebuilding cities from their own rubble",
+   "dek": "Crushed concrete, salvaged brick and reclaimed steel are becoming the raw material of new neighborhoods.",
+   "author": "rafael",
+   "minsAgo": 660,
+   "readMins": 5,
+   "reads": 18900,
+   "image": "colonnade-arches",
+   "imageAlt": "Stone arches along a shaded colonnade",
+   "body": [
+    "Demolition produces more waste than almost any other industry, most of it concrete and brick that ends up crushed under roads or buried. A growing group of architects wants it back, as the main ingredient of whatever replaces the buildings that came down.",
+    "The approach starts before demolition. Teams survey a building to catalog which beams, bricks and panels can be lifted out intact, then design new homes around those parts, much as a tailor cuts a suit from the cloth available.",
+    "The results look different from new-build. Facades mix brick of several colors; steel beams carry old paint marks. Architects say residents tend to like the variety, though insurers and building inspectors are still catching up with materials that do not come with a factory certificate.",
+    "Costs are roughly level with conventional construction today, but advocates argue that is only because new materials do not pay for the emissions they cause. A tax on embodied carbon, now being debated in several countries, would tilt the sums firmly towards reuse."
+   ]
+  },
+  {
+   "id": "photonic-bit",
+   "section": "tech",
+   "format": "explainer",
+   "title": "How a photonic chip moves a single bit",
+   "dek": "From electrons to light and back again, in four steps.",
+   "author": "ole",
+   "minsAgo": 720,
+   "readMins": 3,
+   "reads": 14200,
+   "image": "glass-panels",
+   "imageAlt": "Glass panels of a modern building",
+   "body": [
+    "A photonic processor still talks to the rest of the computer in electricity. Here is what happens to a single number on its way through.",
+    {
+     "type": "h",
+     "text": "1. Encode"
+    },
+    "A modulator turns the electrical signal into light, changing the brightness or phase of a laser beam to represent the value.",
+    {
+     "type": "h",
+     "text": "2. Route"
+    },
+    "The light travels through waveguides, channels in the chip a fraction of a hair’s width, where tiny heaters or electric fields steer it.",
+    {
+     "type": "h",
+     "text": "3. Compute"
+    },
+    "Beams meet and interfere. The pattern of interference performs a multiplication, and many beams in parallel perform many multiplications at once.",
+    {
+     "type": "h",
+     "text": "4. Detect"
+    },
+    "Photodetectors at the far edge turn the light back into electrical current. This conversion, along with the first one, is where most of the energy goes."
+   ]
+  },
+  {
+   "id": "boring-software",
+   "section": "opinion",
+   "title": "In defence of boring software",
+   "dek": "The tools that run hospitals, payrolls and power grids should be the least exciting thing in the building.",
+   "author": "mira",
+   "minsAgo": 780,
+   "readMins": 4,
+   "reads": 24100,
+   "image": "office-shadows",
+   "imageAlt": "Shadows across the panels of an office building",
+   "body": [
+    "Every few months a new framework promises to change how software is built, and every few months a team somewhere rewrites a system that worked. The rewrite is exciting. The bugs that follow, less so.",
+    "The software that matters most in daily life is mostly old and mostly dull: the code that schedules surgeries, pays wages and keeps the lights on. It survives because it has been tested by years of real use, and every quirk is known to someone.",
+    "Boring does not mean neglected. Dull systems need maintenance, documentation and people who understand them, which are precisely the things budgets cut first because they never make a launch announcement.",
+    "Organizations should reward the engineer who kept a system running for a decade as generously as the one who built something new. Reliability is a feature. It just doesn’t demo well."
+   ]
+  },
+  {
+   "id": "heat-pumps-cold",
+   "section": "us",
+   "format": "explainer",
+   "title": "Do heat pumps really work at −4°F?",
+   "dek": "Short answer: yes, if they are the right kind and the house is ready. Here is what to check.",
+   "author": "ole",
+   "minsAgo": 900,
+   "readMins": 3,
+   "reads": 33000,
+   "image": "snow-village",
+   "imageAlt": "A snow-covered mountain village",
+   "body": [
+    "A heat pump moves heat from outside air into your home, and there is still usable heat in air at −4°F. The question is how efficiently it gets moved.",
+    {
+     "type": "h",
+     "text": "1. Check the rating"
+    },
+    "Look for a model rated for low temperatures, sometimes labelled cold-climate. These keep most of their heating capacity well below freezing, where older designs fade.",
+    {
+     "type": "h",
+     "text": "2. Size it for the coldest week"
+    },
+    "Installers should calculate how much heat your home loses on the coldest days, not an average one. An undersized pump will lean on its backup electric heater, which costs more to run.",
+    {
+     "type": "h",
+     "text": "3. Fix the drafts first"
+    },
+    "Insulation and weatherstripping matter more for a heat pump than for a boiler, because heat pumps work best delivering steady, gentle warmth.",
+    {
+     "type": "h",
+     "text": "4. Expect cooler radiators"
+    },
+    "Radiators will feel warm rather than hot. Some homes need a few larger radiators to make up the difference."
+   ]
+  }
+ ],
+ "live": [
+  {
+   "minsAgo": 4,
+   "text": "Final text published. The compact runs to 31 pages; the data-sharing annex alone is 12.",
+   "key": true
+  },
+  {
+   "minsAgo": 11,
+   "text": "Signing complete. All nine delegations have signed, and two more cities asked to join as observers."
+  },
+  {
+   "minsAgo": 23,
+   "text": "The pooled fund is set at $2.8 billion over ten years, with contributions weighted by port tonnage."
+  },
+  {
+   "minsAgo": 38,
+   "text": "Delegates break for a closed session on who controls the shared sensor network."
+  },
+  {
+   "minsAgo": 52,
+   "text": "Engineers demonstrate the shared flood model: a surge in one bay updates forecasts in all nine cities within 90 seconds."
+  },
+  {
+   "minsAgo": 75,
+   "text": "Residents outside the convention center call for faster buyouts in low-lying neighborhoods."
+  },
+  {
+   "minsAgo": 96,
+   "text": "Day three opens. Organizers say a deal is within reach after an overnight drafting session."
+  }
+ ],
+ "liveQueued": [
+  "Observers confirmed: two Atlantic ports will join the data network next year.",
+  "Shipping groups welcome the shared forecasts but warn the fund is too small for large barriers.",
+  "The compact’s first joint flood drill is scheduled for March, before hurricane season.",
+  "Closing press conference begins. Engineers will take questions on the forecast model first."
+ ],
+ "ticker": [
+  {
+   "text": "Nine Gulf Coast cities sign the Gulf Water Compact",
+   "story": "gulf-compact"
+  },
+  {
+   "text": "Freight insurers add heat clauses to winter renewals",
+   "story": "heat-clauses"
+  },
+  {
+   "text": "Minnesota town now heats 2,000 homes with server waste",
+   "story": "server-heat"
+  },
+  {
+   "text": "Sodium battery pilot line begins shipping",
+   "story": "salt-batteries"
+  },
+  {
+   "text": "Radio array publishes first full southern-sky image",
+   "story": "telescope-array"
+  }
+ ],
+ "markets": [
+  {
+   "id": "eq",
+   "name": "Global equities",
+   "value": 4812.6,
+   "change": 0.42
+  },
+  {
+   "id": "tech",
+   "name": "Tech 100",
+   "value": 21390.2,
+   "change": 1.08
+  },
+  {
+   "id": "energy",
+   "name": "Energy",
+   "value": 71.84,
+   "change": -0.91,
+   "unit": "$"
+  },
+  {
+   "id": "metals",
+   "name": "Precious metals",
+   "value": 2964.1,
+   "change": 0.18,
+   "unit": "$"
+  },
+  {
+   "id": "freight",
+   "name": "Freight index",
+   "value": 1846,
+   "change": -2.36
+  },
+  {
+   "id": "bonds",
+   "name": "10-yr yield",
+   "value": 3.92,
+   "change": 0.03,
+   "unit": "%"
+  }
+ ]
+}
