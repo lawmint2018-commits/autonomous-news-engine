@@ -18,23 +18,55 @@ interface Prefs {
   cycleSize: () => TextSize
 }
 
+// Captured during store creation so the rehydration hook below can
+// write without referencing `usePrefs` — the hook runs while the
+// store is still being created, when `usePrefs` is unassigned.
+let setPrefs: ((partial: Partial<Prefs>) => void) | null = null
+let getPrefs: (() => Prefs) | null = null
+
 export const usePrefs = create<Prefs>()(
   persist(
-    (set, get) => ({
-      saved: [],
-      textSize: 'm',
-      toggleSave: id => {
-        const on = !get().saved.includes(id)
-        set({ saved: on ? [...get().saved, id] : get().saved.filter(x => x !== id) })
-        return on
+    (set, get) => {
+      setPrefs = set
+      getPrefs = get
+      return {
+        saved: [],
+        textSize: 'm',
+        toggleSave: id => {
+          const on = !get().saved.includes(id)
+          set({ saved: on ? [...get().saved, id] : get().saved.filter(x => x !== id) })
+          return on
+        },
+        cycleSize: () => {
+          const next: TextSize = get().textSize === 'm' ? 'l' : get().textSize === 'l' ? 's' : 'm'
+          set({ textSize: next })
+          return next
+        },
+      }
+    },
+    {
+      name: 'usn7-prefs',
+      storage: createJSONStorage(() => safeStorage),
+      // Phase 6: migrate the old frontend's `usnews7:saved` key (a
+      // plain array of story ids) into this store on first run, so
+      // readers keep their saved stories across the switch. One-shot:
+      // the old key is removed once its ids are merged in. Runs on
+      // every rehydration but is a no-op once the old key is gone.
+      onRehydrateStorage: () => state => {
+        try {
+          const raw = safeStorage.getItem('usnews7:saved')
+          if (typeof raw !== 'string') return
+          const old: unknown = JSON.parse(raw)
+          if (!Array.isArray(old)) return
+          const current = state?.saved ?? getPrefs?.().saved ?? []
+          const merged = [...new Set([...current, ...old.filter((id): id is string => typeof id === 'string')])]
+          safeStorage.removeItem('usnews7:saved')
+          if (merged.length !== current.length) setPrefs?.({ saved: merged })
+        } catch {
+          /* Corrupt old key: leave the new store as-is. */
+        }
       },
-      cycleSize: () => {
-        const next: TextSize = get().textSize === 'm' ? 'l' : get().textSize === 'l' ? 's' : 'm'
-        set({ textSize: next })
-        return next
-      },
-    }),
-    { name: 'usn7-prefs', storage: createJSONStorage(() => safeStorage) },
+    },
   ),
 )
 

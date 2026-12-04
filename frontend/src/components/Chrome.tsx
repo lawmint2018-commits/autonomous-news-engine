@@ -1,10 +1,13 @@
-import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
+import { useDeferredValue, useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { Dialog } from 'radix-ui'
 import { motion } from 'motion/react'
 import { Bookmark, Search, X } from 'lucide-react'
 import { t } from '../i18n/en'
 import { SECTION_IDS, useContent } from '../data/content'
+import { TOPICS } from '../data/sections'
+import type { LStory } from '../data/types'
 import { goTo, storyHref, to } from '../lib/router'
+import { scoreStory } from '../lib/search'
 import { useUI } from '../state/store'
 import { Img, Logo, SavedCount } from './ui'
 
@@ -86,7 +89,13 @@ export function Header({ current, reading }: { current: string; reading: boolean
   )
 }
 
-/* ---------- full menu panel ---------- */
+/* ---------- full menu panel ----------
+ * Light overlay (plan §8, light-only law): white surface, dark text,
+ * red accents — the demo's dark overlay is gone. Carries the full
+ * two-row menu law: all 11 sections (row 1, with the hover preview)
+ * and all 8 war topics (row 2, plain URLs, never wrapped). No
+ * language chips, no "Most read" (fake reads are gone), no Briefing
+ * shortcut (the newsletter is gone). */
 export function MenuPanel() {
   const { sec, stories, liveStory } = useContent()
   const open = useUI(s => s.menu)
@@ -94,6 +103,7 @@ export function MenuPanel() {
   const [focus, setFocus] = useState<string>('us')
   const close = () => setOpen(false)
   const list = (id: string) => stories.filter(s => s.section === id).sort((a, b) => b.ts - a.ts)
+  const topicCount = (id: string) => stories.filter(s => s.topics.includes(id)).length
   const shown = list(focus)
   const [lead, ...rest] = shown
   const liveHref = liveStory ? storyHref(liveStory) : '#'
@@ -102,7 +112,7 @@ export function MenuPanel() {
     <Dialog.Root open={open} onOpenChange={setOpen}>
       <Dialog.Portal>
         <Dialog.Overlay className="mp-overlay" />
-        <Dialog.Content className="mp dk" aria-describedby={undefined}>
+        <Dialog.Content className="mp" aria-describedby={undefined}>
           <div className="wrap mp-head">
             <a href="#" onClick={close} aria-label={t('frontPage')}><Logo /></a>
             <Dialog.Title className="sr">{t('menu')}</Dialog.Title>
@@ -130,13 +140,22 @@ export function MenuPanel() {
               <a className="mp-all" href={to.section(focus)} onClick={close}>{t('allSection', { name: sec(focus).name })}</a>
             </div>
           </div>
+          <div className="wrap mp-topics">
+            <h2>{t('warConflicts')}</h2>
+            <nav className="mp-topic-links" aria-label={t('warConflicts')}>
+              {TOPICS.map(tp => (
+                <a key={tp.id} href={to.topic(tp.id)} onClick={close}>
+                  <span>{tp.name}</span><small>{t('storyCount', { count: topicCount(tp.id) })}</small>
+                </a>
+              ))}
+            </nav>
+          </div>
           <div className="wrap mp-foot">
             <div>
               <h2>{t('read')}</h2>
               <div className="mp-links">
                 <a href="#" onClick={e => { goTo('#', 'today', e); close() }}>{t('todays7')}</a>
                 <a href={liveHref} onClick={e => { goTo(liveHref, 'live', e); close() }}>{t('liveCoverage')}</a>
-                <a href="#" onClick={e => { goTo('#', 'briefing', e); close() }}>{t('briefing')}</a>
                 <a href="#saved" onClick={close}>{t('savedStories')}</a>
               </div>
             </div>
@@ -147,34 +166,66 @@ export function MenuPanel() {
   )
 }
 
-/* ---------- search ---------- */
+/* ---------- search ----------
+ * The new SearchDialog chrome, with the current CommandPalette
+ * scoring (plan §8): title +6, dek +3, section/author +4, body +1
+ * per term — every term must hit somewhere — top 8 by score. The
+ * empty-query view is the old go-to list: every section, Saved,
+ * then the latest stories. Opens with `/` or Ctrl/Cmd+K (App.tsx).
+ * Real data has no `format` field, so the +4 bucket is section +
+ * author only. Body blocks are `string | {type:'h'|'quote', text}`. */
+type SearchItem =
+  | { kind: 'section' | 'topic' | 'saved'; id: string; href: string; label: string; hint: string }
+  | { kind: 'story'; id: string; href: string; story: LStory }
+
 export function SearchDialog() {
-  const { stories, by, sec, author, ticker } = useContent()
+  const { stories, by, sec, author, latest } = useContent()
   const open = useUI(s => s.search)
   const setOpen = useUI(s => s.setSearch)
   const [q, setQ] = useState('')
+  const deferred = useDeferredValue(q)
   const [active, setActive] = useState(0)
   const listRef = useRef<HTMLDivElement>(null)
 
-  const v = q.trim().toLocaleLowerCase()
-  const words = v.split(/\s+/).filter(Boolean)
-  const hits = !v ? ticker.map(id => by[id]).filter(Boolean)
-    : stories.filter(s => {
-        const hay = `${s.title} ${s.dek} ${author(s.author).name} ${sec(s.section).name} ${s.body.filter(b => typeof b === 'string').join(' ')}`.toLocaleLowerCase()
-        return words.every(w => hay.includes(w))
-      }).sort((a, b) => Number(b.title.toLocaleLowerCase().includes(v)) - Number(a.title.toLocaleLowerCase().includes(v)) || b.ts - a.ts).slice(0, 10)
+  const v = deferred.trim().toLocaleLowerCase()
+  const terms = useMemo(() => v.split(/\s+/).filter(Boolean), [v])
+  const items: SearchItem[] = useMemo(() => {
+    if (!terms.length) {
+      // Every section, then Saved, then the latest stories.
+      return [
+        ...SECTION_IDS.map((id): SearchItem => ({ kind: 'section', id, href: to.section(id), label: sec(id).name, hint: sec(id).desc })),
+        { kind: 'saved', id: 'saved', href: to.saved, label: t('savedStories'), hint: t('savedEmptyDesc') },
+        ...latest.slice(0, 4).map((id): SearchItem => ({ kind: 'story', id, href: storyHref(id), story: by[id] })),
+      ]
+    }
+    return stories
+      .map(s => ({ s, score: scoreStory(s, terms, sec(s.section).name, author(s.author).name) }))
+      .filter(x => x.score > 0)
+      .sort((a, b) => b.score - a.score)
+      .slice(0, 8)
+      .map(({ s }): SearchItem => ({ kind: 'story', id: s.id, href: storyHref(s.id), story: s }))
+  }, [terms, stories, by, sec, author, latest])
+
+  useEffect(() => { setActive(0) }, [deferred])
+
+  const go = (item: SearchItem) => {
+    setOpen(false)
+    // Section/topic links are plain URLs (full navigation); story and
+    // saved are hash routes.
+    if (item.kind === 'section' || item.kind === 'topic') location.href = item.href
+    else location.hash = item.href.replace(/^#/, '')
+  }
 
   const onKey = (e: KeyboardEvent) => {
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
       e.preventDefault()
-      if (!hits.length) return
-      const n = (active + (e.key === 'ArrowDown' ? 1 : -1) + hits.length) % hits.length
+      if (!items.length) return
+      const n = (active + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length
       setActive(n)
       listRef.current?.querySelectorAll('a')[n]?.scrollIntoView({ block: 'nearest' })
-    } else if (e.key === 'Enter' && hits[active]) {
+    } else if (e.key === 'Enter' && items[active]) {
       e.preventDefault()
-      location.hash = `story-${hits[active].id}`
-      setOpen(false)
+      go(items[active])
     }
   }
 
@@ -191,13 +242,17 @@ export function SearchDialog() {
             <Dialog.Close className="sd-x">{t('esc')}</Dialog.Close>
           </div>
           <div className="sd-res" ref={listRef}>
-            {hits.length ? <h2>{v ? t('results', { count: hits.length }) : t('trending')}</h2> : null}
-            {hits.map((s, i) => (
-              <a key={s.id} href={storyHref(s.id)} className={i === active ? 'on' : ''} onClick={() => setOpen(false)} onMouseEnter={() => setActive(i)}>
-                <strong>{s.title}</strong><span className="sd-meta"><span>{sec(s.section).name}</span><span>{author(s.author).name}</span></span>
+            {items.length ? <h2>{v ? t('results', { count: items.length }) : t('goTo')}</h2> : null}
+            {items.map((item, i) => (
+              <a key={item.kind + item.id} href={item.href} className={i === active ? 'on' : ''} onClick={e => { e.preventDefault(); go(item) }} onMouseEnter={() => setActive(i)}>
+                {item.kind === 'story' ? (
+                  <><strong>{item.story.title}</strong><span className="sd-meta"><span>{sec(item.story.section).name}</span><span>{author(item.story.author).name}</span></span></>
+                ) : (
+                  <><strong>{item.label}</strong><span className="sd-meta"><span>{item.hint}</span></span></>
+                )}
               </a>
             ))}
-            {!hits.length && <p className="sd-none">{t('noResults', { q: q.trim() })}</p>}
+            {!items.length && <p className="sd-none">{t('noResults', { q: deferred.trim() })}</p>}
           </div>
         </Dialog.Content>
       </Dialog.Portal>
@@ -205,41 +260,48 @@ export function SearchDialog() {
   )
 }
 
-/* ---------- footer ---------- */
+/* ---------- footer ----------
+ * Mirrors the static footer (build.py `_static_footer`) so Google
+ * and no-JS readers see the same links: brand + tagline + note,
+ * Sections, War & Conflicts, Your news with the five trust-page
+ * links, and the honest photo-credit line in the base row. No
+ * newsletter or language links anywhere; the Briefing link is gone
+ * with the newsletter. */
 export function Footer() {
-  const { sec, liveStory } = useContent()
+  const { sec } = useContent()
   const setSearch = useUI(s => s.setSearch)
-  const liveHref = liveStory ? storyHref(liveStory) : '#'
   return (
     <footer className="foot dk">
       <div className="wrap foot-top">
         <div className="foot-brand">
-          <a href="#" aria-label={t('frontPage')}><Logo /></a>
+          <a href={to.home} aria-label={t('frontPage')}><Logo /></a>
           <p className="foot-tag">{t('tagline')}</p>
+          <p className="foot-note">{t('footerNote')}</p>
         </div>
         <div>
           <h2>{t('sectionsNav')}</h2>
           <ul>{SECTION_IDS.map(id => <li key={id}><a href={to.section(id)}>{sec(id).name}</a></li>)}</ul>
         </div>
         <div>
-          <h2>{t('read')}</h2>
-          <ul>
-            <li><a href="#" onClick={e => goTo('#', 'today', e)}>{t('todays7')}</a></li>
-            <li><a href={liveHref} onClick={e => goTo(liveHref, 'live', e)}>{t('liveCoverage')}</a></li>
-            <li><a href="#" onClick={e => goTo('#', 'briefing', e)}>{t('briefing')}</a></li>
-          </ul>
+          <h2>{t('warConflicts')}</h2>
+          <ul>{TOPICS.map(tp => <li key={tp.id}><a href={to.topic(tp.id)}>{tp.name}</a></li>)}</ul>
         </div>
         <div>
           <h2>{t('yourNews')}</h2>
           <ul>
-            <li><a href="#">{t('home')}</a></li>
-            <li><a href="#saved">{t('savedStories')}</a></li>
+            <li><a href={to.home}>{t('home')}</a></li>
+            <li><a href={to.saved}>{t('savedStories')}</a></li>
             <li><button type="button" onClick={() => setSearch(true)}>{t('search')}</button></li>
+            <li><a href="/about/">{t('aboutUs')}</a></li>
+            <li><a href="/newsroom/">{t('newsroom')}</a></li>
+            <li><a href="/contact/">{t('contact')}</a></li>
+            <li><a href="/corrections/">{t('corrections')}</a></li>
+            <li><a href="/privacy/">{t('privacy')}</a></li>
           </ul>
         </div>
       </div>
       <div className="wrap foot-bot">
-        <p>{t('copyright')}</p>
+        <p>{t('copyright')} {t('photoCredit')}</p>
         <button type="button" onClick={() => scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })}>{t('backTop')}</button>
       </div>
     </footer>
