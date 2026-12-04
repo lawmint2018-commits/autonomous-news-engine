@@ -1,21 +1,21 @@
 {
-  "discovered": 1,
+  "discovered": 0,
   "dry_run": false,
-  "duration_s": 42.425,
+  "duration_s": 32.353,
   "errors": {},
   "extracted": 0,
-  "finished_at": "2026-12-04T07:59:58+00:00",
+  "finished_at": "2026-12-04T08:02:41+00:00",
   "health": {
-    "checked_at": "2026-12-04T07:59:58Z",
+    "checked_at": "2026-12-04T08:02:41Z",
     "checks": {
       "database": {
         "integrity": "ok",
         "ok": true,
-        "size_bytes": 33787904,
+        "size_bytes": 33796096,
         "tables": 19
       },
       "disk": {
-        "free_mb": 87986.65,
+        "free_mb": 87986.88,
         "ok": true
       },
       "images": {
@@ -37,7 +37,7 @@
       },
       "scheduler": {
         "age_min": 0.01,
-        "last_cycle_at": "2026-12-04T07:59:58Z",
+        "last_cycle_at": "2026-12-04T08:02:41Z",
         "ok": true
       },
       "sources": {
@@ -55,7 +55,7 @@
   "image_rescued": 0,
   "jobs_failed": 0,
   "migrations_applied": [],
-  "newest_story_latency_s": 1298.4,
+  "newest_story_latency_s": 1461.7,
   "published": 0,
   "refused": 1,
   "retired": 0,
@@ -63,10 +63,10 @@
   "retired_old": 0,
   "rewritten": 0,
   "rewritten_fresh": 0,
-  "sources_checked": 33,
-  "sources_failed": 1,
-  "sources_ok": 32,
-  "started_at": "2026-12-04T07:59:16+00:00",
+  "sources_checked": 0,
+  "sources_failed": 0,
+  "sources_ok": 0,
+  "started_at": "2026-12-04T08:02:09+00:00",
   "steps": {
     "image_rescue": {
       "attempted": 2,
@@ -86,11 +86,11 @@
       "status": "ok"
     },
     "monitor": {
-      "discovered": 1,
+      "discovered": 0,
       "jobs_enqueued": 0,
-      "sources_checked": 33,
-      "sources_failed": 1,
-      "sources_ok": 32,
+      "sources_checked": 0,
+      "sources_failed": 0,
+      "sources_ok": 0,
       "status": "ok"
     },
     "publish": {
@@ -124,16 +124,16 @@
         "BBC News": 1
       },
       "done": 0,
-      "duration_s": 5.76,
+      "duration_s": 5.05,
       "errors": [
         "3911: github-models: unexpected response shape: OK\r\n | github-models: unexpected response shape: OK\r\n | pollinations-text: Pollinations text HTTP 503: {'status': 503, 'success': False, 'error': {'code': 'SERVICE_UNAVAILABLE', 'message': 'The Classic API is at its limit right now. Retry after 10s, or get full access to every model with a Pollinations"
       ],
       "failed": 1,
       "image_pending": 0,
       "job_durations_s": [
-        5.75
+        5.05
       ],
-      "max_job_s": 5.75,
+      "max_job_s": 5.05,
       "pace_cap": 3,
       "pace_capped": 0,
       "status": "ok"
@@ -150,10 +150,10 @@
   },
   "storage": {
     "db_path": "data/ane.db",
-    "db_size_bytes": 33787904,
-    "db_size_mb": 32.223,
-    "disk_free_bytes": 92260716544,
-    "disk_free_mb": 87986.68,
+    "db_size_bytes": 33796096,
+    "db_size_mb": 32.23,
+    "disk_free_bytes": 92260941824,
+    "disk_free_mb": 87986.89,
     "disk_free_warn_mb": 500,
     "disk_total_bytes": 154993672192,
     "images_count": 3046,
