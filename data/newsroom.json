@@ -8,6 +8,47 @@
   },
   "stories": [
     {
+      "id": "person-shot-by-ice-officer-in-texas-amid-scrutiny-of-immigration-enforcement",
+      "section": "us",
+      "topics": [],
+      "major": true,
+      "title": "Person shot by ICE officer in Texas amid scrutiny of immigration enforcement",
+      "dek": "A person was shot by a federal immigration officer in Texas on Friday afternoon, as scrutiny of the Trump administration’s immigration enforcement continues.",
+      "author": "usnews7-newsroom",
+      "mode": "R",
+      "published": "2026-12-04T23:19:36Z",
+      "readMins": 2,
+      "summary": [
+        "A person was shot by a federal immigration officer in Texas on Friday afternoon, as scrutiny of the Trump administration’s immigration enforcement continues.",
+        "Police said the shooting happened in the 900 block of Bitters Road.",
+        "Law enforcement officers gathered at a shopping center in north San Antonio, where crime scene tape cordoned off part of the parking lot, the AP reported."
+      ],
+      "body": [
+        "A person was shot by a federal immigration officer in Texas on Friday afternoon, as scrutiny of the Trump administration’s immigration enforcement continues. San Antonio police and the city’s mayor confirmed the shooting, but the person’s medical condition and other details were not immediately known.",
+        "Police said the shooting happened in the 900 block of Bitters Road. San Antonio officers were not involved; they were called afterward to help secure the scene. The department said the person was taken to a local hospital. The city fire department also transported one person with a reported gunshot wound, the news agency reported. Mayor Gina Ortiz Jones confirmed the incident in a post on X.",
+        {
+          "type": "h",
+          "text": "Questions remain about the shooting"
+        },
+        "Law enforcement officers gathered at a shopping center in north San Antonio, where crime scene tape cordoned off part of the parking lot, the AP reported. Federal officials had not provided further details in the immediate aftermath.",
+        "The incident comes amid a wider wave of shootings involving immigration officers since Donald Trump returned to the White House in January 2025 and began pursuing a mass deportation campaign. The Trace, a nonprofit newsroom that tracks gun violence, has recorded 33 cases in which federal immigration officials shot at people during that period. At least 10 people were killed and 15 injured, the outlet reported.",
+        {
+          "type": "h",
+          "text": "Enforcement tactics face criticism"
+        },
+        "In several earlier cases, the Department of Homeland Security and Immigration and Customs Enforcement said people had used vehicles as weapons against officers, who fired because they feared for their safety. Many of those accounts later came under scrutiny and were challenged.",
+        "The administration’s hard-line approach to immigration has drawn widespread criticism and prompted street protests. The 3 November midterm elections were widely viewed in part as a test of the policy. Republicans lost control of both chambers of Congress to Democrats, who gained seats across the country. In Minnesota, voters placed “I Voted” stickers on memorials to two US citizens killed by federal immigration officials in Minneapolis in January 2026."
+      ],
+      "image": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-person-shot-8a2e205a274e0fcf.jpg",
+      "imageThumb": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-person-shot-8a2e205a274e0fcf-thumb.jpg",
+      "imageWidth": 1184,
+      "imageHeight": 1578,
+      "thumbWidth": 400,
+      "imageAlt": "Texas Historical Commission Plaque on Former School Book Depository Building, Dallas, Aug 2019",
+      "imageCredit": "\"Texas Historical Commission Plaque on Former School Book Depository Building, Dallas, Aug 2019\" by Tim Jarrett is licensed under CC BY-SA 4.0. To view a copy of this license, visit https://creativecommons.org/licenses/by-sa/4.0/.",
+      "live": false
+    },
+    {
       "id": "why-are-nvidia-chips-so-important-to-the-us",
       "section": "tech",
       "topics": [],
@@ -367,7 +408,7 @@
       "section": "health",
       "topics": [],
       "major": true,
-      "title": "ICE officer shoots person at San Antonio shopping center, police say",
+      "title": "ICE officer shoots man at San Antonio shopping center, police say",
       "dek": "An Immigration and Customs Enforcement officer shoots a person at a shopping center in San Antonio on Friday afternoon, police said.",
       "author": "usnews7-newsroom",
       "mode": "R",
@@ -405,7 +446,7 @@
       "imageWidth": 1200,
       "imageHeight": 675,
       "thumbWidth": 400,
-      "imageAlt": "ICE officer shoots person at San Antonio shopping center, police say",
+      "imageAlt": "ICE officer shoots man at San Antonio shopping center, police say",
       "imageCredit": null,
       "live": false
     },
@@ -6214,7 +6255,7 @@
       "section": "politics",
       "topics": [],
       "major": true,
-      "title": "Nvidia board says it is investigating Jensen Huang and delaying key financial report",
+      "title": "Transcript of the Jensen Huang’s closed-door testimony earlier this week to be released soon",
       "dek": "President Donald Trump appeared to soften his support for Nvidia chief executive Jensen Huang after senators from both parties challenged him at a hearing.",
       "author": "usnews7-newsroom",
       "mode": "R",
@@ -6249,7 +6290,7 @@
       "imageWidth": 1200,
       "imageHeight": 800,
       "thumbWidth": 400,
-      "imageAlt": "Nvidia board says it is investigating Jensen Huang and delaying key financial report",
+      "imageAlt": "Transcript of the Jensen Huang’s closed-door testimony earlier this week to be released soon",
       "imageCredit": null,
       "live": false
     },
@@ -63997,10 +64038,16 @@
   ],
   "live": [
     {
+      "text": "Person shot by ICE officer in Texas amid scrutiny of immigration enforcement",
+      "at": "2026-12-04T23:19:36Z",
+      "story": "person-shot-by-ice-officer-in-texas-amid-scrutiny-of-immigration-enforcement",
+      "key": true
+    },
+    {
       "text": "Why are Nvidia chips so important to the US?",
       "at": "2026-12-04T23:07:48Z",
       "story": "why-are-nvidia-chips-so-important-to-the-us",
-      "key": true
+      "key": false
     },
     {
       "text": "Trump vows to intervene in removal of John Wayne’s name from Orange county airport",
@@ -64031,16 +64078,14 @@
       "at": "2026-12-04T22:31:54Z",
       "story": "brooklyn-chef-dies-after-brutal-subway-attack",
       "key": false
-    },
-    {
-      "text": "Four Texas sheriff’s deputies and 18-year-old wounded by gunfire during hostage standoff",
-      "at": "2026-12-04T22:29:15Z",
-      "story": "four-texas-sheriffs-deputies-and-18-year-old-wounded-by-gunfire-during-hostage",
-      "key": false
     }
   ],
   "liveQueued": [],
   "ticker": [
+    {
+      "text": "Person shot by ICE officer in Texas amid scrutiny of immigration enforcement",
+      "story": "person-shot-by-ice-officer-in-texas-amid-scrutiny-of-immigration-enforcement"
+    },
     {
       "text": "Why are Nvidia chips so important to the US?",
       "story": "why-are-nvidia-chips-so-important-to-the-us"
@@ -64056,10 +64101,6 @@
     {
       "text": "Nvidia delays filing quarterly report amid board investigation of CEO Huang",
       "story": "nvidia-delays-filing-quarterly-report-amid-board-investigation-of-ceo-huang"
-    },
-    {
-      "text": "Weak November jobs report reverses strong gains in October",
-      "story": "weak-november-jobs-report-reverses-strong-gains-in-october"
     }
   ]
 }
