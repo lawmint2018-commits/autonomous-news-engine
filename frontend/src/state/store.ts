@@ -14,10 +14,8 @@ export type TextSize = 's' | 'm' | 'l'
 interface Prefs {
   saved: string[]
   textSize: TextSize
-  lang: string
   toggleSave: (id: string) => boolean
   cycleSize: () => TextSize
-  setLang: (code: string) => void
 }
 
 export const usePrefs = create<Prefs>()(
@@ -25,7 +23,6 @@ export const usePrefs = create<Prefs>()(
     (set, get) => ({
       saved: [],
       textSize: 'm',
-      lang: 'en',
       toggleSave: id => {
         const on = !get().saved.includes(id)
         set({ saved: on ? [...get().saved, id] : get().saved.filter(x => x !== id) })
@@ -36,7 +33,6 @@ export const usePrefs = create<Prefs>()(
         set({ textSize: next })
         return next
       },
-      setLang: code => set({ lang: code }),
     }),
     { name: 'usn7-prefs', storage: createJSONStorage(() => safeStorage) },
   ),

@@ -1,4 +1,10 @@
-/** English interface strings. Every translation pack mirrors these keys. */
+/*
+ * English interface strings. English-only: the demo's 9-language packs,
+ * loadPack/switchLang and the language pickers are gone (plan §8).
+ * `t()` is a plain lookup with {{var}} interpolation and _one/_other
+ * plurals for `count` — no i18next, no runtime language loading.
+ */
+
 const en = {
   skip: 'Skip to content',
   menu: 'Menu',
@@ -10,29 +16,6 @@ const en = {
   saved: 'Saved',
   savedStories: 'Saved stories',
   live: 'Live',
-  liveAria: 'Live coverage: Gulf Water Compact',
-  language: 'Language',
-  languageAria: 'Language: {{lang}}',
-  loadingLang: 'Loading…',
-  langLoadFail: 'That language couldn’t be loaded. Try again.',
-  frontPage: 'USNews7 front page',
-  home: 'Home',
-  sectionsNav: 'Sections',
-  todaysA: 'Today’s',
-  todaysB: '',
-  todays7: 'Today’s 7',
-  listen: 'Listen',
-  listenLen: '3 min',
-  listenBrief: 'Listen to Today’s 7, about three minutes',
-  stop: 'Stop',
-  stopBrief: 'Stop the briefing',
-  pause: 'Pause the slideshow',
-  play: 'Play the slideshow',
-  prev: 'Previous story',
-  next: 'Next story',
-  upNext: 'Up next',
-  storyOf: 'Story {{n}} of {{total}}',
-  sevenList: 'The seven stories',
   liveCoverage: 'Live coverage',
   liveUpdates: 'Live updates',
   followStory: 'Follow the story',
@@ -49,11 +32,6 @@ const en = {
   published: 'Published {{time}}',
   reportingBy: 'Reporting by {{name}}',
   followLive: 'Follow live coverage',
-  liveTitle: 'Gulf Water Compact: day three in New Orleans',
-  markets: 'Markets',
-  sampleData: 'Sample data',
-  up: 'Up',
-  down: 'Down',
   topStories: 'Top stories',
   topSub: 'Selected by our editors',
   latest: 'Latest',
@@ -61,15 +39,8 @@ const en = {
   showMore: 'Show more',
   feature: 'Feature',
   readFeature: 'Read the feature',
-  mostRead: 'Most read',
-  mostReadSub: 'What readers are opening today',
-  reads: '{{n}} reads',
   opinion: 'Opinion',
   allOpinion: 'All opinion',
-  explainers: 'Explainers',
-  explainersSub: 'How things work, in a few clear steps',
-  explainer: 'Explainer',
-  stepExplainer: '{{n}}-step explainer',
   nlTitle: 'Start every morning with the 7.',
   nlLede: 'Seven stories worth your morning, with the context to understand them. Chosen by editors, not ranked by clicks.',
   howOften: 'How often',
@@ -90,9 +61,8 @@ const en = {
   read: 'Read',
   yourNews: 'Your news',
   briefing: 'The 7am briefing',
-  languages: 'Languages',
   tagline: 'Reporting on America and the world, around the clock. Seven stories to know, every morning.',
-  copyright: '© 2026 USNews7.com. A design demo: every story, person, company and figure on this site is fictional, and the photos are samples from an open image library.',
+  copyright: '© 2026 USNews7.com.',
   backTop: 'Back to top',
   storyCount_one: '{{count}} story',
   storyCount_other: '{{count}} stories',
@@ -128,15 +98,49 @@ const en = {
   results_one: '{{count}} story',
   results_other: '{{count}} stories',
   noResults: 'No stories match “{{q}}”. Try a place, a person or a section name.',
-  translatedNote: 'Translated from English.',
-  samplePhoto: 'Sample photo.',
   breadcrumb: 'Breadcrumb',
   otherSections: 'Other sections',
   briefIntro: 'USNews7 briefing for {{date}}.',
   briefNum: 'Number {{n}}.',
   briefOutro: 'That’s the briefing. Thanks for listening to USNews7.',
   saidBy: 'said {{by}}',
+  frontPage: 'USNews7 front page',
+  home: 'Home',
+  sectionsNav: 'Sections',
+  todaysA: 'Today’s',
+  todaysB: '',
+  todays7: 'Today’s 7',
+  listen: 'Listen',
+  listenLen: '3 min',
+  listenBrief: 'Listen to Today’s 7, about three minutes',
+  stop: 'Stop',
+  stopBrief: 'Stop the briefing',
+  pause: 'Pause the slideshow',
+  play: 'Play the slideshow',
+  prev: 'Previous story',
+  next: 'Next story',
+  upNext: 'Up next',
+  storyOf: 'Story {{n}} of {{total}}',
+  sevenList: 'The seven stories',
 }
 
 export default en
 export type UIKey = keyof typeof en
+
+const dict = en as Record<string, string>
+
+/** Plain English lookup. `vars.count` selects the _one/_other plural form. */
+export function t(key: string, vars?: Record<string, string | number>): string {
+  let s: string | undefined
+  const count = vars?.count
+  if (typeof count === 'number') {
+    s = dict[count === 1 ? `${key}_one` : `${key}_other`] ?? dict[key]
+  } else {
+    s = dict[key]
+  }
+  if (s === undefined) return key
+  if (vars) {
+    for (const [k, v] of Object.entries(vars)) s = s.replaceAll(`{{${k}}}`, String(v))
+  }
+  return s
+}

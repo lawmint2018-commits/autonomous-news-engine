@@ -1,5 +1,6 @@
-import { useTranslation } from 'react-i18next'
-import { SECTION_IDS, useContent, type LStory } from '../data/content'
+import { t } from '../i18n/en'
+import { SECTION_IDS, useContent } from '../data/content'
+import type { LStory } from '../data/types'
 import { Headline, Kicker, Meta, Photo } from '../components/ui'
 
 export function GridCard({ s }: { s: LStory }) {
@@ -15,9 +16,8 @@ export function GridCard({ s }: { s: LStory }) {
 }
 
 export default function SectionPage({ id }: { id: string }) {
-  const { t } = useTranslation()
   const { stories, sec, fmt } = useContent()
-  const list = (id === 'explainers' ? stories.filter(s => s.format === 'explainer') : stories.filter(s => s.section === id)).sort((a, b) => b.ts - a.ts)
+  const list = stories.filter(s => s.section === id).sort((a, b) => b.ts - a.ts)
   const [first, ...rest] = list
   const s = sec(id)
   return (

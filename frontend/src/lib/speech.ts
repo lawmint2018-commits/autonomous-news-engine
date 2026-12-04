@@ -1,7 +1,7 @@
 import { useSpeech } from '../state/store'
 
-/** Read a list of passages aloud with the browser voice; returns false when audio is unavailable. */
-export function speak(parts: string[], kind: 'brief' | 'story', lang: string): boolean {
+/** Read a list of passages aloud with the browser voice; returns false when audio is unavailable. English-only. */
+export function speak(parts: string[], kind: 'brief' | 'story'): boolean {
   const synth = typeof window !== 'undefined' ? window.speechSynthesis : undefined
   if (!synth || typeof SpeechSynthesisUtterance === 'undefined') return false
   try {
@@ -9,7 +9,7 @@ export function speak(parts: string[], kind: 'brief' | 'story', lang: string): b
     const set = useSpeech.getState().set
     parts.forEach((text, i) => {
       const u = new SpeechSynthesisUtterance(text)
-      u.lang = lang
+      u.lang = 'en-US'
       u.rate = 1.02
       u.onstart = () => { if (useSpeech.getState().speaking === kind) set({ part: i }) }
       if (i === parts.length - 1) u.onend = () => { if (useSpeech.getState().speaking === kind) stopSpeech() }

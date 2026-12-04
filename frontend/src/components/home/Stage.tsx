@@ -1,18 +1,17 @@
-import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react'
+import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
 import { preload } from 'react-dom'
-import { useTranslation } from 'react-i18next'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { ChevronLeft, ChevronRight, Headphones, Pause, Play, Square } from 'lucide-react'
-import { SEVEN, useContent } from '../../data/content'
+import { t } from '../../i18n/en'
+import { useContent } from '../../data/content'
 import { storyHref } from '../../lib/router'
 import { speak, stopSpeech } from '../../lib/speech'
 import { useSpeech, useToast, useUI } from '../../state/store'
-import { FOCUS, Img, imgSrc, Kicker, Mark, SaveButton } from '../ui'
+import { Img, imgSrc, Kicker, Mark, SaveButton } from '../ui'
 
 /** Today's 7 as a screening: one story at a time, full bleed, with a numbered progress rail. */
 export function Stage() {
-  const { t } = useTranslation()
-  const { by, sec, author, live, lang, fmt } = useContent()
+  const { by, sec, author, live, fmt, seven } = useContent()
   const reduce = useReducedMotion()
   const i = useUI(s => s.slide)
   const setSlide = useUI(s => s.setSlide)
@@ -24,16 +23,16 @@ export function Stage() {
   const ref = useRef<HTMLElement>(null)
   const swipe = useRef<{ x: number; y: number } | null>(null)
 
-  const items = SEVEN.map(id => by[id])
+  const items = seven.map(id => by[id]).filter(Boolean)
   const n = items.length
-  const go = (k: number) => setSlide(((k % n) + n) % n)
+  const go = (k: number) => { if (n) setSlide(((k % n) + n) % n) }
   const cur = items[i]
   const next = items[(i + 1) % n]
   const briefing = speaking === 'brief'
 
   // Warm the next photograph so the cross-fade never waits on the network (React 19 resource preloading).
-  const nx = imgSrc(next.image)
-  preload(nx.src, { as: 'image', imageSrcSet: nx.srcSet, imageSizes: '100vw' })
+  const nx = next ? imgSrc(next) : null
+  if (nx) preload(nx.src, { as: 'image', imageSrcSet: nx.srcSet, imageSizes: '100vw' })
 
   useEffect(() => {
     const io = new IntersectionObserver(([e]) => setOff(!e.isIntersecting), { threshold: 0.25 })
@@ -51,10 +50,10 @@ export function Stage() {
   const toggleBrief = () => {
     if (briefing) return stopSpeech()
     const parts = [t('briefIntro', { date: fmt.date() }), ...items.map((s, k) => `${t('briefNum', { n: k + 1 })} ${s.title}. ${s.dek}`), t('briefOutro')]
-    if (!speak(parts, 'brief', lang.speech)) show(t('audioNA'))
+    if (!speak(parts, 'brief')) show(t('audioNA'))
   }
 
-  const flip = lang.dir === 'rtl' ? -1 : 1
+  const flip = 1
   const onDown = (e: PointerEvent) => { if (e.pointerType !== 'mouse') swipe.current = { x: e.clientX, y: e.clientY } }
   const onUp = (e: PointerEvent) => {
     const s = swipe.current
@@ -72,6 +71,7 @@ export function Stage() {
   }
 
   const latest = live[0]
+  if (!cur) return null
   const a = author(cur.author)
 
   return (
@@ -79,7 +79,7 @@ export function Stage() {
       aria-roledescription="carousel" aria-label={t('todays7')} onPointerDown={onDown} onPointerUp={onUp}>
       <div className="stage-media" aria-hidden="true">
         <AnimatePresence initial={false}>
-          <motion.div key={cur.id} className="sm" style={{ '--fp': FOCUS[cur.image] ?? '50% 50%' } as CSSProperties}
+          <motion.div key={cur.id} className="sm"
             initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 1.1, ease: 'easeInOut' }}>
             <Img s={cur} sizes="100vw" eager />
           </motion.div>
@@ -109,7 +109,7 @@ export function Stage() {
         <div className="stage-mid">
           <div className="stage-copy">
             <AnimatePresence mode="wait" initial={false}>
-              <motion.div key={cur.id + lang.code} className="sc" initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }}
+              <motion.div key={cur.id} className="sc" initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }}
                 transition={{ duration: 0.5, ease: [0.2, 0.7, 0.2, 1] }}>
                 <span className="big-n" aria-hidden="true">{i + 1}</span>
                 <div>

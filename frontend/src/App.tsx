@@ -1,9 +1,8 @@
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef } from 'react'
-import { useTranslation } from 'react-i18next'
-import { Direction } from 'radix-ui'
 import { MotionConfig } from 'motion/react'
-import { SECTION_IDS, sectionOf, useContent } from './data/content'
-import { parse, pending, useHash } from './lib/router'
+import { t } from './i18n/en'
+import { useContent } from './data/content'
+import { parseRoute, pending, useHash } from './lib/router'
 import { stopSpeech } from './lib/speech'
 import { useUI } from './state/store'
 import { Footer, Header, MenuPanel, SearchDialog } from './components/Chrome'
@@ -16,10 +15,9 @@ const SectionPage = lazy(() => import('./pages/SectionPage'))
 const SavedPage = lazy(() => import('./pages/SavedPage'))
 
 export default function App() {
-  const { t } = useTranslation()
-  const { lang } = useContent()
+  const { sectionOf } = useContent()
   const hash = useHash()
-  const route = parse(hash, [...SECTION_IDS])
+  const route = parseRoute(hash)
   const setSearch = useUI(s => s.setSearch)
   const positions = useRef(new Map<string, number>())
   const last = useRef<string | null>(null)
@@ -56,26 +54,26 @@ export default function App() {
     return () => removeEventListener('keydown', onKey)
   }, [setSearch])
 
-  const current = route.name === 'home' ? 'home' : route.name === 'section' ? route.id : route.name === 'story' ? (sectionOf(route.id) ?? '') : ''
+  const current = route.name === 'home' ? 'home' : route.name === 'section' ? route.id : route.name === 'story' ? (sectionOf(route.id) ?? '') : route.name === 'topic' ? route.id : ''
 
   return (
-    <Direction.Provider dir={lang.dir}>
-      <MotionConfig reducedMotion="user">
-        <button type="button" className="skip" onClick={() => { mainRef.current?.focus(); mainRef.current?.scrollIntoView() }}>{t('skip')}</button>
-        <Header current={current} reading={route.name === 'story'} />
-        <main id="app" ref={mainRef} tabIndex={-1}>
-          <Suspense fallback={<div className="loading" aria-busy="true" />}>
-            {route.name === 'home' && <Home />}
-            {route.name === 'section' && <SectionPage id={route.id} />}
-            {route.name === 'story' && <StoryPage key={route.id} id={route.id} />}
-            {route.name === 'saved' && <SavedPage />}
-          </Suspense>
-        </main>
-        <Footer />
-        <MenuPanel />
-        <SearchDialog />
-        <Toast />
-      </MotionConfig>
-    </Direction.Provider>
+    <MotionConfig reducedMotion="user">
+      <button type="button" className="skip" onClick={() => { mainRef.current?.focus(); mainRef.current?.scrollIntoView() }}>{t('skip')}</button>
+      <Header current={current} reading={route.name === 'story'} />
+      <main id="app" ref={mainRef} tabIndex={-1}>
+        <Suspense fallback={<div className="loading" aria-busy="true" />}>
+          {route.name === 'home' && <Home />}
+          {route.name === 'section' && <SectionPage id={route.id} />}
+          {route.name === 'story' && <StoryPage key={route.id} id={route.id} />}
+          {route.name === 'saved' && <SavedPage />}
+          {/* Topic pages land in Phase 4; until then the topic hash falls back to Home. */}
+          {route.name === 'topic' && <Home />}
+        </Suspense>
+      </main>
+      <Footer />
+      <MenuPanel />
+      <SearchDialog />
+      <Toast />
+    </MotionConfig>
   )
 }

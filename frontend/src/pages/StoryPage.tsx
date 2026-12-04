@@ -1,18 +1,16 @@
 import { useEffect, useState } from 'react'
-import { useTranslation } from 'react-i18next'
 import { ALargeSmall, Bookmark, Play, Share2, Square } from 'lucide-react'
-import { useContent, type LStory } from '../data/content'
+import { t } from '../i18n/en'
+import { useContent } from '../data/content'
+import type { LStory } from '../data/types'
+import { initials, shortCredit } from '../lib/format'
 import { Timeline } from '../components/home/Blocks'
 import { Headline, Kicker, Mark, Photo, useSaveToggle } from '../components/ui'
 import { speak, stopSpeech } from '../lib/speech'
 import { usePrefs, useSpeech, useToast } from '../state/store'
 import { GridCard } from './SectionPage'
 
-const initials = (n: string) => n.split(/\s+/).map(w => w[0] ?? '').join('').slice(0, 2).toUpperCase()
-
 function Tools({ s }: { s: LStory }) {
-  const { t } = useTranslation()
-  const { lang } = useContent()
   const saved = usePrefs(st => st.saved.includes(s.id))
   const size = usePrefs(st => st.textSize)
   const cycle = usePrefs(st => st.cycleSize)
@@ -25,7 +23,7 @@ function Tools({ s }: { s: LStory }) {
   const listen = () => {
     if (speaking) return stopSpeech()
     const parts = [`${s.title}.`, s.dek, ...s.body.map(b => typeof b === 'string' ? b : b.type === 'h' ? `${b.text.replace(/^\d+\.\s+/, '')}.` : `${b.text}${b.by ? `, ${t('saidBy', { by: b.by })}` : ''}`)]
-    if (!speak(parts, 'story', lang.speech)) show(t('audioNA'))
+    if (!speak(parts, 'story')) show(t('audioNA'))
   }
   const share = () => {
     try { navigator.clipboard.writeText(location.href).then(() => show(t('linkCopied')), () => show(t('copyFail'))) }
@@ -50,7 +48,6 @@ function Tools({ s }: { s: LStory }) {
 }
 
 function Contents({ heads }: { heads: string[] }) {
-  const { t } = useTranslation()
   const [active, setActive] = useState(0)
   useEffect(() => {
     const els = heads.map((_, i) => document.getElementById(`sec-${i}`)).filter(Boolean) as HTMLElement[]
@@ -68,8 +65,7 @@ function Contents({ heads }: { heads: string[] }) {
 }
 
 export default function StoryPage({ id }: { id: string }) {
-  const { t } = useTranslation()
-  const { by, stories, author, sec, fmt, live, lang } = useContent()
+  const { by, stories, author, sec, fmt, live } = useContent()
   const size = usePrefs(st => st.textSize)
   const s = by[id]
 
@@ -87,7 +83,7 @@ export default function StoryPage({ id }: { id: string }) {
   const a = author(s.author)
   const heads = s.body.filter(b => typeof b !== 'string' && b.type === 'h').map(b => (b as { text: string }).text.replace(/^\d+\.\s+/, ''))
   const same = stories.filter(x => x.section === s.section && x.id !== s.id)
-  const related = [...same, ...[...stories].sort((p, q) => q.reads - p.reads)].filter((x, i, arr) => x.id !== s.id && arr.indexOf(x) === i).slice(0, 3)
+  const related = [...same, ...[...stories].sort((p, q) => q.ts - p.ts)].filter((x, i, arr) => x.id !== s.id && arr.indexOf(x) === i).slice(0, 3)
   const lastP = s.body.reduce((k, b, i) => (typeof b === 'string' ? i : k), -1)
   let h = 0
   let firstP = true
@@ -106,18 +102,19 @@ export default function StoryPage({ id }: { id: string }) {
               <span className="mono" aria-hidden="true">{initials(a.name)}</span>
               <div className="byline-who"><strong>{t('by', { name: a.name })}</strong><span>{a.role}</span></div>
               <div className="byline-when">
-                {s.live ? t('updated', { time: fmt.ago(live[0].ts) }) : t('published', { time: fmt.ago(s.ts) })}<br />{t('minRead', { n: s.readMins })}
-                {lang.code !== 'en' && <><br /><span className="xl">{t('translatedNote')}</span></>}
+                {s.live ? t('updated', { time: fmt.ago(live[0] ? live[0].ts : s.ts) }) : t('published', { time: fmt.ago(s.ts) })}<br />{t('minRead', { n: s.readMins })}
               </div>
             </div>
           </header>
         </div>
       </div>
       <article className="ag art">
-        <figure className="art-fig">
-          <Photo s={s} sizes="(max-width: 1240px) 100vw, 1240px" ratio="r169" eager />
-          <figcaption>{s.imageAlt}. {t('samplePhoto')}</figcaption>
-        </figure>
+        {s.image && (
+          <figure className="art-fig">
+            <Photo s={s} sizes="(max-width: 1240px) 100vw, 1240px" ratio="r169" eager />
+            <figcaption>{s.imageCredit ? shortCredit(s.imageCredit) : s.imageAlt}</figcaption>
+          </figure>
+        )}
         <Tools s={s} />
         <div className="body" data-size={size}>
           {s.summary && (
@@ -149,8 +146,8 @@ export default function StoryPage({ id }: { id: string }) {
           {s.live && (
             <section className="lb" id="live" aria-labelledby="lb-h">
               <span className="tag tag-live">{t('live')}</span>
-              <h2 id="lb-h">{t('liveTitle')}</h2>
-              <p className="livep-up">{t('updated', { time: fmt.ago(live[0].ts) })}</p>
+              <h2 id="lb-h">{s.title}</h2>
+              <p className="livep-up">{t('updated', { time: fmt.ago(live[0] ? live[0].ts : s.ts) })}</p>
               <Timeline count={99} />
             </section>
           )}

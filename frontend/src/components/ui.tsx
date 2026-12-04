@@ -1,7 +1,8 @@
 import { useEffect, useState, type ElementType, type SVGProps } from 'react'
-import { useTranslation } from 'react-i18next'
 import { Bookmark } from 'lucide-react'
-import { steps, useContent, type LStory } from '../data/content'
+import { t } from '../i18n/en'
+import { useContent } from '../data/content'
+import type { LStory } from '../data/types'
 import { storyHref } from '../lib/router'
 import { usePrefs, useToast } from '../state/store'
 
@@ -28,33 +29,40 @@ export function Logo() {
   )
 }
 
-const WIDE: Record<string, number> = { 'city-train': 853, 'coffee-table': 853, 'elevated-train': 850, 'marble-colonnade': 960 }
-export const FOCUS: Record<string, string> = { 'gulf-skyline': '50% 78%', 'elevated-train': '50% 52%', 'coffee-table': '50% 60%', 'river-town-dusk': '50% 70%' }
-export const imgSrc = (image: string) => ({
-  src: `photos/${image}-720.webp`,
-  srcSet: `photos/${image}-720.webp 720w, photos/${image}.webp ${WIDE[image] ?? 1280}w`,
-})
+/*
+ * Real photo URLs. The demo built `photos/<slug>-720.webp` paths from a
+ * bare slug; real stories carry a full `image` URL (a raw.githubusercontent
+ * URL, a deploy-relative /images/*.jpg, or a remote feed URL) and an
+ * `imageThumb` small variant with measured widths. A story with no image
+ * returns null — callers render no <img> at all, never a broken-image icon.
+ */
+export const imgSrc = (s: LStory): { src: string; srcSet?: string } | null => {
+  if (!s.image) return null
+  const thumb = s.imageThumb
+  if (!thumb || thumb === s.image) return { src: s.image }
+  return { src: s.image, srcSet: `${thumb} ${s.thumbWidth || 720}w, ${s.image} ${s.imageWidth || 1280}w` }
+}
 
 export function Img({ s, sizes, eager, className }: { s: LStory; sizes: string; eager?: boolean; className?: string }) {
+  const src = imgSrc(s)
+  if (!src) return null
   return (
-    <img className={className} {...imgSrc(s.image)} sizes={sizes} alt={s.imageAlt}
+    <img className={className} {...src} sizes={sizes} alt={s.imageAlt}
       loading={eager ? 'eager' : 'lazy'} fetchPriority={eager ? 'high' : undefined} decoding="async" />
   )
 }
 
 export function Photo({ s, sizes, ratio = 'r32', eager }: { s: LStory; sizes: string; ratio?: string; eager?: boolean }) {
+  if (!s.image) return null
   return <a className={`ph ${ratio}`} href={storyHref(s.id)} tabIndex={-1} aria-hidden="true"><Img s={s} sizes={sizes} eager={eager} /></a>
 }
 
 export function Kicker({ s, liveLabel, extra }: { s: LStory; liveLabel?: string; extra?: string }) {
-  const { t } = useTranslation()
   const { sec } = useContent()
-  const n = steps(s)
   return (
     <div className="kick">
       <a href={`#${s.section}`}>{sec(s.section).name}</a>
       {s.live ? <span className="tag tag-live">{liveLabel ?? t('live')}</span>
-        : s.format === 'explainer' ? <span className="tag">{n ? t('stepExplainer', { n }) : t('explainer')}</span>
         : extra ? <span className="tag">{extra}</span> : null}
     </div>
   )
@@ -67,12 +75,10 @@ export function Headline({ s, as: Tag = 'h3', className = '' }: { s: LStory; as?
 export function useSaveToggle() {
   const toggle = usePrefs(s => s.toggleSave)
   const show = useToast(s => s.show)
-  const { t } = useTranslation()
   return (id: string) => show(toggle(id) ? t('savedToast') : t('removedToast'))
 }
 
 export function SaveButton({ s, label, className = '' }: { s: LStory; label?: boolean; className?: string }) {
-  const { t } = useTranslation()
   const saved = usePrefs(st => st.saved.includes(s.id))
   const toggle = useSaveToggle()
   if (!label) {
@@ -90,7 +96,6 @@ export function SaveButton({ s, label, className = '' }: { s: LStory; label?: bo
 }
 
 export function Meta({ s, by = true, time = true, save = false, prefix = false }: { s: LStory; by?: boolean; time?: boolean; save?: boolean; prefix?: boolean }) {
-  const { t } = useTranslation()
   const { author, fmt } = useContent()
   const name = author(s.author).name
   return (

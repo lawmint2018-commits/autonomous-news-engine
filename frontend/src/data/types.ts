@@ -6,19 +6,34 @@ export type Block =
 export interface Story {
   id: string
   section: string
+  /** War/conflict topic ids from the classifier; may be []. */
+  topics: string[]
+  /** Engine-decided major flag; a story from an older JSON without the flag counts as major. */
+  major: boolean
   title: string
   dek: string
+  /** Author key into `authors` — always 'usnews7-newsroom' in real data. */
   author: string
-  image: string
+  /** Full image URL, or null when the story has no photo (renders no <img> at all). */
+  image: string | null
+  imageThumb?: string | null
+  imageWidth?: number
+  thumbWidth?: number
+  imageHeight?: number
   imageAlt: string
+  /** Full licence-dump credit, or absent when the photo has none. */
+  imageCredit?: string
+  /** Minutes since publication, computed at load from the absolute `published` timestamp. */
   minsAgo: number
   readMins: number
-  reads: number
   body: Block[]
   summary?: string[]
+  /** Per-story live flag; always false in real data — liveness comes from the top-level `live` array. */
   live?: boolean
-  format?: 'explainer'
 }
+
+/** A story with its absolute publish time (epoch ms) for relative-time formatting. */
+export type LStory = Story & { ts: number }
 
 export interface Author {
   name: string
@@ -26,32 +41,13 @@ export interface Author {
   bio: string
 }
 
-export interface Market {
-  id: string
-  name: string
-  value: number
-  change: number
-  unit?: '$' | '%'
-}
-
 export interface Newsroom {
-  stories: Story[]
+  stories: LStory[]
   authors: Record<string, Author>
-  live: { minsAgo: number; text: string; key?: boolean }[]
+  /** Top major updates: `minsAgo` from the absolute `at` timestamp; `story` is the update's story id. */
+  live: { minsAgo: number; text: string; key?: boolean; story?: string }[]
   liveQueued: string[]
-  markets: Market[]
   ticker: { text: string; story: string }[]
-}
-
-/** A translation pack: interface strings plus every piece of story content. */
-export interface Pack {
-  ui: Record<string, string>
-  sections: Record<string, { name: string; desc: string }>
-  stories: Record<string, { t: string; d: string; a: string; s?: string[]; b: (string | [string, string])[] }>
-  authors: Record<string, { r: string; b: string }>
-  live: string[]
-  queued: string[]
-  markets: Record<string, string>
 }
 
 /** A live update with the index of its text in the base or queued list. */

@@ -1,4 +1,4 @@
-import { useTranslation } from 'react-i18next'
+import { t } from '../i18n/en'
 import { Bookmark } from 'lucide-react'
 import { useContent } from '../data/content'
 import { goTo } from '../lib/router'
@@ -6,7 +6,6 @@ import { usePrefs } from '../state/store'
 import { Headline, Kicker, Meta, Photo, useSaveToggle } from '../components/ui'
 
 export default function SavedPage() {
-  const { t } = useTranslation()
   const { by } = useContent()
   const ids = usePrefs(s => s.saved)
   const toggle = useSaveToggle()
