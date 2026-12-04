@@ -131,7 +131,7 @@ def test_t37_2_static_grid_css_columns_aspect_and_alignment():
     # 115/462 on desktop and 206/462 on mobile; 6 covers the
     # longest live dek (340 ch) on desktop, and below 860px the
     # dek is unclamped entirely (stacked list, no row to align).
-    assert (".section-card .dek{font-family:'Newsreader'") in css
+    assert (".section-card .dek{font-family:'Libre Caslon Text'") in css
     assert "-webkit-line-clamp:6" in css
     # No river-row rules remain anywhere in the static stylesheet.
     assert ".story-row" not in css

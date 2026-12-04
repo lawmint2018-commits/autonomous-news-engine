@@ -1,10 +1,9 @@
-import { useState, useActionState } from 'react'
+import { useState } from 'react'
 import { t } from '../../i18n/en'
 import { useContent } from '../../data/content'
-import type { LStory } from '../../data/types'
 import { initials } from '../../lib/format'
 import { goTo, storyHref } from '../../lib/router'
-import { Headline, Kicker, Logo, Meta, Photo } from '../ui'
+import { Headline, Kicker, Meta, Photo } from '../ui'
 
 /* ---------- live coverage band ---------- */
 export function LiveBand() {
@@ -153,51 +152,3 @@ export function Opinion() {
   )
 }
 
-/* ---------- newsletter (React 19 form action) ---------- */
-type NlState = { ok: boolean | null; msg: string }
-export function Newsletter() {
-  const { by, seven } = useContent()
-  const sevenStories: LStory[] = seven.map(id => by[id]).filter(Boolean)
-  const [state, action, pending] = useActionState<NlState, FormData>(async (_prev, data) => {
-    const email = String(data.get('email') ?? '').trim()
-    const freq = String(data.get('freq') ?? 'daily')
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { ok: false, msg: t('nlBad') }
-    await new Promise(r => setTimeout(r, 600))
-    return { ok: true, msg: t('nlOk', { email, freq: t(`freq_${freq}`) }) }
-  }, { ok: null, msg: '' })
-
-  return (
-    <section className="nl sec dk" id="briefing" aria-labelledby="nl-h">
-      <div className="wrap">
-        <div>
-          <h2 id="nl-h">{t('nlTitle')}</h2>
-          <p className="nl-lede">{t('nlLede')}</p>
-          <form action={action} noValidate>
-            <fieldset className="freq">
-              <legend className="sr">{t('howOften')}</legend>
-              {(['daily', 'weekdays', 'sundays'] as const).map((f, k) => (
-                <label key={f}><input type="radio" name="freq" value={f} defaultChecked={k === 0} /><span className="chip">{t(`freq_${f}`)}</span></label>
-              ))}
-            </fieldset>
-            <div className="nl-row">
-              <label className="sr" htmlFor="nl-email">{t('email')}</label>
-              <input id="nl-email" name="email" type="email" placeholder={t('emailPh')} autoComplete="email" dir="ltr" />
-              <button className="btn" type="submit" disabled={pending}>{pending ? t('signingUp') : t('signUp')}</button>
-            </div>
-            <p className={`nl-note ${state.ok ? 'ok' : ''}`} aria-live="polite">{state.msg || t('nlNote')}</p>
-          </form>
-        </div>
-        <div className="mail-wrap" aria-hidden="true">
-          <div className="mail">
-            <div className="mail-top"><span><strong>{t('mailFrom')}</strong> {t('mailFromSuffix')}</span><span>{t('mailSubject', { title: sevenStories[0]?.title ?? '' })}</span></div>
-            <div className="mail-body">
-              <Logo />
-              <p className="mail-greet">{t('mailGreet')}</p>
-              {sevenStories.slice(0, 5).map((s, k) => <div className="mail-item" key={s.id}><b>{k + 1}</b><span>{s.title}</span></div>)}
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-  )
-}

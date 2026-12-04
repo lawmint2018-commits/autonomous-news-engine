@@ -95,7 +95,7 @@ def test_r02_article_topbar_keeps_scrollable_nav():
 
 def test_r02_masthead_sticky_at_1100():
     assert (".masthead{position:sticky;top:0;z-index:60;"
-            "background:#fff;}") in _CHROME_CSS
+            "background:#060d1c;}") in _CHROME_CSS
     # Logo compacted so the sticky chrome stays small.
     assert ".masthead-logo{padding:12px 20px 10px;}" in _CHROME_CSS
     assert ".masthead .logo{font-size:32px;}" in _CHROME_CSS

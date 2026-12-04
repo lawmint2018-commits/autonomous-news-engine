@@ -9,7 +9,8 @@
            light value, color-scheme is light only, dead theme-attribute rules removed. Dark chrome
            (masthead, hero, bands, footer) kept as designed in explicit dark colours.
            Arabic/Urdu faces removed (English-only); Japanese Google Fonts fetch removed.
-   LAYOUT  logical properties throughout so Arabic and Urdu mirror; stage fills the first screen, then live, markets, top stories beside the wire */
+   LAYOUT  logical properties throughout; stage fills the first screen, then live, top stories beside the wire
+           PHASE 3 Markets, Most Read, Explainers and Newsletter removed (no real data for them; owner law: no newsletter/signup). */
 
 @font-face { font-family: "Libre Caslon Display"; src: url("./assets/fonts/caslon-display-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
 @font-face { font-family: "Libre Caslon Text"; src: url("./assets/fonts/caslon-text-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
@@ -244,7 +245,7 @@
   .bar { position: absolute; inset-inline: 0; top: -1px; height: 2px; }
   .bar i { display: block; height: 100%; background: var(--hot); transform-origin: var(--origin); transform: scaleX(0); }
   .rail7 button.done .bar i { transform: scaleX(1); background: rgb(255 255 255 / .5); }
-  .rail7 button[aria-current=true] .bar i { animation: fill 9s linear forwards; }
+  .rail7 button[aria-current=true] .bar i { animation: fill 7s linear forwards; }
   @keyframes fill { to { transform: scaleX(1) } }
   .stage.paused .bar i, .stage.off .bar i, .stage:has(:focus-visible) .bar i, .stage:has(.stage-copy:hover) .bar i, .stage:has(.rail7:hover) .bar i, .stage:has(.upnext:hover) .bar i { animation-play-state: paused !important; }
   .r-n { grid-row: span 2; font: 400 32px/.9 "Libre Caslon Display", serif; }
@@ -270,22 +271,6 @@
   .tl li.key p { color: var(--ink); }
   .tl li.fresh p { animation: fresh 2.6s ease-out; }
   @keyframes fresh { from { background: color-mix(in srgb, var(--red) 14%, transparent) } to { background: transparent } }
-
-  /* markets */
-  .mkts { border-block: 1px solid var(--rule); }
-  .mkts .wrap { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 24px; align-items: center; padding-block: 28px; }
-  .mkts h2 { font: 400 calc(28px * var(--hs))/1.2 var(--display); }
-  .mkts .wrap > div p { margin-top: 6px; font-size: 13px; color: var(--mute); }
-  .mk-list { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); }
-  .mk { padding: 2px 18px; border-inline-start: 1px solid var(--rule); }
-  .mk-name { font-size: 13px; color: var(--mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .mk-row { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-top: 2px; }
-  .mk-val { font: 700 18px/1.2 "Libre Franklin", sans-serif; font-variant-numeric: tabular-nums; white-space: nowrap; }
-  .mk-ch { font-size: 13px; font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
-  .mk.up .mk-ch, .mk.up svg { color: var(--up); }
-  .mk.down .mk-ch, .mk.down svg { color: var(--down); }
-  .mk svg { display: block; width: 100%; height: 28px; margin-top: 8px; }
-  [dir=rtl] .mk svg { transform: scaleX(-1); }
 
   /* top stories + latest wire */
   .front { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: clamp(40px, 5vw, 72px); }
@@ -318,15 +303,6 @@
   .feat .meta .by { color: #fff; }
   .feat .btn { margin-top: 28px; }
 
-  /* most read */
-  .mr5 { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); }
-  .mr5 li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 14px; padding-inline: 24px; border-inline-start: 1px solid var(--rule); }
-  .mr5 li:first-child { padding-inline-start: 0; border-inline-start: 0; }
-  .mr5 li:last-child { padding-inline-end: 0; }
-  .mr-n { font: 400 54px/.85 "Libre Caslon Display", serif; color: var(--red-ink); }
-  .mr5 .h-s { margin-top: 4px; font-size: calc(18px * var(--hs)); }
-  .mr-reads { margin-top: 10px; font-size: 13px; color: var(--mute); }
-
   /* opinion */
   .opn { background: var(--mist); }
   .op-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -340,38 +316,6 @@
   .op-who { display: flex; align-items: center; gap: 12px; font-size: 14px; line-height: 1.35; }
   .op-who strong { display: block; font-weight: 650; }
   .op-who div span { color: var(--mute); font-size: 13px; }
-
-  /* explainers */
-  .ex-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(20px, 2.4vw, 32px); }
-
-  /* newsletter */
-  .nl { background: var(--navy); color: #fff; }
-  .nl .wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(40px, 6vw, 96px); align-items: center; }
-  .nl h2 { font: 400 calc(clamp(42px, 4.6vw, 66px) * var(--hs))/var(--lh-h) var(--display); letter-spacing: var(--tr); text-wrap: balance; }
-  .nl-lede { font: 400 19px/1.5 var(--serif); color: var(--on-night-2); margin-block: 18px 28px; max-width: 30em; }
-  .freq { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
-  .freq label { position: relative; cursor: pointer; }
-  .freq input { position: absolute; opacity: 0; pointer-events: none; }
-  .freq input:checked + .chip { background: #fff; border-color: #fff; color: #0b1a33; }
-  .freq input:focus-visible + .chip { outline: 2px solid #fff; outline-offset: 3px; }
-  .nl-row { display: flex; flex-wrap: wrap; gap: 10px; }
-  .nl-row input { flex: 1 1 240px; height: 52px; padding-inline: 20px; border-radius: 999px; background: #fff; color: #0b1a33; font: 400 16px "Libre Franklin", sans-serif; }
-  .nl-row input:focus { outline: 2px solid var(--hot); outline-offset: 2px; }
-  .nl-row .btn { height: 52px; background: var(--red); color: #fff; padding-inline: 26px; }
-  .nl-row .btn:hover { background: #c8102a; }
-  .nl-note { font-size: 13px; color: var(--on-night-mute); margin-top: 12px; min-height: 1.4em; }
-  .nl-note.ok { color: #8ee6bf; font-weight: 600; }
-  .mail-wrap { position: relative; padding-inline-end: 26px; padding-bottom: 26px; }
-  .mail-wrap::before { content: ""; position: absolute; inset-block: 26px 0; inset-inline: 26px 0; background: var(--red); border-radius: 14px; }
-  .mail { position: relative; background: #fff; color: #0b1a33; border-radius: 14px; overflow: hidden; }
-  .mail .logo { color: #0b1a33; font-size: 28px; }
-  .mail-top { display: grid; gap: 3px; padding: 14px 22px; background: #f2f5f9; border-bottom: 1px solid #dde3ec; font-size: 13px; color: #5d697f; }
-  .mail-top strong { color: #0b1a33; font-weight: 600; }
-  .mail-body { height: 400px; overflow: hidden; padding: 26px 30px 0; -webkit-mask-image: linear-gradient(#000 72%, transparent); mask-image: linear-gradient(#000 72%, transparent); }
-  .mail-greet { font: 400 17px/1.5 var(--serif); margin-block: 18px 10px; color: #34425b; }
-  .mail-item { display: grid; grid-template-columns: 38px minmax(0, 1fr); gap: 6px; padding-block: 14px; border-top: 1px solid #dde3ec; }
-  .mail-item b { font: 400 32px/.85 "Libre Caslon Display", serif; color: #c8102a; }
-  .mail-item span { font: 400 calc(17px * var(--hs))/calc(var(--lh-h) + .27) var(--serif); }
 
   /* dark heads for section, story and saved pages */
   .band { background: var(--night); color: #fff; }
@@ -492,15 +436,10 @@
     .ag { grid-template-columns: 64px minmax(0, 680px); }
     .art-head { grid-column: 2; }
     .aside { display: none; }
-    .mkts .wrap { grid-template-columns: 1fr; gap: 16px; }
-    .mk-list { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 18px; }
-    .mk:nth-child(3n+1) { border-inline-start: 0; padding-inline-start: 0; }
     .stage-mid { grid-template-columns: minmax(0, 1fr); }
     .upnext { display: none; }
     .front { grid-template-columns: 1fr; }
     .wire { position: static; }
-    .mr5 { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 28px; }
-    .mr5 li:nth-child(4) { padding-inline-start: 0; border-inline-start: 0; }
     .foot-top { grid-template-columns: repeat(4, minmax(0, 1fr)); }
     .foot-brand { grid-column: 1 / -1; }
     .rail7 { gap: 14px; }
@@ -512,8 +451,6 @@
     .op-grid { grid-template-columns: 1fr; }
     .op, .op:first-child, .op:last-child { padding: 30px 0; border-inline-start: 0; border-top: 1px solid var(--rule); }
     .op:first-child { border-top: 0; padding-top: 0; }
-    .ex-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .nl .wrap { grid-template-columns: 1fr; }
     .s-lead { grid-template-columns: 1fr; }
     .grid3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .mp-body, .mp-foot { grid-template-columns: 1fr; }
@@ -562,9 +499,6 @@
     .t-text { grid-template-columns: 1fr; }
     .t-text article, .t-text article + article { padding-inline: 0; border-inline-start: 0; }
     .t-text article + article { border-top: 1px solid var(--rule); margin-top: 30px; }
-    .mr5 { grid-template-columns: 1fr; row-gap: 0; }
-    .mr5 li, .mr5 li:nth-child(4) { padding: 18px 0; border-inline-start: 0; border-top: 1px solid var(--rule); }
-    .mr5 li:first-child { border-top: 0; padding-top: 0; }
     .feat .wrap { min-height: 560px; padding-block: 44px; }
     .feat::after { background: linear-gradient(0deg, rgb(6 13 28 / .95) 0%, rgb(6 13 28 / .7) 45%, rgb(6 13 28 / .1) 80%); }
     .rv, .saved-list .rv { grid-template-columns: minmax(0, 1fr) 112px; gap: 18px; }
@@ -589,13 +523,6 @@
   }
   @media (max-width: 560px) {
     .grid3 { grid-template-columns: 1fr; }
-    .mk-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .mk:nth-child(3n+1) { border-inline-start: 1px solid var(--rule); padding-inline-start: 18px; }
-    .mk:nth-child(odd) { border-inline-start: 0; padding-inline-start: 0; }
-    .mail-wrap { padding-inline-end: 14px; padding-bottom: 14px; }
-    .mail-wrap::before { inset-block: 14px 0; inset-inline: 14px 0; }
-    .mail-body { padding: 22px 20px 0; height: 340px; }
-    .ex-grid { gap: 28px 16px; }
     .hide-xs { display: none; }
   }
 }

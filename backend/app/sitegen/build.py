@@ -1321,18 +1321,22 @@ def _json_ld_script(data: dict) -> str:
 _LOGO_URL_PATH = "/usnews7-logo.png"
 
 
-#: Webfont files shipped into dist/fonts/ (Phase 41, T-08): the
-#: latin woff2 files already in the repo under
-#: ``frontend/src/assets/fonts/`` (the same files the SPA bundles
-#: as base64). Copied by :func:`build_site` next to the logo; the
-#: @font-face rules at the top of :data:`_CHROME_CSS` point at
+#: Webfont files shipped into dist/fonts/ (Phase 41, T-08;
+#: Phase 3 React redesign: the old Instrument Serif / Inter Tight /
+#: Newsreader files are gone — the new design's Libre Caslon
+#: Display / Text, Libre Franklin and logo faces live under
+#: ``frontend/src/assets/fonts/`` (the same files the SPA bundles).
+#: Copied by :func:`build_site` next to the logo; the @font-face
+#: rules at the top of :data:`_CHROME_CSS` point at
 #: ``/fonts/<name>``.
 _FONT_FILES: tuple[str, ...] = (
-    "instrument-serif-latin-400-normal.woff2",
-    "instrument-serif-latin-400-italic.woff2",
-    "inter-tight-latin-wght-normal.woff2",
-    "newsreader-latin-opsz-normal.woff2",
-    "newsreader-latin-opsz-italic.woff2",
+    "caslon-display-400.woff2",
+    "caslon-text-400.woff2",
+    "caslon-text-400-italic.woff2",
+    "caslon-text-700.woff2",
+    "franklin-wght.woff2",
+    "logo-us.woff2",
+    "logo-news.woff2",
 )
 
 
@@ -1463,46 +1467,56 @@ def _inject_json_ld(html: str, script: str) -> str:
     return html.replace("</head>", script + "\n</head>", 1)
 
 
-#: Shared inline stylesheet for every static page (Phase 33):
-#: the section/topic pages shipped in Phase 30 as bare documents
-#: (a text brand link, a plain-text story list, one footer link)
-#: and the owner rightly called them messed up. Every static page
-#: now carries the site's own chrome — the masthead (big USNews7
-#: wordmark + red 7 tile, the two-line menu: sections on line 1,
-#: War & Conflicts on line 2), story cards with photos, and the
-#: four-column footer — mirroring the SPA's Masthead/Footer
-#: (frontend/src/components/Masthead.jsx, app.css). Self-contained:
-#: no stylesheet dependency, no SPA bundle. Design tokens match
-#: app.css (:root): Instrument Serif headlines, Inter Tight
-#: interface, Newsreader reading text, red #e0182d, 1320px grid.
+#: Shared inline stylesheet for every static page (Phase 33;
+#: Phase 3 React redesign): the section/topic pages shipped in
+#: Phase 30 as bare documents (a text brand link, a plain-text
+#: story list, one footer link) and the owner rightly called them
+#: messed up. Every static page now carries the site's own chrome
+#: — the masthead (big USNews7 wordmark + red 7 tile, the two-line
+#: menu: sections on line 1, War & Conflicts on line 2), story
+#: cards with photos, and the four-column footer — mirroring the
+#: SPA's Header/Footer (frontend/src/components/Chrome.tsx).
+#: Self-contained: no stylesheet dependency, no SPA bundle.
+#: Design tokens match the new frontend/src/index.css (:root):
+#: Libre Caslon Display headlines, Libre Caslon Text reading
+#: serif, Libre Franklin interface, red #e0182d, dark navy chrome
+#: (#060d1c masthead/topbar, #040a16 footer) over a white reading
+#: surface, 1320px grid.
 #: Nav rows use `justify-content: safe center`, NOT plain
 #: `center` (Phase 35): a centred row that overflows its box
 #: clips BOTH ends — the left overflow is unreachable, because
 #: scrollLeft cannot go negative. `safe center` falls back to
 #: left-aligned (scrollable right) when the row overflows.
 _CHROME_CSS = (
-    # Webfonts on static pages (Phase 41, T-08): the five latin
-    # woff2 files are copied into dist/fonts/ by build_site (see
-    # _FONT_FILES) — small local files with font-display:swap, NOT
-    # the SPA's 530KB base64 bundle inlined per page. Same family
-    # names/weights as frontend/src/styles/fonts.css, so the static
-    # pages finally render in the designed type instead of
-    # Times/Arial fallbacks.
-    "@font-face{font-family:'Instrument Serif';font-style:normal;"
+    # Webfonts on static pages (Phase 41, T-08; Phase 3 React
+    # redesign): the seven woff2 files are copied into dist/fonts/
+    # by build_site (see _FONT_FILES) — small local files with
+    # font-display:swap, NOT the SPA's base64 bundle inlined per
+    # page. Same family names/weights as the new frontend's
+    # index.css @font-face rules, so the static pages finally
+    # render in the designed type instead of Times/Arial
+    # fallbacks.
+    "@font-face{font-family:'Libre Caslon Display';font-style:normal;"
     "font-weight:400;font-display:swap;"
-    "src:url('/fonts/instrument-serif-latin-400-normal.woff2') format('woff2');}"
-    "@font-face{font-family:'Instrument Serif';font-style:italic;"
+    "src:url('/fonts/caslon-display-400.woff2') format('woff2');}"
+    "@font-face{font-family:'Libre Caslon Text';font-style:normal;"
     "font-weight:400;font-display:swap;"
-    "src:url('/fonts/instrument-serif-latin-400-italic.woff2') format('woff2');}"
-    "@font-face{font-family:'Inter Tight';font-style:normal;"
+    "src:url('/fonts/caslon-text-400.woff2') format('woff2');}"
+    "@font-face{font-family:'Libre Caslon Text';font-style:italic;"
+    "font-weight:400;font-display:swap;"
+    "src:url('/fonts/caslon-text-400-italic.woff2') format('woff2');}"
+    "@font-face{font-family:'Libre Caslon Text';font-style:normal;"
+    "font-weight:700;font-display:swap;"
+    "src:url('/fonts/caslon-text-700.woff2') format('woff2');}"
+    "@font-face{font-family:'Libre Franklin';font-style:normal;"
     "font-weight:100 900;font-display:swap;"
-    "src:url('/fonts/inter-tight-latin-wght-normal.woff2') format('woff2-variations');}"
-    "@font-face{font-family:'Newsreader';font-style:normal;"
-    "font-weight:200 800;font-display:swap;"
-    "src:url('/fonts/newsreader-latin-opsz-normal.woff2') format('woff2-variations');}"
-    "@font-face{font-family:'Newsreader';font-style:italic;"
-    "font-weight:200 800;font-display:swap;"
-    "src:url('/fonts/newsreader-latin-opsz-italic.woff2') format('woff2-variations');}"
+    "src:url('/fonts/franklin-wght.woff2') format('woff2-variations');}"
+    "@font-face{font-family:'LogoUS';font-style:normal;"
+    "font-weight:800;font-display:swap;"
+    "src:url('/fonts/logo-us.woff2') format('woff2');}"
+    "@font-face{font-family:'LogoNews';font-style:italic;"
+    "font-weight:400;font-display:swap;"
+    "src:url('/fonts/logo-news.woff2') format('woff2');}"
     # Design audit 2026-12-03 (R-07): global border-box so every
     # max-width + padding box renders at its nominal width, and an
     # overflow-x guard so a future overflowing element cannot drag
@@ -1511,46 +1525,46 @@ _CHROME_CSS = (
     # for browsers without `clip` support.
     "*,*::before,*::after{box-sizing:border-box}"
     "html,body{overflow-x:hidden;overflow-x:clip;}"
-    "body{margin:0;background:#fff;color:#111216;"
-    "font-family:'Inter Tight','Helvetica Neue',Arial,system-ui,sans-serif;"
+    "body{margin:0;background:#fff;color:#0b1a33;"
+    "font-family:'Libre Franklin','Helvetica Neue',Arial,system-ui,sans-serif;"
     "font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased;}"
     "a{color:#e0182d;}"
     "img{display:block;max-width:100%;}"
-    ".masthead{background:#fff;}"
+    ".masthead{background:#060d1c;}"
     ".masthead-logo{display:flex;justify-content:center;padding:26px 20px 22px;"
     "text-decoration:none;}"
-    ".logo{display:inline-flex;align-items:center;gap:.08em;color:#111216;"
+    ".logo{display:inline-flex;align-items:center;gap:.08em;color:#fff;"
     "line-height:1;font-size:clamp(40px,6vw,70px);}"
-    ".logo-us{font-weight:800;font-size:1em;letter-spacing:-.05em;}"
-    ".logo-news{font-family:'Instrument Serif','Times New Roman',Georgia,serif;"
+    ".logo-us{font-family:'LogoUS','Helvetica Neue',Arial,sans-serif;font-weight:800;font-size:1em;letter-spacing:-.05em;}"
+    ".logo-news{font-family:'LogoNews',Georgia,serif;"
     "font-style:italic;font-size:1.14em;letter-spacing:-.01em;margin-left:.04em;}"
     ".logo-mark{width:1.08em;height:1.08em;margin-left:.12em;}"
     ".masthead-nav,.masthead-nav-war{display:flex;justify-content:safe center;"
     "gap:4px clamp(10px,1.3vw,22px);overflow-x:auto;scrollbar-width:none;"
     "width:100%;max-width:1360px;margin:0 auto;padding:0 max(4vw,18px);}"
     ".masthead-nav::-webkit-scrollbar,.masthead-nav-war::-webkit-scrollbar{display:none;}"
-    ".masthead-nav{border-top:1px solid #e3e3df;}"
-    ".masthead-nav-war{border-bottom:1px solid #111216;}"
+    ".masthead-nav{border-top:1px solid rgb(255 255 255/.13);}"
+    ".masthead-nav-war{border-bottom:1px solid rgb(255 255 255/.13);}"
     ".masthead-nav a,.masthead-nav-war a{position:relative;flex:none;"
-    "padding:13px 2px;font-size:13.5px;font-weight:500;color:#464953;"
+    "padding:13px 2px;font-size:13.5px;font-weight:500;color:#c9d2e3;"
     "text-decoration:none;white-space:nowrap;min-width:24px;text-align:center;}"
     # Design audit 2026-12-03 (R-09): nav links were ~14px wide for
     # short labels ("AI") — below even the 24px WCAG 2.2 AA minimum.
-    ".masthead-nav a:hover,.masthead-nav-war a:hover{color:#111216;}"
+    ".masthead-nav a:hover,.masthead-nav-war a:hover{color:#fff;}"
     ".masthead-nav a[aria-current='page'],"
-    ".masthead-nav-war a[aria-current='page']{color:#111216;font-weight:600;}"
+    ".masthead-nav-war a[aria-current='page']{color:#fff;font-weight:600;}"
     ".masthead-nav a[aria-current='page']::after,"
     ".masthead-nav-war a[aria-current='page']::after{content:'';position:absolute;"
     "left:0;right:0;bottom:-1px;height:2px;background:#e0182d;}"
     ".nav-row-label{flex:none;align-self:center;font-size:12px;font-weight:600;"
-    "line-height:1;color:#74777f;text-transform:uppercase;letter-spacing:.06em;}"
+    "line-height:1;color:#8f9cb5;text-transform:uppercase;letter-spacing:.06em;}"
     # Compact top bar (Phase 34): static article pages use the SPA
     # TopBar (small logo + two-line menu), not the big homepage
     # masthead — the old article layout the owner screenshotted is
     # the SPA article page, and its header is the TopBar. Sticky,
     # white, solid — never translucent.
-    ".topbar{position:sticky;top:0;z-index:60;background:#fff;"
-    "border-bottom:1px solid #e3e3df;}"
+    ".topbar{position:sticky;top:0;z-index:60;background:#060d1c;"
+    "border-bottom:1px solid rgb(255 255 255/.13);}"
     ".topbar-inner{display:grid;grid-template-columns:auto minmax(0,1fr) auto;"
     "align-items:center;gap:24px;max-width:1360px;margin:0 auto;"
     "padding:0 max(4vw,18px);min-height:78px;}"
@@ -1572,7 +1586,7 @@ _CHROME_CSS = (
     "gap:4px clamp(10px,1.2vw,20px);overflow-x:auto;scrollbar-width:none;}"
     ".topbar-nav::-webkit-scrollbar,.topbar-nav-war::-webkit-scrollbar{display:none;}"
     ".topbar-nav a,.topbar-nav-war a{position:relative;flex:none;"
-    "padding:11px 2px;font-size:13.5px;font-weight:500;color:#464953;"
+    "padding:11px 2px;font-size:13.5px;font-weight:500;color:#c9d2e3;"
     "text-decoration:none;white-space:nowrap;min-width:24px;text-align:center;}"
     # Phase 36: the war row must FIT the TopBar nav column, not
     # just scroll in it (see the SPA note) — 12px gaps and 13px
@@ -1580,42 +1594,43 @@ _CHROME_CSS = (
     # 20px gaps and 13.5px links.
     ".topbar-nav-war{gap:4px clamp(8px,1vw,12px);}"
     ".topbar-nav-war a{font-size:13px;}"
-    ".topbar-nav a:hover,.topbar-nav-war a:hover{color:#111216;}"
+    ".topbar-nav a:hover,.topbar-nav-war a:hover{color:#fff;}"
     ".topbar-nav a[aria-current='page'],"
-    ".topbar-nav-war a[aria-current='page']{color:#111216;font-weight:600;}"
+    ".topbar-nav-war a[aria-current='page']{color:#fff;font-weight:600;}"
     ".topbar-nav a[aria-current='page']::after,"
     ".topbar-nav-war a[aria-current='page']::after{content:'';position:absolute;"
     "left:0;right:0;bottom:-1px;height:2px;background:#e0182d;}"
-    ".topbar-latest{flex:none;font-size:13.5px;font-weight:600;color:#111216;"
-    "text-decoration:none;padding:12px 16px;border:1px solid #e3e3df;border-radius:999px;}"
+    ".topbar-latest{flex:none;font-size:13.5px;font-weight:600;color:#fff;"
+    "text-decoration:none;padding:12px 16px;border:1px solid rgb(255 255 255/.22);border-radius:999px;}"
     # Design audit 2026-12-03 (R-09): was padding 8px 14px (~37px
     # tall); 12px 16px brings the pill to ~45px.
-    ".topbar-latest:hover{border-color:#111216;}"
+    ".topbar-latest:hover{border-color:#fff;}"
     "main.section-main{width:100%;max-width:1360px;margin:0 auto;"
     "padding:0 max(4vw,18px) 48px;}"
-    # Article head (Phase 34): mirrors the SPA Article.jsx /
-    # app.css — centred 940px head, giant Instrument Serif title,
-    # centred italic Newsreader dek, monogram byline.
+    # Article head (Phase 34; Phase 3 React redesign): mirrors
+    # the SPA article head — centred 940px head, giant Libre Caslon
+    # Display title, centred italic Libre Caslon Text dek, monogram
+    # byline.
     ".story-head{max-width:940px;margin:0 auto;padding:48px 20px 8px;text-align:center;}"
     ".crumbs{display:flex;justify-content:center;gap:10px;font-size:13px;"
-    "color:#74777f;margin:0 0 26px;}"
-    ".crumbs a{color:#74777f;text-decoration:none;}"
-    ".crumbs a:hover{color:#111216;text-decoration:underline;}"
+    "color:#5d697f;margin:0 0 26px;}"
+    ".crumbs a{color:#5d697f;text-decoration:none;}"
+    ".crumbs a:hover{color:#0b1a33;text-decoration:underline;}"
     ".story-tags{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 16px;"
     "align-items:center;margin:0 0 18px;}"
-    ".story-title{font-family:'Instrument Serif','Times New Roman',Georgia,serif;"
+    ".story-title{font-family:'Libre Caslon Display','Times New Roman',Georgia,serif;"
     "font-size:clamp(40px,5.6vw,78px);line-height:1.05;font-weight:400;"
     "letter-spacing:-.015em;margin:0;text-wrap:balance;overflow-wrap:break-word;}"
     ".story-dek{margin:22px auto 0;max-width:44ch;"
-    "font-family:'Newsreader','Iowan Old Style',Georgia,serif;font-style:italic;"
-    "font-size:clamp(19px,1.7vw,23px);line-height:1.45;color:#464953;"
+    "font-family:'Libre Caslon Text','Iowan Old Style',Georgia,serif;font-style:italic;"
+    "font-size:clamp(19px,1.7vw,23px);line-height:1.45;color:#34425b;"
     "text-wrap:pretty;overflow-wrap:break-word;}"
     ".byline{display:inline-flex;align-items:center;gap:12px;margin-top:28px;text-align:left;}"
     ".monogram{display:inline-grid;place-items:center;width:44px;height:44px;flex:none;"
-    "border-radius:50%;background:#111216;color:#fff;"
-    "font-family:'Instrument Serif','Times New Roman',Georgia,serif;font-size:19px;}"
+    "border-radius:50%;background:#0b1a33;color:#fff;"
+    "font-family:'Libre Caslon Display','Times New Roman',Georgia,serif;font-size:19px;}"
     ".byline-name{font-weight:600;font-size:14.5px;margin:0;}"
-    ".byline-role{display:flex;flex-wrap:wrap;gap:2px 12px;font-size:13px;color:#74777f;margin:0;}"
+    ".byline-role{display:flex;flex-wrap:wrap;gap:2px 12px;font-size:13px;color:#5d697f;margin:0;}"
     ".story-figure{max-width:1320px;margin:0 auto;padding:36px 20px 0;}"
     ".story-figure img{width:100%;aspect-ratio:16/9;max-height:760px;object-fit:cover;"
     "object-position:center 25%;}"
@@ -1626,10 +1641,11 @@ _CHROME_CSS = (
     # Mobile hero stays 16/9 (no 4/3 switch): the SPA's 4/3 hero
     # pushes the body further down a phone screen, and 16/9 keeps
     # every image slot on the site at one ratio.
-    ".story-figure figcaption{margin-top:10px;font-size:13px;color:#74777f;}"
-    # Article body (Phase 34): Newsreader 19px/1.7, drop cap, 34px
-    # subheads — the SPA's reading text, NOT the Inter Tight sans
-    # Phase 33 put here. The 680px column is the reading measure.
+    ".story-figure figcaption{margin-top:10px;font-size:13px;color:#5d697f;}"
+    # Article body (Phase 34; Phase 3 React redesign): Libre
+    # Caslon Text 19px/1.7, drop cap, 34px subheads — the SPA's
+    # reading text, NOT the Inter Tight sans Phase 33 put here. The
+    # 680px column is the reading measure.
     # Bottom padding is 16px (Phase 36, was 32px in Phase 35):
     # the dock clearance comes from the "More in" / Up next /
     # footer runway below the body, not this padding — the old
@@ -1639,8 +1655,8 @@ _CHROME_CSS = (
     # ~100px below the last body line. Mirrors the SPA
     # (`body:has(.dock)` rule).
     ".story-layout{max-width:680px;margin:0 auto;padding:40px 20px 16px;}"
-    ".story-body{font-family:'Newsreader','Iowan Old Style',Georgia,serif;"
-    "font-size:19px;line-height:1.7;color:#1d1f24;overflow-wrap:break-word;}"
+    ".story-body{font-family:'Libre Caslon Text','Iowan Old Style',Georgia,serif;"
+    "font-size:19px;line-height:1.7;color:#0b1a33;overflow-wrap:break-word;}"
     ".story-body>p{margin:0 0 1.15em;}"
     # Drop cap (Phase 41, T-09): gated by the .has-dropcap class
     # the renderers add only when the first paragraph is long
@@ -1648,14 +1664,14 @@ _CHROME_CSS = (
     # (see _dropcap_class) — a 2-line opener or a numeral opener
     # ("9 ...") used to let the float intrude into paragraph 2.
     ".story-body.has-dropcap>p:first-of-type::first-letter{float:left;"
-    "font-family:'Instrument Serif','Times New Roman',Georgia,serif;"
-    "font-size:4.2em;line-height:.8;margin:.06em .1em 0 0;color:#111216;}"
-    ".story-body>h2{font-family:'Instrument Serif','Times New Roman',Georgia,serif;"
+    "font-family:'Libre Caslon Display','Times New Roman',Georgia,serif;"
+    "font-size:4.2em;line-height:.8;margin:.06em .1em 0 0;color:#0b1a33;}"
+    ".story-body>h2{font-family:'Libre Caslon Display','Times New Roman',Georgia,serif;"
     "font-size:34px;line-height:1.1;font-weight:400;margin:1.5em 0 .5em;}"
-    ".keypoints{margin:0 0 40px;padding:18px 0 8px;border-top:2px solid #111216;"
-    "border-bottom:1px solid #e3e3df;font-family:'Inter Tight','Helvetica Neue',Arial,"
+    ".keypoints{margin:0 0 40px;padding:18px 0 8px;border-top:2px solid #0b1a33;"
+    "border-bottom:1px solid #dde3ec;font-family:'Libre Franklin','Helvetica Neue',Arial,"
     "system-ui,sans-serif;}"
-    ".qa{max-width:680px;margin:28px auto 0;padding:20px 0 0;border-top:1px solid #e5e5e5;}"
+    ".qa{max-width:680px;margin:28px auto 0;padding:20px 0 0;border-top:1px solid #dde3ec;}"
     ".qa h2{font-size:20px;margin:0 0 12px;}"
     ".qa h3{font-size:16px;margin:14px 0 4px;}"
     ".qa p{margin:0 0 10px;overflow-wrap:break-word;}"
@@ -1668,33 +1684,33 @@ _CHROME_CSS = (
     # replacing the Phase 30 text "Related coverage" list.
     ".more{max-width:1320px;margin:0 auto;padding:28px 20px 0;}"
     ".band-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;"
-    "gap:8px 16px;padding-top:14px;border-top:2px solid #111216;margin-bottom:26px;}"
-    ".band-head h2{font-family:'Instrument Serif','Times New Roman',Georgia,serif;"
+    "gap:8px 16px;padding-top:14px;border-top:2px solid #0b1a33;margin-bottom:26px;}"
+    ".band-head h2{font-family:'Libre Caslon Display','Times New Roman',Georgia,serif;"
     "font-size:clamp(30px,3vw,40px);line-height:1;font-weight:400;margin:0;}"
-    ".band-head a{font-size:14px;font-weight:600;color:#111216;text-decoration:none;}"
+    ".band-head a{font-size:14px;font-weight:600;color:#0b1a33;text-decoration:none;}"
     ".band-head a:hover{color:#e0182d;}"
     ".more-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));"
     "gap:clamp(24px,3vw,40px);}"
     ".more-card img{width:100%;aspect-ratio:16/9;object-fit:cover;"
     "object-position:center 25%;border-radius:4px;}"
-    ".more-card h3{font-family:'Instrument Serif','Times New Roman',Georgia,serif;"
+    ".more-card h3{font-family:'Libre Caslon Display','Times New Roman',Georgia,serif;"
     "font-size:22px;line-height:1.35;font-weight:400;margin:12px 0 6px;"
     "text-wrap:balance;overflow-wrap:break-word;}"
-    ".more-card h3 a{color:#111216;text-decoration:none;}"
+    ".more-card h3 a{color:#0b1a33;text-decoration:none;}"
     ".more-card h3 a:hover{color:#e0182d;text-decoration:underline;}"
-    ".more-card .meta{font-size:13px;color:#74777f;margin:0;}"
+    ".more-card .meta{font-size:13px;color:#5d697f;margin:0;}"
     ".next{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);"
     "gap:clamp(24px,4vw,64px);align-items:center;max-width:1320px;"
-    "margin:72px auto 120px;padding:36px 20px 0;border-top:2px solid #111216;}"
+    "margin:72px auto 120px;padding:36px 20px 0;border-top:2px solid #0b1a33;}"
     ".next-label{font-size:13px;font-weight:600;color:#e0182d;margin:0 0 14px;}"
-    ".next-title{font-family:'Instrument Serif','Times New Roman',Georgia,serif;"
+    ".next-title{font-family:'Libre Caslon Display','Times New Roman',Georgia,serif;"
     "font-size:clamp(32px,3.6vw,50px);line-height:1.05;font-weight:400;margin:0;"
     "display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;"
     "overflow:hidden;text-wrap:balance;overflow-wrap:break-word;}"
-    ".next-title a{color:#111216;text-decoration:none;}"
+    ".next-title a{color:#0b1a33;text-decoration:none;}"
     ".next-title a:hover{text-decoration:underline;}"
-    ".next-dek{margin-top:14px;font-family:'Newsreader','Iowan Old Style',Georgia,serif;"
-    "font-size:18px;line-height:1.5;color:#464953;"
+    ".next-dek{margin-top:14px;font-family:'Libre Caslon Text','Iowan Old Style',Georgia,serif;"
+    "font-size:18px;line-height:1.5;color:#34425b;"
     "display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;"
     "overflow:hidden;text-wrap:pretty;overflow-wrap:break-word;}"
     ".next-photo img{width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:4px;}"
@@ -1709,41 +1725,41 @@ _CHROME_CSS = (
     ".dock{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom,0px));"
     "transform:translateX(-50%);"
     "z-index:70;display:flex;align-items:center;gap:2px;padding:5px;"
-    "border-radius:999px;background:#fff;border:1px solid #e3e3df;"
+    "border-radius:999px;background:#fff;border:1px solid #dde3ec;"
     "box-shadow:0 24px 60px -28px rgb(17 18 22/.4),0 2px 6px rgb(17 18 22/.06);}"
     ".dock a,.dock button{display:inline-flex;align-items:center;gap:8px;min-height:44px;"
     "padding:0 16px;border:0;border-radius:999px;background:transparent;"
-    "font:inherit;font-size:14px;font-weight:600;color:#111216;text-decoration:none;"
+    "font:inherit;font-size:14px;font-weight:600;color:#0b1a33;text-decoration:none;"
     "cursor:pointer;}"
     # Design audit 2026-12-03 (R-09): dock buttons were 42px tall;
     # 44px is the tap-target bar.
-    ".dock a:hover,.dock button:hover{background:#f5f5f3;}"
+    ".dock a:hover,.dock button:hover{background:#f2f5f9;}"
     ".dock button[aria-pressed=\"true\"]{background:#e0182d;color:#fff;}"
-    ".section-head{border-top:2px solid #111216;padding-top:14px;margin-top:28px;}"
-    ".section-head h1{font-family:'Instrument Serif','Times New Roman',Georgia,serif;"
+    ".section-head{border-top:2px solid #0b1a33;padding-top:14px;margin-top:28px;}"
+    ".section-head h1{font-family:'Libre Caslon Display','Times New Roman',Georgia,serif;"
     "font-size:clamp(30px,3vw,40px);line-height:1;margin:0 0 8px;font-weight:400;}"
-    ".section-head .blurb{font-size:19px;line-height:1.5;color:#444;margin:0 0 14px;}"
-    ".section-head .count{font-size:13px;color:#5a5a5a;margin:0;}"
+    ".section-head .blurb{font-size:19px;line-height:1.5;color:#34425b;margin:0 0 14px;}"
+    ".section-head .count{font-size:13px;color:#5d697f;margin:0;}"
     # Homepage head (Phase 40, E3): the same ruled head as a
     # section page, with the slogan as the blurb. The lead story
     # reuses .story-feature and the rest reuse .section-grid /
     # .section-card, so the homepage reads like a section page
     # with the whole front page in it.
-    ".home-head{border-top:2px solid #111216;padding-top:14px;margin-top:28px;}"
-    ".home-head h1{font-family:'Instrument Serif','Times New Roman',Georgia,serif;"
+    ".home-head{border-top:2px solid #0b1a33;padding-top:14px;margin-top:28px;}"
+    ".home-head h1{font-family:'Libre Caslon Display','Times New Roman',Georgia,serif;"
     "font-size:clamp(34px,4vw,52px);line-height:1;font-weight:400;margin:0 0 8px;}"
-    ".home-head .blurb{font-size:19px;line-height:1.5;color:#444;margin:0 0 14px;}"
-    ".home-head .count{font-size:13px;color:#5a5a5a;margin:0;}"
+    ".home-head .blurb{font-size:19px;line-height:1.5;color:#34425b;margin:0 0 14px;}"
+    ".home-head .count{font-size:13px;color:#5d697f;margin:0;}"
     ".story-feature{margin:26px 0 8px;}"
     ".story-feature img{width:100%;aspect-ratio:16/9;object-fit:cover;"
     "object-position:center 25%;border-radius:4px;}"
-    ".story-feature h2{font-family:'Instrument Serif','Times New Roman',Georgia,serif;"
+    ".story-feature h2{font-family:'Libre Caslon Display','Times New Roman',Georgia,serif;"
     "font-size:clamp(26px,3vw,34px);line-height:1.2;margin:16px 0 8px;font-weight:400;}"
-    ".story-feature h2 a{color:#111216;text-decoration:none;}"
+    ".story-feature h2 a{color:#0b1a33;text-decoration:none;}"
     ".story-feature h2 a:hover{color:#e0182d;text-decoration:underline;}"
-    ".story-feature .meta{font-size:13px;color:#74777f;margin:0 0 6px;}"
-    ".story-feature .dek{font-family:'Newsreader','Iowan Old Style',Georgia,serif;"
-    "font-size:17px;line-height:1.5;color:#444;margin:0;overflow-wrap:break-word;}"
+    ".story-feature .meta{font-size:13px;color:#5d697f;margin:0 0 6px;}"
+    ".story-feature .dek{font-family:'Libre Caslon Text','Iowan Old Style',Georgia,serif;"
+    "font-size:17px;line-height:1.5;color:#34425b;margin:0;overflow-wrap:break-word;}"
     ".tag{display:inline-block;font-size:13px;font-weight:600;color:#e0182d;"
     "margin:0 0 6px;text-decoration:none;}"
     "a.tag:hover{text-decoration:underline;text-underline-offset:3px;}"
@@ -1761,29 +1777,29 @@ _CHROME_CSS = (
     ".section-card .card-photo img{width:100%;aspect-ratio:16/9;object-fit:cover;"
     "object-position:center 25%;border-radius:4px;}"
     ".section-card .no-photo{display:grid;place-items:center;aspect-ratio:16/9;"
-    "background:#f5f5f3;border-radius:4px;text-decoration:none;}"
-    ".section-card .no-photo span{font-family:'Instrument Serif','Times New Roman',"
+    "background:#f2f5f9;border-radius:4px;text-decoration:none;}"
+    ".section-card .no-photo span{font-family:'Libre Caslon Display','Times New Roman',"
     "Georgia,serif;font-size:64px;line-height:1;color:#e0182d;opacity:.3;}"
     ".section-card .card-body{display:flex;flex-direction:column;flex:1;}"
     ".section-card .tag{margin:12px 0 6px;}"
-    ".section-card h3{font-family:'Instrument Serif','Times New Roman',Georgia,serif;"
+    ".section-card h3{font-family:'Libre Caslon Display','Times New Roman',Georgia,serif;"
     "font-size:22px;line-height:1.35;margin:0 0 6px;font-weight:400;"
     "display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;"
     "overflow:hidden;min-height:calc(1.35em * 3);"
     "text-wrap:balance;overflow-wrap:break-word;}"
-    ".section-card h3 a{color:#111216;text-decoration:none;}"
+    ".section-card h3 a{color:#0b1a33;text-decoration:none;}"
     ".section-card h3 a:hover{color:#e0182d;text-decoration:underline;}"
-    ".section-card .meta{font-size:13px;color:#74777f;margin:0 0 6px;}"
-    ".section-card .dek{font-family:'Newsreader','Iowan Old Style',Georgia,serif;"
-    "font-size:15px;line-height:1.5;margin:0;color:#444;"
+    ".section-card .meta{font-size:13px;color:#5d697f;margin:0 0 6px;}"
+    ".section-card .dek{font-family:'Libre Caslon Text','Iowan Old Style',Georgia,serif;"
+    "font-size:15px;line-height:1.5;margin:0;color:#34425b;"
     "display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;"
     "overflow:hidden;text-wrap:pretty;overflow-wrap:break-word;}"
-    ".empty{color:#5a5a5a;}"
+    ".empty{color:#5d697f;}"
     # Reader dock (Phase 34): the SPA's fixed Listen / Save /
     # Share pill — on a static page the tools live in the app, so
     # each button links to the SPA story where it works. This
     # replaces the Phase 33 article-tools text nav.
-    ".site-footer{border-top:1px solid #e3e3df;background:#f5f5f3;"
+    ".site-footer{border-top:1px solid rgb(255 255 255/.13);background:#040a16;color:#c9d2e3;"
     "padding:48px 0 24px;margin-top:48px;}"
     ".footer-grid{width:100%;max-width:1360px;margin:0 auto;"
     "padding:0 max(4vw,18px);display:grid;"
@@ -1791,27 +1807,27 @@ _CHROME_CSS = (
     "gap:40px;}"
     ".footer-about{display:flex;flex-direction:column;gap:16px;}"
     ".footer-mark{width:44px;height:44px;}"
-    ".footer-tagline{font-family:'Instrument Serif','Times New Roman',Georgia,serif;"
+    ".footer-tagline{font-family:'Libre Caslon Text',Georgia,'Times New Roman',serif;font-style:italic;color:#fff;"
     "font-size:24px;line-height:1.15;max-width:22ch;margin:0;}"
-    ".footer-note{max-width:46ch;color:#74777f;font-size:14px;margin:0;}"
+    ".footer-note{max-width:46ch;color:#8f9cb5;font-size:14px;margin:0;}"
     ".footer-col{display:flex;flex-direction:column;gap:2px;align-items:flex-start;}"
-    ".footer-col h2{font-size:13px;font-weight:600;color:#74777f;margin:0 0 12px;}"
+    ".footer-col h2{font-size:13px;font-weight:600;color:#8f9cb5;margin:0 0 12px;}"
     ".footer-col a{display:flex;align-items:center;min-height:44px;padding:5px 0;"
-    "font-size:15px;color:#111216;text-decoration:none;}"
+    "font-size:15px;color:#fff;text-decoration:none;}"
     # Design audit 2026-12-03 (R-09): footer links were ~25px tall
     # (padding 5px 0) — below the 24px WCAG minimum in height and
     # far below the 44px tap-target bar.
     ".footer-col a:hover{color:#e0182d;}"
     ".footer-giant{display:flex;align-items:center;width:100%;max-width:1360px;"
     "margin:32px auto 0;padding:0 max(4vw,18px);"
-    "font-size:clamp(26px,3.4vw,40px);line-height:.9;color:#111216;overflow:hidden;}"
+    "font-size:clamp(26px,3.4vw,40px);line-height:.9;color:#fff;overflow:hidden;}"
     ".footer-giant .logo-us{font-size:1em;}"
     ".footer-giant .logo-news{font-size:1.14em;}"
     ".footer-giant-mark{width:.95em;height:.95em;margin-left:.08em;}"
     ".footer-base{display:flex;flex-wrap:wrap;justify-content:space-between;"
     "gap:8px 24px;width:100%;max-width:1360px;margin:20px auto 0;"
-    "padding:18px max(4vw,18px) 0;border-top:1px solid #d7d7d2;"
-    "font-size:13px;color:#74777f;}"
+    "padding:18px max(4vw,18px) 0;border-top:1px solid rgb(255 255 255/.13);"
+    "font-size:13px;color:#8f9cb5;}"
     "@media (max-width:1100px){"
     ".masthead-nav,.masthead-nav-war{justify-content:flex-start;}"
     # Design audit 2026-12-03 (R-02): home/section pages had no
@@ -1819,7 +1835,7 @@ _CHROME_CSS = (
     # replaced it. The masthead is sticky at <=1100px (logo
     # compacted so the sticky chrome stays small); the nav rows
     # never scroll away.
-    ".masthead{position:sticky;top:0;z-index:60;background:#fff;}"
+    ".masthead{position:sticky;top:0;z-index:60;background:#060d1c;}"
     ".masthead-logo{padding:12px 20px 10px;}"
     ".masthead .logo{font-size:32px;}"
     ".footer-grid{grid-template-columns:repeat(2,minmax(0,1fr));}"
@@ -1877,20 +1893,20 @@ _CHROME_CSS = (
     # H2s (SEO) but are styled smaller; outline entries are
     # separated by hairlines.
     ".hub-outline{max-width:760px;margin:28px 0 16px;padding:20px 22px 14px;"
-    "border:1px solid #e3e3df;background:#fafaf7;}"
+    "border:1px solid #dde3ec;background:#f2f5f9;}"
     ".hub-outline .hub-outline-label{margin:0 0 2px;font-size:12px;font-weight:700;"
     "letter-spacing:.12em;text-transform:uppercase;color:#e0182d;}"
-    ".hub-outline h2{font-family:'Instrument Serif','Times New Roman',"
+    ".hub-outline h2{font-family:'Libre Caslon Display','Times New Roman',"
     "Georgia,serif;font-size:20px;line-height:1.3;margin:16px 0 4px;"
-    "border-top:1px solid #e9e9e4;padding-top:14px;}"
+    "border-top:1px solid #dde3ec;padding-top:14px;}"
     ".hub-outline h2:first-of-type{margin-top:10px;border-top:0;padding-top:0;}"
-    ".hub-outline p{margin:0 0 6px;color:#333;font-size:15px;line-height:1.6;}"
+    ".hub-outline p{margin:0 0 6px;color:#34425b;font-size:15px;line-height:1.6;}"
     ".hub-outline p:last-child{margin-bottom:0;}"
     ".hub-data{max-width:760px;margin:0 0 28px;padding:20px 22px 16px;"
-    "border:1px solid #e3e3df;background:#fafaf7;}"
-    ".hub-data h2{font-family:'Instrument Serif','Times New Roman',"
+    "border:1px solid #dde3ec;background:#f2f5f9;}"
+    ".hub-data h2{font-family:'Libre Caslon Display','Times New Roman',"
     "Georgia,serif;font-size:20px;line-height:1.3;margin:0 0 8px;}"
-    ".hub-data p{margin:0 0 10px;color:#333;font-size:15px;line-height:1.6;}"
+    ".hub-data p{margin:0 0 10px;color:#34425b;font-size:15px;line-height:1.6;}"
     ".hub-data ul{margin:0;padding-left:20px;}"
     ".hub-data li{margin:0 0 6px;line-height:1.55;}"
     # Design/layout T-12: the date suffix on a hub-list item must
@@ -1909,9 +1925,9 @@ _CHROME_CSS = (
     # list states the markup/CSS contract).
     ".pagination a,.pagination .page-prev,.pagination .page-num,.pagination .page-current{display:inline-flex;align-items:center;"
     "justify-content:center;min-width:44px;min-height:44px;padding:8px 14px;"
-    "border:1px solid #e3e3df;border-radius:6px;font-size:14px;font-weight:600;"
-    "color:#111216;text-decoration:none;}"
-    ".pagination a:hover{border-color:#111216;}"
+    "border:1px solid #dde3ec;border-radius:6px;font-size:14px;font-weight:600;"
+    "color:#0b1a33;text-decoration:none;}"
+    ".pagination a:hover{border-color:#0b1a33;}"
     ".pagination .page-current{background:#e0182d;border-color:#e0182d;color:#fff;}"
 )
 
@@ -2777,9 +2793,10 @@ def _render_article_page(article: dict, story: dict, *,
                      or (section or "").replace("-", " ").title()
                      or "News")
     section_url = f"/{(section or 'world')}/"
-    # Head (Phase 34): the SPA Article.jsx head — centred 940px,
-    # giant Instrument Serif title, centred italic Newsreader dek,
-    # monogram byline with publish date and read time. The crumbs
+    # Head (Phase 34; Phase 3 React redesign): the SPA article
+    # head — centred 940px, giant Libre Caslon Display title,
+    # centred italic Libre Caslon Text dek, monogram byline with
+    # publish date and read time. The crumbs
     # are Home / Section (the SPA's), not the old Home › Section ›
     # Title. The section tag is the SPA's SectionTag link.
     body.append("<header class=\"story-head\">")
@@ -2839,8 +2856,9 @@ def _render_article_page(article: dict, story: dict, *,
                        "</figcaption>")
         figure += "</figure>"
         body.append(figure)
-    # Body (Phase 34): the SPA's reading text — Newsreader
-    # 19px/1.7 with a drop cap and 34px subheads — in a 680px
+    # Body (Phase 34; Phase 3 React redesign): the SPA's reading
+    # text — Libre Caslon Text 19px/1.7 with a drop cap and 34px
+    # subheads — in a 680px
     # column, with the Key points panel on top (the SPA's summary
     # panel; the dek is its first item, so it is deduped).
     body.append("<div class=\"story-layout\"><div class=\"story-body"
@@ -4322,7 +4340,10 @@ def _render_homepage(*, stories: list[dict], site_url: str,
     The page is the shared masthead (big wordmark, two-line menu),
     a "Latest news" head with the slogan, the lead story as a
     feature card, the rest as a uniform card grid, and the shared
-    four-column footer. Self-canonical, title + meta description,
+    four-column footer — all in the new React design's tokens
+    (Phase 3: Caslon headlines, Franklin body, red #e0182d, dark
+    navy masthead/footer, white reading surface; see
+    :data:`_CHROME_CSS`). Self-canonical, title + meta description,
     OG + Twitter tags (the brand image). No source name appears
     anywhere (no-source-mention rule, owner 2026-11-30); no
     newsletter/signup, no RSS button.
