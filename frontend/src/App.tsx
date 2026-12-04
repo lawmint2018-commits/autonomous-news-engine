@@ -12,6 +12,7 @@ import Home from './pages/Home'
 // Inner pages load as separate chunks.
 const StoryPage = lazy(() => import('./pages/StoryPage'))
 const SectionPage = lazy(() => import('./pages/SectionPage'))
+const TopicPage = lazy(() => import('./pages/SectionPage').then(m => ({ default: m.TopicPage })))
 const SavedPage = lazy(() => import('./pages/SavedPage'))
 
 export default function App() {
@@ -66,8 +67,7 @@ export default function App() {
           {route.name === 'section' && <SectionPage id={route.id} />}
           {route.name === 'story' && <StoryPage key={route.id} id={route.id} />}
           {route.name === 'saved' && <SavedPage />}
-          {/* Topic pages land in Phase 4; until then the topic hash falls back to Home. */}
-          {route.name === 'topic' && <Home />}
+          {route.name === 'topic' && <TopicPage id={route.id} />}
         </Suspense>
       </main>
       <Footer />

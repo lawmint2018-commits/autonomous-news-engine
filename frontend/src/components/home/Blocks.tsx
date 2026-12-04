@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { t } from '../../i18n/en'
 import { useContent } from '../../data/content'
 import { initials } from '../../lib/format'
-import { goTo, storyHref } from '../../lib/router'
+import { goTo, storyHref, to } from '../../lib/router'
 import { Headline, Kicker, Meta, Photo } from '../ui'
 
 /* ---------- live coverage band ---------- */
@@ -129,7 +129,7 @@ export function Opinion() {
   return (
     <section className="opn sec" aria-labelledby="op-h">
       <div className="wrap">
-        <div className="mh"><h2 id="op-h">{t('opinion')}</h2><a href="#opinion">{t('allOpinion')}</a></div>
+        <div className="mh"><h2 id="op-h">{t('opinion')}</h2><a href={to.section('opinion')}>{t('allOpinion')}</a></div>
         <div className="op-grid">
           {opinion.map(id => {
             const s = by[id]

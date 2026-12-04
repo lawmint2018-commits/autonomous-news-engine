@@ -4,7 +4,7 @@ import { motion } from 'motion/react'
 import { Bookmark, Search, X } from 'lucide-react'
 import { t } from '../i18n/en'
 import { SECTION_IDS, useContent } from '../data/content'
-import { goTo, storyHref } from '../lib/router'
+import { goTo, storyHref, to } from '../lib/router'
 import { useUI } from '../state/store'
 import { Img, Logo, SavedCount } from './ui'
 
@@ -47,7 +47,7 @@ export function Header({ current, reading }: { current: string; reading: boolean
     if (box && a && box.scrollWidth > box.clientWidth) a.scrollIntoView({ block: 'nearest', inline: 'center' })
   }, [current])
 
-  const links = [{ id: 'home', href: '#', name: t('home') }, ...SECTION_IDS.map(id => ({ id, href: `#${id}`, name: sec(id).name }))]
+  const links = [{ id: 'home', href: '#', name: t('home') }, ...SECTION_IDS.map(id => ({ id, href: to.section(id), name: sec(id).name }))]
 
   return (
     <>
@@ -111,7 +111,7 @@ export function MenuPanel() {
           <div className="wrap mp-body">
             <nav className="mp-list" aria-label={t('sectionsNav')}>
               {SECTION_IDS.map((id, i) => (
-                <motion.a key={id} href={`#${id}`} onClick={close} onMouseEnter={() => setFocus(id)} onFocus={() => setFocus(id)}
+                <motion.a key={id} href={to.section(id)} onClick={close} onMouseEnter={() => setFocus(id)} onFocus={() => setFocus(id)}
                   className={focus === id ? 'on' : ''} initial={{ opacity: 0, x: -16 }} animate={{ opacity: 1, x: 0 }}
                   transition={{ delay: 0.04 * i, duration: 0.45, ease: [0.2, 0.7, 0.2, 1] }}>
                   <span>{sec(id).name}</span><small>{t('storyCount', { count: list(id).length })}</small>
@@ -127,7 +127,7 @@ export function MenuPanel() {
                 </a>
               )}
               <ul>{rest.slice(0, 3).map(s => <li key={s.id}><a href={storyHref(s.id)} onClick={close}>{s.title}</a></li>)}</ul>
-              <a className="mp-all" href={`#${focus}`} onClick={close}>{t('allSection', { name: sec(focus).name })}</a>
+              <a className="mp-all" href={to.section(focus)} onClick={close}>{t('allSection', { name: sec(focus).name })}</a>
             </div>
           </div>
           <div className="wrap mp-foot">
@@ -219,7 +219,7 @@ export function Footer() {
         </div>
         <div>
           <h2>{t('sectionsNav')}</h2>
-          <ul>{SECTION_IDS.map(id => <li key={id}><a href={`#${id}`}>{sec(id).name}</a></li>)}</ul>
+          <ul>{SECTION_IDS.map(id => <li key={id}><a href={to.section(id)}>{sec(id).name}</a></li>)}</ul>
         </div>
         <div>
           <h2>{t('read')}</h2>

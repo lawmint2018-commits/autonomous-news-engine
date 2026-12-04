@@ -4,6 +4,7 @@ import { t } from '../i18n/en'
 import { useContent } from '../data/content'
 import type { LStory } from '../data/types'
 import { initials, shortCredit } from '../lib/format'
+import { to } from '../lib/router'
 import { Timeline } from '../components/home/Blocks'
 import { Headline, Kicker, Mark, Photo, useSaveToggle } from '../components/ui'
 import { speak, stopSpeech } from '../lib/speech'
@@ -94,7 +95,7 @@ export default function StoryPage({ id }: { id: string }) {
       <div className="band dk art-band">
         <div className="ag">
           <header className="art-head">
-            <nav className="crumbs" aria-label={t('breadcrumb')}><a href="#">{t('home')}</a><span aria-hidden="true">/</span><a href={`#${s.section}`}>{sec(s.section).name}</a></nav>
+            <nav className="crumbs" aria-label={t('breadcrumb')}><a href="#">{t('home')}</a><span aria-hidden="true">/</span><a href={to.section(s.section)}>{sec(s.section).name}</a></nav>
             <Kicker s={s} liveLabel={t('liveUpdates')} />
             <h1>{s.title}</h1>
             <p className="art-dek">{s.dek}</p>
@@ -167,7 +168,7 @@ export default function StoryPage({ id }: { id: string }) {
       </article>
       <section className="rel sec" aria-labelledby="rel-h">
         <div className="wrap">
-          <div className="mh"><h2 id="rel-h">{same.length ? t('moreFrom', { name: sec(s.section).name }) : t('readNext')}</h2><a href={`#${s.section}`}>{t('allSection', { name: sec(s.section).name })}</a></div>
+          <div className="mh"><h2 id="rel-h">{same.length ? t('moreFrom', { name: sec(s.section).name }) : t('readNext')}</h2><a href={to.section(s.section)}>{t('allSection', { name: sec(s.section).name })}</a></div>
           <div className="grid3 p-0">{related.map(x => <GridCard key={x.id} s={x} />)}</div>
         </div>
       </section>

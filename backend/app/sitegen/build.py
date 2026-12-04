@@ -1738,6 +1738,11 @@ _CHROME_CSS = (
     ".section-head{border-top:2px solid #0b1a33;padding-top:14px;margin-top:28px;}"
     ".section-head h1{font-family:'Libre Caslon Display','Times New Roman',Georgia,serif;"
     "font-size:clamp(30px,3vw,40px);line-height:1;margin:0 0 8px;font-weight:400;}"
+    # Phase 4: the topic eyebrow ("War & Conflicts") above the H1 —
+    # the SPA TopicPage's .kick, in the static sheet's terms.
+    ".section-head .eyebrow{font-family:'Libre Franklin',system-ui,sans-serif;"
+    "font-size:13px;font-weight:600;color:#e0182d;text-transform:uppercase;"
+    "letter-spacing:.08em;margin:0 0 8px;}"
     ".section-head .blurb{font-size:19px;line-height:1.5;color:#34425b;margin:0 0 14px;}"
     ".section-head .count{font-size:13px;color:#5d697f;margin:0;}"
     # Homepage head (Phase 40, E3): the same ruled head as a
@@ -4099,8 +4104,12 @@ def _render_section_page(*, kind: str, page_slug: str, label: str,
     section/topic with no stories yet shows the same honest empty
     state as the SPA instead of a bare page. No source name
     appears anywhere (no-source-mention rule, owner 2026-11-30).
-    All values are escaped; the page is self-contained (inline
-    styles only)."""
+    Phase 4 (React redesign): tokens already new via the shared
+    _CHROME_CSS (Phase 3); a topic page now also carries the
+    "War & Conflicts" eyebrow above its H1, matching the SPA
+    TopicPage — the masthead already lists all 11 sections and
+    all 8 topics with plain URLs. All values are escaped; the page
+    is self-contained (inline styles only)."""
     if kind == "topic":
         path = f"/topic/{page_slug}/"
     else:
@@ -4162,6 +4171,10 @@ def _render_section_page(*, kind: str, page_slug: str, label: str,
             "<div class=\"section-head\">",
             "<nav class=\"crumbs\" aria-label=\"Breadcrumb\">"
             f"<a href=\"/\">Home</a> › <span>{esc(label)}</span></nav>",
+            # Phase 4: topic pages carry the "War & Conflicts"
+            # eyebrow, matching the SPA TopicPage.
+            *([f"<p class=\"eyebrow\">War &amp; Conflicts</p>"]
+              if kind == "topic" else []),
             f"<h1>{esc(h1_label)}</h1>",
             f"<p class=\"blurb\">{esc(blurb)}</p>"]
     count = len(stories)

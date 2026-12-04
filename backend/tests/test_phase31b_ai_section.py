@@ -201,7 +201,10 @@ def test_t31b_3_ai_section_page_and_sitemap(tmp_path):
 # ---------------------------------------------------------------------------
 
 def test_t31b_4_ai_in_every_section_list():
-    text = (FRONTEND_DIR / "src" / "data" / "sections.js").read_text(
+    # Phase 4: the frontend data file is TypeScript now
+    # (sections.js -> sections.ts in the Phase 1/2 redesign);
+    # the invariant is unchanged.
+    text = (FRONTEND_DIR / "src" / "data" / "sections.ts").read_text(
         encoding="utf-8")
     sections_part = text.split("export const TOPICS")[0]
     ids = re.findall(r"\{\s*id:\s*'([^']+)'", sections_part)

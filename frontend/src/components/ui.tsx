@@ -3,7 +3,7 @@ import { Bookmark } from 'lucide-react'
 import { t } from '../i18n/en'
 import { useContent } from '../data/content'
 import type { LStory } from '../data/types'
-import { storyHref } from '../lib/router'
+import { storyHref, to } from '../lib/router'
 import { usePrefs, useToast } from '../state/store'
 
 /** The red 7 badge, kept exactly as the brand drew it. */
@@ -61,7 +61,7 @@ export function Kicker({ s, liveLabel, extra }: { s: LStory; liveLabel?: string;
   const { sec } = useContent()
   return (
     <div className="kick">
-      <a href={`#${s.section}`}>{sec(s.section).name}</a>
+      <a href={to.section(s.section)}>{sec(s.section).name}</a>
       {s.live ? <span className="tag tag-live">{liveLabel ?? t('live')}</span>
         : extra ? <span className="tag">{extra}</span> : null}
     </div>

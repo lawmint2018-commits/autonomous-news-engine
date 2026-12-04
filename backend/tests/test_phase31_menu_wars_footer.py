@@ -224,7 +224,10 @@ def test_t31_3_new_topic_pages_and_sitemap(tmp_path):
 # ---------------------------------------------------------------------------
 
 def test_t31_4_frontend_and_backend_topic_lists_agree():
-    text = (FRONTEND_DIR / "src" / "data" / "sections.js").read_text(
+    # Phase 4: the frontend data file is TypeScript now
+    # (sections.js -> sections.ts in the Phase 1/2 redesign);
+    # the invariant is unchanged.
+    text = (FRONTEND_DIR / "src" / "data" / "sections.ts").read_text(
         encoding="utf-8")
     entries = re.findall(
         r"\{\s*id:\s*'([^']+)',\s*slug:\s*'([^']+)',\s*name:\s*'([^']+)'",
