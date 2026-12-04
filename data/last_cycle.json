@@ -1,21 +1,21 @@
 {
   "discovered": 1,
   "dry_run": false,
-  "duration_s": 185.384,
+  "duration_s": 175.531,
   "errors": {},
   "extracted": 0,
-  "finished_at": "2026-12-04T09:13:57+00:00",
+  "finished_at": "2026-12-04T09:18:58+00:00",
   "health": {
-    "checked_at": "2026-12-04T09:13:57Z",
+    "checked_at": "2026-12-04T09:18:57Z",
     "checks": {
       "database": {
         "integrity": "ok",
         "ok": true,
-        "size_bytes": 34099200,
+        "size_bytes": 34103296,
         "tables": 19
       },
       "disk": {
-        "free_mb": 87995.43,
+        "free_mb": 87995.02,
         "ok": true
       },
       "images": {
@@ -26,7 +26,7 @@
       "publishing": {
         "last_deploy_at": "2026-12-04T08:57:51.964163+00:00",
         "ok": true,
-        "published_total": 1215
+        "published_total": 1216
       },
       "queue": {
         "failed": 660,
@@ -36,8 +36,8 @@
         "stuck": 0
       },
       "scheduler": {
-        "age_min": 0.01,
-        "last_cycle_at": "2026-12-04T09:13:57Z",
+        "age_min": 0.02,
+        "last_cycle_at": "2026-12-04T09:18:57Z",
         "ok": true
       },
       "sources": {
@@ -55,18 +55,18 @@
   "image_rescued": 0,
   "jobs_failed": 0,
   "migrations_applied": [],
-  "newest_story_latency_s": 678.3,
-  "published": 3,
+  "newest_story_latency_s": 978.9,
+  "published": 1,
   "refused": 1,
   "retired": 0,
   "retired_extracted": 0,
   "retired_old": 0,
   "rewritten": 0,
-  "rewritten_fresh": 2,
+  "rewritten_fresh": 0,
   "sources_checked": 8,
   "sources_failed": 0,
   "sources_ok": 8,
-  "started_at": "2026-12-04T09:10:52+00:00",
+  "started_at": "2026-12-04T09:16:02+00:00",
   "steps": {
     "image_rescue": {
       "attempted": 2,
@@ -96,7 +96,7 @@
     "publish": {
       "failed": 0,
       "held_for_rewrite": 93,
-      "published": 3,
+      "published": 1,
       "refused": 1,
       "skipped_no_image": 54,
       "status": "ok"
@@ -117,43 +117,49 @@
       "attempted": 3,
       "by_kind": {
         "commons": 0,
-        "feed": 2,
+        "feed": 0,
         "openverse": 0
       },
       "by_source": {
-        "The Guardian Technology": 1,
-        "The Guardian World": 1
+        "Al Jazeera": 1,
+        "BBC World": 1,
+        "CNN Top Stories": 1
       },
-      "done": 2,
-      "duration_s": 150.0,
-      "errors": [],
-      "failed": 0,
+      "done": 0,
+      "duration_s": 143.94,
+      "errors": [
+        "3947: source text too short (142 words)",
+        "3940: github-models: unexpected response shape: OK\r\n | github-models: unexpected response shape: OK\r\n | pollinations-text validation: too short (189 shipped words, need 200) | pollinations-text: Pollinations text HTTP 402: Free limit reached: 1 reply every 45 seconds per IP. Please wait 1 seconds or [get unlimited replies](https://enter.pollinations.ai/?ref=text), then try again.\n\nIf you're using someone else's app, ask",
+        "3937: github-models: unexpected response shape: OK\r\n | github-models: github-models circuit open (repeated failures this cycle) | pollinations-text validation: too short (78 shipped words, need 200) | pollinations-text validation: too short (123 shipped words, need 200)"
+      ],
+      "failed": 3,
       "image_pending": 0,
       "job_durations_s": [
-        13.86,
-        106.15
+        0.64,
+        48.98,
+        143.93
       ],
-      "max_job_s": 106.15,
+      "max_job_s": 143.93,
       "pace_cap": 3,
-      "pace_capped": 2,
+      "pace_capped": 0,
       "status": "ok"
     },
     "sitegen": {
-      "articles": 1213,
+      "articles": 1214,
       "gate_excluded": [
         "celebrity-backed-protesters-march-to-protect-adelaide-parklands-as-motogp-tree",
         "congressional-bills-h-r-2302-h-r-2400-h-r-5254-h-r-7834-and-h-r-8454-signed"
       ],
-      "pages": 1257,
+      "pages": 1258,
       "status": "ok"
     }
   },
   "storage": {
     "db_path": "data/ane.db",
-    "db_size_bytes": 34099200,
-    "db_size_mb": 32.52,
-    "disk_free_bytes": 92269928448,
-    "disk_free_mb": 87995.46,
+    "db_size_bytes": 34103296,
+    "db_size_mb": 32.523,
+    "disk_free_bytes": 92269477888,
+    "disk_free_mb": 87995.03,
     "disk_free_warn_mb": 500,
     "disk_total_bytes": 154993672192,
     "images_count": 3086,
