@@ -8,6 +8,51 @@
   },
   "stories": [
     {
+      "id": "sydney-bakes-in-first-major-heatwave-of-australias-bushfire-season",
+      "section": "world",
+      "topics": [],
+      "major": true,
+      "title": "Sydney bakes in first major heatwave of Australia’s bushfire season",
+      "dek": "Sydney bakes as heat spreads across southeast Australia, with temperatures reaching the high 30s Celsius as the country heads into what is expected to be a difficult bushfire season.",
+      "author": "usnews7-newsroom",
+      "mode": "R",
+      "published": "2026-12-04T03:50:26Z",
+      "readMins": 1,
+      "summary": [
+        "Sydney bakes as heat spreads across southeast Australia, with temperatures reaching the high 30s Celsius as the country heads into what is expected to be a difficult bushfire season.",
+        "Total fire bans are in force across Greater Sydney, the Central Coast and the Blue Mountains in New South Wales because of heightened fire danger.",
+        "The heatwave arrives as Australia prepares for a severe El Niño this summer."
+      ],
+      "body": [
+        {
+          "type": "h",
+          "text": "Sydney faces first major heatwave of bushfire season"
+        },
+        "Sydney bakes as heat spreads across southeast Australia, with temperatures reaching the high 30s Celsius as the country heads into what is expected to be a difficult bushfire season. The weather bureau forecast 39C in the city on Friday, with some western suburbs likely to climb above 40C.",
+        {
+          "type": "h",
+          "text": "Fire danger and cooler days ahead"
+        },
+        "Total fire bans are in force across Greater Sydney, the Central Coast and the Blue Mountains in New South Wales because of heightened fire danger. The heat is expected to ease over the weekend: coastal areas are forecast to reach the mid-to-high 20s from Saturday, while cooler conditions are expected south of Sydney from Monday.",
+        "The heatwave arrives as Australia prepares for a severe El Niño this summer. The pattern could be among the strongest in 70 years and usually brings drier conditions and higher-than-average temperatures, particularly along the east coast.",
+        {
+          "type": "h",
+          "text": "El Niño’s wider effects"
+        },
+        "El Niño can also affect farming in Australia, one of the world’s largest exporters of wheat, sugar and beef. The country’s most recent El Niño, from 2023 to 2024, coincided with its driest three-month period on record. A powerful event in 2015 and 2016 brought widespread drought and lower oilseed and grain production.",
+        "The World Meteorological Organization describes El Niño as warming ocean surface waters in the central and eastern equatorial Pacific. It generally occurs every two to seven years and lasts around nine to 12 months. Scientists say climate change is expected to intensify the effects of this year’s pattern.",
+        "UN Secretary-General António Guterres has called for action on climate change, including a faster shift to renewable energy, protection for vulnerable people and wider access to early-warning systems."
+      ],
+      "image": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-sydney-bakes-aba6225ed28d537a.jpg",
+      "imageThumb": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-sydney-bakes-aba6225ed28d537a-thumb.jpg",
+      "imageWidth": 1280,
+      "imageHeight": 960,
+      "thumbWidth": 400,
+      "imageAlt": "Sydney bakes in first major heatwave of Australia’s bushfire season",
+      "imageCredit": null,
+      "live": false
+    },
+    {
       "id": "us-concerned-by-reported-plans-to-charge-streaming-service-users-to-fund-bbc",
       "section": "politics",
       "topics": [],
@@ -50577,10 +50622,16 @@
   ],
   "live": [
     {
+      "text": "Sydney bakes in first major heatwave of Australia’s bushfire season",
+      "at": "2026-12-04T03:50:26Z",
+      "story": "sydney-bakes-in-first-major-heatwave-of-australias-bushfire-season",
+      "key": true
+    },
+    {
       "text": "US 'concerned' by reported plans to fund BBC with streaming service fee",
       "at": "2026-12-04T03:39:36Z",
       "story": "us-concerned-by-reported-plans-to-charge-streaming-service-users-to-fund-bbc",
-      "key": true
+      "key": false
     },
     {
       "text": "Venezuela opposition figure Edmundo González returns from exile after escaping Maduro crackdown",
@@ -50611,16 +50662,14 @@
       "at": "2026-12-04T02:14:15Z",
       "story": "australia-swelters-through-scorcher-heatwave-with-train-delays-pet-warnings-and",
       "key": false
-    },
-    {
-      "text": "Canada’s controversial bill to fast-track projects clears House of Commons",
-      "at": "2026-12-04T02:03:44Z",
-      "story": "canadas-controversial-bill-to-fast-track-projects-clears-house-of-commons",
-      "key": false
     }
   ],
   "liveQueued": [],
   "ticker": [
+    {
+      "text": "Sydney bakes in first major heatwave of Australia’s bushfire season",
+      "story": "sydney-bakes-in-first-major-heatwave-of-australias-bushfire-season"
+    },
     {
       "text": "US 'concerned' by reported plans to fund BBC with streaming service fee",
       "story": "us-concerned-by-reported-plans-to-charge-streaming-service-users-to-fund-bbc"
@@ -50636,10 +50685,6 @@
     {
       "text": "Salvadoran troops in Haiti seize critical infrastructure from gangs",
       "story": "salvadoran-troops-in-haiti-seize-critical-infrastructure-from-gangs"
-    },
-    {
-      "text": "US State Department’s top lawyer Brock Dahl resigns amid wave of exits",
-      "story": "us-state-departments-top-lawyer-brock-dahl-resigns-amid-wave-of-exits"
     }
   ]
 }
