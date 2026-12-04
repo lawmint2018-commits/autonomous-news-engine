@@ -8,6 +8,41 @@
   },
   "stories": [
     {
+      "id": "november-jobs-report-us-unexpectedly-lost-6-000-jobs",
+      "section": "business",
+      "topics": [],
+      "major": true,
+      "title": "November jobs report: US unexpectedly lost 6,000 jobs",
+      "dek": "The November jobs report showed the US unexpectedly lost 6,000 jobs, a result suggesting the labor market may be on shakier ground than earlier assessments indicated.",
+      "author": "usnews7-newsroom",
+      "mode": "R",
+      "published": "2026-12-04T14:40:04Z",
+      "readMins": 1,
+      "summary": [
+        "The November jobs report showed the US unexpectedly lost 6,000 jobs, a result suggesting the labor market may be on shakier ground than earlier assessments indicated.",
+        "A weaker reading of employment can shift how the health of the labor market is viewed.",
+        "The report has prompted questions about whether conditions are as strong as previously thought."
+      ],
+      "body": [
+        "The November jobs report showed the US unexpectedly lost 6,000 jobs, a result suggesting the labor market may be on shakier ground than earlier assessments indicated. The latest figures ran counter to expectations, though the available report summary offers no further breakdown of the losses or details about which parts of the economy were affected.",
+        "A weaker reading of employment can shift how the health of the labor market is viewed. The report’s headline figure points to a change in direction: rather than adding jobs, the US recorded a net decline in November. The summary does not provide additional numbers to show how the result compares with earlier months.",
+        {
+          "type": "h",
+          "text": "Signs of a less steady labor market"
+        },
+        "The report has prompted questions about whether conditions are as strong as previously thought. Its central finding is the unexpected loss of 6,000 jobs, which raises the possibility that the labor market is less solid than earlier assessments suggested. No further data on hiring, unemployment or wages was included in the summary.",
+        "The new figures offer a fresh measure of employment, but they do not by themselves explain what drove the decline. The information provided describes the result as a warning that the labor market may be on shakier ground; it gives no additional details on the causes or the outlook for coming months."
+      ],
+      "image": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-november-jobs-4377e151169eab57.jpg",
+      "imageThumb": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-november-jobs-4377e151169eab57-thumb.jpg",
+      "imageWidth": 1200,
+      "imageHeight": 675,
+      "thumbWidth": 400,
+      "imageAlt": "November jobs report: US unexpectedly lost 6,000 jobs",
+      "imageCredit": null,
+      "live": false
+    },
+    {
       "id": "anti-government-protesters-gather-across-lebanon-in-day-of-rage-called-by",
       "section": "politics",
       "topics": [],
@@ -758,7 +793,7 @@
       "section": "world",
       "topics": [],
       "major": true,
-      "title": "More infant remains recovered at former mother-and-babies home",
+      "title": "Remains of another 21 infants found at former mother-and-baby home",
       "dek": "The infant remains of another 21 children have been recovered in coffins at the former mother-and-babies home in Tuam, County Galway.",
       "author": "usnews7-newsroom",
       "mode": "R",
@@ -792,7 +827,7 @@
       "imageWidth": 1024,
       "imageHeight": 575,
       "thumbWidth": 400,
-      "imageAlt": "More infant remains recovered at former mother-and-babies home",
+      "imageAlt": "Remains of another 21 infants found at former mother-and-baby home",
       "imageCredit": null,
       "live": false
     },
@@ -57472,10 +57507,16 @@
   ],
   "live": [
     {
+      "text": "November jobs report: US unexpectedly lost 6,000 jobs",
+      "at": "2026-12-04T14:40:04Z",
+      "story": "november-jobs-report-us-unexpectedly-lost-6-000-jobs",
+      "key": true
+    },
+    {
       "text": "Anti-government protesters gather across Lebanon in 'day of rage' called by Hezbollah",
       "at": "2026-12-04T14:27:03Z",
       "story": "anti-government-protesters-gather-across-lebanon-in-day-of-rage-called-by",
-      "key": true
+      "key": false
     },
     {
       "text": "Trump softens support for Jensen Huang, saying his future will be ‘up largely to the senators’",
@@ -57506,16 +57547,14 @@
       "at": "2026-12-04T14:05:15Z",
       "story": "amanda-seyfried-opened-up-about-that-dinner-scene-in-you-can-see-everything",
       "key": false
-    },
-    {
-      "text": "Australians outpace UK and USA as world’s longest distance hikers",
-      "at": "2026-12-04T14:00:56Z",
-      "story": "australians-outpace-uk-and-usa-as-worlds-longest-distance-hikers",
-      "key": false
     }
   ],
   "liveQueued": [],
   "ticker": [
+    {
+      "text": "November jobs report: US unexpectedly lost 6,000 jobs",
+      "story": "november-jobs-report-us-unexpectedly-lost-6-000-jobs"
+    },
     {
       "text": "Anti-government protesters gather across Lebanon in 'day of rage' called by Hezbollah",
       "story": "anti-government-protesters-gather-across-lebanon-in-day-of-rage-called-by"
@@ -57531,10 +57570,6 @@
     {
       "text": "US-backed peacekeeping force to enter Gaza: What are the risks?",
       "story": "us-backed-peacekeeping-force-to-enter-gaza-what-are-the-risks"
-    },
-    {
-      "text": "Second US judge blocks Trump's plan to build giant arch",
-      "story": "second-us-judge-blocks-trump-s-plan-to-build-giant-arch"
     }
   ]
 }
