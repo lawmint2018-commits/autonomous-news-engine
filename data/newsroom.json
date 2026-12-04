@@ -8,6 +8,46 @@
   },
   "stories": [
     {
+      "id": "chasing-a-glimpse-of-sri-lankas-elusive-leopard",
+      "section": "world",
+      "topics": [],
+      "major": true,
+      "title": "Chasing a glimpse of Sri Lanka’s elusive leopard",
+      "dek": "A glimpse of Sri Lanka’s elusive leopard can come only after a long wait.",
+      "author": "usnews7-newsroom",
+      "mode": "R",
+      "published": "2026-12-04T20:41:33Z",
+      "readMins": 1,
+      "summary": [
+        "A glimpse of Sri Lanka’s elusive leopard can come only after a long wait.",
+        "The park’s changing hours bring different wildlife into view.",
+        "That contrast gives a visit its rhythm: familiar animals may be seen earlier, while the much-sought cat remains out of sight until evening approaches."
+      ],
+      "body": [
+        "A glimpse of Sri Lanka’s elusive leopard can come only after a long wait. At Yala National Park, elephants and buffalo may appear during the day, but the leopard is the sight visitors hope to catch as daylight fades.",
+        {
+          "type": "h",
+          "text": "Waiting for the leopard"
+        },
+        "The park’s changing hours bring different wildlife into view. Elephants and wallowing buffalo are among the daytime encounters described at Yala. The leopard, by contrast, is associated with the last light of day, making the search a matter of patience.",
+        "That contrast gives a visit its rhythm: familiar animals may be seen earlier, while the much-sought cat remains out of sight until evening approaches. For anyone chasing a glimpse, the fading light is when the park’s biggest reveal is expected.",
+        {
+          "type": "h",
+          "text": "A sighting in the fading light"
+        },
+        "Yala’s leopard is presented as elusive, with no guarantee that visitors will see it. The prospect of spotting one, however, is the draw: the day’s encounters build toward the possibility of seeing the animal before darkness settles.",
+        "Even when elephants and buffalo provide memorable sightings, the leopard remains the park’s anticipated highlight. A visit to Sri Lanka’s Yala National Park is shaped by that uncertainty — and by the hope that, at the end of the day, the elusive animal will finally emerge."
+      ],
+      "image": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-chasing-glimpse-ff8ae7ede375751e.jpg",
+      "imageThumb": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-chasing-glimpse-ff8ae7ede375751e-thumb.jpg",
+      "imageWidth": 1200,
+      "imageHeight": 675,
+      "thumbWidth": 400,
+      "imageAlt": "Chasing a glimpse of Sri Lanka’s elusive leopard",
+      "imageCredit": null,
+      "live": false
+    },
+    {
       "id": "mosquitoes-swarm-khartoum-as-authorities-step-up-control-campaigns",
       "section": "world",
       "topics": [],
@@ -268,7 +308,7 @@
       "section": "politics",
       "topics": [],
       "major": true,
-      "title": "Anthony Zurcher: Trump's total backing for Nvidia's boss comes with stark political risk",
+      "title": "Analysis: Trump's total backing for Nvidia's boss comes with stark political risk",
       "dek": "Anthony Zurcher: Trump’s total backing for Nvidia’s boss carries stark political risk",
       "author": "usnews7-newsroom",
       "mode": "R",
@@ -309,7 +349,7 @@
       "imageWidth": 1024,
       "imageHeight": 576,
       "thumbWidth": 400,
-      "imageAlt": "Anthony Zurcher: Trump's total backing for Nvidia's boss comes with stark political risk",
+      "imageAlt": "Analysis: Trump's total backing for Nvidia's boss comes with stark political risk",
       "imageCredit": null,
       "live": false
     },
@@ -62465,10 +62505,16 @@
   ],
   "live": [
     {
+      "text": "Chasing a glimpse of Sri Lanka’s elusive leopard",
+      "at": "2026-12-04T20:41:33Z",
+      "story": "chasing-a-glimpse-of-sri-lankas-elusive-leopard",
+      "key": true
+    },
+    {
       "text": "Mosquitoes swarm Khartoum as authorities step up control campaigns",
       "at": "2026-12-04T20:33:25Z",
       "story": "mosquitoes-swarm-khartoum-as-authorities-step-up-control-campaigns",
-      "key": true
+      "key": false
     },
     {
       "text": "Trump says Huang’s fate at Nvidia is up to senators",
@@ -62499,16 +62545,14 @@
       "at": "2026-12-04T20:05:19Z",
       "story": "iran-seeks-collective-cooperation-as-it-hosts-eco-summit-months-into-war",
       "key": false
-    },
-    {
-      "text": "Anthony Zurcher: Trump's total backing for Nvidia's boss comes with stark political risk",
-      "at": "2026-12-04T20:03:12Z",
-      "story": "anthony-zurcher-trump-s-total-backing-for-nvidia-s-boss-comes-with-stark",
-      "key": false
     }
   ],
   "liveQueued": [],
   "ticker": [
+    {
+      "text": "Chasing a glimpse of Sri Lanka’s elusive leopard",
+      "story": "chasing-a-glimpse-of-sri-lankas-elusive-leopard"
+    },
     {
       "text": "Mosquitoes swarm Khartoum as authorities step up control campaigns",
       "story": "mosquitoes-swarm-khartoum-as-authorities-step-up-control-campaigns"
@@ -62524,10 +62568,6 @@
     {
       "text": "US Supreme Court will not stop Fort Hood attacker's execution",
       "story": "us-supreme-court-will-not-stop-fort-hood-attacker-s-execution"
-    },
-    {
-      "text": "Outgoing ECB President Lagarde picked to head World Economic Forum",
-      "story": "outgoing-ecb-president-lagarde-picked-to-head-world-economic-forum"
     }
   ]
 }
