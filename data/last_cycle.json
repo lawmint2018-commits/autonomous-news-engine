@@ -1,32 +1,32 @@
 {
-  "discovered": 2,
+  "discovered": 0,
   "dry_run": false,
-  "duration_s": 144.352,
+  "duration_s": 175.417,
   "errors": {},
   "extracted": 0,
-  "finished_at": "2026-12-04T22:35:04+00:00",
+  "finished_at": "2026-12-04T22:40:16+00:00",
   "health": {
-    "checked_at": "2026-12-04T22:35:04Z",
+    "checked_at": "2026-12-04T22:40:15Z",
     "checks": {
       "database": {
         "integrity": "ok",
         "ok": true,
-        "size_bytes": 38293504,
+        "size_bytes": 38309888,
         "tables": 19
       },
       "disk": {
-        "free_mb": 91380.95,
+        "free_mb": 87879.27,
         "ok": true
       },
       "images": {
         "count": 424,
-        "dir_size_mb": 230.386,
+        "dir_size_mb": 230.478,
         "ok": true
       },
       "publishing": {
         "last_deploy_at": "2026-12-04T21:27:54.183486+00:00",
         "ok": true,
-        "published_total": 1452
+        "published_total": 1453
       },
       "queue": {
         "failed": 748,
@@ -36,8 +36,8 @@
         "stuck": 0
       },
       "scheduler": {
-        "age_min": 0.0,
-        "last_cycle_at": "2026-12-04T22:35:04Z",
+        "age_min": 0.02,
+        "last_cycle_at": "2026-12-04T22:40:15Z",
         "ok": true
       },
       "sources": {
@@ -55,7 +55,7 @@
   "image_rescued": 0,
   "jobs_failed": 0,
   "migrations_applied": [],
-  "newest_story_latency_s": 189.4,
+  "newest_story_latency_s": 501.1,
   "published": 1,
   "refused": 2,
   "retired": 0,
@@ -63,10 +63,10 @@
   "retired_old": 0,
   "rewritten": 0,
   "rewritten_fresh": 1,
-  "sources_checked": 8,
+  "sources_checked": 0,
   "sources_failed": 0,
-  "sources_ok": 8,
-  "started_at": "2026-12-04T22:32:39+00:00",
+  "sources_ok": 0,
+  "started_at": "2026-12-04T22:37:20+00:00",
   "steps": {
     "image_rescue": {
       "attempted": 2,
@@ -86,16 +86,16 @@
       "status": "ok"
     },
     "monitor": {
-      "discovered": 2,
+      "discovered": 0,
       "jobs_enqueued": 0,
-      "sources_checked": 8,
+      "sources_checked": 0,
       "sources_failed": 0,
-      "sources_ok": 8,
+      "sources_ok": 0,
       "status": "ok"
     },
     "publish": {
       "failed": 0,
-      "held_for_rewrite": 98,
+      "held_for_rewrite": 97,
       "published": 1,
       "refused": 2,
       "skipped_no_image": 62,
@@ -121,49 +121,46 @@
         "openverse": 0
       },
       "by_source": {
-        "BBC News": 1,
         "CNN Top Stories": 2
       },
       "done": 1,
-      "duration_s": 105.83,
+      "duration_s": 150.0,
       "errors": [
-        "4400: source text too short (181 words)",
-        "4124: github-models: unexpected response shape: OK\r\n | github-models: unexpected response shape: OK\r\n | pollinations-text validation: opening paragraph lacks title key terms (found [], need >= 2 of ['time', 'bring', 'bournemouth', 'players', 'gameweek', 'dilemmas']) | pollinations-text validation: opening paragraph lacks title key terms (found [], need >= 2 of ['time', 'bring', 'bournemouth', 'players', 'gameweek', 'dilemmas'])"
+        "4122: github-models: unexpected response shape: OK\r\n | github-models: github-models circuit open (repeated failures this cycle) | pollinations-text validation: opening paragraph lacks title key terms (found ['greek'], need >= 2 of ['greek', 'vacation', 'said', 'wanted', 'friends', 'every']) | pollinations-text validation: opening paragraph lacks title key terms (found ['greek'], need >= 2 of ['greek', 'vacation', 'said', 'wanted', 'friends', 'every'])"
       ],
-      "failed": 2,
+      "failed": 1,
       "image_pending": 0,
       "job_durations_s": [
-        1.82,
-        48.87,
-        105.82
+        14.63,
+        140.22
       ],
-      "max_job_s": 105.82,
+      "max_job_s": 140.22,
       "pace_cap": 3,
-      "pace_capped": 26,
+      "pace_capped": 24,
       "status": "ok"
     },
     "sitegen": {
-      "articles": 1450,
+      "articles": 1451,
       "gate_excluded": [
         "celebrity-backed-protesters-march-to-protect-adelaide-parklands-as-motogp-tree",
         "congressional-bills-h-r-2302-h-r-2400-h-r-5254-h-r-7834-and-h-r-8454-signed"
       ],
-      "pages": 1497,
+      "pages": 1498,
       "status": "ok"
     }
   },
   "storage": {
     "db_path": "data/ane.db",
-    "db_size_bytes": 38293504,
-    "db_size_mb": 36.52,
-    "disk_free_bytes": 95819882496,
-    "disk_free_mb": 91380.96,
+    "db_size_bytes": 38309888,
+    "db_size_mb": 36.535,
+    "disk_free_bytes": 92148133888,
+    "disk_free_mb": 87879.31,
     "disk_free_warn_mb": 500,
     "disk_total_bytes": 154993672192,
-    "images_count": 3588,
+    "images_count": 3590,
     "images_dir": "/home/runner/work/autonomous-news-engine/autonomous-news-engine/storage/images",
-    "images_size_bytes": 241577243,
-    "images_size_mb": 230.386,
+    "images_size_bytes": 241674140,
+    "images_size_mb": 230.478,
     "ok": true
   },
   "temp_cleaned": {
