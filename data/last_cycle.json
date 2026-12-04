@@ -1,12 +1,12 @@
 {
   "discovered": 0,
   "dry_run": false,
-  "duration_s": 79.826,
+  "duration_s": 78.907,
   "errors": {},
   "extracted": 0,
-  "finished_at": "2026-12-04T02:53:33+00:00",
+  "finished_at": "2026-12-04T02:56:46+00:00",
   "health": {
-    "checked_at": "2026-12-04T02:53:33Z",
+    "checked_at": "2026-12-04T02:56:46Z",
     "checks": {
       "database": {
         "integrity": "ok",
@@ -15,7 +15,7 @@
         "tables": 19
       },
       "disk": {
-        "free_mb": 88018.07,
+        "free_mb": 87924.6,
         "ok": true
       },
       "images": {
@@ -36,8 +36,8 @@
         "stuck": 0
       },
       "scheduler": {
-        "age_min": 0.0,
-        "last_cycle_at": "2026-12-04T02:53:33Z",
+        "age_min": 0.01,
+        "last_cycle_at": "2026-12-04T02:56:46Z",
         "ok": true
       },
       "sources": {
@@ -55,7 +55,7 @@
   "image_rescued": 0,
   "jobs_failed": 0,
   "migrations_applied": [],
-  "newest_story_latency_s": 1809.1,
+  "newest_story_latency_s": 2002.3,
   "published": 0,
   "refused": 1,
   "retired": 0,
@@ -63,10 +63,10 @@
   "retired_old": 0,
   "rewritten": 0,
   "rewritten_fresh": 0,
-  "sources_checked": 0,
+  "sources_checked": 8,
   "sources_failed": 0,
-  "sources_ok": 0,
-  "started_at": "2026-12-04T02:52:13+00:00",
+  "sources_ok": 8,
+  "started_at": "2026-12-04T02:55:27+00:00",
   "steps": {
     "image_rescue": {
       "attempted": 2,
@@ -88,9 +88,9 @@
     "monitor": {
       "discovered": 0,
       "jobs_enqueued": 0,
-      "sources_checked": 0,
+      "sources_checked": 8,
       "sources_failed": 0,
-      "sources_ok": 0,
+      "sources_ok": 8,
       "status": "ok"
     },
     "publish": {
@@ -124,16 +124,16 @@
         "CNN Top Stories": 1
       },
       "done": 0,
-      "duration_s": 57.58,
+      "duration_s": 49.63,
       "errors": [
         "3851: github-models: unexpected response shape: OK\r\n | github-models: unexpected response shape: OK\r\n | pollinations-text validation: too short (152 shipped words, need 200); opening paragraph lacks title key terms (found [], need >= 2 of ['senator', 'think', 'good', 'chance', 'jensen', 'huang']) | pollinations-text validation: opening paragraph lacks title key terms (found [], need >= 2 of ['senator', 'think', 'good', 'chance', 'jensen', 'huang'])"
       ],
       "failed": 1,
       "image_pending": 0,
       "job_durations_s": [
-        57.57
+        49.63
       ],
-      "max_job_s": 57.57,
+      "max_job_s": 49.63,
       "pace_cap": 3,
       "pace_capped": 0,
       "status": "ok"
@@ -152,8 +152,8 @@
     "db_path": "data/ane.db",
     "db_size_bytes": 33112064,
     "db_size_mb": 31.578,
-    "disk_free_bytes": 92293672960,
-    "disk_free_mb": 88018.11,
+    "disk_free_bytes": 92195643392,
+    "disk_free_mb": 87924.62,
     "disk_free_warn_mb": 500,
     "disk_total_bytes": 154993672192,
     "images_count": 2956,
