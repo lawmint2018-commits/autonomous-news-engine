@@ -13,6 +13,49 @@
   },
   "stories": [
     {
+      "id": "one-australian-hostage-killed-by-militants-in-pakistan-mine-attack",
+      "section": "world",
+      "topics": [],
+      "major": true,
+      "title": "One Australian hostage killed by militants in Pakistan mine attack",
+      "dek": "An Australian hostage was killed when militants attacked the Reko Diq mine project in Pakistan, the country’s foreign ministry confirmed.",
+      "author": "usnews7-newsroom",
+      "author_name": "USNews7 Newsroom",
+      "mode": "R",
+      "published": "2026-12-05T21:27:32Z",
+      "readMins": 2,
+      "summary": [
+        "An Australian hostage was killed when militants attacked the Reko Diq mine project in Pakistan, the country’s foreign ministry confirmed.",
+        "Officials said gunmen seized about two dozen people at the project camp in Chagai district, in south-western Balochistan province.",
+        "Pakistan’s government said the attackers had recorded propaganda videos before killing the eight people."
+      ],
+      "body": [
+        "An Australian hostage was killed when militants attacked the Reko Diq mine project in Pakistan, the country’s foreign ministry confirmed. Two South Africans and five Pakistani nationals also died. A second Australian hostage is believed to have survived the attack at the copper and gold mine.",
+        {
+          "type": "h",
+          "text": "Hostage rescue operation"
+        },
+        "Officials said gunmen seized about two dozen people at the project camp in Chagai district, in south-western Balochistan province. Pakistani security forces mounted a rescue operation, which lasted several hours and ended with more than 1,000 workers evacuated, according to the government. All seven attackers and a soldier were killed during the operation.",
+        "Pakistan’s government said the attackers had recorded propaganda videos before killing the eight people. The identities of the Australians have not been released publicly.",
+        {
+          "type": "h",
+          "text": "Government response"
+        },
+        "Australian Foreign Affairs Minister Penny Wong offered condolences to the family and friends of the Australian who was killed and condemned the attack. She said Pakistan had confirmed that other Australians affected were safe, and that Australian consular staff were supporting their families. Australia remained in contact with Pakistani and Canadian officials and Barrick Mining.",
+        "Australia’s high commissioner to Pakistan, Timothy Kane, met the country’s foreign secretary, Asim Iftikhar Ahmad, who expressed condolences and reiterated Pakistan’s commitment to combating terrorism. Barrick said it was working with local authorities in response to the attack and that the safety of its staff was its top priority.",
+        "Balochistan has faced a separatist insurgency for decades. Militants accuse Pakistan’s central government of exploiting the province’s natural resources. The Reko Diq project has not yet begun production and holds one of the world’s largest undeveloped copper and gold deposits. Barrick owns half of the project; Pakistani state-owned companies and the provincial government hold the rest.",
+        "Australia advises against all travel to Balochistan because of volatile security and the threat of terrorism and kidnapping. The province carries the country’s highest travel warning, with authorities cautioning that foreign nationals may be targeted. Australians are also advised to reconsider travel to Pakistan."
+      ],
+      "image": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-australian-hostage-5fc41a2572422605.jpg",
+      "imageThumb": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-australian-hostage-5fc41a2572422605-thumb.jpg",
+      "imageWidth": 700,
+      "imageHeight": 560,
+      "thumbWidth": 400,
+      "imageAlt": "One Australian hostage killed by militants in Pakistan mine attack",
+      "imageCredit": null,
+      "live": false
+    },
+    {
       "id": "irans-national-identity-in-the-face-of-the-us-israeli-war",
       "section": "world",
       "topics": [
@@ -8873,7 +8916,7 @@
       "section": "world",
       "topics": [],
       "major": true,
-      "title": "US military investigating F-16 downing near Hormuz as Trump says pilot is in ‘good shape’",
+      "title": "US investigating downed fighter jet near Strait of Hormuz as potential friendly fire incident",
       "dek": "A pilot has been rescued after a US F-16 fighter jet went down near the Strait of Hormuz on Friday, two sources familiar with the matter said.",
       "author": "usnews7-newsroom",
       "author_name": "USNews7 Newsroom",
@@ -8900,7 +8943,7 @@
       "imageWidth": 1200,
       "imageHeight": 800,
       "thumbWidth": 400,
-      "imageAlt": "US military investigating F-16 downing near Hormuz as Trump says pilot is in ‘good shape’",
+      "imageAlt": "US investigating downed fighter jet near Strait of Hormuz as potential friendly fire incident",
       "imageCredit": null,
       "live": false
     },
@@ -74075,10 +74118,16 @@
   ],
   "live": [
     {
+      "text": "One Australian hostage killed by militants in Pakistan mine attack",
+      "at": "2026-12-05T21:27:32Z",
+      "story": "one-australian-hostage-killed-by-militants-in-pakistan-mine-attack",
+      "key": true
+    },
+    {
       "text": "Iran’s national identity in the face of the US-Israeli War",
       "at": "2026-12-05T21:11:39Z",
       "story": "irans-national-identity-in-the-face-of-the-us-israeli-war",
-      "key": true
+      "key": false
     },
     {
       "text": "OpenAI and Anthropic say their discovery prompted US encryption warning",
@@ -74109,16 +74158,14 @@
       "at": "2026-12-05T19:56:43Z",
       "story": "serbias-next-govt-to-stop-arms-exports-to-israel-says-student-movement",
       "key": false
-    },
-    {
-      "text": "December 6 deadline looms for Israel’s government: Where do things stand?",
-      "at": "2026-12-05T19:42:57Z",
-      "story": "december-6-deadline-looms-for-israels-government-where-do-things-stand",
-      "key": false
     }
   ],
   "liveQueued": [],
   "ticker": [
+    {
+      "text": "One Australian hostage killed by militants in Pakistan mine attack",
+      "story": "one-australian-hostage-killed-by-militants-in-pakistan-mine-attack"
+    },
     {
       "text": "Iran’s national identity in the face of the US-Israeli War",
       "story": "irans-national-identity-in-the-face-of-the-us-israeli-war"
@@ -74134,10 +74181,6 @@
     {
       "text": "Bodies of people who died in Paris ‘human zoo’ arrive home in French Guiana 134 years later",
       "story": "amerindians-who-died-in-paris-human-zoo-arrive-home-in-french-guiana-134-years"
-    },
-    {
-      "text": "Greece tax site temporarily taken offline over cyber-attack",
-      "story": "greece-tax-site-temporarily-taken-offline-over-cyber-attack"
     }
   ]
 }
