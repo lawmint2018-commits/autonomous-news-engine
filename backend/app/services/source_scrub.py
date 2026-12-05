@@ -783,6 +783,18 @@ _META_MARKERS = (
     # not carry the keep-the-rewrite clause).
     r"the source provides\b",
     r"announcement is the focus\b",
+    # Phase 8 round 3 — rewriter hedging/refusal sentences that
+    # ship as the first sentence of a Mode B rewrite (and so as
+    # the excerpt/dek, because a rewritten Mode B ships as
+    # effective mode R): "The source cuts off mid-sentence…",
+    # "The supplied material does not contain…", etc.
+    r"the source cuts off mid-sentence\b",
+    r"the source ends mid-sentence\b",
+    r"the supplied material does not contain\b",
+    r"the source has conflicting timing references\b",
+    r"i['\u2019]ll avoid adding\b",
+    r"i['\u2019]ll avoid fabricating\b",
+    r"i['\u2019]ll use only the complete facts\b",
 )
 
 #: A leading sentence containing a meta marker, through its
