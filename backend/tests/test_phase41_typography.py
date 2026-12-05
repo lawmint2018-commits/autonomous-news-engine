@@ -142,11 +142,11 @@ def test_t41_1_chrome_css_has_no_nested_or_unclosed_rule():
     for want in (".keypoints", ".qa", ".qa h2", ".qa h3", ".qa p"):
         assert want in selectors, f"{want} is not a top-level rule"
     keypoints = _rule_body(".keypoints")
-    assert "border-bottom:1px solid #e3e3df" in keypoints
+    assert "border-bottom:1px solid #dde3ec" in keypoints
     assert ".qa" not in keypoints
     qa = _rule_body(".qa")
     assert "max-width:680px" in qa
-    assert "border-top:1px solid #e5e5e5" in qa
+    assert "border-top:1px solid #dde3ec" in qa
     assert "font-size:20px" in _rule_body(".qa h2")
     assert "font-size:16px" in _rule_body(".qa h3")
 
@@ -173,13 +173,14 @@ def test_t41_2_fonts_copied_into_dist_and_declared(tmp_path):
 
 def test_t41_2_font_face_families_match_spa_names():
     faces = [b for s, b in _flat_rules(_CHROME_CSS) if s == "@font-face"]
-    assert len(faces) == 5, f"expected 5 @font-face rules, got {len(faces)}"
+    assert len(faces) == 7, f"expected 7 @font-face rules, got {len(faces)}"
     joined = " ".join(faces)
-    for family in ("'Instrument Serif'", "'Newsreader'", "'Inter Tight'"):
+    for family in ("'Libre Caslon Display'", "'Libre Caslon Text'",
+                   "'Libre Franklin'", "'LogoUS'", "'LogoNews'"):
         assert f"font-family:{family}" in joined
     for name in _FONT_FILES:
         assert f"url('/fonts/{name}')" in joined
-    assert joined.count("font-display:swap") == 5
+    assert joined.count("font-display:swap") == 7
 
 
 # ---------------------------------------------------------------------------

@@ -49,7 +49,10 @@ def _migrated_db(tmp_path, name="test.db"):
 # ---------------------------------------------------------------------------
 
 def test_s01_spa_footer_has_all_five_trust_links():
-    text = (FRONTEND / "components" / "Masthead.jsx").read_text(
+    # Phase 6: the SPA footer lives in Chrome.tsx now (Masthead.jsx
+    # was removed in the Phase 1/2 redesign); the invariant is
+    # unchanged — the footer carries all five trust links.
+    text = (FRONTEND / "components" / "Chrome.tsx").read_text(
         encoding="utf-8")
     footer = text[text.index("export function Footer"):]
     for href in ("/about/", "/newsroom/", "/contact/",
@@ -60,7 +63,10 @@ def test_s01_spa_footer_has_all_five_trust_links():
 def test_s01_spa_footer_trust_links_are_plain_static_urls():
     # Trust pages are real static pages, not hash routes: the links
     # must be plain URLs (as in _static_footer), never "#...".
-    text = (FRONTEND / "components" / "Masthead.jsx").read_text(
+    # Phase 6: Chrome.tsx (was Masthead.jsx). The footer's only hash
+    # hrefs are the home links written as href={to.home} / the Saved
+    # link as href={to.saved} — the test excludes the home form.
+    text = (FRONTEND / "components" / "Chrome.tsx").read_text(
         encoding="utf-8")
     footer = text[text.index("export function Footer"):]
     assert 'href="#' not in footer.replace('href={to.home}', "")
