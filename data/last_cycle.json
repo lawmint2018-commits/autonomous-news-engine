@@ -1,21 +1,21 @@
 {
-  "discovered": 2,
+  "discovered": 0,
   "dry_run": false,
-  "duration_s": 152.138,
+  "duration_s": 160.343,
   "errors": {},
   "extracted": 0,
-  "finished_at": "2026-12-05T05:24:21+00:00",
+  "finished_at": "2026-12-05T05:29:00+00:00",
   "health": {
-    "checked_at": "2026-12-05T05:24:21Z",
+    "checked_at": "2026-12-05T05:29:00Z",
     "checks": {
       "database": {
         "integrity": "ok",
         "ok": true,
-        "size_bytes": 39550976,
+        "size_bytes": 39567360,
         "tables": 19
       },
       "disk": {
-        "free_mb": 87826.14,
+        "free_mb": 87812.86,
         "ok": true
       },
       "images": {
@@ -37,7 +37,7 @@
       },
       "scheduler": {
         "age_min": 0.01,
-        "last_cycle_at": "2026-12-05T05:24:21Z",
+        "last_cycle_at": "2026-12-05T05:29:00Z",
         "ok": true
       },
       "sources": {
@@ -55,18 +55,18 @@
   "image_rescued": 0,
   "jobs_failed": 0,
   "migrations_applied": [],
-  "newest_story_latency_s": 1325.4,
-  "published": 2,
+  "newest_story_latency_s": 1604.8,
+  "published": 0,
   "refused": 2,
   "retired": 0,
   "retired_extracted": 0,
   "retired_old": 0,
   "rewritten": 0,
-  "rewritten_fresh": 2,
-  "sources_checked": 33,
-  "sources_failed": 1,
-  "sources_ok": 32,
-  "started_at": "2026-12-05T05:21:49+00:00",
+  "rewritten_fresh": 0,
+  "sources_checked": 0,
+  "sources_failed": 0,
+  "sources_ok": 0,
+  "started_at": "2026-12-05T05:26:20+00:00",
   "steps": {
     "image_rescue": {
       "attempted": 2,
@@ -86,17 +86,17 @@
       "status": "ok"
     },
     "monitor": {
-      "discovered": 2,
+      "discovered": 0,
       "jobs_enqueued": 0,
-      "sources_checked": 33,
-      "sources_failed": 1,
-      "sources_ok": 32,
+      "sources_checked": 0,
+      "sources_failed": 0,
+      "sources_ok": 0,
       "status": "ok"
     },
     "publish": {
       "failed": 0,
       "held_for_rewrite": 93,
-      "published": 2,
+      "published": 0,
       "refused": 2,
       "skipped_no_image": 56,
       "status": "ok"
@@ -117,29 +117,30 @@
       "attempted": 3,
       "by_kind": {
         "commons": 0,
-        "feed": 2,
+        "feed": 0,
         "openverse": 0
       },
       "by_source": {
-        "Al Jazeera": 1,
-        "BBC World": 1,
+        "Al Jazeera": 2,
         "CNN Top Stories": 1
       },
-      "done": 2,
-      "duration_s": 106.24,
+      "done": 0,
+      "duration_s": 138.74,
       "errors": [
-        "4493: source text too short (63 words)"
+        "4493: source text too short (63 words)",
+        "4484: github-models: unexpected response shape: OK\r\n | github-models: unexpected response shape: OK\r\n | pollinations-text validation: too short (143 shipped words, need 200) | pollinations-text validation: too short (177 shipped words, need 200)",
+        "4481: github-models: unexpected response shape: OK\r\n | github-models: github-models circuit open (repeated failures this cycle) | pollinations-text validation: too short (97 shipped words, need 200) | pollinations-text: Pollinations text HTTP 402: Free limit reached: 1 reply every 45 seconds per IP. Please wait 1 seconds or [get unlimited replies](https://enter.pollinations.ai/?ref=text), then try again.\n\nIf you're using someone else's app, ask"
       ],
-      "failed": 1,
+      "failed": 3,
       "image_pending": 0,
       "job_durations_s": [
-        1.25,
-        18.98,
-        106.23
+        1.35,
+        48.92,
+        138.73
       ],
-      "max_job_s": 106.23,
+      "max_job_s": 138.73,
       "pace_cap": 3,
-      "pace_capped": 2,
+      "pace_capped": 0,
       "status": "ok"
     },
     "sitegen": {
@@ -154,10 +155,10 @@
   },
   "storage": {
     "db_path": "data/ane.db",
-    "db_size_bytes": 39550976,
-    "db_size_mb": 37.719,
-    "disk_free_bytes": 92092424192,
-    "disk_free_mb": 87826.18,
+    "db_size_bytes": 39567360,
+    "db_size_mb": 37.734,
+    "disk_free_bytes": 92078473216,
+    "disk_free_mb": 87812.88,
     "disk_free_warn_mb": 500,
     "disk_total_bytes": 154993672192,
     "images_count": 3714,
