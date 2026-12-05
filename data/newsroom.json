@@ -8,6 +8,47 @@
   },
   "stories": [
     {
+      "id": "canadian-pilot-angers-cuba-by-dropping-freedom-leaflets-over-havana",
+      "section": "us",
+      "topics": [],
+      "major": true,
+      "title": "Canadian pilot angers Cuba by dropping ‘freedom’ leaflets over Havana",
+      "dek": "A Canadian pilot dropping freedom leaflets over Havana has angered Cuba’s government, which described the flight as a provocation.",
+      "author": "usnews7-newsroom",
+      "mode": "R",
+      "published": "2026-12-05T06:33:58Z",
+      "readMins": 2,
+      "summary": [
+        "A Canadian pilot dropping freedom leaflets over Havana has angered Cuba’s government, which described the flight as a provocation.",
+        "The plane made a low turn near Havana’s Capitolio building.",
+        "President Miguel Diaz-Canel called the incident a “clear counter-revolutionary provocation” and linked it to what he described as a growing pattern of aggression."
+      ],
+      "body": [
+        "A Canadian pilot dropping freedom leaflets over Havana has angered Cuba’s government, which described the flight as a provocation. Steven Edwin Mylrea flew a single-engine ultralight seaplane over the city on Friday with his dog, Mexicali, scattering pamphlets that called for the overthrow of the communist government. He also released strips of beef jerky.",
+        {
+          "type": "h",
+          "text": "A flight over the capital"
+        },
+        "The plane made a low turn near Havana’s Capitolio building. Videos posted online showed people watching the aircraft and reacting as the leaflets fell; some wondered whether they were money, while others called them propaganda. At least one Cuban military jet was seen flying over the city as authorities tried to intercept Mylrea.",
+        "President Miguel Diaz-Canel called the incident a “clear counter-revolutionary provocation” and linked it to what he described as a growing pattern of aggression. Cuba’s airspace was closed for an hour Friday morning, delaying regular flights between the island and Miami.",
+        "Mylrea had outlined his plans on Facebook using the name “Sexi Kurt Rivers,” and called the operation “Meat Stick.” His documents urged free elections and free speech. One pamphlet, titled “The Cuban Bill of Rights,” echoed the US document of the same name; another, a “Declaration of Independence of the Cuban people,” called for freedoms including the right to bear arms and round-the-clock filming of elected officials. The texts said they had been translated into Spanish by Google.",
+        {
+          "type": "h",
+          "text": "Questions over charges"
+        },
+        "After the flight, Mylrea returned with Mexicali to Summerland in the Florida Keys, where authorities questioned him, the Monroe County sheriff’s office said. The office confirmed he was Canadian and had a Canadian passport. It remains unclear whether he will face charges. Cuba has said it wants to charge him with violating its sovereignty; the flight may also have breached aviation laws and the US embargo on Cuba.",
+        "Michael Bustamante, a University of Miami professor who chairs its Cuban and Cuban American studies program, warned on X that such actions could be dangerous if mishandled. Incursions from the United States have previously ended in violence: in February, five men died in a shootout after a boat carrying weapons and communications equipment arrived off Cuba’s north coast from the Florida Keys. In 1996, Cuban forces shot down two planes operated by the exile group Brothers to the Rescue after repeated flights over Havana."
+      ],
+      "image": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-canadian-pilot-86c8c7fcd4f99508.jpg",
+      "imageThumb": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-canadian-pilot-86c8c7fcd4f99508-thumb.jpg",
+      "imageWidth": 700,
+      "imageHeight": 560,
+      "thumbWidth": 400,
+      "imageAlt": "Canadian pilot angers Cuba by dropping ‘freedom’ leaflets over Havana",
+      "imageCredit": null,
+      "live": false
+    },
+    {
       "id": "ava-duvernays-14th-shines-light-on-birthright-citizenship-fight",
       "section": "politics",
       "topics": [],
@@ -291,7 +332,7 @@
       "section": "ai",
       "topics": [],
       "major": true,
-      "title": "Anthropic investor calls for global AI regulations or risk extinction",
+      "title": "Regulate AI worldwide or risk extinction, Anthropic investor warns",
       "dek": "An investor in Anthropic is urging governments to adopt global regulations on artificial intelligence, warning that unchecked development could put humanity at risk of extinction within the next few years.",
       "author": "usnews7-newsroom",
       "mode": "R",
@@ -328,7 +369,7 @@
       "imageWidth": 1024,
       "imageHeight": 576,
       "thumbWidth": 400,
-      "imageAlt": "Anthropic investor calls for global AI regulations or risk extinction",
+      "imageAlt": "Regulate AI worldwide or risk extinction, Anthropic investor warns",
       "imageCredit": null,
       "live": false
     },
@@ -66386,10 +66427,16 @@
   ],
   "live": [
     {
+      "text": "Canadian pilot angers Cuba by dropping ‘freedom’ leaflets over Havana",
+      "at": "2026-12-05T06:33:58Z",
+      "story": "canadian-pilot-angers-cuba-by-dropping-freedom-leaflets-over-havana",
+      "key": true
+    },
+    {
       "text": "Ava DuVernay’s ‘14th’ shines light on birthright citizenship fight",
       "at": "2026-12-05T06:19:19Z",
       "story": "ava-duvernays-14th-shines-light-on-birthright-citizenship-fight",
-      "key": true
+      "key": false
     },
     {
       "text": "The peril of affordability politics",
@@ -66420,16 +66467,14 @@
       "at": "2026-12-05T06:02:09Z",
       "story": "hugh-jackman-s-norwich-city-investment-how-he-fell-for-an-unfashionable-club",
       "key": false
-    },
-    {
-      "text": "Anthropic investor calls for global AI regulations or risk extinction",
-      "at": "2026-12-05T06:01:17Z",
-      "story": "anthropic-investor-calls-for-global-ai-regulations-or-risk-extinction",
-      "key": false
     }
   ],
   "liveQueued": [],
   "ticker": [
+    {
+      "text": "Canadian pilot angers Cuba by dropping ‘freedom’ leaflets over Havana",
+      "story": "canadian-pilot-angers-cuba-by-dropping-freedom-leaflets-over-havana"
+    },
     {
       "text": "Ava DuVernay’s ‘14th’ shines light on birthright citizenship fight",
       "story": "ava-duvernays-14th-shines-light-on-birthright-citizenship-fight"
@@ -66445,10 +66490,6 @@
     {
       "text": "Heart surgeon linked to seven patient deaths sacked by NHS",
       "story": "heart-surgeon-linked-to-seven-patient-deaths-sacked-by-nhs"
-    },
-    {
-      "text": "New questions raised by BBC investigation into couple's limoncello poisoning deaths",
-      "story": "new-questions-raised-by-bbc-investigation-into-couple-s-limoncello-poisoning"
     }
   ]
 }
