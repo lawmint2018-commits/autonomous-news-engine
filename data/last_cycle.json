@@ -1,12 +1,12 @@
 {
   "discovered": 0,
   "dry_run": false,
-  "duration_s": 25.347,
+  "duration_s": 33.802,
   "errors": {},
   "extracted": 0,
-  "finished_at": "2026-12-05T01:36:21+00:00",
+  "finished_at": "2026-12-05T01:39:03+00:00",
   "health": {
-    "checked_at": "2026-12-05T01:36:21Z",
+    "checked_at": "2026-12-05T01:39:02Z",
     "checks": {
       "database": {
         "integrity": "ok",
@@ -15,7 +15,7 @@
         "tables": 19
       },
       "disk": {
-        "free_mb": 87839.54,
+        "free_mb": 87840.49,
         "ok": true
       },
       "images": {
@@ -36,8 +36,8 @@
         "stuck": 0
       },
       "scheduler": {
-        "age_min": 0.01,
-        "last_cycle_at": "2026-12-05T01:36:21Z",
+        "age_min": 0.02,
+        "last_cycle_at": "2026-12-05T01:39:02Z",
         "ok": true
       },
       "sources": {
@@ -55,7 +55,7 @@
   "image_rescued": 0,
   "jobs_failed": 0,
   "migrations_applied": [],
-  "newest_story_latency_s": 902.6,
+  "newest_story_latency_s": 1064.0,
   "published": 0,
   "refused": 1,
   "retired": 0,
@@ -63,10 +63,10 @@
   "retired_old": 0,
   "rewritten": 0,
   "rewritten_fresh": 0,
-  "sources_checked": 0,
+  "sources_checked": 8,
   "sources_failed": 0,
-  "sources_ok": 0,
-  "started_at": "2026-12-05T01:35:56+00:00",
+  "sources_ok": 8,
+  "started_at": "2026-12-05T01:38:29+00:00",
   "steps": {
     "image_rescue": {
       "attempted": 2,
@@ -88,9 +88,9 @@
     "monitor": {
       "discovered": 0,
       "jobs_enqueued": 0,
-      "sources_checked": 0,
+      "sources_checked": 8,
       "sources_failed": 0,
-      "sources_ok": 0,
+      "sources_ok": 8,
       "status": "ok"
     },
     "publish": {
@@ -146,8 +146,8 @@
     "db_path": "data/ane.db",
     "db_size_bytes": 38965248,
     "db_size_mb": 37.16,
-    "disk_free_bytes": 92106457088,
-    "disk_free_mb": 87839.56,
+    "disk_free_bytes": 92107448320,
+    "disk_free_mb": 87840.51,
     "disk_free_warn_mb": 500,
     "disk_total_bytes": 154993672192,
     "images_count": 3662,
