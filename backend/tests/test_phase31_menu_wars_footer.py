@@ -149,6 +149,36 @@ def test_t31_2_new_topics_are_war_topics():
 
 
 # ---------------------------------------------------------------------------
+# T31.5 — a manual topics_override wins over the regex (Phase 8 round 3).
+# ---------------------------------------------------------------------------
+
+def test_t31_5_topics_override_wins_over_regex():
+    # Petrol story: the regex files iran-us + iran-israel from the
+    # "US-Israel conflict with Iran" mention; an empty override
+    # clears both.
+    assert classify_topics({
+        "title": "Petrol prices fall 16p in November",
+        "body_text": "Despite the reduction, prices remain much more "
+                     "expensive than before the US-Israel conflict "
+                     "with Iran.",
+        "topics_override": []}) == []
+    # A Syria story with no side named gets syria-rebels by override.
+    assert classify_topics({
+        "title": "Syria opens new schools in Damascus",
+        "body_text": "",
+        "topics_override": ["syria-rebels"]}) == ["syria-rebels"]
+    # Unknown ids are dropped; the result is in TOPIC_IDS order.
+    assert classify_topics({
+        "title": "x", "body_text": "",
+        "topics_override": ["syria-rebels", "nonsense",
+                            "iran-us"]}) == ["iran-us", "syria-rebels"]
+    # None means no override: the regex runs as before.
+    assert classify_topics({
+        "title": "Ukraine says Russia launched overnight strikes on Kyiv",
+        "body_text": "", "topics_override": None}) == ["ukraine-russia"]
+
+
+# ---------------------------------------------------------------------------
 # T31.3 — the new topics get real static pages + sitemap entries.
 # ---------------------------------------------------------------------------
 

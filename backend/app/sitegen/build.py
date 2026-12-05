@@ -621,6 +621,14 @@ def _load_published(session: Session, settings: Settings) -> list[dict]:
             "section_override": (
                 (metadata.extra or {}).get("section_override")
                 if metadata is not None else None),
+            # Manual topics override (Phase 8 round 3): same
+            # mechanism as section_override — a human-set list of
+            # topic ids in metadata.extra, honoured by the
+            # classifier before any signal. An empty list clears
+            # all topics for the article.
+            "topics_override": (
+                (metadata.extra or {}).get("topics_override")
+                if metadata is not None else None),
             "source_name": source.name if source else "Unknown source",
             "source_site_url": source.site_url if source else None,
             # Mode R ships its own image (Commons photo / AI

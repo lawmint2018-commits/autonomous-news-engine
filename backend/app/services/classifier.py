@@ -472,10 +472,26 @@ def classify_section(article: dict) -> str:
     return best or "world"
 
 
+#: Manual topics override, stored per article in
+#: ``article_metadata.extra["topics_override"]`` and carried
+#: into the article dict by the sitegen build — the same
+#: mechanism as ``section_override`` (see :data:`SECTION_OVERRIDES`).
+#: A human (or a repair script) sets it when the classifier files
+#: a story to the wrong topic(s) and no rule change is warranted —
+#: e.g. a petrol-prices story that merely mentions "the US-Israel
+#: conflict with Iran", which the both-sides rule files under
+#: iran-us and iran-israel. The override replaces the computed
+#: list outright (an empty list clears all topics); unknown ids
+#: are dropped, and the result is in TOPIC_IDS order.
 def classify_topics(article: dict) -> list[str]:
     """War/conflict topic ids for one article dict, in TOPICS order.
     A topic matches only when BOTH sides are named in the
-    headline/body."""
+    headline/body — unless a manual ``topics_override`` is set,
+    which wins outright."""
+    override = article.get("topics_override")
+    if override is not None:
+        wanted = {str(t).strip().lower() for t in override}
+        return [t for t in TOPIC_IDS if t in wanted]
     text = _text(article)
     matched: list[str] = []
     for topic in TOPIC_IDS:
