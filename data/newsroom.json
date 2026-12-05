@@ -8,6 +8,48 @@
   },
   "stories": [
     {
+      "id": "at-least-two-australians-among-miners-taken-hostage-in-pakistan-reports",
+      "section": "world",
+      "topics": [],
+      "major": true,
+      "title": "At least two Australians among miners taken hostage in Pakistan – reports",
+      "dek": "At least two Australians are among 30 miners reportedly taken hostage by separatist militants after an attack on a mining camp in Pakistan’s southwestern Balochistan province.",
+      "author": "usnews7-newsroom",
+      "mode": "R",
+      "published": "2026-12-05T04:28:23Z",
+      "readMins": 2,
+      "summary": [
+        "At least two Australians are among 30 miners reportedly taken hostage by separatist militants after an attack on a mining camp in Pakistan’s southwestern Balochistan province.",
+        "Australian officials said they were working to determine what happened and were in contact with local authorities and Barrick.",
+        "Pakistani security forces began an operation to free those held, provincial chief minister Sarfraz Bugti said in a social media post."
+      ],
+      "body": [
+        "At least two Australians are among 30 miners reportedly taken hostage by separatist militants after an attack on a mining camp in Pakistan’s southwestern Balochistan province. The incident took place at Barrick Mining’s Reko Diq copper-gold project, where foreign workers were also said to be among those seized.",
+        "Australian officials said they were working to determine what happened and were in contact with local authorities and Barrick. Their stated priority was the safety and welfare of the Australians involved.",
+        {
+          "type": "h",
+          "text": "Hostage rescue operation"
+        },
+        "Pakistani security forces began an operation to free those held, provincial chief minister Sarfraz Bugti said in a social media post. He said the operation was continuing and that the hostages’ safety was the foremost concern.",
+        "Bugti attributed the attack to militants linked to the Baloch Liberation Army, which seeks independence for Balochistan. His comments did not specify how many people had been taken or their nationalities, and gave no information about casualties. A military official, speaking anonymously, said there were no civilian or foreign casualties and that three or four people were being held. Barrick confirmed an attack at the site and said it was working with local authorities.",
+        {
+          "type": "h",
+          "text": "Security concerns in Balochistan"
+        },
+        "The resource-rich province has endured a separatist insurgency for decades. Militants accuse Pakistan’s central government of exploiting its wealth, while attacks have repeatedly targeted security forces and foreign nationals.",
+        "Reko Diq, in Chagai district near the borders with Afghanistan and Iran, contains one of the world’s largest undeveloped copper-gold deposits. Barrick operates the project and holds a 50% stake. Pakistani state-owned companies collectively own 25%, with the remainder held by the Balochistan government. The mine is not yet producing, but Islamabad views it as a potential source of export income.",
+        "Barrick has slowed work at the project and extended its review until mid-2027, citing deteriorating security in Pakistan and the surrounding region."
+      ],
+      "image": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-least-australians-551107a0459c4451.jpg",
+      "imageThumb": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-least-australians-551107a0459c4451-thumb.jpg",
+      "imageWidth": 700,
+      "imageHeight": 560,
+      "thumbWidth": 400,
+      "imageAlt": "At least two Australians among miners taken hostage in Pakistan – reports",
+      "imageCredit": null,
+      "live": false
+    },
+    {
       "id": "trump-names-mike-waltz-as-next-white-house-press-secretary",
       "section": "politics",
       "topics": [],
@@ -1049,7 +1091,7 @@
       "section": "world",
       "topics": [],
       "major": true,
-      "title": "US F-16 fighter jet crashes near strait of Hormuz, US official says",
+      "title": "US F-16 fighter jet pilot rescued after crashing near strait of Hormuz",
       "dek": "A US F-16 fighter jet crashed near the Strait of Hormuz on Friday, and the pilot was rescued by a US drone boat, a US official says.",
       "author": "usnews7-newsroom",
       "mode": "R",
@@ -1081,7 +1123,7 @@
       "imageWidth": 700,
       "imageHeight": 560,
       "thumbWidth": 400,
-      "imageAlt": "US F-16 fighter jet crashes near strait of Hormuz, US official says",
+      "imageAlt": "US F-16 fighter jet pilot rescued after crashing near strait of Hormuz",
       "imageCredit": null,
       "live": false
     },
@@ -65536,10 +65578,16 @@
   ],
   "live": [
     {
+      "text": "At least two Australians among miners taken hostage in Pakistan – reports",
+      "at": "2026-12-05T04:28:23Z",
+      "story": "at-least-two-australians-among-miners-taken-hostage-in-pakistan-reports",
+      "key": true
+    },
+    {
       "text": "Trump names Mike Waltz as next White House press secretary",
       "at": "2026-12-05T04:26:29Z",
       "story": "trump-names-mike-waltz-as-next-white-house-press-secretary",
-      "key": true
+      "key": false
     },
     {
       "text": "Anthony Albanese to visit Mar-a-Lago for first time as Donald Trump relocates G20 dinner",
@@ -65570,16 +65618,14 @@
       "at": "2026-12-05T03:10:28Z",
       "story": "armed-fighters-take-foreign-hostages-at-pakistans-barrick-copper-gold-mine",
       "key": false
-    },
-    {
-      "text": "Trump strongly defends war with Iran even after midterms drubbing",
-      "at": "2026-12-05T02:37:29Z",
-      "story": "trump-strongly-defends-war-with-iran-even-after-midterms-drubbing",
-      "key": false
     }
   ],
   "liveQueued": [],
   "ticker": [
+    {
+      "text": "At least two Australians among miners taken hostage in Pakistan – reports",
+      "story": "at-least-two-australians-among-miners-taken-hostage-in-pakistan-reports"
+    },
     {
       "text": "Trump names Mike Waltz as next White House press secretary",
       "story": "trump-names-mike-waltz-as-next-white-house-press-secretary"
@@ -65595,10 +65641,6 @@
     {
       "text": "Nvidia CEO accused of ‘willful blindness’ after transcript released",
       "story": "nvidia-ceo-accused-of-willful-blindness-after-transcript-released"
-    },
-    {
-      "text": "Ukraine war briefing: UK defence secretary backs calls for Nato help to protect Ukraine neighbours",
-      "story": "ukraine-war-briefing-uk-defence-secretary-backs-calls-for-nato-help-to-protect"
     }
   ]
 }
