@@ -13,6 +13,52 @@
   },
   "stories": [
     {
+      "id": "king-and-queen-reveal-2026-christmas-card",
+      "section": "world",
+      "topics": [],
+      "major": true,
+      "title": "King and Queen reveal 2026 Christmas card",
+      "dek": "King Charles III and Queen Camilla have chosen a photograph from Trooping the Colour for their 2026 Christmas card.",
+      "author": "usnews7-newsroom",
+      "author_name": "USNews7 Newsroom",
+      "mode": "R",
+      "published": "2026-12-05T22:03:43Z",
+      "readMins": 1,
+      "summary": [
+        "King Charles III and Queen Camilla have chosen a photograph from Trooping the Colour for their 2026 Christmas card.",
+        "The Royal Family gathers on the palace balcony during the monarch’s official birthday celebrations to watch a flypast by military aircraft.",
+        "The greeting inside reads: “Wishing you a very Happy Christmas and New Year.” The image was taken by royal photographer Andrew Parsons."
+      ],
+      "body": [
+        "King Charles III and Queen Camilla have chosen a photograph from Trooping the Colour for their 2026 Christmas card. Taken in June, it shows the couple smiling and waving from the balcony of Buckingham Palace as the crowd watches below.",
+        {
+          "type": "h",
+          "text": "A balcony tradition"
+        },
+        "The Royal Family gathers on the palace balcony during the monarch’s official birthday celebrations to watch a flypast by military aircraft. This year’s card marks the fifth Christmas season since Charles became King in September 2022. It is to be sent to relatives, friends, colleagues, organisations and world leaders.",
+        "The greeting inside reads: “Wishing you a very Happy Christmas and New Year.” The image was taken by royal photographer Andrew Parsons.",
+        {
+          "type": "h",
+          "text": "Uniforms and medals"
+        },
+        "Charles appears in the uniform of the Grenadier Guards, bearing the cypher of his mother, Queen Elizabeth II. He wears 10 medals, among them her 1953 Coronation Medal. Camilla, Colonel of the Grenadiers, is dressed in a red uniform designed by Fiona Clarke. Her outfit also includes a black beret with a white plume and a Grenadier Guards cap badge designed by Phillip Treacy.",
+        "The couple’s cards traditionally feature photographs of themselves, and they usually spend several days signing them by hand. For last year’s card, they used a photograph taken at the British ambassador’s residence in Rome during their state visit to Italy. The image also marked their 20th wedding anniversary.",
+        {
+          "type": "h",
+          "text": "Earlier cards"
+        },
+        "Their 2024 card showed them smiling in the garden at Buckingham Palace, as Charles resumed public duties after cancer treatment. The year before, the picture was taken in the palace’s Throne Room after his coronation. Their first card as King and Queen featured a photograph from the Braemar Royal Highland Gathering."
+      ],
+      "image": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-king-queen-63c8fa0fd2eaebe5.jpg",
+      "imageThumb": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-king-queen-63c8fa0fd2eaebe5-thumb.jpg",
+      "imageWidth": 1024,
+      "imageHeight": 575,
+      "thumbWidth": 400,
+      "imageAlt": "King and Queen reveal 2026 Christmas card",
+      "imageCredit": null,
+      "live": false
+    },
+    {
       "id": "who-is-mike-waltz-donald-trumps-new-white-house-press-secretary",
       "section": "world",
       "topics": [],
@@ -779,7 +825,7 @@
       "section": "sports",
       "topics": [],
       "major": true,
-      "title": "Brentford v Manchester City: Premier League – live",
+      "title": "Brentford 1-1 Manchester City: Premier League – live",
       "dek": "Brentford host Manchester City in a Premier League live fixture, with the Bees looking to build on an impressive run and City hoping to turn around a recent dip in results.",
       "author": "usnews7-newsroom",
       "author_name": "USNews7 Newsroom",
@@ -817,7 +863,7 @@
       "imageWidth": 700,
       "imageHeight": 560,
       "thumbWidth": 400,
-      "imageAlt": "Brentford v Manchester City: Premier League – live",
+      "imageAlt": "Brentford 1-1 Manchester City: Premier League – live",
       "imageCredit": null,
       "live": false
     },
@@ -74207,10 +74253,16 @@
   ],
   "live": [
     {
+      "text": "King and Queen reveal 2026 Christmas card",
+      "at": "2026-12-05T22:03:43Z",
+      "story": "king-and-queen-reveal-2026-christmas-card",
+      "key": true
+    },
+    {
       "text": "Who is Mike Waltz, Donald Trump’s new White House press secretary?",
       "at": "2026-12-05T21:46:35Z",
       "story": "who-is-mike-waltz-donald-trumps-new-white-house-press-secretary",
-      "key": true
+      "key": false
     },
     {
       "text": "Pro-Palestine marchers rally in Rome amid worries over anti-Semitism law",
@@ -74241,16 +74293,14 @@
       "at": "2026-12-05T20:46:13Z",
       "story": "luigi-mangione-s-lawyers-ask-for-25-year-maximum-sentence-as-friends-and-family",
       "key": false
-    },
-    {
-      "text": "Bodies of people who died in Paris ‘human zoo’ arrive home in French Guiana 134 years later",
-      "at": "2026-12-05T20:45:28Z",
-      "story": "amerindians-who-died-in-paris-human-zoo-arrive-home-in-french-guiana-134-years",
-      "key": false
     }
   ],
   "liveQueued": [],
   "ticker": [
+    {
+      "text": "King and Queen reveal 2026 Christmas card",
+      "story": "king-and-queen-reveal-2026-christmas-card"
+    },
     {
       "text": "Who is Mike Waltz, Donald Trump’s new White House press secretary?",
       "story": "who-is-mike-waltz-donald-trumps-new-white-house-press-secretary"
@@ -74266,10 +74316,6 @@
     {
       "text": "Iran’s national identity in the face of the US-Israeli War",
       "story": "irans-national-identity-in-the-face-of-the-us-israeli-war"
-    },
-    {
-      "text": "OpenAI and Anthropic say their discovery prompted US encryption warning",
-      "story": "openai-and-anthropic-say-their-discovery-prompted-us-encryption-warning"
     }
   ]
 }
