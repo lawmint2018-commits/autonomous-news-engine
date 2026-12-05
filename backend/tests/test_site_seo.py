@@ -292,7 +292,9 @@ def test_s63_2_extra_redirects_validated(tmp_path):
     # The repo's redirects file now carries the Kim duplicate 301
     # (audit fix 2026-12-03, item 1: the -2 copy 301s to the plain
     # slug) and the iran-vs-israel near-miss 301s (design audit
-    # 2026-12-03, S-03: both spellings 301 to /topic/iran-israel/).
+    # 2026-12-03, S-03: both spellings 301 to /topic/iran-israel/),
+    # plus the 10 duplicate-purge 301s from Phase 8 round 3
+    # (2026-12-05: each removed duplicate 301s to its keep URL).
     # The loader must return exactly those rules, validated.
     rules = _load_extra_redirects(
         PROJECT_ROOT / "data" / "redirects.json")
@@ -308,6 +310,57 @@ def test_s63_2_extra_redirects_validated(tmp_path):
                      "status": "301"},
                     {"from": "/topic/iran-vs-israel/",
                      "to": "/topic/iran-israel/",
+                     "status": "301"},
+                    {"from": "/article/broncos-defensive-line-coach-"
+                             "jamar-cain-dies-at-46-team-says/",
+                     "to": "/article/broncos-devastated-by-shock-death-"
+                           "of-defensive-line-coach-jamar-cain-at-age-of/",
+                     "status": "301"},
+                    {"from": "/article/haloti-ngata-super-bowl-champion-"
+                             "died-at-42-after-apparent-heart-attack/",
+                     "to": "/article/haloti-ngata-super-bowl-champion-"
+                           "and-gentle-ravens-legend-dies-at-age-of-42/",
+                     "status": "301"},
+                    {"from": "/article/michael-caine-oscar-winning-"
+                             "british-actor-dies-aged-93/",
+                     "to": "/article/michael-caine-icon-of-british-"
+                           "cinema-dies-aged-93/",
+                     "status": "301"},
+                    {"from": "/article/michael-caine-oscar-winning-"
+                             "british-legend-dead-at-93/",
+                     "to": "/article/michael-caine-icon-of-british-"
+                           "cinema-dies-aged-93/",
+                     "status": "301"},
+                    {"from": "/article/warren-buffett-famed-investor-"
+                             "and-philanthropist-dies-aged-96/",
+                     "to": "/article/warren-buffett-legendary-investor-"
+                           "dies-at-96-2/",
+                     "status": "301"},
+                    {"from": "/article/warren-buffett-us-investor-who-"
+                             "built-berkshire-hathaway-dies-at-96/",
+                     "to": "/article/warren-buffett-legendary-investor-"
+                           "dies-at-96-2/",
+                     "status": "301"},
+                    {"from": "/article/warren-buffett-dies-at-96/",
+                     "to": "/article/warren-buffett-legendary-investor-"
+                           "dies-at-96-2/",
+                     "status": "301"},
+                    {"from": "/article/german-embassy-in-kyiv-damaged-"
+                             "as-eight-killed-in-russian-drone-attacks-"
+                             "ukraine/",
+                     "to": "/article/risk-of-ukraine-war-spreading-to-"
+                           "other-countries-has-grown-in-an-alarming-way/",
+                     "status": "301"},
+                    {"from": "/article/ex-first-lady-of-paraguay-"
+                             "charged-over-alleged-money-laundering-"
+                             "scheme/",
+                     "to": "/article/paraguay-s-ex-first-lady-arrested-"
+                           "in-wake-of-bank-collapse/",
+                     "status": "301"},
+                    {"from": "/article/trump-names-un-ambassador-mike-"
+                             "waltz-as-next-white-house-press-secretary/",
+                     "to": "/article/trump-names-mike-waltz-as-next-"
+                           "white-house-press-secretary/",
                      "status": "301"}]
     bad = tmp_path / "bad-redirects.json"
     bad.write_text(json.dumps({"redirects": [
