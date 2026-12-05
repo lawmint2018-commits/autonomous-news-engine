@@ -13,6 +13,48 @@
   },
   "stories": [
     {
+      "id": "his-life-was-not-cheap-new-york-city-march-honors-chef-slain-in-subway-attack",
+      "section": "us",
+      "topics": [],
+      "major": true,
+      "title": "‘His life was not cheap’: New York City march honors chef slain in subway attack",
+      "dek": "New York City officials, community figures and residents crossed the Brooklyn Bridge on Saturday in a march honoring chef Liang Jie Cai and demanding justice after he was fatally beaten on his way home from work.",
+      "author": "usnews7-newsroom",
+      "author_name": "USNews7 Newsroom",
+      "mode": "R",
+      "published": "2026-12-05T22:36:01Z",
+      "readMins": 2,
+      "summary": [
+        "New York City officials, community figures and residents crossed the Brooklyn Bridge on Saturday in a march honoring chef Liang Jie Cai and demanding justice after he was fatally beaten on his way home from work.",
+        "City Council member Susan Zhuang, who organized the march, said Liang’s life — and the lives of others in the community — had value.",
+        "“The community is scared, angry and fed up,” Zhuang said."
+      ],
+      "body": [
+        "New York City officials, community figures and residents crossed the Brooklyn Bridge on Saturday in a march honoring chef Liang Jie Cai and demanding justice after he was fatally beaten on his way home from work. Carrying U.S. flags and signs reading “Justice for Jacky,” using the nickname Liang chose, marchers called for greater safety and accountability.",
+        {
+          "type": "h",
+          "text": "The calls for justice"
+        },
+        "City Council member Susan Zhuang, who organized the march, said Liang’s life — and the lives of others in the community — had value. Zhuang, a Chinese immigrant who represents part of Brooklyn, said the city had failed him. She called for a hate-crime investigation, accountability for everyone involved, increased police patrols and improved language services for immigrant families.",
+        "“The community is scared, angry and fed up,” Zhuang said. Some of Liang’s relatives joined the march, which began in Brooklyn and continued over the bridge. Other signs urged that every New Yorker be able to feel safe.",
+        {
+          "type": "h",
+          "text": "The attack and Liang’s life"
+        },
+        "Police said Liang, 42, was riding a Brooklyn subway train at about 11:20 p.m. on Nov. 25 when three people approached and attacked him. He suffered serious head injuries and died Friday. Three young people, ages 12 to 17, were arrested on charges including assault; some also face attempted-murder charges. Brooklyn District Attorney Eric Gonzalez said he would seek a murder charge against the 17-year-old after medical examiners complete their report.",
+        "Liang moved to the United States in 2022 and worked as a chef at a Cantonese restaurant in Brooklyn, his cousin Jiming Wu told reporters. Liang often put in 11-hour shifts and came home exhausted, Wu said. In an online fundraising appeal, Wu described him as a hardworking man providing for those he loved, including his 75-year-old mother and 11-year-old son in China.",
+        "Wu said Liang did not speak English, but was studying the language and hoped to become a U.S. citizen. He questioned how a man who had paid his fare and was simply traveling home could lose his life, while his family and community were left seeking accountability."
+      ],
+      "image": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-life-cheap-35ec7b58b0d37506.jpg",
+      "imageThumb": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-life-cheap-35ec7b58b0d37506-thumb.jpg",
+      "imageWidth": 700,
+      "imageHeight": 560,
+      "thumbWidth": 400,
+      "imageAlt": "‘His life was not cheap’: New York City march honors chef slain in subway attack",
+      "imageCredit": null,
+      "live": false
+    },
+    {
       "id": "as-f-16-downed-near-hormuz-how-many-us-aircraft-impacted-in-iran-war",
       "section": "world",
       "topics": [
@@ -877,7 +919,7 @@
       "section": "sports",
       "topics": [],
       "major": true,
-      "title": "Brentford 1-1 Manchester City: Premier League – live",
+      "title": "Brentford 1-1 Manchester City: Premier League – as it happened",
       "dek": "Brentford host Manchester City in a Premier League live fixture, with the Bees looking to build on an impressive run and City hoping to turn around a recent dip in results.",
       "author": "usnews7-newsroom",
       "author_name": "USNews7 Newsroom",
@@ -915,7 +957,7 @@
       "imageWidth": 700,
       "imageHeight": 560,
       "thumbWidth": 400,
-      "imageAlt": "Brentford 1-1 Manchester City: Premier League – live",
+      "imageAlt": "Brentford 1-1 Manchester City: Premier League – as it happened",
       "imageCredit": null,
       "live": false
     },
@@ -74305,10 +74347,16 @@
   ],
   "live": [
     {
+      "text": "‘His life was not cheap’: New York City march honors chef slain in subway attack",
+      "at": "2026-12-05T22:36:01Z",
+      "story": "his-life-was-not-cheap-new-york-city-march-honors-chef-slain-in-subway-attack",
+      "key": true
+    },
+    {
       "text": "As F-16 downed near Hormuz, how many US aircraft impacted in Iran war?",
       "at": "2026-12-05T22:16:18Z",
       "story": "as-f-16-downed-near-hormuz-how-many-us-aircraft-impacted-in-iran-war",
-      "key": true
+      "key": false
     },
     {
       "text": "King and Queen reveal 2026 Christmas card",
@@ -74339,16 +74387,14 @@
       "at": "2026-12-05T21:11:39Z",
       "story": "irans-national-identity-in-the-face-of-the-us-israeli-war",
       "key": false
-    },
-    {
-      "text": "OpenAI and Anthropic say their discovery prompted US encryption warning",
-      "at": "2026-12-05T20:56:26Z",
-      "story": "openai-and-anthropic-say-their-discovery-prompted-us-encryption-warning",
-      "key": false
     }
   ],
   "liveQueued": [],
   "ticker": [
+    {
+      "text": "‘His life was not cheap’: New York City march honors chef slain in subway attack",
+      "story": "his-life-was-not-cheap-new-york-city-march-honors-chef-slain-in-subway-attack"
+    },
     {
       "text": "As F-16 downed near Hormuz, how many US aircraft impacted in Iran war?",
       "story": "as-f-16-downed-near-hormuz-how-many-us-aircraft-impacted-in-iran-war"
@@ -74364,10 +74410,6 @@
     {
       "text": "Pro-Palestine marchers rally in Rome amid worries over anti-Semitism law",
       "story": "pro-palestine-marchers-rally-in-rome-amid-worries-over-anti-semitism-law"
-    },
-    {
-      "text": "One Australian hostage killed by militants in Pakistan mine attack",
-      "story": "one-australian-hostage-killed-by-militants-in-pakistan-mine-attack"
     }
   ]
 }
