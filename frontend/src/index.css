@@ -87,8 +87,14 @@
   .ph img { width: 100%; height: 100%; object-fit: cover; transition: transform .9s var(--ease); }
   article:hover .ph img { transform: scale(1.035); }
   .r32 { aspect-ratio: 3/2; } .r169 { aspect-ratio: 16/9; } .r45 { aspect-ratio: 4/5; }
-  .hl a { text-decoration-line: underline; text-decoration-color: transparent; text-decoration-thickness: 1px; text-underline-offset: .16em; transition: text-decoration-color .2s; }
+  /* Colour fix (Dec 5, owner report): ONE headline colour — red
+     serif — everywhere. Story titles were dark ink on the SPA
+     while the homepage showed red (from the old static leak), so
+     the two never matched. The hero and feature headlines stay
+     white: they sit on photographs, not on white. */
+  .hl a { color: var(--red); text-decoration-line: underline; text-decoration-color: transparent; text-decoration-thickness: 1px; text-underline-offset: .16em; transition: text-decoration-color .2s; }
   .hl a:hover, article:hover .hl a { text-decoration-color: var(--red); }
+  .feat .hl a { color: #fff; }
   .h-l { font: 400 calc(clamp(28px, 2.7vw, 40px) * var(--hs))/calc(var(--lh-h) + .06) var(--display); letter-spacing: var(--tr); margin-top: 12px; text-wrap: balance; }
   .h-m { font: 400 calc(23px * var(--hs))/calc(var(--lh-h) + .18) var(--serif); margin-top: 10px; text-wrap: balance; }
   .h-s { font: 400 calc(19px * var(--hs))/calc(var(--lh-h) + .24) var(--serif); margin-top: 8px; text-wrap: balance; }
@@ -158,6 +164,22 @@
   .nav-links a:hover::after { transform: scaleX(1); }
   .nav-links a[aria-current=page] { color: #fff; font-weight: 650; }
   .nav-links a[aria-current=page]::after { height: 3px; background: var(--red); transform: scaleX(1); }
+  /* War & Conflicts second nav line (Phase 8, Dec 5, owner
+     report): the homepage header was missing the second line
+     every section page shows. Same 8 topics, same order, same
+     styling as the section row above it — light links on navy,
+     white + red underline for the current topic. The row scrolls
+     horizontally on narrow screens instead of wrapping. */
+  .nav-war { display: flex; align-items: center; justify-content: center; gap: 4px 16px; border-top: 1px solid rgb(255 255 255 / .08); padding-block: 2px; }
+  .nav-war-label { flex: none; font-size: 12px; font-weight: 600; color: var(--on-night-mute); text-transform: uppercase; letter-spacing: .06em; }
+  .nav-war-links { display: flex; overflow-x: auto; scrollbar-width: none; }
+  .nav-war-links::-webkit-scrollbar { display: none; }
+  .nav-war-links a { position: relative; flex: none; display: inline-flex; align-items: center; height: 40px; padding-inline: 11px; font-size: 13.5px; font-weight: 500; color: #b7c2d6; white-space: nowrap; transition: color .2s; }
+  .nav-war-links a::after { content: ""; position: absolute; inset-inline: 11px; bottom: 0; height: 2px; background: #fff; transform: scaleX(0); transition: transform .3s var(--ease); }
+  .nav-war-links a:hover { color: #fff; }
+  .nav-war-links a:hover::after { transform: scaleX(1); }
+  .nav-war-links a[aria-current=page] { color: #fff; font-weight: 650; }
+  .nav-war-links a[aria-current=page]::after { height: 3px; background: var(--red); transform: scaleX(1); }
   .prog { position: absolute; inset-inline: 0; bottom: -3px; height: 3px; background: var(--red); transform-origin: var(--origin); transform: scaleX(var(--p, 0)); display: none; }
   .nav.reading .prog { display: block; }
 
@@ -212,10 +234,16 @@
   .sm img { width: 100%; height: 100%; object-fit: cover; object-position: var(--fp, 50% 50%); transform-origin: var(--fp, 50% 50%); animation: kb 14s linear forwards; }
   @keyframes kb { from { transform: scale(1.03) } to { transform: scale(1.13) } }
   .stage.paused .sm img, .stage.off .sm img { animation-play-state: paused; }
+  /* Colour fix (Dec 5, owner report): the hero headline crosses
+     busy photographs and faces. The scrim was strong only at the
+     very bottom (fading to clear by 46% up), so a tall headline
+     ran into unshaded photo. The strong part now reaches higher
+     and the headline carries a harder shadow, so white on photo
+     stays readable at every slide. */
   .stage-shade { position: absolute; inset: 0; z-index: -1; background:
     linear-gradient(180deg, rgb(6 13 28 / .62) 0%, rgb(6 13 28 / 0) 20%),
-    linear-gradient(0deg, rgb(6 13 28 / .94) 0%, rgb(6 13 28 / .5) 22%, rgb(6 13 28 / 0) 46%),
-    linear-gradient(var(--deg), rgb(6 13 28 / .86) 0%, rgb(6 13 28 / .52) 42%, rgb(6 13 28 / 0) 74%); }
+    linear-gradient(0deg, rgb(6 13 28 / .96) 0%, rgb(6 13 28 / .72) 30%, rgb(6 13 28 / .28) 50%, rgb(6 13 28 / 0) 68%),
+    linear-gradient(var(--deg), rgb(6 13 28 / .9) 0%, rgb(6 13 28 / .62) 42%, rgb(6 13 28 / 0) 74%); }
   .stage-in { display: grid; grid-template-rows: auto 1fr auto; min-height: clamp(660px, calc(100svh - 146px), 920px); padding-top: 26px; }
   .stage-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; }
   .stage-title { display: flex; align-items: center; gap: .22em; font: 400 calc(30px * max(var(--hs), .86))/1.2 var(--display); }
@@ -228,7 +256,7 @@
   .stage-mid { display: grid; grid-template-columns: minmax(0, 1fr) 272px; align-items: end; gap: 48px; padding-block: 32px 30px; }
   .sc { display: grid; justify-content: start; grid-template-columns: auto minmax(0, 720px); gap: clamp(18px, 3vw, 40px); align-items: start; }
   .big-n { width: .62em; font: 400 clamp(120px, 12vw, 196px)/.72 "Libre Caslon Display", serif; letter-spacing: -.04em; color: var(--hot); margin-top: .03em; text-shadow: 0 4px 40px rgb(0 0 0 / .3); }
-  .stage-h { font: 400 calc(clamp(40px, 4.4vw, 64px) * var(--hs))/var(--lh-h) var(--display); letter-spacing: var(--tr); margin-top: 14px; text-wrap: balance; text-shadow: 0 2px 28px rgb(0 0 0 / .28); }
+  .stage-h { font: 400 calc(clamp(40px, 4.4vw, 64px) * var(--hs))/var(--lh-h) var(--display); letter-spacing: var(--tr); margin-top: 14px; text-wrap: balance; text-shadow: 0 2px 24px rgb(0 0 0 / .55), 0 1px 6px rgb(0 0 0 / .6); }
   .stage-h a { text-decoration-line: underline; text-decoration-color: transparent; text-decoration-thickness: 2px; text-underline-offset: .12em; transition: text-decoration-color .2s; }
   .stage-h a:hover { text-decoration-color: var(--hot); }
   .stage-dek { font: var(--it) 400 clamp(18px, 1.4vw, 20px)/1.5 var(--serif); color: var(--on-night-2); margin-top: 16px; max-width: 36em; text-shadow: 0 1px 18px rgb(0 0 0 / .45); }
@@ -262,7 +290,7 @@
 
   /* live band */
   .livebd { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(36px, 6vw, 96px); padding-block: clamp(56px, 6.5vw, 96px); }
-  .livebd h2 { font: 400 calc(clamp(34px, 3.4vw, 50px) * var(--hs))/var(--lh-h) var(--display); letter-spacing: var(--tr); margin-block: 18px 10px; text-wrap: balance; }
+  .livebd h2 { font: 400 calc(clamp(34px, 3.4vw, 50px) * var(--hs))/var(--lh-h) var(--display); letter-spacing: var(--tr); margin-block: 18px 10px; text-wrap: balance; color: var(--red); }
   .livep-up { font-size: 13px; color: var(--mute); margin-bottom: 26px; }
   .ul-sq { display: grid; gap: 12px; margin-bottom: 30px; font: 500 15.5px/1.5 var(--sans); color: var(--ink2); }
   .ul-sq li { position: relative; padding-inline-start: 22px; }
@@ -294,14 +322,17 @@
   .wire-list li:first-child { border-top: 0; padding-top: 0; }
   .wire-list time { font: 650 13px/1.5 var(--sans); color: var(--ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
   .w-sec { display: block; font: 600 12px/1.3 var(--sans); color: var(--red-ink); margin-bottom: 3px; }
-  .w-h { font: 400 calc(17px * var(--hs))/calc(var(--lh-h) + .27) var(--serif); }
+  .w-h { font: 400 calc(17px * var(--hs))/calc(var(--lh-h) + .27) var(--serif); color: var(--red); }
   .w-h:hover { text-decoration: underline; text-decoration-color: var(--red); text-underline-offset: .16em; text-decoration-thickness: 1px; }
   .more { width: 100%; margin-top: 10px; }
 
   /* feature */
   .feat { position: relative; isolation: isolate; overflow: hidden; background: var(--night); color: #fff; }
   .feat > .ph { position: absolute; inset: 0; z-index: -2; background: var(--night); }
-  .feat::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(var(--deg), rgb(6 13 28 / .88) 0%, rgb(6 13 28 / .5) 45%, rgb(6 13 28 / 0) 75%), linear-gradient(0deg, rgb(6 13 28 / .8) 0%, rgb(6 13 28 / 0) 50%); }
+  /* Colour fix (Dec 5, owner report): same scrim strengthening
+     as the hero — the feature headline and excerpt sit on a
+     full-bleed photograph, and the old scrim faded too early. */
+  .feat::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(var(--deg), rgb(6 13 28 / .92) 0%, rgb(6 13 28 / .62) 45%, rgb(6 13 28 / 0) 78%), linear-gradient(0deg, rgb(6 13 28 / .88) 0%, rgb(6 13 28 / 0) 55%); }
   .feat .wrap { display: flex; align-items: flex-end; min-height: clamp(540px, 78vh, 780px); padding-block: 72px; }
   .feat-in { max-width: 660px; }
   .feat h2 { font: 400 calc(clamp(40px, 4.8vw, 72px) * var(--hs))/var(--lh-h) var(--display); letter-spacing: var(--tr); margin-top: 16px; text-wrap: balance; }
@@ -318,7 +349,11 @@
   .op:last-child { padding-inline-end: 0; }
   .op-q { display: block; height: 46px; font: 400 92px/1 "Libre Caslon Display", serif; color: var(--red); margin-bottom: 6px; }
   [dir=rtl] .op-q { transform: scaleX(-1); width: max-content; }
-  .op .hl { font: var(--it) 400 calc(clamp(24px, 2.2vw, 31px) * var(--hs))/calc(var(--lh-h) + .17) var(--serif); margin-bottom: 12px; text-wrap: balance; }
+  /* Colour fix (Dec 5, owner report): Opinion headlines were
+     italic — the only italic headlines on the site — so they read
+     as links/asides instead of headlines. Upright now, matching
+     every other story headline (red serif, same underline). */
+  .op .hl { font: normal 400 calc(clamp(24px, 2.2vw, 31px) * var(--hs))/calc(var(--lh-h) + .17) var(--serif); margin-bottom: 12px; text-wrap: balance; }
   .op .dek { margin: 0 0 24px; }
   .op-who { display: flex; align-items: center; gap: 12px; font-size: 14px; line-height: 1.35; }
   .op-who strong { display: block; font-weight: 650; }
@@ -343,18 +378,27 @@
 
   /* story */
   .ag { display: grid; grid-template-columns: 72px minmax(0, 680px) 264px; column-gap: clamp(32px, 4vw, 64px); justify-content: center; width: min(100% - 2 * var(--g), var(--max)); margin-inline: auto; }
-  .art-band { --pull: clamp(80px, 15vw, 260px); padding-block: clamp(26px, 3vw, 44px) calc(var(--pull) + 44px); }
+  /* story — light article head (A6.9 / colour fix Dec 5): the
+     SPA story view was a dark navy band while /article/ pages are
+     a light reading surface, so the same story had two different
+     designs and the red headline sat on navy. The article band is
+     light now, matching /article/: paper background, ink text,
+     red headline, grey byline. The hero image still pulls up
+     over the band's foot via --pull. */
+  .art-band { --pull: clamp(80px, 15vw, 260px); padding-block: clamp(26px, 3vw, 44px) calc(var(--pull) + 44px); background: var(--paper); color: var(--ink); }
+  .art-band .crumbs { color: var(--mute); }
+  .art-band .crumbs a:hover { color: var(--red-ink); }
   .art-head { grid-column: 2 / 4; }
   .art-head .kick { margin-top: 20px; }
-  .art-head h1 { font: 400 calc(clamp(40px, 4.9vw, 72px) * var(--hs))/var(--lh-h) var(--display); letter-spacing: var(--tr); margin-top: 16px; max-width: 16em; text-wrap: balance; }
-  .art-dek { font: var(--it) 400 clamp(19px, 1.7vw, 23px)/1.45 var(--serif); color: var(--on-night-2); margin-top: 22px; max-width: 34em; }
-  .byline { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 16px; margin-top: 30px; padding-top: 22px; border-top: 1px solid var(--on-night-rule); }
+  .art-head h1 { font: 400 calc(clamp(40px, 4.9vw, 72px) * var(--hs))/var(--lh-h) var(--display); letter-spacing: var(--tr); margin-top: 16px; max-width: 16em; text-wrap: balance; color: var(--red); }
+  .art-dek { font: var(--it) 400 clamp(19px, 1.7vw, 23px)/1.45 var(--serif); color: var(--ink2); margin-top: 22px; max-width: 34em; }
+  .byline { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 16px; margin-top: 30px; padding-top: 22px; border-top: 1px solid var(--rule); }
   .byline .mono { width: 46px; height: 46px; font-size: 17px; }
   .byline-who { font-size: 14px; line-height: 1.4; }
   .byline-who strong { display: block; font-size: 15px; font-weight: 650; }
-  .byline-who span { color: var(--on-night-mute); font-size: 13px; }
-  .byline-when { margin-inline-start: auto; font-size: 13px; line-height: 1.5; color: var(--on-night-mute); text-align: end; }
-  .byline-when .xl { color: var(--soft-red); }
+  .byline-who span { color: var(--mute); font-size: 13px; }
+  .byline-when { margin-inline-start: auto; font-size: 13px; line-height: 1.5; color: var(--mute); text-align: end; }
+  .byline-when .xl { color: var(--red-ink); }
   .art-fig { grid-column: 1 / -1; margin-top: calc(-1 * clamp(80px, 15vw, 260px)); }
   .art-fig .ph { aspect-ratio: 16/9; }
   .rail { grid-column: 1; position: sticky; top: 96px; align-self: start; display: flex; flex-direction: column; gap: 6px; margin-top: 52px; }
@@ -394,7 +438,13 @@
   .toc { border-inline-start: 1px solid var(--rule); }
   .toc button { display: block; width: 100%; margin-inline-start: -1px; padding-block: 9px; padding-inline-start: 16px; border-inline-start: 2px solid transparent; text-align: start; font: 500 14px/1.35 var(--sans); color: var(--mute); }
   .toc button:hover { color: var(--ink); }
-  .toc button[aria-current=true] { color: var(--ink); border-inline-start-color: var(--red); }
+  /* Colour fix (Dec 5, owner report): the "In this story" active
+     state was dark ink text with a red edge — barely distinct
+     from the inactive grey items, and it read as a different
+     treatment on different pages. The active item is now red
+     text + red edge + semibold, the same red used for every
+     active/selected state on the site. */
+  .toc button[aria-current=true] { color: var(--red-ink); font-weight: 650; border-inline-start-color: var(--red); }
   .mini li { padding-block: 14px; border-top: 1px solid var(--rule); }
   .mini li:first-child { padding-top: 0; border-top: 0; }
   .mini .h-s { font-size: calc(17px * var(--hs)); margin-top: 6px; }

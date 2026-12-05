@@ -83,6 +83,19 @@ export function Header({ current, reading }: { current: string; reading: boolean
             <a className="ibtn" href="#saved" aria-label={t('savedStories')}><Bookmark size={16} /><SavedCount /></a>
           </div>
         </div>
+        {/* Phase 8 (war nav, Dec 5, owner report): the homepage
+            header was missing the War & Conflicts second line that
+            every section page shows. The two-line menu is a keeper
+            (line 1 sections, line 2 War & Conflicts with all 8
+            topics) and must be the same on every page, so the SPA
+            nav carries the war row too — same topics, same order,
+            same styling as the static masthead/topbar. */}
+        <div className="wrap nav-war">
+          <span className="nav-war-label">{t('warConflicts')}</span>
+          <div className="nav-war-links">
+            {TOPICS.map(tp => <a key={tp.id} href={to.topic(tp.id)} aria-current={current === tp.id ? 'page' : undefined}>{tp.name}</a>)}
+          </div>
+        </div>
         <span className="prog" aria-hidden="true" />
       </nav>
     </>

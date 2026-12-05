@@ -155,7 +155,7 @@ export default function StoryPage({ id }: { id: string }) {
     <>
       <title>{`${s.title}: USNews7`}</title>
       <Progress />
-      <div className="band dk art-band">
+      <div className="band art-band">
         <div className="ag">
           <header className="art-head">
             <nav className="crumbs" aria-label={t('breadcrumb')}><a href="#">{t('home')}</a><span aria-hidden="true">/</span><a href={to.section(s.section)}>{sec(s.section).name}</a></nav>

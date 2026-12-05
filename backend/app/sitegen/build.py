@@ -1536,13 +1536,26 @@ _CHROME_CSS = (
     # <html> on boot; static-only pages never get the class, so
     # their links stay red. The pre-render keeps red links until
     # the SPA boots.
-    "html:not(.spa-booted) a{color:#e0182d;}"
+    # Colour fix (Dec 5, owner report): the scope MUST NOT raise
+    # the rule's specificity — `html:not(.spa-booted) a` is (0,1,2)
+    # and beat the masthead/topbar nav (#c9d2e3) and footer (#fff)
+    # rules, turning them red on navy. `:where()` carries zero
+    # specificity, so this stays a bare-`a` (0,0,1) rule and the
+    # explicit nav/footer colours win again.
+    ":where(html:not(.spa-booted)) a{color:#e0182d;}"
     "img{display:block;max-width:100%;}"
     ".masthead{background:#060d1c;}"
     ".masthead-logo{display:flex;justify-content:center;padding:26px 20px 22px;"
     "text-decoration:none;}"
+    # Phase 8 (logo, Dec 5, owner report): the masthead logo size
+    # MUST NOT live on the bare `.logo` rule. The bare rule is
+    # unlayered, so its clamp(40px,6vw,70px) beat the SPA's layered
+    # `.nav-mini .logo{font-size:23px}` and the stuck sticky header
+    # showed a huge clipped "US" overlapping the red 7 badge.
+    # The size belongs to the masthead logo only.
     ".logo{display:inline-flex;align-items:center;gap:.08em;color:#fff;"
-    "line-height:1;font-size:clamp(40px,6vw,70px);}"
+    "line-height:1;}"
+    ".masthead-logo .logo{font-size:clamp(40px,6vw,70px);}"
     ".logo-us{font-family:'LogoUS','Helvetica Neue',Arial,sans-serif;font-weight:800;font-size:1em;letter-spacing:-.05em;}"
     ".logo-news{font-family:'LogoNews',Georgia,serif;"
     "font-style:italic;font-size:1.14em;letter-spacing:-.01em;margin-left:.04em;}"
@@ -1596,11 +1609,14 @@ _CHROME_CSS = (
     ".topbar-nav a,.topbar-nav-war a{position:relative;flex:none;"
     "padding:11px 2px;font-size:13.5px;font-weight:500;color:#c9d2e3;"
     "text-decoration:none;white-space:nowrap;min-width:24px;text-align:center;}"
-    # Phase 36: the war row must FIT the TopBar nav column, not
-    # just scroll in it (see the SPA note) — 12px gaps and 13px
-    # links so it measures ~962px. The section row keeps its
-    # 20px gaps and 13.5px links.
-    ".topbar-nav-war{gap:4px clamp(8px,1vw,12px);}"
+    # Phase 8 (topbar war row, Dec 5, owner report): the war row
+    # measured 1017px in the live font (Libre Franklin, wider than
+    # the Inter Tight the Phase 36 test measures) against a 1010px
+    # nav column at 1502px, so "Syria vs Rebels" lost its final
+    # "s" ("Syria vs Rebel") on every article/trust page. The
+    # 12px gaps are cut to 10px (row ~1001px, fits with room).
+    # The row stays scrollable below that width.
+    ".topbar-nav-war{gap:4px clamp(8px,1vw,10px);}"
     ".topbar-nav-war a{font-size:13px;}"
     ".topbar-nav a:hover,.topbar-nav-war a:hover{color:#fff;}"
     ".topbar-nav a[aria-current='page'],"
@@ -1626,8 +1642,11 @@ _CHROME_CSS = (
     ".crumbs a:hover{color:#0b1a33;text-decoration:underline;}"
     ".story-tags{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 16px;"
     "align-items:center;margin:0 0 18px;}"
+    # Colour fix (Dec 5, owner report): the article title is a
+    # story headline, so it is RED serif like every other story
+    # headline (was dark ink while the homepage showed red).
     ".story-title{font-family:'Libre Caslon Display','Times New Roman',Georgia,serif;"
-    "font-size:clamp(40px,5.6vw,78px);line-height:1.05;font-weight:400;"
+    "font-size:clamp(40px,5.6vw,78px);line-height:1.05;font-weight:400;color:#e0182d;"
     "letter-spacing:-.015em;margin:0;text-wrap:balance;overflow-wrap:break-word;}"
     ".story-dek{margin:22px auto 0;max-width:44ch;"
     "font-family:'Libre Caslon Text','Iowan Old Style',Georgia,serif;font-style:italic;"
@@ -1819,7 +1838,11 @@ _CHROME_CSS = (
     "display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;"
     "overflow:hidden;min-height:calc(1.35em * 3);"
     "text-wrap:balance;overflow-wrap:break-word;}"
-    ".section-card h3 a{color:#0b1a33;text-decoration:none;}"
+    # Colour fix (Dec 5, owner report): card headlines are RED
+    # serif, matching the homepage's red serif headlines — one
+    # headline colour everywhere. They were dark ink (#0b1a33)
+    # while the homepage showed red, so the two never matched.
+    ".section-card h3 a{color:#e0182d;text-decoration:none;}"
     ".section-card h3 a:hover{color:#e0182d;text-decoration:underline;}"
     ".section-card .meta{font-size:13px;color:#5d697f;margin:0 0 6px;}"
     ".section-card .dek{font-family:'Libre Caslon Text','Iowan Old Style',Georgia,serif;"
