@@ -1,21 +1,21 @@
 {
   "discovered": 0,
   "dry_run": false,
-  "duration_s": 35.415,
+  "duration_s": 24.574,
   "errors": {},
   "extracted": 0,
-  "finished_at": "2026-12-05T11:57:36+00:00",
+  "finished_at": "2026-12-05T12:00:21+00:00",
   "health": {
-    "checked_at": "2026-12-05T11:57:35Z",
+    "checked_at": "2026-12-05T12:00:21Z",
     "checks": {
       "database": {
         "integrity": "ok",
         "ok": true,
-        "size_bytes": 40452096,
+        "size_bytes": 40456192,
         "tables": 19
       },
       "disk": {
-        "free_mb": 87808.04,
+        "free_mb": 91298.1,
         "ok": true
       },
       "images": {
@@ -36,8 +36,8 @@
         "stuck": 0
       },
       "scheduler": {
-        "age_min": 0.01,
-        "last_cycle_at": "2026-12-05T11:57:35Z",
+        "age_min": 0.0,
+        "last_cycle_at": "2026-12-05T12:00:21Z",
         "ok": true
       },
       "sources": {
@@ -55,7 +55,7 @@
   "image_rescued": 0,
   "jobs_failed": 0,
   "migrations_applied": [],
-  "newest_story_latency_s": 1081.6,
+  "newest_story_latency_s": 1247.3,
   "published": 0,
   "refused": 1,
   "retired": 0,
@@ -63,10 +63,10 @@
   "retired_old": 0,
   "rewritten": 0,
   "rewritten_fresh": 0,
-  "sources_checked": 8,
+  "sources_checked": 0,
   "sources_failed": 0,
-  "sources_ok": 8,
-  "started_at": "2026-12-05T11:57:00+00:00",
+  "sources_ok": 0,
+  "started_at": "2026-12-05T11:59:56+00:00",
   "steps": {
     "image_rescue": {
       "attempted": 2,
@@ -88,9 +88,9 @@
     "monitor": {
       "discovered": 0,
       "jobs_enqueued": 0,
-      "sources_checked": 8,
+      "sources_checked": 0,
       "sources_failed": 0,
-      "sources_ok": 8,
+      "sources_ok": 0,
       "status": "ok"
     },
     "publish": {
@@ -145,10 +145,10 @@
   },
   "storage": {
     "db_path": "data/ane.db",
-    "db_size_bytes": 40452096,
-    "db_size_mb": 38.578,
-    "disk_free_bytes": 92073422848,
-    "disk_free_mb": 87808.06,
+    "db_size_bytes": 40456192,
+    "db_size_mb": 38.582,
+    "disk_free_bytes": 95733010432,
+    "disk_free_mb": 91298.11,
     "disk_free_warn_mb": 500,
     "disk_total_bytes": 154993672192,
     "images_count": 3862,
