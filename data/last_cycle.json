@@ -1,21 +1,21 @@
 {
-  "discovered": 1,
+  "discovered": 0,
   "dry_run": false,
-  "duration_s": 86.762,
+  "duration_s": 81.284,
   "errors": {},
   "extracted": 0,
-  "finished_at": "2026-12-05T09:51:51+00:00",
+  "finished_at": "2026-12-05T09:55:28+00:00",
   "health": {
-    "checked_at": "2026-12-05T09:51:51Z",
+    "checked_at": "2026-12-05T09:55:28Z",
     "checks": {
       "database": {
         "integrity": "ok",
         "ok": true,
-        "size_bytes": 40083456,
+        "size_bytes": 40087552,
         "tables": 19
       },
       "disk": {
-        "free_mb": 87800.37,
+        "free_mb": 87800.48,
         "ok": true
       },
       "images": {
@@ -37,7 +37,7 @@
       },
       "scheduler": {
         "age_min": 0.01,
-        "last_cycle_at": "2026-12-05T09:51:51Z",
+        "last_cycle_at": "2026-12-05T09:55:28Z",
         "ok": true
       },
       "sources": {
@@ -55,7 +55,7 @@
   "image_rescued": 0,
   "jobs_failed": 0,
   "migrations_applied": [],
-  "newest_story_latency_s": 3089.5,
+  "newest_story_latency_s": 3306.4,
   "published": 0,
   "refused": 1,
   "retired": 0,
@@ -63,10 +63,10 @@
   "retired_old": 0,
   "rewritten": 0,
   "rewritten_fresh": 0,
-  "sources_checked": 8,
+  "sources_checked": 0,
   "sources_failed": 0,
-  "sources_ok": 8,
-  "started_at": "2026-12-05T09:50:24+00:00",
+  "sources_ok": 0,
+  "started_at": "2026-12-05T09:54:07+00:00",
   "steps": {
     "image_rescue": {
       "attempted": 2,
@@ -86,11 +86,11 @@
       "status": "ok"
     },
     "monitor": {
-      "discovered": 1,
+      "discovered": 0,
       "jobs_enqueued": 0,
-      "sources_checked": 8,
+      "sources_checked": 0,
       "sources_failed": 0,
-      "sources_ok": 8,
+      "sources_ok": 0,
       "status": "ok"
     },
     "publish": {
@@ -124,16 +124,16 @@
         "Al Jazeera": 1
       },
       "done": 0,
-      "duration_s": 48.71,
+      "duration_s": 54.45,
       "errors": [
-        "4550: github-models: unexpected response shape: OK\r\n | github-models: unexpected response shape: OK\r\n | pollinations-text validation: opening paragraph lacks title key terms (found ['gaza'], need >= 2 of ['enough', 'siege', 'gaza', 'residents', 'battle', 'floodwaters']) | pollinations-text: Pollinations text HTTP 402: Free limit reached: 1 reply every 45 seconds per IP. Please wait 1 seconds or [get unlimited replies](https://enter.pollinations.ai/?ref=text), then try again.\n\nIf you're using someone e"
+        "4550: github-models: unexpected response shape: OK\r\n | github-models: unexpected response shape: OK\r\n | pollinations-text validation: opening paragraph lacks title key terms (found ['gaza'], need >= 2 of ['enough', 'siege', 'gaza', 'residents', 'battle', 'floodwaters']) | pollinations-text validation: opening paragraph lacks title key terms (found ['gaza'], need >= 2 of ['enough', 'siege', 'gaza', 'residents', 'battle', 'floodwaters'])"
       ],
       "failed": 1,
       "image_pending": 0,
       "job_durations_s": [
-        48.71
+        54.45
       ],
-      "max_job_s": 48.71,
+      "max_job_s": 54.45,
       "pace_cap": 3,
       "pace_capped": 0,
       "status": "ok"
@@ -151,10 +151,10 @@
   },
   "storage": {
     "db_path": "data/ane.db",
-    "db_size_bytes": 40083456,
-    "db_size_mb": 38.227,
-    "disk_free_bytes": 92065374208,
-    "disk_free_mb": 87800.38,
+    "db_size_bytes": 40087552,
+    "db_size_mb": 38.23,
+    "disk_free_bytes": 92065492992,
+    "disk_free_mb": 87800.5,
     "disk_free_warn_mb": 500,
     "disk_total_bytes": 154993672192,
     "images_count": 3808,
