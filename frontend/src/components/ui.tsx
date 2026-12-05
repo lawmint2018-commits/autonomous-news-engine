@@ -112,9 +112,12 @@ export function Meta({ s, by = true, time = true, save = false, prefix = false }
   )
 }
 
+// Phase 8 (story counts, Dec 5, owner order): no story count is
+// shown anywhere — the saved-stories badge number on the bookmark
+// icon is gone. The bookmark itself stays; the saved page lists
+// the stories.
 export function SavedCount() {
-  const n = usePrefs(s => s.saved.length)
-  return n ? <span className="count">{n}</span> : null
+  return null
 }
 
 export function Toast() {

@@ -304,7 +304,8 @@ def test_t33_6_empty_section_page_chrome_and_empty_state(tmp_path):
     opinion = _read(out_dir, "opinion", "index.html")
     assert _title_tag(opinion) == ("Opinion News Today — Arguments Worth Having Daily | USNews7")
     assert "No Opinion stories yet" in opinion
-    assert "0 stories" in opinion
+    # Phase 8 (story counts, Dec 5, owner order): no count.
+    assert "0 stories" not in opinion
     # Still a real site page: masthead, footer, no story cards.
     assert '<nav class="masthead-nav" aria-label="Sections">' in opinion
     assert '<footer class="site-footer">' in opinion

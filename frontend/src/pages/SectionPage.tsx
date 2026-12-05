@@ -31,7 +31,10 @@ export default function SectionPage({ id }: { id: string }) {
           <h1>{s.name}</h1>
           <div className="sh-row">
             <p className="sh-desc">{s.desc}</p>
-            <p className="sh-count">{t('storyCount', { count: list.length })}{first ? `, ${t('latestAt', { time: fmt.ago(first.ts) })}` : ''}</p>
+            {/* Phase 8 (story counts, Dec 5, owner order): no story
+                count is shown anywhere — only the "latest" time
+                stays, and only when there is a story. */}
+            {first ? <p className="sh-count">{t('latestAt', { time: fmt.ago(first.ts) })}</p> : null}
           </div>
           <div className="chips" aria-label={t('otherSections')}>
             {SECTION_IDS.map(x => <a key={x} className="chip" href={to.section(x)} aria-current={x === id ? 'page' : undefined}>{sec(x).name}</a>)}
@@ -86,7 +89,10 @@ export function TopicPage({ id }: { id: string }) {
           <h1>{name}</h1>
           <div className="sh-row">
             <p className="sh-desc">{desc}</p>
-            <p className="sh-count">{t('storyCount', { count: list.length })}{first ? `, ${t('latestAt', { time: fmt.ago(first.ts) })}` : ''}</p>
+            {/* Phase 8 (story counts, Dec 5, owner order): no story
+                count is shown anywhere — only the "latest" time
+                stays, and only when there is a story. */}
+            {first ? <p className="sh-count">{t('latestAt', { time: fmt.ago(first.ts) })}</p> : null}
           </div>
           <div className="chips" aria-label={t('otherTopics')}>
             {TOPIC_IDS.map(x => <a key={x} className="chip" href={to.topic(x)} aria-current={x === id ? 'page' : undefined}>{topicById[x].name}</a>)}

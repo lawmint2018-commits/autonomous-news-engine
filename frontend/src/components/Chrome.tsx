@@ -116,7 +116,6 @@ export function MenuPanel() {
   const [focus, setFocus] = useState<string>('us')
   const close = () => setOpen(false)
   const list = (id: string) => stories.filter(s => s.section === id).sort((a, b) => b.ts - a.ts)
-  const topicCount = (id: string) => stories.filter(s => s.topics.includes(id)).length
   const shown = list(focus)
   const [lead, ...rest] = shown
   const liveHref = liveStory ? storyHref(liveStory) : '#'
@@ -137,7 +136,10 @@ export function MenuPanel() {
                 <motion.a key={id} href={to.section(id)} onClick={close} onMouseEnter={() => setFocus(id)} onFocus={() => setFocus(id)}
                   className={focus === id ? 'on' : ''} initial={{ opacity: 0, x: -16 }} animate={{ opacity: 1, x: 0 }}
                   transition={{ delay: 0.04 * i, duration: 0.45, ease: [0.2, 0.7, 0.2, 1] }}>
-                  <span>{sec(id).name}</span><small>{t('storyCount', { count: list(id).length })}</small>
+                  {/* Phase 8 (story counts, Dec 5, owner order): no
+                      story count is shown anywhere — the count that
+                      sat unevenly at the end of each row is gone. */}
+                  <span>{sec(id).name}</span>
                 </motion.a>
               ))}
             </nav>
@@ -158,7 +160,9 @@ export function MenuPanel() {
             <nav className="mp-topic-links" aria-label={t('warConflicts')}>
               {TOPICS.map(tp => (
                 <a key={tp.id} href={to.topic(tp.id)} onClick={close}>
-                  <span>{tp.name}</span><small>{t('storyCount', { count: topicCount(tp.id) })}</small>
+                  {/* Phase 8 (story counts, Dec 5, owner order): no
+                      story count is shown anywhere. */}
+                  <span>{tp.name}</span>
                 </a>
               ))}
             </nav>
@@ -255,7 +259,7 @@ export function SearchDialog() {
             <Dialog.Close className="sd-x">{t('esc')}</Dialog.Close>
           </div>
           <div className="sd-res" ref={listRef}>
-            {items.length ? <h2>{v ? t('results', { count: items.length }) : t('goTo')}</h2> : null}
+            {items.length ? <h2>{v ? t('results') : t('goTo')}</h2> : null}
             {items.map((item, i) => (
               <a key={item.kind + item.id} href={item.href} className={i === active ? 'on' : ''} onClick={e => { e.preventDefault(); go(item) }} onMouseEnter={() => setActive(i)}>
                 {item.kind === 'story' ? (

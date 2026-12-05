@@ -167,7 +167,8 @@ def test_t31b_3_ai_section_page_and_sitemap(tmp_path):
     assert f'href="{SITE_URL}/article/{slugs[1]}/"' in page
     assert "OpenAI unveils new reasoning model" in page
     assert "Anthropic says AI models can now write code" in page
-    assert "2 stories" in page
+    # Phase 8 (story counts, Dec 5, owner order): no count.
+    assert "2 stories" not in page
     assert "Nvidia unveils new graphics chip" not in page
     assert 'http-equiv="refresh"' not in page
     # The section nav links to AI (and the other sections).
@@ -179,7 +180,8 @@ def test_t31b_3_ai_section_page_and_sitemap(tmp_path):
     assert f'href="{SITE_URL}/article/{slugs[2]}/"' in tech
     assert "Nvidia unveils new graphics chip" in tech
     assert "OpenAI unveils new reasoning model" not in tech
-    assert "1 story" in tech
+    # Phase 8 (story counts, Dec 5, owner order): no count.
+    assert "1 story" not in tech
 
     # The sitemap carries /ai/ (non-empty) with a full-datetime
     # lastmod, like the other section pages.

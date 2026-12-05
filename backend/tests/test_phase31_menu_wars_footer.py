@@ -192,7 +192,8 @@ def test_t31_3_new_topic_pages_and_sitemap(tmp_path):
         assert ('<link rel="canonical" '
                 f'href="{SITE_URL}/topic/{slug}/">') in page
         assert f'href="{SITE_URL}/article/{slugs[i]}/"' in page
-        assert "1 story" in page
+        # Phase 8 (story counts, Dec 5, owner order): no count.
+        assert "1 story" not in page
         assert 'http-equiv="refresh"' not in page
         # The old /topic/<classifier-id>/ page is gone (Fix #63,
         # CANON-301): legacy links 301 to the real page via

@@ -88,16 +88,20 @@ def test_layout_l02_page2_coverage_sentence_older_with_true_range():
                           stories=page2, label="World",
                           page=2, total_stories=100)
     assert "older World stories" in html
-    assert "stories 51–100" in html
-    assert "of 100" in html
+    # Phase 8 (story counts, Dec 5, owner order): no page range.
+    assert "stories 51" not in html
+    assert "of 100" not in html
     assert "newest" not in html
     assert "02 December 2026" in html  # date range still shown
 
 
 def test_layout_l02_page1_coverage_sentence_still_newest():
+    # Phase 8 (story counts, Dec 5, owner order): no story count is
+    # shown anywhere — the summary carries no number.
     html = _hub_data_html(kind="section", page_slug="world",
                           stories=TWO_STORIES, label="World")
-    assert "2 newest World stories" in html
+    assert "newest World stories" in html
+    assert "2 newest" not in html
 
 
 def test_layout_t06_outline_page2_does_not_repeat_page1_copy():
@@ -109,13 +113,17 @@ def test_layout_t06_outline_page2_does_not_repeat_page1_copy():
 
 
 def test_layout_t11_list_labelled_as_newest_8():
+    # Phase 8 (story counts, Dec 5, owner order): the list label
+    # carries no number.
     html = _hub_data_html(kind="section", page_slug="world",
                           stories=TWO_STORIES * 5, label="World")
-    assert "The newest 8 stories on this page:" in html
+    assert "The newest stories on this page:" in html
+    assert "8 stories" not in html
     html2 = _hub_data_html(kind="section", page_slug="world",
                            stories=TWO_STORIES * 5, label="World",
                            page=2, total_stories=100)
-    assert "The first 8 stories on this page:" in html2
+    assert "The stories on this page:" in html2
+    assert "8 stories" not in html2
     assert "newest" not in html2
 
 

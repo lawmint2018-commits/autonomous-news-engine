@@ -17,7 +17,9 @@ export default function SavedPage() {
         <header className="wrap sh">
           <nav className="crumbs" aria-label={t('breadcrumb')}><a href="#">{t('home')}</a><span aria-hidden="true">/</span><span>{t('saved')}</span></nav>
           <h1>{t('savedStories')}</h1>
-          <div className="sh-row"><p className="sh-desc">{list.length ? t('savedDesc', { count: list.length }) : t('savedEmptyDesc')}</p></div>
+          {/* Phase 8 (story counts, Dec 5, owner order): no story
+              count is shown anywhere. */}
+          <div className="sh-row"><p className="sh-desc">{list.length ? t('savedDesc') : t('savedEmptyDesc')}</p></div>
         </header>
       </div>
       <div className="wrap saved-list">

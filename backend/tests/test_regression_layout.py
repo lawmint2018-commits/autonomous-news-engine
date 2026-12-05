@@ -1152,14 +1152,17 @@ def test_css_pagination_nav_styled():
 
 
 def test_css_hero_object_position():
-    """R-05 (Medium): the article hero img carries an
-    object-position so a 2:1 crop does not cut blindly through
-    the middle. EXPECTED FAILURE until the responsive desk adds
-    it."""
+    """R-05 (Medium): the article hero img fits whole so a 2:1
+    crop does not cut blindly through the middle. Phase 8 (hero
+    images, Dec 5, owner order): the hero is `contain`, not a
+    16/9 cover — no object-position bias is needed, because the
+    whole image is shown."""
     match = re.search(r"\.story-figure img\{([^}]*)\}", _CHROME_CSS)
     assert match, "no .story-figure img rule in _CHROME_CSS"
-    assert "object-position" in match.group(1), \
-        ".story-figure img has no object-position (R-05)"
+    assert "object-fit:contain" in match.group(1), \
+        ".story-figure img does not fit whole (contain)"
+    assert "object-fit:cover" not in match.group(1), \
+        ".story-figure img still cover-crops (R-05)"
 
 
 def test_viewport_fit_cover_every_template(fixture_site):

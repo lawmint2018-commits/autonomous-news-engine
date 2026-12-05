@@ -244,9 +244,11 @@ def test_t34_5_hero_is_16_by_9_frame(tmp_path):
     _, out_dir, slugs = _world_fixture(tmp_path)
     page = _read(out_dir, "article", slugs[0], "index.html")
     css = _style_block(page)
-    assert (".story-figure img{width:100%;aspect-ratio:16/9;"
-            "max-height:760px;object-fit:cover;"
-            "object-position:center 25%;}") in css
+    # Phase 8 (hero images, Dec 5, owner order): the hero fits
+    # whole (contain), not a 16/9 cover crop.
+    assert (".story-figure img{display:block;width:100%;height:auto;"
+            "max-height:640px;object-fit:contain;margin:0 auto;}"
+            ) in css
     assert '<figure class="story-figure">' in page
 
 

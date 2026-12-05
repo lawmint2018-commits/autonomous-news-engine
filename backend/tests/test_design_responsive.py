@@ -152,9 +152,16 @@ def test_r04_pagination_styled():
 # ---------------------------------------------------------------------------
 
 def test_r05_hero_16_by_9_top_bias():
+    # Phase 8 (hero images, Dec 5, owner order): the hero must FIT
+    # — the whole image visible, never a 16/9 cover crop. Natural
+    # ratio, capped at 640px tall, object-fit contain. The old
+    # 16/9 cover + center-25% rule and the 16/8 centre crop are gone.
+    assert (".story-figure img{display:block;width:100%;height:auto;"
+            "max-height:640px;object-fit:contain;margin:0 auto;}"
+            ) in _CHROME_CSS
     assert (".story-figure img{width:100%;aspect-ratio:16/9;"
             "max-height:760px;object-fit:cover;"
-            "object-position:center 25%;}") in _CHROME_CSS
+            "object-position:center 25%;}") not in _CHROME_CSS
     # The old 16/8 centre crop is gone.
     assert "aspect-ratio:16/8" not in _CHROME_CSS
 

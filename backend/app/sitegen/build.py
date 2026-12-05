@@ -1659,15 +1659,15 @@ _CHROME_CSS = (
     ".byline-name{font-weight:600;font-size:14.5px;margin:0;}"
     ".byline-role{display:flex;flex-wrap:wrap;gap:2px 12px;font-size:13px;color:#5d697f;margin:0;}"
     ".story-figure{max-width:1320px;margin:0 auto;padding:36px 20px 0;}"
-    ".story-figure img{width:100%;aspect-ratio:16/9;max-height:760px;object-fit:cover;"
-    "object-position:center 25%;}"
-    # Design audit 2026-12-03 (R-05): was 16/8 with no
-    # object-position — the Fort Hood photo lost ~50% of its height
-    # to a centre crop. 16/9 + center 25% matches every other image
-    # rule on the site (.more-card, .section-card, .story-feature).
-    # Mobile hero stays 16/9 (no 4/3 switch): the SPA's 4/3 hero
-    # pushes the body further down a phone screen, and 16/9 keeps
-    # every image slot on the site at one ratio.
+    # Phase 8 (hero images, Dec 5, owner order): hero/lead images
+    # must FIT — the whole image visible, the subject never cut
+    # off. The 16/9 cover crop was slicing faces and subjects
+    # (a square photo lost ~44% of its height). The image now
+    # renders at its natural ratio, capped at 640px tall so a
+    # portrait never pushes the body below the fold; `contain`
+    # fits it whole inside that cap.
+    ".story-figure img{display:block;width:100%;height:auto;max-height:640px;"
+    "object-fit:contain;margin:0 auto;}"
     ".story-figure figcaption{margin-top:10px;font-size:13px;color:#5d697f;}"
     # Article body (Phase 34; Phase 3 React redesign): Libre
     # Caslon Text 19px/1.7, drop cap, 34px subheads — the SPA's
@@ -1802,8 +1802,13 @@ _CHROME_CSS = (
     ".home-head .blurb{font-size:19px;line-height:1.5;color:#34425b;margin:0 0 14px;}"
     ".home-head .count{font-size:13px;color:#5d697f;margin:0;}"
     ".story-feature{margin:26px 0 8px;}"
-    ".story-feature img{width:100%;aspect-ratio:16/9;object-fit:cover;"
-    "object-position:center 25%;border-radius:4px;}"
+    # Phase 8 (hero images, Dec 5, owner order): the section lead
+    # must FIT — the whole image visible, the subject never cut
+    # off. Natural ratio, capped at 560px tall; `contain` fits it
+    # whole inside that cap. (Card thumbnails keep `cover`: a
+    # uniform grid needs uniform slots.)
+    ".story-feature img{display:block;width:100%;height:auto;max-height:560px;"
+    "object-fit:contain;margin:0 auto;border-radius:4px;}"
     ".story-feature h2{font-family:'Libre Caslon Display','Times New Roman',Georgia,serif;"
     "font-size:clamp(26px,3vw,34px);line-height:1.2;margin:16px 0 8px;font-weight:400;}"
     ".story-feature h2 a{color:#0b1a33;text-decoration:none;}"
@@ -4010,19 +4015,15 @@ def _hub_data_html(*, kind: str, page_slug: str,
                 continue
         if isinstance(dt, datetime):
             dates.append(dt)
+    # Phase 8 (story counts, Dec 5, owner order): no story count
+    # is shown anywhere — the count and the page range are gone
+    # from the visible summary and list label. `count` is kept
+    # only for the internal `shown` slice below.
     count = len(stories)
-    noun = "story" if count == 1 else "stories"
     if page > 1:
-        start = (page - 1) * page_size + 1
-        end = start + count - 1
-        range_text = f"stories {start}–{end}"
-        if total_stories is not None:
-            range_text += f" of {total_stories}"
-        summary = (f"This page shows older {label} {noun} — "
-                   f"{range_text}")
+        summary = f"This page shows older {label} stories"
     else:
-        summary = (f"This page shows the {count} newest {label} "
-                   f"{noun}")
+        summary = f"This page shows the newest {label} stories"
     if dates:
         oldest = min(dates)
         newest = max(dates)
@@ -4040,11 +4041,10 @@ def _hub_data_html(*, kind: str, page_slug: str,
             "<p>These stories are filed under: "
             f"{esc(', '.join(sections))}.</p>")
     shown = min(8, count)
-    list_noun = "story" if shown == 1 else "stories"
     if page > 1:
-        list_label = (f"The first {shown} {list_noun} on this page:")
+        list_label = "The stories on this page:"
     else:
-        list_label = (f"The newest {shown} {list_noun} on this page:")
+        list_label = "The newest stories on this page:"
     parts.append(f"<p>{esc(list_label)}</p>")
     parts.append("<ul>")
     for story in stories[:8]:
@@ -4271,8 +4271,6 @@ def _render_section_page(*, kind: str, page_slug: str, label: str,
             f"<h1>{esc(h1_label)}</h1>",
             f"<p class=\"blurb\">{esc(blurb)}</p>"]
     count = len(stories)
-    body.append(f"<p class=\"count\">{count} "
-                f"{'story' if count == 1 else 'stories'}</p>")
     body.append("</div>")
     # Design/layout L-01: the news comes first. The lead story
     # feature and the card grid render BEFORE the hub outline and
@@ -4519,8 +4517,6 @@ def _render_homepage(*, stories: list[dict], site_url: str,
             "<p class=\"blurb\">News from around the world, "
             "as it happens.</p>"]
     count = len(stories)
-    body.append(f"<p class=\"count\">{count} "
-                f"{'story' if count == 1 else 'stories'}</p>")
     body.append("</div>")
     if not stories:
         body.append("<p class=\"empty\">No stories yet. Stories will "

@@ -156,7 +156,9 @@ def test_site_hubs_data_block_from_stories_only():
     html = _hub_data_html(kind="section", page_slug="world",
                           stories=STORIES, label="World")
     assert '<section class="hub-data"' in html
-    assert "2 newest World stories" in html
+    # Phase 8 (story counts, Dec 5, owner order): no number.
+    assert "newest World stories" in html
+    assert "2 newest" not in html
     assert "01 December 2026 to 02 December 2026" in html
     assert "First hub story" in html
     assert f'href="{SITE_URL}/article/first/"' in html
@@ -168,7 +170,9 @@ def test_site_hubs_data_block_from_stories_only():
     html2 = _hub_data_html(kind="section", page_slug="world",
                            stories=dateless, label="World")
     assert "covering" not in html2
-    assert "1 newest World story" in html2
+    # Phase 8 (story counts, Dec 5, owner order): no number.
+    assert "newest World stories" in html2
+    assert "1 newest" not in html2
 
 
 def test_site_hubs_data_block_renders_on_page_after_cards():

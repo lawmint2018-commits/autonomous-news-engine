@@ -359,7 +359,9 @@ def test_t30_3_section_and_topic_pages(tmp_path):
     assert f'href="{SITE_URL}/article/{slugs[0]}/"' in world
     assert f'href="{SITE_URL}/article/{slugs[1]}/"' in world
     assert "World story one" in world
-    assert "2 stories" in world
+    # Phase 8 (story counts, Dec 5, owner order): no story count
+    # is shown anywhere — the stories are listed, the number is not.
+    assert "2 stories" not in world
     # Section nav links to the other sections.
     assert '<a href="/us/">U.S.</a>' in world
     assert '<a href="/politics/">Politics</a>' in world
@@ -372,7 +374,8 @@ def test_t30_3_section_and_topic_pages(tmp_path):
             f'href="{SITE_URL}/topic/iran-vs-america/">') in topic
     assert f'href="{SITE_URL}/article/{slugs[2]}/"' in topic
     assert "Iran warns the United States" in topic
-    assert "1 story" in topic
+    # Phase 8 (story counts, Dec 5, owner order): no count.
+    assert "1 story" not in topic
     assert "http-equiv=\"refresh\"" not in topic
 
     # /us/ — the war story files under U.S. (the classifier scores
@@ -381,14 +384,16 @@ def test_t30_3_section_and_topic_pages(tmp_path):
     us = _read(out_dir, "us", "index.html")
     assert _title_tag(us) == ("U.S. News Today — Breaking American Stories | USNews7")
     assert f'href="{SITE_URL}/article/{slugs[2]}/"' in us
-    assert "1 story" in us
+    # Phase 8 (story counts, Dec 5, owner order): no count.
+    assert "1 story" not in us
 
     # /opinion/ — no Opinion stories in this fixture: honest empty
     # state, still a real page (same as the SPA's Section.jsx).
     opinion = _read(out_dir, "opinion", "index.html")
     assert _title_tag(opinion) == ("Opinion News Today — Arguments Worth Having Daily | USNews7")
     assert "No Opinion stories yet" in opinion
-    assert "0 stories" in opinion
+    # Phase 8 (story counts, Dec 5, owner order): no count.
+    assert "0 stories" not in opinion
 
     # The old /topic/iran-us/ page is gone (Fix #63, CANON-301):
     # legacy links 301 to the real page via _redirects instead of
