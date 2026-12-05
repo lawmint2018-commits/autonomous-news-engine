@@ -303,8 +303,18 @@ def run(db_path: Path, settings, *, dry_run: bool,
         out_dir: Path | None = None,
         live_json_path: Path | None = None,
         redirects_path: Path | None = None,
-        manifest_path: Path | None = None) -> dict:
-    """Run the duplicate purge. Returns the JSON report."""
+        manifest_path: Path | None = None,
+        exclude_ids: frozenset[int] | None = None) -> dict:
+    """Run the duplicate purge. Returns the JSON report.
+
+    ``exclude_ids``: article ids to keep even when the
+    fingerprint groups them as duplicates — a human-reviewed
+    false positive (e.g. 3942, a fire at a Russian nuclear
+    research centre, grouped with a Kharkiv strike because both
+    are "Russian + killed" inside the 48-hour window). Excluded
+    ids are dropped from their group's remove list; a group left
+    with no removals is dropped outright.
+    """
     out_dir = out_dir or Path(settings.dist_dir)
     live_json_path = (live_json_path
                       if live_json_path is not None
@@ -319,6 +329,16 @@ def run(db_path: Path, settings, *, dry_run: bool,
     try:
         with get_session(engine) as session:
             groups = find_duplicate_groups(session)
+            if exclude_ids:
+                kept = []
+                for group in groups:
+                    group["remove"] = [
+                        a for a in group["remove"]
+                        if a.id not in exclude_ids]
+                    if group["remove"]:
+                        kept.append(group)
+                report["excluded_ids"] = sorted(exclude_ids)
+                groups = kept
             report["groups"] = _group_report(groups)
             report["group_count"] = len(groups)
             report["remove_total"] = sum(
@@ -416,6 +436,10 @@ def main(argv: list[str] | None = None) -> int:
                         help="where to write the 410 manifest "
                              "(default: duplicate-410-manifest.txt "
                              "next to the DB)")
+    parser.add_argument("--exclude-ids", type=str, default="",
+                        help="comma-separated article ids to KEEP even "
+                             "when grouped as duplicates (human-reviewed "
+                             "false positives, e.g. 3942)")
     args = parser.parse_args(argv)
     settings = load_settings()
     db_path = _resolve_db(args.db, settings)
@@ -442,13 +466,16 @@ def main(argv: list[str] | None = None) -> int:
               "yet; writing the manifest only",
               file=sys.stderr)
     run_migrations(db_path)
+    exclude_ids = frozenset(
+        int(x) for x in args.exclude_ids.split(",") if x.strip())
     try:
         report = run(db_path, settings, dry_run=dry_run,
                      disposition=args.disposition,
                      out_dir=args.out_dir,
                      live_json_path=args.live_json_path,
                      redirects_path=args.redirects_path,
-                     manifest_path=args.manifest_path)
+                     manifest_path=args.manifest_path,
+                     exclude_ids=exclude_ids or None)
     except Exception as exc:  # noqa: BLE001 - crash is exit 1
         print(f"purge_duplicate: crashed: {exc!r}", file=sys.stderr)
         return 1

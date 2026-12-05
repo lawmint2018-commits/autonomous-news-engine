@@ -1,5 +1,5 @@
 {
-  "_note": "Extra redirect rules for usnews7.com, applied on top of the legacy /category/ and /topic/ rules (see backend/app/sitegen/build.py render_redirects_text). Each rule 301s a retired URL to the page that replaces it. This is the mechanism for purged commerce URLs (Fix #63, CANON-301): the 410-vs-301-to-section decision for those URLs is still OPEN (owner decision). A 410 is expressed by LEAVING the URL out of this file \u2014 with no rule it serves the real 404 page (filed for removal in Search Console). A 301-to-section is expressed by ADDING a rule here, e.g. {\"from\": \"/article/<slug>/\", \"to\": \"/business/\", \"status\": 301}. Cloudflare Pages _redirects has no 410 status, so 'gone' can only be expressed as a real 404. After editing this file, regenerate the committed copy with: python scripts/build_redirects.py \u2014 build_site writes the same rules to dist/_redirects on every build, but the deploy's Vite merge overwrites dist/_redirects with frontend/public/_redirects, so the committed file is the one that ships.",
+  "_note": "Extra redirect rules for usnews7.com, applied on top of the legacy /category/ and /topic/ rules (see backend/app/sitegen/build.py render_redirects_text). Each rule 301s a retired URL to the page that replaces it. This is the mechanism for purged commerce URLs (Fix #63, CANON-301): the 410-vs-301-to-section decision for those URLs is still OPEN (owner decision). A 410 is expressed by LEAVING the URL out of this file — with no rule it serves the real 404 page (filed for removal in Search Console). A 301-to-section is expressed by ADDING a rule here, e.g. {\"from\": \"/article/<slug>/\", \"to\": \"/business/\", \"status\": 301}. Cloudflare Pages _redirects has no 410 status, so 'gone' can only be expressed as a real 404. After editing this file, regenerate the committed copy with: python scripts/build_redirects.py — build_site writes the same rules to dist/_redirects on every build, but the deploy's Vite merge overwrites dist/_redirects with frontend/public/_redirects, so the committed file is the one that ships.",
   "redirects": [
     {
       "from": "/article/weeks-after-ghosting-trump-north-koreas-kim-gets-the-red-carpet-treatment-in-2/",
@@ -18,6 +18,66 @@
       "to": "/topic/iran-israel/",
       "status": 301,
       "note": "Near-miss slug, slashed variant (design audit 2026-12-03, S-03)."
+    },
+    {
+      "from": "/article/broncos-defensive-line-coach-jamar-cain-dies-at-46-team-says/",
+      "to": "/article/broncos-devastated-by-shock-death-of-defensive-line-coach-jamar-cain-at-age-of/",
+      "status": 301,
+      "note": "Duplicate purge 2026-12-05: remove id 1321, keep id 1197 (same-event duplicate)."
+    },
+    {
+      "from": "/article/haloti-ngata-super-bowl-champion-died-at-42-after-apparent-heart-attack/",
+      "to": "/article/haloti-ngata-super-bowl-champion-and-gentle-ravens-legend-dies-at-age-of-42/",
+      "status": 301,
+      "note": "Duplicate purge 2026-12-05: remove id 2550, keep id 1269 (same-event duplicate)."
+    },
+    {
+      "from": "/article/michael-caine-oscar-winning-british-actor-dies-aged-93/",
+      "to": "/article/michael-caine-icon-of-british-cinema-dies-aged-93/",
+      "status": 301,
+      "note": "Duplicate purge 2026-12-05: remove id 2406, keep id 2380 (same-event duplicate)."
+    },
+    {
+      "from": "/article/michael-caine-oscar-winning-british-legend-dead-at-93/",
+      "to": "/article/michael-caine-icon-of-british-cinema-dies-aged-93/",
+      "status": 301,
+      "note": "Duplicate purge 2026-12-05: remove id 2386, keep id 2380 (same-event duplicate)."
+    },
+    {
+      "from": "/article/warren-buffett-famed-investor-and-philanthropist-dies-aged-96/",
+      "to": "/article/warren-buffett-legendary-investor-dies-at-96-2/",
+      "status": 301,
+      "note": "Duplicate purge 2026-12-05: remove id 2593, keep id 2588 (same-event duplicate)."
+    },
+    {
+      "from": "/article/warren-buffett-us-investor-who-built-berkshire-hathaway-dies-at-96/",
+      "to": "/article/warren-buffett-legendary-investor-dies-at-96-2/",
+      "status": 301,
+      "note": "Duplicate purge 2026-12-05: remove id 2598, keep id 2588 (same-event duplicate)."
+    },
+    {
+      "from": "/article/warren-buffett-dies-at-96/",
+      "to": "/article/warren-buffett-legendary-investor-dies-at-96-2/",
+      "status": 301,
+      "note": "Duplicate purge 2026-12-05: remove id 2751, keep id 2588 (same-event duplicate)."
+    },
+    {
+      "from": "/article/german-embassy-in-kyiv-damaged-as-eight-killed-in-russian-drone-attacks-ukraine/",
+      "to": "/article/risk-of-ukraine-war-spreading-to-other-countries-has-grown-in-an-alarming-way/",
+      "status": 301,
+      "note": "Duplicate purge 2026-12-05: remove id 2992, keep id 2759 (same-event duplicate)."
+    },
+    {
+      "from": "/article/ex-first-lady-of-paraguay-charged-over-alleged-money-laundering-scheme/",
+      "to": "/article/paraguay-s-ex-first-lady-arrested-in-wake-of-bank-collapse/",
+      "status": 301,
+      "note": "Duplicate purge 2026-12-05: remove id 3083, keep id 2948 (same-event duplicate)."
+    },
+    {
+      "from": "/article/trump-names-un-ambassador-mike-waltz-as-next-white-house-press-secretary/",
+      "to": "/article/trump-names-mike-waltz-as-next-white-house-press-secretary/",
+      "status": 301,
+      "note": "Duplicate purge 2026-12-05: remove id 4489, keep id 4476 (same-event duplicate)."
     }
   ]
 }
