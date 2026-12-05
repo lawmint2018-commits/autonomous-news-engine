@@ -1,9 +1,9 @@
 import { useState } from 'react'
 import { t } from '../../i18n/en'
 import { useContent } from '../../data/content'
-import { initials } from '../../lib/format'
+import { completeSummary, initials, isSameText } from '../../lib/format'
 import { goTo, storyHref, to } from '../../lib/router'
-import { Headline, Kicker, Meta, Photo } from '../ui'
+import { Headline, Kicker, Meta, Photo, TitleText } from '../ui'
 
 /* ---------- live coverage band ---------- */
 export function LiveBand() {
@@ -11,13 +11,21 @@ export function LiveBand() {
   const s = liveStory ? by[liveStory] : undefined
   if (!s) return null
   const href = storyHref(s.id)
+  const points = completeSummary(s)
   return (
     <section className="wrap livebd" aria-labelledby="lv-h">
       <div>
-        <span className="tag tag-live">{t('liveCoverage')}</span>
-        <h2 id="lv-h">{s.title}</h2>
+        {/* Phase 8 (A3.2): the band is headed by the story title no
+            longer — a live band is headed by live coverage. The H2
+            reads "Live coverage"; the story title is a linked
+            sub-line under it, then the update line, the summary
+            bullets and the Follow button. The "Live coverage" pill
+            is gone with the old heading — it would repeat the H2's
+            words verbatim directly above it. */}
+        <h2 id="lv-h">{t('liveCoverage')}</h2>
+        <p className="live-story"><a href={href} onClick={e => goTo(href, 'live', e)}><TitleText title={s.title} /></a></p>
         <p className="livep-up">{t('updated', { time: fmt.ago(live[0] ? live[0].ts : s.ts) })}. {t('reportingBy', { name: author(s.author).name })}.</p>
-        {s.summary && <ul className="ul-sq">{s.summary.map(x => <li key={x}>{x}</li>)}</ul>}
+        {points.length > 0 && <ul className="ul-sq">{points.map(x => <li key={x}>{x}</li>)}</ul>}
         <a className="btn btn-solid" href={href} onClick={e => goTo(href, 'live', e)}>{t('followLive')}</a>
       </div>
       <Timeline count={5} />
@@ -71,6 +79,10 @@ export function Front() {
               <Photo s={s} sizes="(max-width: 640px) 100vw, 280px" />
               <Kicker s={s} />
               <Headline s={s} className="h-s" />
+              {/* Phase 8 (A4.1): the row cards had no excerpt while
+                  the lead and the text cards did — every Top story
+                  card shows its dek now, or none would. */}
+              <p className="dek">{s.dek}</p>
               <Meta s={s} save />
             </article>
           ))}
@@ -81,7 +93,10 @@ export function Front() {
               <Kicker s={s} />
               <Headline s={s} className="h-m" />
               <p className="dek">{s.dek}</p>
-              <Meta s={s} />
+              {/* Phase 8 (A4.2): the text cards had no bookmark
+                  while the lead and row cards did — one bookmark
+                  position (end of the byline row) on all cards. */}
+              <Meta s={s} save />
             </article>
           ))}
         </div>
@@ -94,7 +109,7 @@ export function Front() {
               <time>{fmt.clock(s.ts)}</time>
               <div>
                 <span className="w-sec">{sec(s.section).name}</span>
-                <a className="w-h" href={storyHref(s.id)}>{s.title}</a>
+                <a className="w-h" href={storyHref(s.id)}><TitleText title={s.title} /></a>
               </div>
             </li>
           ))}
@@ -116,7 +131,7 @@ export function Feature() {
       <div className="wrap">
         <article className="feat-in">
           <Kicker s={f} extra={t('feature')} />
-          <h2 id="ft-h" className="hl"><a href={storyHref(f.id)}>{f.title}</a></h2>
+          <h2 id="ft-h" className="hl"><a href={storyHref(f.id)}><TitleText title={f.title} /></a></h2>
           <p className="dek">{f.dek}</p>
           <Meta s={f} prefix />
           <a className="btn btn-white" href={storyHref(f.id)}>{t('readFeature')}</a>
@@ -142,7 +157,13 @@ export function Opinion() {
               <article className="op" key={id}>
                 <span className="op-q" aria-hidden="true">“</span>
                 <Headline s={s} />
-                <p className="dek">{s.dek}</p>
+                {/* Phase 8 (A4.9): a standfirst that repeats the
+                    headline adds nothing — hide it (the same dedup
+                    the Key Points panel already does). Near-duplicates
+                    count too: a Mode A dek often drops a prefix
+                    ("The Guardian view …" vs "The view …") while
+                    repeating the rest word for word. */}
+                {s.dek && !isSameText(s.dek, s.title) && <p className="dek">{s.dek}</p>}
                 <div className="op-who">
                   <span className="mono" aria-hidden="true">{initials(w.name)}</span>
                   <div><strong>{w.name}</strong><span>{w.role}</span></div>

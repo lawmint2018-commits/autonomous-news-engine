@@ -812,13 +812,16 @@ def test_pagination_links(fixture_site):
     assert len(_article_links(page2)) == 50
     assert len(_article_links(page3)) == 5
     assert not _exists(fixture_site, "ai/page/4/index.html")
-    # "More in" bands (structure S-05): AI articles link pages
-    # 2..N — page 2 and page 3 for this 3-page section — never
-    # beyond the last page.
+    # "More in" bands (structure S-05, Phase 8 A6.14): AI articles
+    # link ONLY page 2 ("Older stories") — the numbered links to
+    # pages 3..N rendered as a tiny scattered "Page 3 … Page 10"
+    # row inside the band-head, so they were removed. Deep
+    # pagination is one click away: page 2's nav lists every page
+    # number (verified above via page-current/prev on page 2/3).
     ai_page = _read(
         fixture_site, "article/ai-research-breakthrough-number-1/index.html")
     assert "/ai/page/2/" in ai_page
-    assert "/ai/page/3/" in ai_page
+    assert "/ai/page/3/" not in ai_page
     assert "/ai/page/4/" not in ai_page
     # Single-page sections have no Older link.
     pol_page = _read(

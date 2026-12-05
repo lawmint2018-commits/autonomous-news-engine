@@ -142,7 +142,14 @@ def test_t41_1_chrome_css_has_no_nested_or_unclosed_rule():
     for want in (".keypoints", ".qa", ".qa h2", ".qa h3", ".qa p"):
         assert want in selectors, f"{want} is not a top-level rule"
     keypoints = _rule_body(".keypoints")
-    assert "border-bottom:1px solid #dde3ec" in keypoints
+    # Phase 8 (A6.10): the Key Points panel is a boxed panel now
+    # (mist background, full border, radius) — the old two-rules
+    # style (border-top 2px + border-bottom 1px, no background)
+    # was the audit's complaint. The panel must stay a top-level
+    # rule and must not swallow the .qa rules below it.
+    assert "background:#f4f6f9" in keypoints
+    assert "border:1px solid #dde3ec" in keypoints
+    assert "border-radius:12px" in keypoints
     assert ".qa" not in keypoints
     qa = _rule_body(".qa")
     assert "max-width:680px" in qa

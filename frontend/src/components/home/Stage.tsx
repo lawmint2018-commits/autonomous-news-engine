@@ -7,11 +7,11 @@ import { useContent } from '../../data/content'
 import { storyHref } from '../../lib/router'
 import { speak, stopSpeech } from '../../lib/speech'
 import { useSpeech, useToast, useUI } from '../../state/store'
-import { Img, imgSrc, Kicker, Mark, SaveButton } from '../ui'
+import { Img, imgSrc, Kicker, Mark, SaveButton, TitleText } from '../ui'
 
 /** Today's 7 as a screening: one story at a time, full bleed, with a numbered progress rail. */
 export function Stage() {
-  const { by, sec, author, live, fmt, seven } = useContent()
+  const { by, sec, author, fmt, seven } = useContent()
   const reduce = useReducedMotion()
   const i = useUI(s => s.slide)
   const setSlide = useUI(s => s.setSlide)
@@ -70,7 +70,6 @@ export function Stage() {
     requestAnimationFrame(() => ref.current?.querySelector<HTMLButtonElement>(`[data-slide="${((k % n) + n) % n}"]`)?.focus())
   }
 
-  const latest = live[0]
   if (!cur) return null
   const a = author(cur.author)
 
@@ -94,13 +93,13 @@ export function Stage() {
             <span className="stage-date">{fmt.date()}</span>
           </h1>
           <div className="stage-ctl">
-            <button type="button" className="glass" onClick={toggleBrief} aria-pressed={briefing} aria-label={briefing ? t('stopBrief') : t('listenBrief')}>
+            <button type="button" className="glass" onClick={toggleBrief} aria-label={briefing ? t('stopBrief') : t('listenBrief')}>
               {briefing ? <Square size={15} fill="currentColor" /> : <Headphones size={18} />}
               <span className="lbl">{briefing ? t('stop') : t('listen')}</span>{!briefing && <small>{t('listenLen')}</small>}
             </button>
             <button type="button" className="glass round" onClick={() => go(i - 1)} aria-label={t('prev')}><ChevronLeft size={20} className="flip" /></button>
             <button type="button" className="glass round" onClick={() => go(i + 1)} aria-label={t('next')}><ChevronRight size={20} className="flip" /></button>
-            <button type="button" className="glass round" onClick={() => setPaused(p => !p)} aria-pressed={paused} aria-label={paused ? t('play') : t('pause')}>
+            <button type="button" className="glass round" onClick={() => setPaused(p => !p)} aria-label={paused ? t('play') : t('pause')}>
               {paused ? <Play size={16} fill="currentColor" /> : <Pause size={16} fill="currentColor" />}
             </button>
           </div>
@@ -114,14 +113,12 @@ export function Stage() {
                 <span className="big-n" aria-hidden="true">{i + 1}</span>
                 <div>
                   <Kicker s={cur} liveLabel={t('liveCoverage')} />
-                  <h2 className="stage-h"><a href={storyHref(cur.id)}><span className="sr">{t('storyOf', { n: i + 1, total: n })}: </span>{cur.title}</a></h2>
-                  <p className="stage-dek">{cur.dek}</p>
+                  <h2 className="stage-h"><a href={storyHref(cur.id)}><span className="sr">{t('storyOf', { n: i + 1, total: n })}: </span><TitleText title={cur.title} /></a></h2>
                   <div className="meta">
                     <span className="by">{t('by', { name: a.name })}</span>
                     <time>{fmt.ago(cur.ts)}</time>
                     <span>{t('minRead', { n: cur.readMins })}</span>
                   </div>
-                  {cur.live && latest && <p className="stage-live"><b>{fmt.ago(latest.ts)}</b><span>{latest.text}</span></p>}
                   <div className="stage-btns">
                     <a className="btn btn-white" href={storyHref(cur.id)}>{cur.live ? t('followStory') : t('readStory')}</a>
                     <SaveButton s={cur} label className="btn-glass" />
@@ -134,7 +131,7 @@ export function Stage() {
             <span className="un-top"><span>{t('upNext')}</span><span dir="ltr">{((i + 1) % n) + 1} / {n}</span></span>
             <span className="un-img"><Img s={next} sizes="280px" /></span>
             <span className="un-sec">{sec(next.section).name}</span>
-            <span className="un-t">{next.title}</span>
+            <span className="un-t"><TitleText title={next.title} /></span>
           </button>
         </div>
 
@@ -146,7 +143,7 @@ export function Stage() {
                 <span className="bar"><i /></span>
                 <span className="r-n">{k + 1}</span>
                 <span className="r-sec">{sec(s.section).name}</span>
-                <span className="r-t">{s.title}</span>
+                <span className="r-t"><TitleText title={s.title} /></span>
               </button>
             </li>
           ))}

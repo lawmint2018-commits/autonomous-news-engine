@@ -179,15 +179,25 @@ def test_s05_older_link_two_pages_links_only_page_2():
 
 
 def test_s05_older_link_many_pages_links_pages_3_to_n():
+    # Phase 8 (A6.14): the numbered links to pages 3..N are GONE —
+    # they rendered as a tiny scattered "Page 3 … Page 10" row
+    # inside the article "More in" band-head. Only the "Older
+    # stories" link to page 2 remains; deep pagination is one click
+    # away via page 2's nav, which lists every page number.
     link = _older_link("world", "World", 6)
     assert 'href="/world/page/2/"' in link
+    assert "Older World stories" in link
     for page in range(3, 7):
-        assert f'href="/world/page/{page}/"' in link, page
-        assert f"Page {page}" in link
+        assert f'href="/world/page/{page}/"' not in link, page
+        assert f"Page {page}" not in link
     assert "/world/page/7/" not in link
 
 
 def test_s05_older_link_page_numbers_on_article_page():
+    # Phase 8 (A6.14): no numbered page links on the article page
+    # (see test_s05_older_link_many_pages_links_pages_3_to_n) —
+    # only the "Older stories" link to page 2. Deep pagination is
+    # reached via page 2's nav.
     article = {"slug": "minister-resigns",
                "title": "Minister resigns after damning report",
                "original_published_at": None, "published_at": None,
@@ -205,8 +215,8 @@ def test_s05_older_link_page_numbers_on_article_page():
     page = _render_article_page(article, story, site_url=SITE_URL,
                                 brand=BRAND, section_total_pages=6)
     assert 'href="/world/page/2/"' in page
-    assert 'href="/world/page/6/"' in page
-    assert "Page 6" in page
+    assert 'href="/world/page/6/"' not in page
+    assert "Page 6" not in page
 
 
 def test_s05_spa_article_links_pages_3_to_n():

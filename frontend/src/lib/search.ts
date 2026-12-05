@@ -9,6 +9,11 @@ import type { LStory } from '../data/types'
  * field, so the +4 bucket is section + author only. Body blocks
  * are `string | {type:'h'|'quote', text}`. Pure function — no DOM,
  * so the gate scripts can run it against the real newsroom in Node.
+ * Phase 8 (A10.1): a term that hits ONLY in section/author (+4)
+ * used to count as a match — a body-word search returned stories
+ * that never mention the word (their section or the newsroom
+ * author matched instead). A term must hit in title, dek, or body
+ * to score at all; section/author only boosts a content hit.
  */
 export function scoreStory(s: LStory, terms: string[], secName: string, authorName: string): number {
   const title = s.title.toLowerCase()
@@ -17,9 +22,9 @@ export function scoreStory(s: LStory, terms: string[], secName: string, authorNa
   const body = s.body.map(b => (typeof b === 'string' ? b : b.text)).join(' ').toLowerCase()
   let total = 0
   for (const term of terms) {
-    const hit = (title.includes(term) ? 6 : 0) + (dek.includes(term) ? 3 : 0) + (extra.includes(term) ? 4 : 0) + (body.includes(term) ? 1 : 0)
-    if (!hit) return 0
-    total += hit
+    const content = (title.includes(term) ? 6 : 0) + (dek.includes(term) ? 3 : 0) + (body.includes(term) ? 1 : 0)
+    if (!content) return 0
+    total += content + (extra.includes(term) ? 4 : 0)
   }
   return total
 }

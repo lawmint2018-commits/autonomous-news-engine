@@ -4,6 +4,7 @@ import { useContent } from '../data/content'
 import { goTo } from '../lib/router'
 import { usePrefs } from '../state/store'
 import { Headline, Kicker, Meta, Photo, useSaveToggle } from '../components/ui'
+import { savedExcerpt } from '../lib/format'
 
 export default function SavedPage() {
   const { by } = useContent()
@@ -28,7 +29,11 @@ export default function SavedPage() {
             <div>
               <Kicker s={s} />
               <Headline s={s} className="h-m" />
-              <p className="dek">{s.dek}</p>
+              {/* Phase 8 (A8.2): the dek of a Mode A blog story is a
+                  run-on (byline + date + lede, no breaks) — the
+                  saved card shows the first complete-sentence Key
+                  Point instead (the lede), falling back to the dek. */}
+              <p className="dek">{savedExcerpt(s)}</p>
               <Meta s={s} />
               <button type="button" className="btn btn-line" onClick={() => toggle(s.id)}><Bookmark size={16} fill="currentColor" /><span>{t('remove')}</span></button>
             </div>

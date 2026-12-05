@@ -72,8 +72,33 @@ export function Kicker({ s, liveLabel, extra, live }: { s: LStory; liveLabel?: s
   )
 }
 
+/*
+ * A headline's text with hyphenated compounds kept whole (Phase 8,
+ * A4.6/A4.10): a token containing a hyphen ("Mar-a-Lago",
+ * "under-16s", "Israeli-Palestinian") is wrapped in a nowrap span
+ * so the line never breaks after the hyphen — the break reads as a
+ * mid-word split. The token text itself is unchanged (the title
+ * stays verbatim); only the wrapping is constrained. Tokens longer
+ * than 24 characters are left alone — a very long compound must
+ * still be allowed to break rather than overflow a narrow card.
+ */
+export function TitleText({ title }: { title: string }) {
+  const parts = title.split(/(\s+)/)
+  return (
+    <>
+      {parts.map((p, i) =>
+        p.includes('-') && p.length <= 24 && !/^\s+$/.test(p) ? (
+          <span className="nb" key={i}>{p}</span>
+        ) : (
+          <span key={i}>{p}</span>
+        ),
+      )}
+    </>
+  )
+}
+
 export function Headline({ s, as: Tag = 'h3', className = '' }: { s: LStory; as?: ElementType; className?: string }) {
-  return <Tag className={`hl ${className}`}><a href={storyHref(s.id)}>{s.title}</a></Tag>
+  return <Tag className={`hl ${className}`}><a href={storyHref(s.id)}><TitleText title={s.title} /></a></Tag>
 }
 
 export function useSaveToggle() {
@@ -105,8 +130,8 @@ export function Meta({ s, by = true, time = true, save = false, prefix = false }
   return (
     <div className="meta">
       {by && <span className="by">{prefix ? t('by', { name }) : name}</span>}
-      {time && <time dateTime={new Date(s.ts).toISOString()}>{fmt.ago(s.ts)}</time>}
-      <span>{t('minRead', { n: s.readMins })}</span>
+      {time && <time className="rt" dateTime={new Date(s.ts).toISOString()}>{fmt.ago(s.ts)}</time>}
+      <span className="rt">{t('minRead', { n: s.readMins })}</span>
       {save && <SaveButton s={s} />}
     </div>
   )

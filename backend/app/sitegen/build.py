@@ -362,10 +362,21 @@ def _short_credit(credit: str) -> str:
     license, visit https://..."``) — cut at ``is licensed under`` /
     ``is marked with`` and drop the licence boilerplate. The
     attribution itself (work + photographer) is kept: CC licences
-    require it."""
+    require it. A bare Commons filename is not a readable work
+    title ("File:Sarcophage de Judith de Bretagne.jpg" by
+    Stanzilla): the "File:" prefix and the image extension are
+    dropped, keeping the work name and the photographer."""
     cut = re.search(r"\s+is (licensed under|marked with)\b", credit,
                     re.IGNORECASE)
-    return (credit[:cut.start()] if cut else credit).strip()
+    out = (credit[:cut.start()] if cut else credit).strip()
+    out = re.sub(r'^"?(?:File|Image):', "", out, flags=re.IGNORECASE)
+    out = re.sub(r"\.(jpe?g|png|webp|svg|gif|tiff?)\"?$", "", out,
+                 flags=re.IGNORECASE).strip()
+    # No leading-quote strip: a quoted work title ("Test photo" by
+    # Jane Doe) keeps its opening quote — the "File:" regex above
+    # already consumes the quote when one precedes "File:", so there
+    # is no stray quote to remove.
+    return out
 
 
 def _iso_date(dt: datetime | None) -> str | None:
@@ -744,6 +755,35 @@ def _render_not_found(*, site_url: str, brand: str) -> str:
     parity with the other renderers; the page needs no absolute
     URL. Cloudflare Pages serves this file for unknown paths; it
     is never linked from the site itself."""
+    # Phase 8 (A11.1): the 404 was a sparse centred message with
+    # half a viewport of empty white below it. It now fills the
+    # viewport (min-height) and offers the way back: the latest
+    # news, every section, and the war topics — so a lost reader
+    # has somewhere to go instead of an empty page.
+    sections = [("World", "/world/"), ("U.S.", "/us/"),
+                ("Politics", "/politics/"), ("Business", "/business/"),
+                ("Tech", "/tech/"), ("AI", "/ai/"),
+                ("Science", "/science/"), ("Health", "/health/"),
+                ("Sports", "/sports/"), ("Culture", "/culture/"),
+                ("Opinion", "/opinion/")]
+    topics = [("Iran vs America", "/topic/iran-vs-america/"),
+              ("Iran vs Israel", "/topic/iran-israel/"),
+              ("Ukraine vs Russia", "/topic/ukraine-vs-russia/"),
+              ("Israel vs Gaza", "/topic/israel-vs-gaza/"),
+              ("Sudan vs RSF", "/topic/sudan-vs-rsf/"),
+              ("Myanmar vs Rebels", "/topic/myanmar-vs-rebels/"),
+              ("Yemen vs Houthis", "/topic/yemen-vs-houthis/"),
+              ("Syria vs Rebels", "/topic/syria-vs-rebels/")]
+    sec_links = "".join(
+        f"<a href=\"{u}\" style=\"display:inline-block;margin:4px 6px;"
+        f"padding:8px 14px;border:1px solid #dde3ec;border-radius:999px;"
+        f"color:#0b1a33;text-decoration:none;font-size:14px;"
+        f"font-weight:600;\">{n}</a>" for n, u in sections)
+    top_links = "".join(
+        f"<a href=\"{u}\" style=\"display:inline-block;margin:4px 6px;"
+        f"padding:8px 14px;border:1px solid #dde3ec;border-radius:999px;"
+        f"color:#0b1a33;text-decoration:none;font-size:14px;"
+        f"font-weight:600;\">{n}</a>" for n, u in topics)
     return ("<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n"
             f"{GA4_TAG}\n"
             "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1, viewport-fit=cover\">\n"
@@ -751,8 +791,8 @@ def _render_not_found(*, site_url: str, brand: str) -> str:
             f"<style>{_CHROME_CSS}</style>\n"
             "</head>\n<body>\n"
             f"{_static_masthead()}\n"
-            "<main class=\"section-main\">\n"
-            "<div style=\"max-width:640px;margin:0 auto;padding:64px 20px;"
+            "<main class=\"section-main\" style=\"min-height:60vh;\">\n"
+            "<div style=\"max-width:720px;margin:0 auto;padding:64px 20px;"
             "text-align:center;\">\n"
             "<h1 style=\"font-family:'Libre Caslon Display','Times New Roman',"
             "Georgia,serif;font-size:32px;line-height:1.25;margin:24px 0 8px;\">"
@@ -761,6 +801,14 @@ def _render_not_found(*, site_url: str, brand: str) -> str:
             "does not exist or has been removed.</p>\n"
             "<p><a href=\"/\" style=\"color:#e0182d;\">Read the latest "
             "news</a> instead, or check the address and try again.</p>\n"
+            "<p style=\"font-size:13px;font-weight:600;color:#e0182d;"
+            "text-transform:uppercase;letter-spacing:.06em;margin:32px 0 8px;\">"
+            "Browse a section</p>\n"
+            f"<p>{sec_links}</p>\n"
+            "<p style=\"font-size:13px;font-weight:600;color:#e0182d;"
+            "text-transform:uppercase;letter-spacing:.06em;margin:24px 0 8px;\">"
+            "War &amp; Conflicts</p>\n"
+            f"<p>{top_links}</p>\n"
             "</div>\n</main>\n"
             f"{_static_footer()}\n"
             "</body>\n</html>\n")
@@ -880,15 +928,26 @@ def _body_links(article: dict, story: dict, site_url: str,
     # Three article links normally; a fourth when the rotation
     # filled more (RELATED_MAX_LINKS is 5, cards render three).
     targets = related[:4] if len(related) >= 4 else related[:3]
-    offset = zlib.crc32(
-        (article.get("slug") or "").encode("utf-8")) % len(_ANCHOR_KIND_CYCLE)
+    # Phase 8 (A6.13): a "Further coverage" / "More on this
+    # story" link carries the FULL title. The ANCHOR-MIX rotation
+    # (exact / partial / short) cut these anchors to 2–8 words,
+    # and a cut headline reads as a broken link ("Pilot rescued
+    # after" with no complete title). A further-reading link exists
+    # so the reader can judge the story from its title — a
+    # truncated anchor defeats it. The rotation is dropped for
+    # these lead-in links (the mix target is a soft SEO goal, not
+    # a test; the anchors stay descriptive and non-generic).
+    # The targets are the most-related available (_fill_related
+    # orders them cluster peers → same topic → same section);
+    # unrelated fill-ins only occur when a section is too small
+    # to supply three related stories (a coverage gap, not a
+    # frontend choice).
     links = []
-    for pos, rel in enumerate(targets):
-        kind = _ANCHOR_KIND_CYCLE[(offset + pos) % len(_ANCHOR_KIND_CYCLE)]
+    for rel in targets:
         links.append((rel["url"],
                       _body_link_anchor(rel.get("title") or rel["slug"],
-                                        kind),
-                      kind))
+                                        "exact"),
+                      "exact"))
     section = story.get("section") or "world"
     links.append((f"/{section}/",
                   f"More {section_label} news from USNews7", "brand"))
@@ -1697,13 +1756,19 @@ _CHROME_CSS = (
     # the last body paragraph; the static page draws the same small
     # red mark in pure CSS. Scoped to a plain last paragraph, so a
     # trailing in-body link paragraph never carries it.
+    # Phase 8 (A4.6/A4.10): a hyphenated compound in a headline
+    # must not break after its hyphen — the break reads as a
+    # mid-word split. Headlines wrap such compounds in .nb (see
+    # _headline_html); the token text itself is unchanged (the
+    # title stays verbatim), only the wrapping is constrained.
+    ".nb{white-space:nowrap;}"
     ".story-body>p:not(.body-link):last-of-type::after{content:\"\";display:inline-block;"
     "width:.78em;height:.78em;margin-left:.35em;background:#e0182d;border-radius:2px;"
     "vertical-align:-.04em;}"
     ".story-body>h2{font-family:'Libre Caslon Display','Times New Roman',Georgia,serif;"
     "font-size:34px;line-height:1.1;font-weight:400;margin:1.5em 0 .5em;}"
-    ".keypoints{margin:0 0 40px;padding:18px 0 8px;border-top:2px solid #0b1a33;"
-    "border-bottom:1px solid #dde3ec;font-family:'Libre Franklin','Helvetica Neue',Arial,"
+    ".keypoints{margin:0 0 40px;padding:26px 30px;background:#f4f6f9;"
+    "border:1px solid #dde3ec;border-radius:12px;font-family:'Libre Franklin','Helvetica Neue',Arial,"
     "system-ui,sans-serif;}"
     ".qa{max-width:680px;margin:28px auto 0;padding:20px 0 0;border-top:1px solid #dde3ec;}"
     ".qa h2{font-size:20px;margin:0 0 12px;}"
@@ -1727,15 +1792,29 @@ _CHROME_CSS = (
     "gap:clamp(24px,3vw,40px);}"
     ".more-card img{width:100%;aspect-ratio:16/9;object-fit:cover;"
     "object-position:center 25%;border-radius:4px;}"
+    # Phase 8 (A6.15): related cards are equal height — the
+    # headline clamps to 3 lines over a 3-line min-height (the
+    # section cards already do this), so the meta/dek align across
+    # the row instead of the middle card's text sitting lower.
+    # The image aspect is already fixed at 16/9 (above).
     ".more-card h3{font-family:'Libre Caslon Display','Times New Roman',Georgia,serif;"
     "font-size:22px;line-height:1.35;font-weight:400;margin:12px 0 6px;"
+    "display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;"
+    "overflow:hidden;min-height:calc(1.35em * 3);"
     "text-wrap:balance;overflow-wrap:break-word;}"
-    ".more-card h3 a{color:#0b1a33;text-decoration:none;}"
-    ".more-card h3 a:hover{color:#e0182d;text-decoration:underline;}"
+    # Phase 8 (A5.5): the More in card headlines are RED serif,
+    # like the section cards — one headline colour everywhere. They
+    # were dark ink (#0b1a33) while the SPA's related cards are red.
+    ".more-card h3 a{color:#e0182d;text-decoration:none;}"    ".more-card h3 a:hover{color:#e0182d;text-decoration:underline;}"
     ".more-card .meta{font-size:13px;color:#5d697f;margin:0;}"
     ".next{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);"
     "gap:clamp(24px,4vw,64px);align-items:center;max-width:1320px;"
-    "margin:72px auto 120px;padding:36px 20px 0;border-top:2px solid #0b1a33;}"
+    # Phase 8 (A6.15-adjacent): the "Up next" block is one big link
+    # wrapping the title — without color/text-decoration here, the
+    # title inherits the red link colour + underline. The SPA's
+    # .nextup already carries color:inherit;text-decoration:none.
+    "margin:72px auto 120px;padding:36px 20px 0;border-top:2px solid #0b1a33;"
+    "color:#0b1a33;text-decoration:none;}"
     ".next-label{font-size:13px;font-weight:600;color:#e0182d;margin:0 0 14px;}"
     ".next-title{font-family:'Libre Caslon Display','Times New Roman',Georgia,serif;"
     "font-size:clamp(32px,3.6vw,50px);line-height:1.05;font-weight:400;margin:0;"
@@ -1769,6 +1848,13 @@ _CHROME_CSS = (
     # 44px is the tap-target bar.
     ".dock a:hover,.dock button:hover{background:#f2f5f9;}"
     ".dock button[aria-pressed=\"true\"]{background:#e0182d;color:#fff;}"
+    # Phase 8 (A6.7): the dock hides while the reader scrolls down
+    # (it floated over body headings and related images) and
+    # returns on scroll-up. The hide is a slide-down + fade, so it
+    # never jumps; the pill keeps its translateX(-50%) centring.
+    ".dock{transition:transform .25s ease,opacity .25s ease;}"
+    ".dock-hide{transform:translateX(-50%) translateY(140%);opacity:0;"
+    "pointer-events:none;}"
     # Reading-progress bar (Phase 5): the SPA StoryPage's 3px red
     # bar, pinned to the top of the viewport and filled by the
     # inline script in _render_article_page.
@@ -1801,7 +1887,13 @@ _CHROME_CSS = (
     "font-size:clamp(34px,4vw,52px);line-height:1;font-weight:400;margin:0 0 8px;}"
     ".home-head .blurb{font-size:19px;line-height:1.5;color:#34425b;margin:0 0 14px;}"
     ".home-head .count{font-size:13px;color:#5d697f;margin:0;}"
-    ".story-feature{margin:26px 0 8px;}"
+    # Phase 8 (A5.3): the lead is two columns — photo left,
+    # headline right (the SPA's .s-lead layout). A full-width
+    # photo put the headline below the fold at 869px even with
+    # the 560px cap; beside the photo the headline is visible on
+    # first paint. One column on phones.
+    ".story-feature{display:grid;grid-template-columns:7fr 5fr;"
+    "gap:clamp(20px,3vw,40px);align-items:center;margin:26px 0 8px;}"
     # Phase 8 (hero images, Dec 5, owner order): the section lead
     # must FIT — the whole image visible, the subject never cut
     # off. Natural ratio, capped at 560px tall; `contain` fits it
@@ -1811,8 +1903,11 @@ _CHROME_CSS = (
     "object-fit:contain;margin:0 auto;border-radius:4px;}"
     ".story-feature h2{font-family:'Libre Caslon Display','Times New Roman',Georgia,serif;"
     "font-size:clamp(26px,3vw,34px);line-height:1.2;margin:16px 0 8px;font-weight:400;}"
-    ".story-feature h2 a{color:#0b1a33;text-decoration:none;}"
-    ".story-feature h2 a:hover{color:#e0182d;text-decoration:underline;}"
+    # Phase 8 (A5.5): the feature headline is RED serif, like the
+    # section cards (Batch 2 made .section-card h3 a red) — one
+    # headline colour everywhere. It was dark ink (#0b1a33) while
+    # the SPA feature headline is white-on-photo / red elsewhere.
+    ".story-feature h2 a{color:#e0182d;text-decoration:none;}"    ".story-feature h2 a:hover{color:#e0182d;text-decoration:underline;}"
     ".story-feature .meta{font-size:13px;color:#5d697f;margin:0 0 6px;}"
     ".story-feature .dek{font-family:'Libre Caslon Text','Iowan Old Style',Georgia,serif;"
     "font-size:17px;line-height:1.5;color:#34425b;margin:0;overflow-wrap:break-word;}"
@@ -1854,8 +1949,15 @@ _CHROME_CSS = (
     "font-size:15px;line-height:1.5;margin:0;color:#34425b;"
     "display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;"
     "overflow:hidden;text-wrap:pretty;overflow-wrap:break-word;}"
-    ".empty{color:#5d697f;}"
-    # Reader dock (Phase 34): the SPA's fixed Listen / Save /
+    # Phase 8 (A5.8): the empty state is a real panel, not plain
+    # grey text — mist background, border, radius, padding,
+    # matching the Key Points panel. On an empty hub page the
+    # covers box is full width too (it was 760px in a 1320px
+    # column, leaving ~42% blank).
+    ".empty{background:#f4f6f9;border:1px solid #dde3ec;"
+    "border-radius:12px;padding:26px 30px;margin:0 0 28px;"
+    "font-size:17px;line-height:1.6;color:#0b1a33;}"
+    ".hub-empty .hub-outline{max-width:none;}"    # Reader dock (Phase 34): the SPA's fixed Listen / Save /
     # Share pill — on a static page the tools live in the app, so
     # each button links to the SPA story where it works. This
     # replaces the Phase 33 article-tools text nav.
@@ -1927,6 +2029,8 @@ _CHROME_CSS = (
     # in a stacked list either, so the full dek shows (0 mobile
     # dek truncations, measured over all 462 cards).
     "@media (max-width:860px){"
+    # Phase 8 (A5.3): the two-column lead stacks on phones.
+    ".story-feature{grid-template-columns:1fr;}"
     ".section-grid{grid-template-columns:minmax(0,1fr);}"
     ".section-card h3{min-height:0;}"
     ".section-card .dek{display:block;-webkit-line-clamp:unset;overflow:visible;}"
@@ -2192,7 +2296,7 @@ def _render_static_page(*, path: str, page_title: str,
             GA4_TAG,
             "</head>"]
     body = ["<body>",
-            _static_topbar(),
+            _static_masthead(),
             "<main>",
             "<div class=\"story-head\">",
             "<nav class=\"crumbs\" aria-label=\"Breadcrumb\">"
@@ -2568,12 +2672,89 @@ def _render_llms_txt(*, site_url: str, brand: str,
     return "\n".join(lines)
 
 
+def _headline_html(title: str) -> str:
+    """A headline's HTML with hyphenated compounds kept whole
+    (Phase 8, A4.6/A4.10 — mirrors the SPA's ``TitleText`` in
+    ``frontend/src/components/ui.tsx``). A token containing a
+    hyphen ("Mar-a-Lago", "under-16s", "Israeli-Palestinian") is
+    wrapped in a nowrap span so the line never breaks after the
+    hyphen — the break reads as a mid-word split. The token text
+    itself is escaped and unchanged (the title stays verbatim);
+    only the wrapping is constrained. Tokens longer than 24
+    characters are left alone — a very long compound must still
+    be allowed to break rather than overflow a narrow card."""
+    out: list[str] = []
+    for part in re.split(r"(\s+)", title or ""):
+        if "-" in part and len(part) <= 24 and not part.isspace():
+            out.append(f'<span class="nb">{esc(part)}</span>')
+        else:
+            out.append(esc(part))
+    return "".join(out)
+
+
+#: Abbreviations whose period the sentence splitter cuts on (see
+#: :func:`_complete_summary` and the SPA's ``completeSummary``).
+_ABBREV_ENDINGS = (
+    "Jan.", "Feb.", "Mar.", "Apr.", "May.", "Jun.", "Jul.", "Aug.",
+    "Sep.", "Sept.", "Oct.", "Nov.", "Dec.",
+    "Dr.", "Mr.", "Mrs.", "Ms.", "St.", "U.S.", "U.K.", "D.C.",
+    "No.", "Vol.", "Fig.", "Eq.", "Sec.", "Ch.", "Pt.", "vs.",
+    "e.g.", "i.e.",
+)
+
+
+def _complete_summary(story: dict) -> list[str]:
+    """Complete a truncated summary item from the body sentence it
+    prefixes (Phase 8, Batch 4 — mirrors the SPA's
+    ``completeSummary`` in ``frontend/src/lib/format.ts``). The
+    pipeline's sentence splitter cuts summary items after
+    abbreviation periods ("Earth planning date: Friday, Dec." for
+    "… Dec. 4, 2026"), so a Key point can render truncated and
+    the stripped prefix can spill its tail ("4, 2026") into the
+    body. An item is completed ONLY from the story's own body
+    text: it must end with an abbreviation period (a month, a
+    title, "U.S." — the periods the splitter cuts on), and a body
+    string that starts with the item and continues briefly
+    (remainder 1–25 chars, no ". " inside, so the completion is
+    a fragment, never a new sentence or paragraph). A plain
+    sentence ending in a period is never a truncation, so it is
+    never completed — completing it would let the dedup strip a
+    paragraph that merely quotes the sentence. Nothing is
+    invented; an item with no such body sentence is returned
+    unchanged."""
+    body = [b for b in (story.get("body") or [])
+            if isinstance(b, str)]
+    out: list[str] = []
+    for item in (story.get("summary") or []):
+        text = (item or "").strip()
+        lower = text.lower()
+        if not any(lower.endswith(a.lower())
+                   for a in _ABBREV_ENDINGS):
+            out.append(text)
+            continue
+        hit: str | None = None
+        for b in body:
+            if len(b) <= len(text) or not b.startswith(text):
+                continue
+            rest = b[len(text):].strip()
+            if rest and len(rest) <= 25 and ". " not in rest:
+                hit = b
+                break
+        out.append(hit if hit is not None else text)
+    return out
+
+
+
 def _key_points(story: dict) -> list[str]:
     """The story's Key points (Phase 34): the SPA Article.jsx
     ``keyPoints()`` — the summary items, with the dek dropped
     (``summary[0]`` is the dek) and exact duplicates removed.
-    Empty when the summary is empty or only repeats the dek."""
-    summary = story.get("summary") or []
+    Empty when the summary is empty or only repeats the dek.
+    Phase 8 (Batch 4): items are completed first (see
+    ``_complete_summary``), so a Key point never renders
+    truncated — and ``_dedup_body_blocks`` strips the whole
+    sentence from the body, so its tail never spills in."""
+    summary = _complete_summary(story)
     dek = (story.get("dek") or "").strip()
     points: list[str] = []
     for item in summary:
@@ -2608,6 +2789,14 @@ def _qa_pairs(story: dict) -> list[tuple[str, str]]:
         block = blocks[i]
         if isinstance(block, dict) and block.get("type") == "h":
             heading = (block.get("text") or "").strip()
+            # Phase 8 (A6.11): a subhead that IS already a question
+            # ("What is known about the crash?") contributes no
+            # pair — the Q&A question would be the subhead verbatim,
+            # duplicating the body. Only a statement subhead ("The
+            # decision") becomes a question ("The decision?").
+            if heading.endswith("?"):
+                i += 1
+                continue
             # First paragraph after this subhead; take its first
             # sentence that is neither the dek nor a Key point (a
             # paragraph can open with a Key point sentence — then the
@@ -2708,11 +2897,12 @@ def _older_link(section: str | None, section_label: str,
     sec = section or "world"
     out = (f" <a href=\"{esc(_hub_page_url('section', sec, 2))}\">"
            f"Older {esc(section_label)} stories</a>")
-    if section_total_pages >= 3:
-        out += "".join(
-            f" <a href=\"{esc(_hub_page_url('section', sec, p))}\">"
-            f"Page {p}</a>"
-            for p in range(3, section_total_pages + 1))
+    # Phase 8 (A6.14): the numbered links to pages 3..N are GONE.
+    # They rendered as a tiny scattered "Page 3 … Page 10" row
+    # inside the band-head (a flex row with the h2 and "See all"),
+    # which is the audit's complaint. Deep pagination is still one
+    # click away: "Older stories" leads to page 2, whose nav lists
+    # every page number.
     return out
 
 
@@ -2749,6 +2939,14 @@ def _render_article_page(article: dict, story: dict, *,
     # reader sees. The dek and Key points still render in their
     # own places above the body; the stored body is untouched (a
     # shallow copy — only the "body" key is replaced).
+    # Phase 8 (Batch 4): the Key points are completed from the
+    # ORIGINAL body, before the dedup below — the dedup strips the
+    # dek / Key points from the body, so after it the full sentence
+    # a truncated item completes from is gone and the completion
+    # can no longer fire. (The dedup itself already uses the
+    # completed points: it calls _key_points on the original
+    # story, so it strips the whole sentence and no tail spills.)
+    key_points = _key_points(story)
     story = {**story, "body": _dedup_body_blocks(story)}
     # Fix #54: the build-wide uniqueness map is shared across
     # article pages, so no two pages ship the same meta
@@ -2870,10 +3068,13 @@ def _render_article_page(article: dict, story: dict, *,
     if section:
         body.append(f"<div class=\"story-tags\"><a class=\"tag\" "
                     f"href=\"{esc(section_url)}\">{esc(section_label)}</a></div>")
-    body.append(f"<h1 class=\"story-title\">{esc(title)}</h1>")
+    body.append(f"<h1 class=\"story-title\">{_headline_html(title)}</h1>")
     if story.get("dek"):
         body.append(f"<p class=\"story-dek\">{esc(story['dek'])}</p>")
-    role_parts = ["Newsroom"]
+    # Phase 8 (A6.8): the role line must not repeat "Newsroom" —
+    # the author name above it already reads "By USNews7
+    # Newsroom". The role line is just the date + read time.
+    role_parts = []
     if published_human:
         time_tag = (f"<time datetime=\"{esc(published_iso)}\">"
                     f"{esc(published_human)}</time>"
@@ -2927,7 +3128,8 @@ def _render_article_page(article: dict, story: dict, *,
     # panel; the dek is its first item, so it is deduped).
     body.append("<div class=\"story-layout\"><div class=\"story-body"
                 f"{_dropcap_class(story.get('body'))}\">")
-    key_points = _key_points(story)
+    # (key_points was computed above, from the original body —
+    # see the Fix 4 note at the top of this function.)
     if key_points:
         items = "".join(f"<li>{esc(point)}</li>" for point in key_points)
         body.append("<aside class=\"keypoints\" aria-label=\"Key points\">"
@@ -2976,7 +3178,7 @@ def _render_article_page(article: dict, story: dict, *,
                                 "(max-width: 1100px) 50vw, 33vw")
                             + "</a>")
             card.append(f"<h3><a href=\"{esc(rel['url'])}\">"
-                        f"{esc(rel['title'])}</a></h3>")
+                        f"{_headline_html(rel['title'])}</a></h3>")
             if rel.get("published"):
                 card.append(f"<p class=\"meta\">{esc(rel['published'])}</p>")
             cards.append("".join(card) + "</article>")
@@ -3104,9 +3306,15 @@ def _render_article_page(article: dict, story: dict, *,
         "var total=r.height-window.innerHeight*0.6;"
         "var p=Math.min(1,Math.max(0,-r.top/Math.max(1,total)));"
         "prog.style.transform='scaleX('+p+')';}"
-        "var progRaf=0;"
+        # Phase 8 (A6.7): the dock hides while the reader scrolls
+        # down (it floated over body headings and related images)
+        # and returns on scroll-up. Below 120px it always shows.
+        "var progRaf=0;var lastY=window.scrollY||0;"
         "function onProgScroll(){if(progRaf)return;"
-        "progRaf=requestAnimationFrame(function(){progRaf=0;paintProg();});}"
+        "progRaf=requestAnimationFrame(function(){progRaf=0;paintProg();"
+        "var y=window.scrollY||0;"
+        "if(dock){if(y>lastY&&y>120){dock.classList.add('dock-hide');}"
+        "else{dock.classList.remove('dock-hide');}}lastY=y;});}"
         "window.addEventListener('scroll',onProgScroll,{passive:true});"
         "window.addEventListener('resize',onProgScroll);paintProg();"
         "})();</script>")
@@ -3338,9 +3546,12 @@ def _story_feature(story: dict, site_url: str) -> str:
     photo on top (16/9, same crop bias as the SPA's Photo), the big
     serif headline, date and dek — the section page's first story,
     mirroring the SPA Section.jsx feature card. A story with no
-    photo renders text-only (never a broken image)."""
+    photo renders text-only (never a broken image).
+    Phase 8 (A5.3): two columns — the photo left, the headline and
+    dek right (the SPA's .s-lead layout). A full-width photo put
+    the headline below the fold at 869px even with the 560px cap;
+    beside the photo the headline is visible on first paint."""
     url = esc(story["url"])
-    title = esc(story["title"])
     parts = ["<article class=\"story-feature\">"]
     img = _absolute_url(site_url, story.get("image"))
     if img:
@@ -3361,15 +3572,23 @@ def _story_feature(story: dict, site_url: str) -> str:
                          sizes="(max-width: 1320px) 100vw, 1320px",
                          loading="eager", fetchpriority="high")
                      + "</a>")
+    parts.append("<div class=\"story-feature-text\">")
     if story.get("section_label"):
         parts.append(f"<a class=\"tag\" "
                      f"href=\"{esc(story['section_url'])}\">"
                      f"{esc(story['section_label'])}</a>")
-    parts.append(f"<h2><a href=\"{url}\">{title}</a></h2>")
+    parts.append(f"<h2><a href=\"{url}\">{_headline_html(story['title'])}</a></h2>")
+    # Phase 8 (A4.11): the lead carries the same byline + read
+    # time as the homepage cards (the SPA Meta: author, date,
+    # read time) — the static cards showed only the date.
     if story.get("published"):
-        parts.append(f"<p class=\"meta\">{esc(story['published'])}</p>")
+        meta = f"USNews7 Newsroom · {esc(story['published'])}"
+        if story.get("read_mins"):
+            meta += f" · {story['read_mins']} min read"
+        parts.append(f"<p class=\"meta\">{meta}</p>")
     if story.get("dek"):
         parts.append(f"<p class=\"dek\">{esc(story['dek'])}</p>")
+    parts.append("</div>")
     parts.append("</article>")
     return "".join(parts)
 
@@ -3385,7 +3604,6 @@ def _story_card(story: dict, site_url: str) -> str:
     in the same 16/9 slot (never a broken image, never a
     collapsed card)."""
     url = esc(story["url"])
-    title = esc(story["title"])
     img = _absolute_url(site_url, story.get("image"))
     parts = ["<article class=\"section-card\">"]
     if img:
@@ -3414,9 +3632,14 @@ def _story_card(story: dict, site_url: str) -> str:
         parts.append(f"<a class=\"tag\" "
                      f"href=\"{esc(story['section_url'])}\">"
                      f"{esc(story['section_label'])}</a>")
-    parts.append(f"<h3><a href=\"{url}\">{title}</a></h3>")
+    parts.append(f"<h3><a href=\"{url}\">{_headline_html(story['title'])}</a></h3>")
+    # Phase 8 (A4.11): the grid cards carry the same byline +
+    # read time as the homepage cards (see _story_feature).
     if story.get("published"):
-        parts.append(f"<p class=\"meta\">{esc(story['published'])}</p>")
+        meta = f"USNews7 Newsroom · {esc(story['published'])}"
+        if story.get("read_mins"):
+            meta += f" · {story['read_mins']} min read"
+        parts.append(f"<p class=\"meta\">{meta}</p>")
     if story.get("dek"):
         parts.append(f"<p class=\"dek\">{esc(story['dek'])}</p>")
     parts.append("</div>")
@@ -4258,9 +4481,13 @@ def _render_section_page(*, kind: str, page_slug: str, label: str,
             "</head>"]
 
     active_kind = "topic" if kind == "topic" else "section"
+    # Phase 8 (A5.8): an empty hub page gets the hub-empty class —
+    # the covers box goes full width instead of 760px in a 1320px
+    # column (the page is otherwise blank).
+    empty_class = " hub-empty" if not stories else ""
     body = ["<body>",
             _static_masthead(active_kind, page_slug),
-            "<main class=\"section-main\">",
+            f"<main class=\"section-main{empty_class}\">",
             "<div class=\"section-head\">",
             "<nav class=\"crumbs\" aria-label=\"Breadcrumb\">"
             f"<a href=\"/\">Home</a> › <span>{esc(label)}</span></nav>",
@@ -5207,6 +5434,11 @@ def build_site(db_path: str | Path, out_dir: str | Path,
             "published": _fmt_date(pub_dt),
             "published_dt": pub_dt,
             "dek": clean_text(story.get("dek")),
+            # Phase 8 (A4.11): the section cards carry the same
+            # byline + read time as the homepage cards — the
+            # newsroom story's read time, so the card meta can
+            # render "USNews7 Newsroom · <date> · N min read".
+            "read_mins": story.get("readMins"),
             # Photo + section tag for the story cards (Phase 33):
             # the plain-text list never carried them, which is why
             # the section pages showed no images at all.
@@ -5330,6 +5562,9 @@ def build_site(db_path: str | Path, out_dir: str | Path,
             "published": _fmt_date(pub_dt),
             "published_dt": pub_dt,
             "dek": clean_text(story.get("dek")),
+            # Phase 8 (A4.11): same byline + read time as the
+            # section cards (see the hub entry above).
+            "read_mins": story.get("readMins"),
             "image": story.get("image"),
             "image_alt": story.get("imageAlt"),
             # Design audit 2026-12-03 (L-19/R-11): measured

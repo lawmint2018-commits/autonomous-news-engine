@@ -6,7 +6,7 @@ import type { Block, LStory } from '../data/types'
 import { dedupBody, initials, keyPoints, shortCredit } from '../lib/format'
 import { to } from '../lib/router'
 import { Timeline } from '../components/home/Blocks'
-import { Headline, Img, Kicker, Mark, Photo, useSaveToggle } from '../components/ui'
+import { Headline, Img, Kicker, Mark, Photo, TitleText, useSaveToggle } from '../components/ui'
 import { speak, stopSpeech } from '../lib/speech'
 import { usePrefs, useSpeech, useToast } from '../state/store'
 import { GridCard } from './SectionPage'
@@ -82,7 +82,7 @@ function Tools({ s, body }: { s: LStory; body: Block[] }) {
 
   return (
     <div className="rail" role="toolbar" aria-label={t('storyTools')}>
-      <button type="button" className="rail-btn" aria-pressed={speaking} onClick={listen}>
+      <button type="button" className="rail-btn" onClick={listen}>
         <span className="ic">{speaking ? <Square size={14} fill="currentColor" /> : <Play size={16} fill="currentColor" />}</span><span>{speaking ? t('stop') : t('listen')}</span>
       </button>
       <button type="button" className="rail-btn" aria-pressed={saved} onClick={() => toggle(s.id)}>
@@ -160,7 +160,7 @@ export default function StoryPage({ id }: { id: string }) {
           <header className="art-head">
             <nav className="crumbs" aria-label={t('breadcrumb')}><a href="#">{t('home')}</a><span aria-hidden="true">/</span><a href={to.section(s.section)}>{sec(s.section).name}</a></nav>
             <Kicker s={s} live={isLive} liveLabel={t('liveUpdates')} />
-            <h1>{s.title}</h1>
+            <h1><TitleText title={s.title} /></h1>
             <p className="art-dek">{s.dek}</p>
             <div className="byline">
               <span className="mono" aria-hidden="true">{initials(a.name)}</span>
@@ -189,14 +189,17 @@ export default function StoryPage({ id }: { id: string }) {
           )}
           {body.map((b, i) => {
             if (typeof b === 'string') {
-              // Phase 8 (A6.4): the drop cap is a designed initial —
-              // it only applies when the opener starts with a
-              // letter (after skipping leading quote marks). A
-              // numeral opener ("2026's …", "14 French …") rendered
-              // as a stray giant figure — the audit saw a date as a
-              // giant red "4,". Mirrors the static _dropcap_class
-              // guard in build.py.
+              // Phase 8 (A6.4/A6.12): the drop cap is a designed
+              // initial — it only applies when the opener starts
+              // with a letter (after skipping leading quote marks)
+              // AND is long enough (155+ chars, ~3 lines). A numeral
+              // opener ("2026's …", "14 French …") rendered as a
+              // stray giant figure — the audit saw a date as a giant
+              // red "4,". A 2-line opener lets the 4.6em float intrude
+              // into paragraph 2. Mirrors the static
+              // _dropcap_class guard in build.py.
               const startsWithLetter = firstP
+                && b.length >= 155
                 && /^[A-Za-z]/.test(b.replace(/^['"‘“]+/, ''))
               const cls = startsWithLetter ? 'first' : undefined
               firstP = false
@@ -222,7 +225,7 @@ export default function StoryPage({ id }: { id: string }) {
           {isLive && (
             <section className="lb" id="live" aria-labelledby="lb-h">
               <span className="tag tag-live">{t('live')}</span>
-              <h2 id="lb-h">{s.title}</h2>
+              <h2 id="lb-h"><TitleText title={s.title} /></h2>
               <p className="livep-up">{t('updated', { time: fmt.ago(liveAt ?? s.ts) })}</p>
               <Timeline count={99} onlyStory={s.id} />
             </section>
@@ -243,7 +246,12 @@ export default function StoryPage({ id }: { id: string }) {
       </article>
       <section className="rel sec" aria-labelledby="rel-h">
         <div className="wrap">
-          <div className="mh"><h2 id="rel-h">{same.length ? t('moreIn', { name: sec(s.section).name }) : t('readNext')}</h2><a href={to.section(s.section)}>{t('allSection', { name: sec(s.section).name })}</a></div>
+          {/* Phase 8 (A6.5): the aside already shows "More in
+              {section}" (mini list) when the story has fewer than
+              2 subheads — the bottom section must not repeat the
+              same heading. It says "Read next" then; "More in" is
+              used only when the aside shows the contents list. */}
+          <div className="mh"><h2 id="rel-h">{same.length && heads.length >= 2 ? t('moreIn', { name: sec(s.section).name }) : t('readNext')}</h2><a href={to.section(s.section)}>{t('allSection', { name: sec(s.section).name })}</a></div>
           <div className="grid3 p-0">{related.map(x => <GridCard key={x.id} s={x} />)}</div>
         </div>
       </section>
@@ -253,7 +261,7 @@ export default function StoryPage({ id }: { id: string }) {
         <a className="nextup" href={to.story(next.id)}>
           <div className="nextup-text">
             <p className="nextup-label">{t('upNext')}</p>
-            <p className="nextup-title">{next.title}</p>
+            <p className="nextup-title"><TitleText title={next.title} /></p>
             <p className="nextup-dek">{next.dek}</p>
           </div>
           {next.image && <div className="nextup-photo"><Img s={next} sizes="(max-width: 760px) 100vw, 40vw" /></div>}

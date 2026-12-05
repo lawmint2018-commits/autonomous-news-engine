@@ -62,6 +62,22 @@ def test_qa_pairs_skip_dek_and_key_points():
                      "Work begins next month.")]
 
 
+def test_qa_pairs_skip_question_subheads():
+    # Phase 8 (A6.11): a subhead that IS already a question
+    # contributes no pair — the Q&A question would be the subhead
+    # verbatim, duplicating the body. Only a statement subhead
+    # becomes a question.
+    story = {"dek": "The council met on Tuesday.",
+             "summary": ["The council met on Tuesday."],
+             "body": [{"type": "h", "text": "What is known about the crash?"},
+                      "The jet went down near the strait. The pilot was rescued.",
+                      {"type": "h", "text": "The decision"},
+                      "The council met on Tuesday. It was unanimous."]}
+    pairs = _qa_pairs(story)
+    assert pairs == [("The decision?",
+                     "It was unanimous.")]
+
+
 def test_qa_pairs_empty_without_subheads():
     assert _qa_pairs({"dek": "Something happened.",
                       "summary": [], "body": ["Something happened."]}) == []

@@ -77,8 +77,18 @@
   .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--red); animation: pulse 2.2s ease-out infinite; flex: none; }
   @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgb(224 24 45 / .55) } 70% { box-shadow: 0 0 0 7px rgb(224 24 45 / 0) } 100% { box-shadow: 0 0 0 0 rgb(224 24 45 / 0) } }
   .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; font-size: 13px; line-height: 1.4; color: var(--mute); margin-top: 12px; }
+  /* Phase 8 (A4.3): the time and read-time phrases must never
+     split mid-phrase ("2 min / read") — they wrap only at item
+     boundaries. The save button never shrinks. */
+  .meta .rt { white-space: nowrap; }
   .meta .by { color: var(--ink); font-weight: 600; }
-  .save { display: inline-grid; place-items: center; width: 40px; height: 40px; margin-block: -8px; margin-inline: auto -10px; border-radius: 50%; color: var(--mute); }
+  .save { display: inline-grid; place-items: center; flex: none; width: 40px; height: 40px; margin-block: -8px; margin-inline: auto -10px; border-radius: 50%; color: var(--mute); }
+  /* Phase 8 (A4.6/A4.10): a hyphenated compound ("Mar-a-Lago",
+     "under-16s", "Israeli-Palestinian") must not break after its
+     hyphen — the break reads as a mid-word split. Headlines wrap
+     these compounds in .nb (see TitleText in ui.tsx); the token
+     text itself is unchanged (verbatim title). */
+  .nb { white-space: nowrap; }
   .save:hover { background: var(--mist); color: var(--ink); }
   .save[aria-pressed=true], .btn[aria-pressed=true] { color: var(--red-ink); }
   .btn-glass[aria-pressed=true], .btn-white[aria-pressed=true] { color: inherit; }
@@ -123,6 +133,13 @@
   .mono { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: var(--navy); color: #fff; font: 400 18px/1 "Libre Caslon Display", serif; flex: none; }
   .dk .mono { background: #1c3566; }
   .sec { padding-block: clamp(56px, 7vw, 104px); }
+  /* Phase 8 (A3.4/A4.7/A13.1): the stacked homepage sections
+     left ~150–200px voids between them (live band bottom padding
+     + next section top padding, both at their maxima). The
+     section rhythm stays, but where two sections meet the join
+     is tightened so no unexplained void sits between them. */
+  .livebd + .front { padding-top: clamp(32px, 4vw, 56px); }
+  .feat + .opn { padding-top: clamp(40px, 5vw, 64px); }
   .mh { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 24px; border-top: 1px solid var(--ink); padding-top: 18px; margin-bottom: clamp(26px, 3vw, 40px); }
   .mh h2 { font: 400 calc(clamp(32px, 3.2vw, 46px) * var(--hs))/var(--lh-h) var(--display); letter-spacing: var(--tr); }
   .mh p { font-size: 14px; color: var(--mute); display: flex; align-items: center; gap: 8px; }
@@ -252,7 +269,14 @@
     linear-gradient(180deg, rgb(6 13 28 / .62) 0%, rgb(6 13 28 / 0) 20%),
     linear-gradient(0deg, rgb(6 13 28 / .96) 0%, rgb(6 13 28 / .72) 30%, rgb(6 13 28 / .28) 50%, rgb(6 13 28 / 0) 68%),
     linear-gradient(var(--deg), rgb(6 13 28 / .9) 0%, rgb(6 13 28 / .62) 42%, rgb(6 13 28 / 0) 74%); }
-  .stage-in { display: grid; grid-template-rows: auto 1fr auto; min-height: clamp(660px, calc(100svh - 146px), 920px); padding-top: 26px; }
+  /* Phase 8 (A2.2): the stage must fit the viewport so the
+     "Today's 7" rail sits above the fold. The old allowance was
+     146px but the real chrome is ~190px (masthead 92px + the
+     two-line sticky nav 98px, after Batch 2 added the war row),
+     so the rail's bottom 44px fell below the fold at 869px and
+     its titles were cut mid-line. The allowance is the measured
+     chrome height. */
+  .stage-in { display: grid; grid-template-rows: auto 1fr auto; min-height: clamp(660px, calc(100svh - 205px), 920px); padding-top: 26px; }
   .stage-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; }
   .stage-title { display: flex; align-items: center; gap: .22em; font: 400 calc(30px * max(var(--hs), .86))/1.2 var(--display); }
   .stage-title .mark { width: .95em; height: .95em; }
@@ -267,19 +291,24 @@
   .stage-h { font: 400 calc(clamp(40px, 4.4vw, 64px) * var(--hs))/var(--lh-h) var(--display); letter-spacing: var(--tr); margin-top: 14px; text-wrap: balance; text-shadow: 0 2px 24px rgb(0 0 0 / .55), 0 1px 6px rgb(0 0 0 / .6); }
   .stage-h a { text-decoration-line: underline; text-decoration-color: transparent; text-decoration-thickness: 2px; text-underline-offset: .12em; transition: text-decoration-color .2s; }
   .stage-h a:hover { text-decoration-color: var(--hot); }
-  .stage-dek { font: var(--it) 400 clamp(18px, 1.4vw, 20px)/1.5 var(--serif); color: var(--on-night-2); margin-top: 16px; max-width: 36em; text-shadow: 0 1px 18px rgb(0 0 0 / .45); }
   .stage .meta { color: #aeb9cc; margin-top: 18px; text-shadow: 0 1px 12px rgb(0 0 0 / .5); }
-  .stage .meta .by { color: #fff; }
-  .stage-live { display: flex; align-items: baseline; gap: 10px; max-width: 40em; margin-top: 14px; padding: 10px 14px; border-radius: 10px; background: rgb(255 255 255 / .07); border: 1px solid rgb(255 255 255 / .12); font-size: 14px; line-height: 1.4; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
-  .stage-live b { flex: none; color: var(--soft-red); font-weight: 650; }
-  .stage-live span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Phase 8 (Batch 4): the byline name in the hero meta inherits
+   .meta .by's dark ink (#0b1a33) — invisible on the dark hero
+   photo. The feature already whitens its byline (below); the
+   hero needs the same. */
+.stage .meta .by { color: #fff; }
   .stage-btns { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
   .upnext { display: grid; gap: 6px; width: 100%; padding: 12px; border-radius: 16px; border: 1px solid rgb(255 255 255 / .16); background: rgb(6 13 28 / .42); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); color: #fff; text-align: start; transition: background .25s, border-color .25s; }
   .upnext:hover { background: rgb(6 13 28 / .6); border-color: rgb(255 255 255 / .34); }
   .un-top { display: flex; justify-content: space-between; font-size: 12px; font-weight: 650; color: var(--on-night-2); padding: 2px 2px 4px; }
   .un-img { display: block; aspect-ratio: 16/9; overflow: hidden; border-radius: 10px; background: #0f1d36; }
-  .un-img img { width: 100%; height: 100%; object-fit: cover; transition: transform .8s var(--ease); }
-  .upnext:hover .un-img img { transform: scale(1.05); }
+  /* Phase 8 (A2.3): the Up next image must FIT — the whole
+     image visible, nothing cut off. The 16/9 `cover` crop sliced
+     overlaid text and faces (the audit saw a "TECH" label cut).
+     `contain` fits it whole; the dark card background is the
+     letterbox. The hover zoom is dropped — it re-cropped the
+     edges by 5% on every hover. */
+  .un-img img { width: 100%; height: 100%; object-fit: contain; }
   .un-sec { margin-top: 6px; font-size: 12px; font-weight: 600; color: var(--soft-red); padding-inline: 2px; }
   .un-t { font: 400 calc(17px * var(--hs))/calc(var(--lh-h) + .24) var(--serif); padding-inline: 2px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
   .rail7 { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 22px; padding-bottom: 26px; border-top: 1px solid var(--on-night-rule); }
@@ -297,8 +326,15 @@
   .r-t { font: 400 calc(15px * max(var(--hs), .85))/calc(var(--lh-h) + .27) var(--serif); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 
   /* live band */
-  .livebd { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(36px, 6vw, 96px); padding-block: clamp(56px, 6.5vw, 96px); }
+  .livebd { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(36px, 6vw, 96px); padding-block: clamp(48px, 6vw, 80px) clamp(40px, 4vw, 64px); }
   .livebd h2 { font: 400 calc(clamp(34px, 3.4vw, 50px) * var(--hs))/var(--lh-h) var(--display); letter-spacing: var(--tr); margin-block: 18px 10px; text-wrap: balance; color: var(--red); }
+  /* Phase 8 (A3.2): the live story's title is a linked sub-line
+     under the "Live coverage" H2 — a story headline, so red
+     serif like every other story headline, smaller than the H2
+     so the hierarchy reads. */
+  .live-story { font: 400 calc(24px * var(--hs))/calc(var(--lh-h) + .18) var(--serif); margin-top: 14px; text-wrap: balance; }
+  .live-story a { color: var(--red); text-decoration: none; }
+  .live-story a:hover { text-decoration: underline; text-decoration-color: var(--red); text-underline-offset: .16em; text-decoration-thickness: 1px; }
   .livep-up { font-size: 13px; color: var(--mute); margin-bottom: 26px; }
   .ul-sq { display: grid; gap: 12px; margin-bottom: 30px; font: 500 15.5px/1.5 var(--sans); color: var(--ink2); }
   .ul-sq li { position: relative; padding-inline-start: 22px; }
@@ -355,9 +391,16 @@
   .feat .btn { margin-top: 28px; }
 
   /* opinion */
-  .opn { background: var(--mist); }
+  /* Phase 8 (A13.1): Opinion is the last section before the
+     footer — its bottom padding plus the footer's top padding
+     left a ~190px void. The bottom is tightened to the section
+     rhythm. */
+  .opn { background: var(--mist); padding-bottom: clamp(40px, 5vw, 64px); }
   .op-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .op { padding-inline: clamp(20px, 3vw, 44px); border-inline-start: 1px solid var(--rule); }
+  /* Phase 8 (A4.9): opinion cards are equal height with the byline
+     pinned to the bottom — a flex column + margin-top:auto on the
+     byline, so bylines align across cards regardless of dek length. */
+  .op { display: flex; flex-direction: column; padding-inline: clamp(20px, 3vw, 44px); border-inline-start: 1px solid var(--rule); }
   .op:first-child { padding-inline-start: 0; border-inline-start: 0; }
   .op:last-child { padding-inline-end: 0; }
   .op-q { display: block; height: 46px; font: 400 92px/1 "Libre Caslon Display", serif; color: var(--red); margin-bottom: 6px; }
@@ -368,7 +411,7 @@
      every other story headline (red serif, same underline). */
   .op .hl { font: normal 400 calc(clamp(24px, 2.2vw, 31px) * var(--hs))/calc(var(--lh-h) + .17) var(--serif); margin-bottom: 12px; text-wrap: balance; }
   .op .dek { margin: 0 0 24px; }
-  .op-who { display: flex; align-items: center; gap: 12px; font-size: 14px; line-height: 1.35; }
+  .op-who { display: flex; align-items: center; gap: 12px; font-size: 14px; line-height: 1.35; margin-top: auto; }
   .op-who strong { display: block; font-weight: 650; }
   .op-who div span { color: var(--mute); font-size: 13px; }
 
@@ -394,6 +437,10 @@
   .s-lead .h-l { font-size: calc(clamp(30px, 3.2vw, 46px) * var(--hs)); }
   .s-lead .dek { font-size: 18px; }
   .grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 48px clamp(24px, 3vw, 40px); padding-block: 44px 0; }
+  /* Phase 8 (A6.15): grid cards are equal height — the headline
+     clamps to 3 lines over a 3-line min-height (mirroring the
+     static .more-card h3), so the meta/dek align across the row. */
+  .grid3 .hl { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; min-height: calc(1.35em * 3); }
 
   /* story */
   .ag { display: grid; grid-template-columns: 72px minmax(0, 680px) 264px; column-gap: clamp(32px, 4vw, 64px); justify-content: center; width: min(100% - 2 * var(--g), var(--max)); margin-inline: auto; }
@@ -488,8 +535,13 @@
   .rv { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 200px); gap: 24px; padding-block: 28px; border-top: 1px solid var(--rule); }
   .saved-list .rv:first-child { border-top: 0; }
   .saved-list .btn { margin-top: 16px; height: 38px; padding-inline: 16px; }
-  .empty { padding-block: 44px 20px; max-width: 34em; }
+  /* Phase 8 (A5.8): an empty state is a real panel, not plain grey
+     text — mist background, border, radius, padding, matching the
+     Key Points panel language. Full width (the covers box on an
+     empty page is full width too). */
+  .empty { background: var(--mist); border: 1px solid var(--rule); border-radius: 12px; padding: 26px 30px; margin-bottom: 42px; max-width: none; }
   .empty p { font: 400 19px/1.5 var(--serif); color: var(--ink2); margin-bottom: 24px; }
+  .empty p:last-child { margin-bottom: 0; }
 
   /* footer */
   .foot { background: var(--deep); color: var(--on-night-2); padding-top: clamp(56px, 6vw, 88px); }
@@ -508,12 +560,16 @@
 
   /* search + toast */
   .sd-back { position: fixed; inset: 0; z-index: 110; background: rgb(4 10 22 / .62); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); animation: fade .2s ease; }
-  .sd-panel { position: fixed; z-index: 111; top: 10vh; inset-inline: 0; margin-inline: auto; display: flex; flex-direction: column; width: min(100% - 2 * var(--g), 680px); max-height: 78vh; background: var(--paper); color: var(--ink); border-radius: 16px; overflow: hidden; box-shadow: 0 30px 80px -24px rgb(0 0 0 / .5); animation: pop .2s var(--ease); }
+  .sd-panel { position: fixed; z-index: 111; top: 8vh; inset-inline: 0; margin-inline: auto; display: flex; flex-direction: column; width: min(100% - 2 * var(--g), 680px); max-height: 84vh; background: var(--paper); color: var(--ink); border-radius: 16px; overflow: hidden; box-shadow: 0 30px 80px -24px rgb(0 0 0 / .5); animation: pop .2s var(--ease); }
   .sd-field { display: flex; align-items: center; gap: 12px; padding-inline: 20px 12px; border-bottom: 1px solid var(--rule); color: var(--mute); }
   .sd-field input { flex: 1; height: 64px; background: none; color: var(--ink); font: 400 19px var(--sans); outline: none; }
   .sd-field input::-webkit-search-cancel-button { display: none; }
   .sd-x { height: 34px; padding-inline: 12px; border: 1px solid var(--rule); border-radius: 6px; font-size: 13px; font-weight: 600; color: var(--mute); }
-  .sd-res { overflow: auto; padding-block: 6px 12px; }
+  /* Phase 8 (A10.2): the empty state's last row ("Culture") was
+     cut in half at the dialog's bottom edge — the panel was 78vh
+     and the results area ended mid-row. Taller panel (84vh, top
+     8vh) plus scroll padding, so the last row is fully visible. */
+  .sd-res { overflow: auto; padding-block: 6px 12px; scroll-padding-block: 12px; }
   .sd-res h2 { font: 650 12px/1.2 var(--sans); color: var(--mute); margin: 14px 20px 6px; }
   .sd-res a { display: block; padding: 11px 20px; }
   .sd-res a.on { background: var(--mist); }
@@ -565,7 +621,7 @@
     .nav-mini, .nav-act { display: none; }
     .nav-links { margin-inline: calc(-1 * var(--g)); padding-inline: calc(var(--g) - 13px); }
     .nav-links a { height: 46px; }
-    .stage-in { min-height: min(calc(100svh - 112px), 800px); padding-top: 18px; }
+    .stage-in { min-height: min(calc(100svh - 152px), 800px); padding-top: 18px; }
     .stage-shade { background: linear-gradient(180deg, rgb(6 13 28 / .7) 0%, rgb(6 13 28 / 0) 22%), linear-gradient(0deg, rgb(6 13 28 / .98) 0%, rgb(6 13 28 / .82) 44%, rgb(6 13 28 / 0) 74%); }
     .stage-title { font-size: 24px; }
     .stage-date { display: none; }
@@ -576,8 +632,6 @@
     .sc { grid-template-columns: 1fr; gap: 0; }
     .big-n { font-size: 92px; margin-bottom: 6px; }
     .stage-h { font-size: calc(clamp(32px, 8.6vw, 44px) * var(--hs)); margin-top: 12px; }
-    .stage-dek { font-size: 17px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-    .stage-live { display: none; }
     .rail7 { gap: 8px; padding-bottom: 18px; }
     .rail7 button { padding-top: 12px; }
     .r-n { font-size: 24px; }

@@ -298,4 +298,8 @@ def test_f4_3c_title_unchanged(tmp_path):
     page = _e2e_page(tmp_path)
     match = re.search(r"<title>(.*?)</title>", page, re.DOTALL)
     assert match and match.group(1) == _E2E_TITLE + " | USNews7"
-    assert f'<h1 class="story-title">{_E2E_TITLE}</h1>' in page
+    # Phase 8 (A4.6/A4.10): the H1's hyphenated token is wrapped in
+    # a nowrap span so the line never breaks after the hyphen — the
+    # title TEXT is still verbatim, only the markup has the span.
+    assert '<h1 class="story-title">Council approves budget after <span class="nb">late-night</span> session</h1>' in page
+    assert re.search(r"<h1[^>]*>(.*?)</h1>", page, re.DOTALL).group(1).replace('<span class="nb">', "").replace("</span>", "") == _E2E_TITLE
