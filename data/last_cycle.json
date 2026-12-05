@@ -1,32 +1,32 @@
 {
-  "discovered": 2,
+  "discovered": 0,
   "dry_run": false,
-  "duration_s": 85.148,
+  "duration_s": 109.204,
   "errors": {},
   "extracted": 0,
-  "finished_at": "2026-12-05T20:28:17+00:00",
+  "finished_at": "2026-12-05T20:32:46+00:00",
   "health": {
-    "checked_at": "2026-12-05T20:28:17Z",
+    "checked_at": "2026-12-05T20:32:46Z",
     "checks": {
       "database": {
         "integrity": "ok",
         "ok": true,
-        "size_bytes": 41525248,
+        "size_bytes": 41533440,
         "tables": 19
       },
       "disk": {
-        "free_mb": 87742.23,
+        "free_mb": 87756.1,
         "ok": true
       },
       "images": {
         "count": 435,
-        "dir_size_mb": 260.965,
+        "dir_size_mb": 261.156,
         "ok": true
       },
       "publishing": {
         "last_deploy_at": "2026-12-05T19:56:12.209112+00:00",
         "ok": true,
-        "published_total": 1644
+        "published_total": 1645
       },
       "queue": {
         "failed": 764,
@@ -37,13 +37,13 @@
       },
       "scheduler": {
         "age_min": 0.0,
-        "last_cycle_at": "2026-12-05T20:28:17Z",
+        "last_cycle_at": "2026-12-05T20:32:46Z",
         "ok": true
       },
       "sources": {
         "active": 33,
-        "failed": 15,
-        "healthy": 48,
+        "failed": 14,
+        "healthy": 49,
         "never_checked": 1,
         "total": 64
       }
@@ -55,18 +55,18 @@
   "image_rescued": 0,
   "jobs_failed": 0,
   "migrations_applied": [],
-  "newest_story_latency_s": 701.0,
-  "published": 0,
+  "newest_story_latency_s": 970.1,
+  "published": 1,
   "refused": 2,
   "retired": 0,
   "retired_extracted": 0,
   "retired_old": 0,
   "rewritten": 0,
-  "rewritten_fresh": 0,
-  "sources_checked": 8,
-  "sources_failed": 0,
-  "sources_ok": 8,
-  "started_at": "2026-12-05T20:26:52+00:00",
+  "rewritten_fresh": 1,
+  "sources_checked": 25,
+  "sources_failed": 2,
+  "sources_ok": 23,
+  "started_at": "2026-12-05T20:30:57+00:00",
   "steps": {
     "image_rescue": {
       "attempted": 2,
@@ -86,17 +86,17 @@
       "status": "ok"
     },
     "monitor": {
-      "discovered": 2,
+      "discovered": 0,
       "jobs_enqueued": 0,
-      "sources_checked": 8,
-      "sources_failed": 0,
-      "sources_ok": 8,
+      "sources_checked": 25,
+      "sources_failed": 2,
+      "sources_ok": 23,
       "status": "ok"
     },
     "publish": {
       "failed": 0,
-      "held_for_rewrite": 95,
-      "published": 0,
+      "held_for_rewrite": 94,
+      "published": 1,
       "refused": 2,
       "skipped_no_image": 54,
       "status": "ok"
@@ -117,51 +117,50 @@
       "attempted": 2,
       "by_kind": {
         "commons": 0,
-        "feed": 0,
+        "feed": 1,
         "openverse": 0
       },
       "by_source": {
         "Al Jazeera": 2
       },
-      "done": 0,
-      "duration_s": 48.82,
+      "done": 1,
+      "duration_s": 57.83,
       "errors": [
-        "4696: source text too short (129 words)",
-        "4697: github-models: unexpected response shape: OK\r\n | github-models: unexpected response shape: OK\r\n | pollinations-text validation: verbatim sentence from source: 'Under Vucic, Serbia maintained close ties with Israel.' | pollinations-text: Pollinations text HTTP 402: Free limit reached: 1 reply every 45 seconds per IP. Please wait 1 seconds or [get unlimited replies](https://enter.pollinations.ai/?ref=text), then try again.\n\nIf you're using someone else's app, ask"
+        "4696: source text too short (129 words)"
       ],
-      "failed": 2,
+      "failed": 1,
       "image_pending": 0,
       "job_durations_s": [
-        0.58,
-        48.81
+        0.65,
+        57.83
       ],
-      "max_job_s": 48.81,
+      "max_job_s": 57.83,
       "pace_cap": 3,
       "pace_capped": 0,
       "status": "ok"
     },
     "sitegen": {
-      "articles": 1642,
+      "articles": 1643,
       "gate_excluded": [
         "celebrity-backed-protesters-march-to-protect-adelaide-parklands-as-motogp-tree",
         "congressional-bills-h-r-2302-h-r-2400-h-r-5254-h-r-7834-and-h-r-8454-signed"
       ],
-      "pages": 1693,
+      "pages": 1694,
       "status": "ok"
     }
   },
   "storage": {
     "db_path": "data/ane.db",
-    "db_size_bytes": 41525248,
-    "db_size_mb": 39.602,
-    "disk_free_bytes": 92004409344,
-    "disk_free_mb": 87742.24,
+    "db_size_bytes": 41533440,
+    "db_size_mb": 39.609,
+    "disk_free_bytes": 92018958336,
+    "disk_free_mb": 87756.12,
     "disk_free_warn_mb": 500,
     "disk_total_bytes": 154993672192,
-    "images_count": 4022,
+    "images_count": 4024,
     "images_dir": "/home/runner/work/autonomous-news-engine/autonomous-news-engine/storage/images",
-    "images_size_bytes": 273642018,
-    "images_size_mb": 260.965,
+    "images_size_bytes": 273842398,
+    "images_size_mb": 261.156,
     "ok": true
   },
   "temp_cleaned": {
