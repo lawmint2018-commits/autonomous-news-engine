@@ -8,6 +8,48 @@
   },
   "stories": [
     {
+      "id": "armed-fighters-take-foreign-hostages-at-pakistans-barrick-copper-gold-mine",
+      "section": "politics",
+      "topics": [],
+      "major": true,
+      "title": "Armed fighters take foreign hostages at Pakistan’s Barrick copper-gold mine",
+      "dek": "Armed fighters have attacked a camp at Barrick’s copper-gold project in Pakistan and taken several people hostage, including foreign nationals, Balochistan Chief Minister Sarfraz Bugti said.",
+      "author": "usnews7-newsroom",
+      "mode": "R",
+      "published": "2026-12-05T03:10:28Z",
+      "readMins": 1,
+      "summary": [
+        "Armed fighters have attacked a camp at Barrick’s copper-gold project in Pakistan and taken several people hostage, including foreign nationals, Balochistan Chief Minister Sarfraz Bugti said.",
+        "Bugti’s statement gave no number or nationalities for the hostages and did not say whether anyone had been killed or injured.",
+        "The camp is in Chagai district, in Balochistan, which borders Afghanistan and Iran."
+      ],
+      "body": [
+        "Armed fighters have attacked a camp at Barrick’s copper-gold project in Pakistan and taken several people hostage, including foreign nationals, Balochistan Chief Minister Sarfraz Bugti said. Security forces are carrying out an operation to secure their release.",
+        "Bugti’s statement gave no number or nationalities for the hostages and did not say whether anyone had been killed or injured. Barrick confirmed the attack at its Reko Diq project and said it was working with local authorities, with the safety of its staff its priority.",
+        {
+          "type": "h",
+          "text": "Security operation underway"
+        },
+        "The camp is in Chagai district, in Balochistan, which borders Afghanistan and Iran. The province has substantial oil and mineral reserves and has endured years of conflict involving armed rebel groups seeking independence from Pakistan.",
+        "Reko Diq is among the world’s largest undeveloped copper-gold deposits and is not yet producing. Barrick operates the project and owns half of it. Three Pakistani state-owned companies jointly hold a 25 percent stake, while the Balochistan government owns the remainder. Pakistan’s government views the mine as a potential source of export income.",
+        {
+          "type": "h",
+          "text": "Wider violence in Balochistan"
+        },
+        "The hostage-taking is the latest in a run of attacks on workers in the province, where violence has intensified in recent months. Separatist fighters have repeatedly targeted security forces and foreign nationals in an area with mining projects and Chinese investment, accusing Pakistan’s central government of exploiting local resources.",
+        "Last week, gunmen killed 11 coal miners in Balochistan, local police said. In April, an attack on a copper and gold development site in Chagai killed at least nine people, among them a Turkish national, geologists and security personnel.",
+        "Barrick has slowed development at Reko Diq and extended its review of the project until mid-2027, citing deteriorating security in Pakistan and the surrounding region."
+      ],
+      "image": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-armed-fighters-cb41d4dbc68ecff2.jpg",
+      "imageThumb": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-armed-fighters-cb41d4dbc68ecff2-thumb.jpg",
+      "imageWidth": 1280,
+      "imageHeight": 853,
+      "thumbWidth": 400,
+      "imageAlt": "Horten Ho229 V3 ‘T2-490’",
+      "imageCredit": "\"Horten Ho229 V3 ‘T2-490’\" by HawkeyeUK is licensed under CC BY-SA 2.0. To view a copy of this license, visit https://creativecommons.org/licenses/by-sa/2.0/.",
+      "live": false
+    },
+    {
       "id": "trump-strongly-defends-war-with-iran-even-after-midterms-drubbing",
       "section": "politics",
       "topics": [
@@ -65180,10 +65222,16 @@
   ],
   "live": [
     {
+      "text": "Armed fighters take foreign hostages at Pakistan’s Barrick copper-gold mine",
+      "at": "2026-12-05T03:10:28Z",
+      "story": "armed-fighters-take-foreign-hostages-at-pakistans-barrick-copper-gold-mine",
+      "key": true
+    },
+    {
       "text": "Trump strongly defends war with Iran even after midterms drubbing",
       "at": "2026-12-05T02:37:29Z",
       "story": "trump-strongly-defends-war-with-iran-even-after-midterms-drubbing",
-      "key": true
+      "key": false
     },
     {
       "text": "The Papers: 'Irresponsible' not to pursue EU ties and King's 'Machina Carta' to curb AI",
@@ -65214,16 +65262,14 @@
       "at": "2026-12-05T02:02:18Z",
       "story": "huang-closed-door-testimony-included-hundreds-of-i-do-not-recall-and-i-don-t",
       "key": false
-    },
-    {
-      "text": "Jensen Huang said ‘I don’t recall’ 138 times during closed-door testimony, transcript shows",
-      "at": "2026-12-05T01:35:10Z",
-      "story": "transcript-of-jensen-huangs-closed-door-congressional-testimony-released",
-      "key": false
     }
   ],
   "liveQueued": [],
   "ticker": [
+    {
+      "text": "Armed fighters take foreign hostages at Pakistan’s Barrick copper-gold mine",
+      "story": "armed-fighters-take-foreign-hostages-at-pakistans-barrick-copper-gold-mine"
+    },
     {
       "text": "Trump strongly defends war with Iran even after midterms drubbing",
       "story": "trump-strongly-defends-war-with-iran-even-after-midterms-drubbing"
@@ -65239,10 +65285,6 @@
     {
       "text": "Trump says pilot of F-16 jet downed near Strait of Hormuz ‘in good shape’",
       "story": "us-f-16-jet-crashes-near-strait-of-hormuz-trump-says-pilot-in-good-shape"
-    },
-    {
-      "text": "President Trump renames California national forest after John Wayne",
-      "story": "president-trump-renames-california-national-forest-after-john-wayne"
     }
   ]
 }
