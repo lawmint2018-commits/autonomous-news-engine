@@ -3973,10 +3973,11 @@ HUB_OUTLINES: dict[tuple[str, str], tuple[tuple[str, str], ...]] = {
     ),
     ("section", "business"): (
         ("Warren Buffett and the markets",
-         "The death of the investor Warren Buffett dominates recent "
-         "business coverage here, from how he changed the economy to "
-         "his best-known advice about money. The page follows the "
-         "reaction and the debate over his fortune."),
+         "The investor Warren Buffett features through the page in "
+         "tributes and in his best-known advice about money — "
+         "paying cash, prioritising saving, and how he changed the "
+         "economy. The page carries the reaction to his life and "
+         "the lessons drawn from his investing."),
         ("Jobs and layoffs",
          "Coverage follows job losses and the changing workplace, "
          "including a media company cutting a quarter of its staff "
