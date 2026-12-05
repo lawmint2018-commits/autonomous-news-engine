@@ -8,6 +8,49 @@
   },
   "stories": [
     {
+      "id": "ukraine-war-briefing-uk-defence-secretary-backs-calls-for-nato-help-to-protect",
+      "section": "world",
+      "topics": [
+        "ukraine-russia"
+      ],
+      "major": true,
+      "title": "Ukraine war briefing: UK defence secretary backs calls for Nato help to protect Ukraine neighbours",
+      "dek": "The UK defence secretary has backed calls for Nato to do more to shield Ukraine’s neighbours from Russian missiles and drones.",
+      "author": "usnews7-newsroom",
+      "mode": "R",
+      "published": "2026-12-05T03:30:20Z",
+      "readMins": 2,
+      "summary": [
+        "The UK defence secretary has backed calls for Nato to do more to shield Ukraine’s neighbours from Russian missiles and drones.",
+        "Streeting said Poland was right to stress the need to protect alliance airspace near the Ukrainian border, citing what he described as growing recklessness by Vladimir Putin.",
+        "In November, three Russian missiles hit Polish territory as European troops were conducting military exercises."
+      ],
+      "body": [
+        "The UK defence secretary has backed calls for Nato to do more to shield Ukraine’s neighbours from Russian missiles and drones. Wes Streeting said European allies should examine ways to strengthen air defences near Ukraine, alongside continued help for Kyiv to protect its own airspace.",
+        {
+          "type": "h",
+          "text": "Nato airspace under pressure"
+        },
+        "Streeting said Poland was right to stress the need to protect alliance airspace near the Ukrainian border, citing what he described as growing recklessness by Vladimir Putin. He called the Russian missile incursion into Polish airspace extremely serious and said it fitted a pattern of Moscow testing European resolve and seeking divisions within Nato.",
+        "In November, three Russian missiles hit Polish territory as European troops were conducting military exercises. Poland’s foreign minister, Radek Sikorski, told Nato officials in Brussels this week that the alliance should plan how to neutralise threats rather than simply wait for them. Streeting also urged allies to increase their support for Ukraine. US Secretary of State Marco Rubio appeared sympathetic to Poland’s proposal but cautioned about the danger of the conflict spreading.",
+        {
+          "type": "h",
+          "text": "Diplomatic pressure and sanctions"
+        },
+        "Putin is not expected at this month’s G20 summit in Florida, reducing hopes of talks that could help end the war. Donald Trump had invited him to the gathering in Miami on 14–15 December, but said he expected Russia to send a senior representative. The Kremlin confirmed that foreign minister Sergei Lavrov would attend.",
+        "Britain, the European Union and Nato have urged Moscow to take part in serious negotiations without delay. Their joint statement followed a virtual meeting involving Trump’s envoys and senior European officials, and was signed by national security advisers from Britain, France, Germany, Italy and Poland, along with Ukrainian negotiators. Separately, Ukraine’s allies agreed to widen sanctions targeting Russia’s shadow fleet of ageing oil tankers and the services and people supporting it.",
+        "Ukraine is also seeking to prevent a severe fall in farm exports next year as Russian attacks intensify in the Black Sea. Agriculture minister Taras Vysotskyi warned that a 15% drop in exports could reduce the country’s GDP by 5%. Russia has effectively blockaded Ukrainian ports and repeatedly attacked ships and port infrastructure."
+      ],
+      "image": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-ukraine-briefing-5d43d71592bf7cd0.jpg",
+      "imageThumb": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-ukraine-briefing-5d43d71592bf7cd0-thumb.jpg",
+      "imageWidth": 1280,
+      "imageHeight": 853,
+      "thumbWidth": 400,
+      "imageAlt": "Volodymyr Zelenskyy and Ben Wallace",
+      "imageCredit": "\"Volodymyr Zelenskyy and Ben Wallace\" by The Presidential Office of Ukraine is licensed under CC BY 4.0. To view a copy of this license, visit https://creativecommons.org/licenses/by/4.0/.",
+      "live": false
+    },
+    {
       "id": "armed-fighters-take-foreign-hostages-at-pakistans-barrick-copper-gold-mine",
       "section": "politics",
       "topics": [],
@@ -65334,10 +65377,16 @@
   ],
   "live": [
     {
+      "text": "Ukraine war briefing: UK defence secretary backs calls for Nato help to protect Ukraine neighbours",
+      "at": "2026-12-05T03:30:20Z",
+      "story": "ukraine-war-briefing-uk-defence-secretary-backs-calls-for-nato-help-to-protect",
+      "key": true
+    },
+    {
       "text": "Armed fighters take foreign hostages at Pakistan’s Barrick copper-gold mine",
       "at": "2026-12-05T03:10:28Z",
       "story": "armed-fighters-take-foreign-hostages-at-pakistans-barrick-copper-gold-mine",
-      "key": true
+      "key": false
     },
     {
       "text": "Trump strongly defends war with Iran even after midterms drubbing",
@@ -65368,16 +65417,14 @@
       "at": "2026-12-05T02:12:58Z",
       "story": "national-pearl-harbor-remembrance-day-2026",
       "key": false
-    },
-    {
-      "text": "President Trump renames California national forest after John Wayne",
-      "at": "2026-12-05T02:06:52Z",
-      "story": "president-trump-renames-california-national-forest-after-john-wayne",
-      "key": false
     }
   ],
   "liveQueued": [],
   "ticker": [
+    {
+      "text": "Ukraine war briefing: UK defence secretary backs calls for Nato help to protect Ukraine neighbours",
+      "story": "ukraine-war-briefing-uk-defence-secretary-backs-calls-for-nato-help-to-protect"
+    },
     {
       "text": "Armed fighters take foreign hostages at Pakistan’s Barrick copper-gold mine",
       "story": "armed-fighters-take-foreign-hostages-at-pakistans-barrick-copper-gold-mine"
@@ -65393,10 +65440,6 @@
     {
       "text": "Weak information security, evolving answers and a lot of ‘I don’t know’: Takeaways from Jensen Huang’s closed-door interview",
       "story": "weak-information-security-evolving-answers-and-a-lot-of-i-dont-know-takeaways"
-    },
-    {
-      "text": "Trump says pilot of F-16 jet downed near Strait of Hormuz ‘in good shape’",
-      "story": "us-f-16-jet-crashes-near-strait-of-hormuz-trump-says-pilot-in-good-shape"
     }
   ]
 }
