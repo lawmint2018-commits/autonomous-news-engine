@@ -492,3 +492,75 @@ def test_publish_scrubs_excerpt_and_keeps_title(tmp_path):
         assert fresh.title == (
             "The Guardian view on social animals: nature can teach "
             "us about life, but not how to live")
+
+
+# --- Sentence splitter abbreviation guard (Phase 8 round 3) ---------
+# The unguarded splitter cut "Earth planning date: Friday, Dec.
+# 4, 2026" after "Dec.", shipping the truncated summary item
+# "…Dec." and leaving "4, 2026" as a stray body paragraph.
+
+
+def test_split_sentences_keeps_abbreviation_dates_whole():
+    from backend.app.services.source_scrub import split_sentences
+
+    assert split_sentences(
+        "Earth planning date: Friday, Dec. 4, 2026. "
+        "When Curiosity descended, a camera filmed it.") == [
+        "Earth planning date: Friday, Dec. 4, 2026.",
+        "When Curiosity descended, a camera filmed it."]
+    assert split_sentences(
+        "The meeting is on Jan. 15, 2027. All are welcome.") == [
+        "The meeting is on Jan. 15, 2027.", "All are welcome."]
+    assert split_sentences(
+        "Dr. Smith arrived. He spoke to U.S. forces.") == [
+        "Dr. Smith arrived.", "He spoke to U.S. forces."]
+    assert split_sentences("It was 3 p.m. The crowd left.") == [
+        "It was 3 p.m.", "The crowd left."]
+    # A month / U.S. / No. only stays whole before a digit.
+    assert split_sentences(
+        "The U.S. 5th Fleet sailed. All hands on deck.") == [
+        "The U.S. 5th Fleet sailed.", "All hands on deck."]
+    assert split_sentences(
+        "He lives in the U.S. The weather is nice.") == [
+        "He lives in the U.S.", "The weather is nice."]
+    assert split_sentences(
+        "See No. 5 on the list. It is important.") == [
+        "See No. 5 on the list.", "It is important."]
+    assert split_sentences(
+        "The event is in Dec. It will be cold.") == [
+        "The event is in Dec.", "It will be cold."]
+    assert split_sentences(
+        "J. Smith wrote the report. It was thorough.") == [
+        "J. Smith wrote the report.", "It was thorough."]
+    # A real sentence end still splits.
+    assert split_sentences("He left. She stayed.") == [
+        "He left.", "She stayed."]
+    assert split_sentences("") == []
+
+
+def test_trim_to_last_sentence_keeps_abbreviation_date():
+    from backend.app.services.source_scrub import _trim_to_last_sentence
+
+    # Before the guard this trimmed to "…Dec." — the date is not
+    # a sentence end, so the text comes back unchanged.
+    assert _trim_to_last_sentence(
+        "Earth planning date: Friday, Dec. 4, 2026") == \
+        "Earth planning date: Friday, Dec. 4, 2026"
+
+
+def test_scrub_breaks_runon_byline_date_lede():
+    from backend.app.services.source_scrub import scrub_dek_leaks
+
+    runon = (
+        "Written by Michelle Minitti, MAHLI Deputy Principal "
+        "Investigator Earth planning date: Friday, Dec. 4, 2026 "
+        "When Curiosity descended into Gale Crater more than 14 "
+        "years ago, a small camera filmed the descent.")
+    assert scrub_dek_leaks(runon) == (
+        "Written by Michelle Minitti, MAHLI Deputy Principal "
+        "Investigator. Earth planning date: Friday, Dec. 4, 2026. "
+        "When Curiosity descended into Gale Crater more than 14 "
+        "years ago, a small camera filmed the descent.")
+    # Anything else comes back unchanged.
+    clean = "A normal clean summary sentence. Nothing to fix here."
+    assert scrub_dek_leaks(clean) == clean

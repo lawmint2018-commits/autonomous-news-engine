@@ -29,6 +29,7 @@ from backend.app.services.source_scrub import (
     SOURCE_MENTION_PATTERNS,
     find_dek_leaks as _find_dek_leaks,
     find_source_mentions as _scrub_find_source_mentions,
+    split_sentences as _split_sentences,
 )
 
 #: The four continuously monitored sources. One dedicated worker
@@ -112,7 +113,10 @@ def _norm(text: str) -> str:
 
 
 def _sentences(text: str) -> list[str]:
-    return [s.strip() for s in _SENT_RE.split(_plain(text)) if s.strip()]
+    # Guarded split (Phase 8 round 3): the bare _SENT_RE cut
+    # "Earth planning date: Friday, Dec. 4, 2026" after "Dec.".
+    # _SENT_RE stays defined for callers that reference it.
+    return _split_sentences(_plain(text))
 
 
 def title_keywords(title: str) -> list[str]:

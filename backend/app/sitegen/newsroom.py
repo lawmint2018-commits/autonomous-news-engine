@@ -59,6 +59,9 @@ from backend.app.services.rewrite import (
     SOURCE_MENTION_PATTERNS,
     split_rewrite,
 )
+from backend.app.services.source_scrub import (
+    split_sentences as _split_sentences,
+)
 
 #: Raw file host for Mode R stored images (the collect workflow
 #: commits storage/images, so a rewrite image is live on the raw
@@ -156,6 +159,10 @@ _SAMPLE_STRINGS = (
 
 _TAG_RE = re.compile(r"<[^>]*>")
 _WS_RE = re.compile(r"\s+")
+#: Unguarded sentence boundary (kept for callers that reference
+#: it). Splitting must use :func:`_split_sentences` instead —
+#: the bare regex cut "Earth planning date: Friday, Dec. 4,
+#: 2026" after "Dec." (Phase 8 round 3).
 _SENT_RE = re.compile(r"(?<=[.!?])\s+(?=[A-Z0-9\"'“])")
 
 
@@ -227,7 +234,10 @@ def _first_sentence(text: str | None) -> str | None:
     text = _plain(text)
     if not text:
         return None
-    for part in _SENT_RE.split(text):
+    # Guarded split (Phase 8 round 3): the bare _SENT_RE cut
+    # "Earth planning date: Friday, Dec. 4, 2026" after "Dec.",
+    # so the dek came out as the fragment "…Dec.".
+    for part in _split_sentences(text):
         sentence = part.strip()
         if 20 <= len(sentence) <= 300:
             return sentence

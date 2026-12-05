@@ -114,6 +114,9 @@ from backend.app.models import (
     ArticleVersion,
     Source,
 )
+from backend.app.services.source_scrub import (
+    split_sentences as _split_sentences,
+)
 
 #: Minimum / maximum words for a stored independent article. The
 #: minimum is the same bar as Mode A (``settings.min_word_count``,
@@ -175,6 +178,10 @@ _NAME_STOP = frozenset(
 
 _WORD_RE = re.compile(r"[a-z0-9]+")
 _PUNCT_RE = re.compile(r"[^\w\s]")
+#: Unguarded sentence boundary (kept for callers that reference
+#: it). Splitting must use :func:`_split_sentences` instead —
+#: the bare regex cut "Earth planning date: Friday, Dec. 4,
+#: 2026" after "Dec." (Phase 8 round 3).
 _SENT_SPLIT_RE = re.compile(r"(?<=[.!?])\s+(?=[\"'\(\[]?[A-Z0-9])")
 
 #: Word-for-word synonyms (whole-word, case-preserving). Only
@@ -564,7 +571,7 @@ def _split_source_text(text: str | None,
             continue
         if any(q in line for q in QUOTE_CHARS):
             continue
-        for part in _SENT_SPLIT_RE.split(line):
+        for part in _split_sentences(line):
             part = part.strip().strip('"').strip()
             if part:
                 sentences.append(part)
@@ -728,7 +735,7 @@ def _rewrite_one(sentence: str) -> list[str]:
     s = _genitive(s)
     s = _swap_phrases(s)
     s = _drop_fillers(s)
-    return [p.strip() for p in _SENT_SPLIT_RE.split(s) if p.strip()]
+    return _split_sentences(s)
 
 
 def _valid_insertion_points(words: list[str]) -> list[int]:
@@ -1143,7 +1150,7 @@ def _trim_to_max(paragraphs: list[str], source_text: str) -> str | None:
         idx = order[0]
         block = flat[idx]
         body = block[-1]
-        sentences = _SENT_SPLIT_RE.split(body)
+        sentences = _split_sentences(body)
         if len(sentences) <= 1:
             order.pop(0)
             continue

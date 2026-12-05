@@ -313,10 +313,96 @@ _NON_NOUNS = frozenset("""
 
 #: Words that are never a publisher mention even though they
 #: share a surface (checked by the tests, not the scrub).
+#: Also the abbreviation set for the sentence splitter: a
+#: period after one of these is NOT a sentence end (Phase 8
+#: round 3 — the splitter cut "Earth planning date: Friday,
+#: Dec. 4, 2026" after "Dec."). Month abbreviations are
+#: included so dates never split.
 _ABBREV_BEFORE_PERIOD = frozenset({
     "mr", "mrs", "ms", "dr", "st", "vs", "etc", "e.g", "i.e",
     "no", "u.s", "u.k", "u.s.a", "a.m", "p.m",
+    "jan", "feb", "mar", "apr", "jun", "jul", "aug", "sep",
+    "sept", "oct", "nov", "dec",
 })
+
+#: Abbreviations that NEVER end a sentence, for the splitter
+#: guard: titles (always followed by a name), "vs.", "e.g."
+#: / "i.e." (always followed by the example).
+_ALWAYS_ABBREV = frozenset({
+    "mr", "mrs", "ms", "dr", "st", "vs", "e.g", "i.e",
+})
+
+#: Abbreviations that are a continuation only when a digit
+#: follows: months ("Dec. 4"), "U.S."/"U.K." ("U.S. 5th
+#: Fleet"), "No." ("No. 5"). Followed by a capital they end
+#: the sentence ("in the U.S. The weather"). "a.m."/"p.m."/
+#: "etc." are deliberately NOT here — they can end a sentence.
+_DIGIT_ABBREV = frozenset({
+    "jan", "feb", "mar", "apr", "jun", "jul", "aug", "sep",
+    "sept", "oct", "nov", "dec", "u.s", "u.k", "u.s.a", "no",
+})
+
+#: Sentence boundary, for the guarded splitter below: a
+#: terminator followed by whitespace + a capital / digit /
+#: quote / opening bracket.
+_SENT_SPLIT_RE = re.compile(r"(?<=[.!?])\s+(?=[\"'\(\[]?[A-Z0-9])")
+
+
+def _token_before(text: str, pos: int) -> str:
+    """Lowercased word ending just before ``pos`` (exclusive),
+    with trailing periods stripped (so "U.S." -> "u.s")."""
+    before = text[:pos].rstrip()
+    if not before:
+        return ""
+    return before.split()[-1].lower().rstrip(".")
+
+
+def _is_abbrev_end(text: str, term_pos: int) -> bool:
+    """True when the terminator at ``term_pos`` (index of the
+    '.'/'!'/'?') belongs to an abbreviation, not a sentence end.
+    Titles ("Dr." before a name), "vs.", "e.g."/"i.e." and a
+    single initial ("J." before a surname) never end a sentence.
+    A month or "U.S."/"No." ends a sentence UNLESS a digit
+    follows ("Dec. 4", "U.S. 5th Fleet", "No. 5" stay whole;
+    "Dec. It will be cold" and "in the U.S. The weather" split).
+    "a.m."/"p.m."/"etc." are NOT guarded — they can end a
+    sentence ("It was 3 p.m. The crowd left.")."""
+    token = _token_before(text, term_pos)
+    if not token:
+        return False
+    if token in _ALWAYS_ABBREV or len(token) == 1:
+        return True
+    if token in _DIGIT_ABBREV:
+        # First alphanumeric character after the terminator.
+        i = term_pos + 1
+        while i < len(text) and text[i] in " \t\n\r\"'([“":
+            i += 1
+        return i < len(text) and text[i].isdigit()
+    return False
+
+
+def split_sentences(text: str) -> list[str]:
+    """Split ``text`` into sentences on ``.!?`` + whitespace +
+    capital/digit — but NOT after an abbreviation period.
+    "Earth planning date: Friday, Dec. 4, 2026" stays one
+    sentence; "Dr. Smith arrived. He spoke." splits into two.
+    Empty parts are dropped; parts are stripped."""
+    if not text:
+        return []
+    parts: list[str] = []
+    start = 0
+    for m in _SENT_SPLIT_RE.finditer(text):
+        # The terminator sits just before the matched whitespace.
+        if _is_abbrev_end(text, m.start() - 1):
+            continue
+        part = text[start:m.start()].strip()
+        if part:
+            parts.append(part)
+        start = m.end()
+    tail = text[start:].strip()
+    if tail:
+        parts.append(tail)
+    return parts
 
 
 def find_source_mentions(text: str | None) -> list[str]:
@@ -785,10 +871,54 @@ def _trim_to_last_sentence(text: str) -> str:
     if text.rstrip().endswith(
             (".", "!", "?", "\u201d", '"', ")", "]")):
         return text
-    ends = [m.end() for m in _SENT_END_RE.finditer(text)]
+    # A terminator after an abbreviation ("Dec." before "4") is
+    # not a sentence end — without the guard a trim would cut a
+    # date down to "…Dec." (Phase 8 round 3).
+    ends = [m.end() for m in _SENT_END_RE.finditer(text)
+            if not _is_abbrev_end(text, m.start())]
     if not ends:
         return text
     return text[:ends[-1]].rstrip()
+
+
+#: A blog-feed summary that runs byline + date + lede together
+#: with no breaks ("Written by Michelle Minitti, MAHLI Deputy
+#: Principal Investigator Earth planning date: Friday, Dec. 4,
+#: 2026 When Curiosity …"). The feed strips the HTML structure,
+#: so the breaks must be restored (Phase 8 round 3, triage A8.2).
+_RUNON_DATE_RE = re.compile(
+    r"Earth planning date:\s*"
+    r"(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)[a-z]*,?\s+"
+    r"(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s+"
+    r"\d{1,2},?\s+\d{4}",
+    re.IGNORECASE)
+
+
+def _break_runon_dek(text: str) -> str:
+    """Restore sentence breaks in a feed summary that runs a
+    byline, a date line and the lede together with no
+    punctuation between them. Only fires on the "Written by …
+    Earth planning date: …" shape; anything else comes back
+    unchanged. The parts are the text's own words — nothing is
+    invented, only ". " is inserted at the two joins."""
+    if not text.lstrip().lower().startswith("written by"):
+        return text
+    m = _RUNON_DATE_RE.search(text)
+    if m is None:
+        return text
+    # Break before the date line, if the byline does not already
+    # end with terminal punctuation.
+    head, tail = text[:m.start()], text[m.start():]
+    if head and not head.rstrip().endswith((".", "!", "?", ":", ";")):
+        text = head.rstrip() + ". " + tail
+        m = _RUNON_DATE_RE.search(text)
+        if m is None:
+            return text
+    # Break after the date (year), if the lede follows directly.
+    after = text[m.end():]
+    if after.startswith(" ") and len(after) > 1 and after[1].isupper():
+        text = text[:m.end()] + "." + after
+    return text
 
 
 def scrub_dek_leaks(text: str | None,
@@ -835,4 +965,8 @@ def scrub_dek_leaks(text: str | None,
     out = out.strip()
     if stripped:
         out = _trim_to_last_sentence(out)
+    # A feed summary that runs byline + date + lede together
+    # ("Written by … Earth planning date: … When …") gets its
+    # sentence breaks restored (Phase 8 round 3, triage A8.2).
+    out = _break_runon_dek(out)
     return out
