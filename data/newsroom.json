@@ -13,6 +13,48 @@
   },
   "stories": [
     {
+      "id": "us-military-executes-fort-hood-attacker-by-firing-squad",
+      "section": "world",
+      "topics": [],
+      "major": true,
+      "title": "US military executes Fort Hood attacker by firing squad",
+      "dek": "A US military firing squad executed Nidal Hasan, the former Army psychiatrist who killed 13 unarmed soldiers and wounded more than 30 people at Fort Hood in Texas in 2009.",
+      "author": "usnews7-newsroom",
+      "author_name": "USNews7 Newsroom",
+      "mode": "R",
+      "published": "2026-12-05T19:27:04Z",
+      "readMins": 1,
+      "summary": [
+        "A US military firing squad executed Nidal Hasan, the former Army psychiatrist who killed 13 unarmed soldiers and wounded more than 30 people at Fort Hood in Texas in 2009.",
+        "The execution followed years of legal challenges.",
+        "The Army said 14 soldiers took part: four with live ammunition, nine with blanks and an officer in charge."
+      ],
+      "body": [
+        "A US military firing squad executed Nidal Hasan, the former Army psychiatrist who killed 13 unarmed soldiers and wounded more than 30 people at Fort Hood in Texas in 2009. The Army said Hasan was pronounced dead at 13:17 local time on Saturday. He was the first person executed by the US military since 1961.",
+        "The execution followed years of legal challenges. Hasan’s lawyers sought a delay in an appeal that nearly reached the Supreme Court this week, but their effort failed. The Trump administration had said earlier this year that the execution would be livestreamed; President Donald Trump later cancelled the plan after widespread criticism.",
+        {
+          "type": "h",
+          "text": "How the firing squad carried out the execution"
+        },
+        "The Army said 14 soldiers took part: four with live ammunition, nine with blanks and an officer in charge. One member was a woman, and all had volunteered. Under military policy, Hasan was secured in a seated chair. The charges against him were read once more before a hood was placed over his head.",
+        "The Army said 55 victims and relatives watched, along with military personnel and two journalists. Only two media representatives were allowed to witness the execution: reporters from and selected by Defense Secretary Pete Hegseth. Other journalists waited in a nearby office, where a large plaque displayed photographs and names of Hasan’s victims.",
+        {
+          "type": "h",
+          "text": "Security at Fort Hood"
+        },
+        "Few details about the execution were released beforehand, including its location within the sprawling Texas base. A heavy security presence was visible, and drones flew overhead.",
+        "The execution ended a case marked by a prolonged legal fight over Hasan’s punishment. His death was confirmed in an Army news release."
+      ],
+      "image": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-military-executes-0c525d071d0c9eb8.jpg",
+      "imageThumb": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-military-executes-0c525d071d0c9eb8-thumb.jpg",
+      "imageWidth": 1024,
+      "imageHeight": 576,
+      "thumbWidth": 400,
+      "imageAlt": "US military executes Fort Hood attacker by firing squad",
+      "imageCredit": null,
+      "live": false
+    },
+    {
       "id": "anthropic-and-openai-say-they-are-speeding-up-implementation-of-ai-safeguards",
       "section": "ai",
       "topics": [],
@@ -73343,10 +73385,16 @@
   ],
   "live": [
     {
+      "text": "US military executes Fort Hood attacker by firing squad",
+      "at": "2026-12-05T19:27:04Z",
+      "story": "us-military-executes-fort-hood-attacker-by-firing-squad",
+      "key": true
+    },
+    {
       "text": "Anthropic and OpenAI say they are speeding up implementation of AI safeguards",
       "at": "2026-12-05T19:15:21Z",
       "story": "anthropic-and-openai-say-they-are-speeding-up-implementation-of-ai-safeguards",
-      "key": true
+      "key": false
     },
     {
       "text": "Brentford v Manchester City: Premier League – live",
@@ -73377,16 +73425,14 @@
       "at": "2026-12-05T19:00:33Z",
       "story": "bobs-insurance-costs-have-risen-by-533-since-2010-hes-not-the-only-australian",
       "key": false
-    },
-    {
-      "text": "Hezbollah says it is launching political movement to defend its existence",
-      "at": "2026-12-05T18:55:01Z",
-      "story": "hezbollah-says-it-is-launching-political-movement-to-defend-its-existence",
-      "key": false
     }
   ],
   "liveQueued": [],
   "ticker": [
+    {
+      "text": "US military executes Fort Hood attacker by firing squad",
+      "story": "us-military-executes-fort-hood-attacker-by-firing-squad"
+    },
     {
       "text": "Anthropic and OpenAI say they are speeding up implementation of AI safeguards",
       "story": "anthropic-and-openai-say-they-are-speeding-up-implementation-of-ai-safeguards"
@@ -73402,10 +73448,6 @@
     {
       "text": "Filicide rates are increasing in Australia. But why does a parent kill their own child?",
       "story": "filicide-rates-are-increasing-in-australia-but-why-does-a-parent-kill-their-own"
-    },
-    {
-      "text": "Indigenous treaty could add $2.3bn to the Victorian economy if it’s not scrapped, report says",
-      "story": "indigenous-treaty-could-add-2-3bn-to-the-victorian-economy-if-its-not-scrapped"
     }
   ]
 }
