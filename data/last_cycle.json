@@ -1,32 +1,32 @@
 {
-  "discovered": 1,
+  "discovered": 3,
   "dry_run": false,
-  "duration_s": 65.719,
+  "duration_s": 191.767,
   "errors": {},
-  "extracted": 1,
-  "finished_at": "2026-12-05T04:30:13+00:00",
+  "extracted": 0,
+  "finished_at": "2026-12-05T04:35:48+00:00",
   "health": {
-    "checked_at": "2026-12-05T04:30:12Z",
+    "checked_at": "2026-12-05T04:35:48Z",
     "checks": {
       "database": {
         "integrity": "ok",
         "ok": true,
-        "size_bytes": 39387136,
+        "size_bytes": 39407616,
         "tables": 19
       },
       "disk": {
-        "free_mb": 87833.02,
+        "free_mb": 87832.72,
         "ok": true
       },
       "images": {
         "count": 427,
-        "dir_size_mb": 237.936,
+        "dir_size_mb": 237.992,
         "ok": true
       },
       "publishing": {
         "last_deploy_at": "2026-12-05T01:00:00+00:00",
         "ok": true,
-        "published_total": 1494
+        "published_total": 1495
       },
       "queue": {
         "failed": 760,
@@ -36,8 +36,8 @@
         "stuck": 0
       },
       "scheduler": {
-        "age_min": 0.02,
-        "last_cycle_at": "2026-12-05T04:30:12Z",
+        "age_min": 0.01,
+        "last_cycle_at": "2026-12-05T04:35:48Z",
         "ok": true
       },
       "sources": {
@@ -55,18 +55,18 @@
   "image_rescued": 0,
   "jobs_failed": 0,
   "migrations_applied": [],
-  "newest_story_latency_s": 2473.9,
-  "published": 0,
+  "newest_story_latency_s": 1148.4,
+  "published": 1,
   "refused": 1,
   "retired": 0,
   "retired_extracted": 0,
   "retired_old": 0,
   "rewritten": 0,
-  "rewritten_fresh": 0,
-  "sources_checked": 25,
-  "sources_failed": 2,
-  "sources_ok": 23,
-  "started_at": "2026-12-05T04:29:07+00:00",
+  "rewritten_fresh": 1,
+  "sources_checked": 8,
+  "sources_failed": 0,
+  "sources_ok": 8,
+  "started_at": "2026-12-05T04:32:36+00:00",
   "steps": {
     "image_rescue": {
       "attempted": 2,
@@ -79,24 +79,24 @@
       "status": "ok"
     },
     "jobs": {
-      "claimed": 1,
-      "completed": 1,
+      "claimed": 0,
+      "completed": 0,
       "failed": 0,
       "recovered": 0,
       "status": "ok"
     },
     "monitor": {
-      "discovered": 1,
-      "jobs_enqueued": 1,
-      "sources_checked": 25,
-      "sources_failed": 2,
-      "sources_ok": 23,
+      "discovered": 3,
+      "jobs_enqueued": 0,
+      "sources_checked": 8,
+      "sources_failed": 0,
+      "sources_ok": 8,
       "status": "ok"
     },
     "publish": {
       "failed": 0,
-      "held_for_rewrite": 93,
-      "published": 0,
+      "held_for_rewrite": 95,
+      "published": 1,
       "refused": 1,
       "skipped_no_image": 55,
       "status": "ok"
@@ -114,52 +114,50 @@
       "status": "ok"
     },
     "rewrite_fresh": {
-      "attempted": 1,
+      "attempted": 3,
       "by_kind": {
         "commons": 0,
-        "feed": 0,
+        "feed": 1,
         "openverse": 0
       },
       "by_source": {
-        "Al Jazeera": 1
+        "The Guardian US": 1
       },
-      "done": 0,
-      "duration_s": 14.53,
-      "errors": [
-        "4474: source text too short (74 words)"
-      ],
-      "failed": 1,
+      "done": 1,
+      "duration_s": 150.0,
+      "errors": [],
+      "failed": 0,
       "image_pending": 0,
       "job_durations_s": [
-        14.52
+        104.86
       ],
-      "max_job_s": 14.52,
+      "max_job_s": 104.86,
       "pace_cap": 3,
-      "pace_capped": 0,
+      "pace_capped": 1,
       "status": "ok"
     },
     "sitegen": {
-      "articles": 1492,
+      "articles": 1493,
       "gate_excluded": [
         "celebrity-backed-protesters-march-to-protect-adelaide-parklands-as-motogp-tree",
         "congressional-bills-h-r-2302-h-r-2400-h-r-5254-h-r-7834-and-h-r-8454-signed"
       ],
-      "pages": 1540,
+      "pages": 1541,
       "status": "ok"
     }
   },
   "storage": {
     "db_path": "data/ane.db",
-    "db_size_bytes": 39387136,
-    "db_size_mb": 37.562,
-    "disk_free_bytes": 92099612672,
-    "disk_free_mb": 87833.04,
+    "db_size_bytes": 39407616,
+    "db_size_mb": 37.582,
+    "disk_free_bytes": 92099309568,
+    "disk_free_mb": 87832.75,
     "disk_free_warn_mb": 500,
     "disk_total_bytes": 154993672192,
-    "images_count": 3686,
+    "images_count": 3688,
     "images_dir": "/home/runner/work/autonomous-news-engine/autonomous-news-engine/storage/images",
-    "images_size_bytes": 249493676,
-    "images_size_mb": 237.936,
+    "images_size_bytes": 249552701,
+    "images_size_mb": 237.992,
     "ok": true
   },
   "temp_cleaned": {
