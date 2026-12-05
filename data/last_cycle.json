@@ -1,12 +1,12 @@
 {
   "discovered": 0,
   "dry_run": false,
-  "duration_s": 33.89,
+  "duration_s": 33.306,
   "errors": {},
   "extracted": 0,
-  "finished_at": "2026-12-05T23:31:04+00:00",
+  "finished_at": "2026-12-05T23:34:10+00:00",
   "health": {
-    "checked_at": "2026-12-05T23:31:03Z",
+    "checked_at": "2026-12-05T23:34:10Z",
     "checks": {
       "database": {
         "integrity": "ok",
@@ -15,7 +15,7 @@
         "tables": 19
       },
       "disk": {
-        "free_mb": 91248.04,
+        "free_mb": 91225.75,
         "ok": true
       },
       "images": {
@@ -36,8 +36,8 @@
         "stuck": 0
       },
       "scheduler": {
-        "age_min": 0.02,
-        "last_cycle_at": "2026-12-05T23:31:03Z",
+        "age_min": 0.01,
+        "last_cycle_at": "2026-12-05T23:34:10Z",
         "ok": true
       },
       "sources": {
@@ -55,7 +55,7 @@
   "image_rescued": 0,
   "jobs_failed": 0,
   "migrations_applied": [],
-  "newest_story_latency_s": 1948.9,
+  "newest_story_latency_s": 2135.3,
   "published": 0,
   "refused": 1,
   "retired": 0,
@@ -63,10 +63,10 @@
   "retired_old": 0,
   "rewritten": 0,
   "rewritten_fresh": 0,
-  "sources_checked": 8,
-  "sources_failed": 0,
-  "sources_ok": 8,
-  "started_at": "2026-12-05T23:30:30+00:00",
+  "sources_checked": 25,
+  "sources_failed": 1,
+  "sources_ok": 24,
+  "started_at": "2026-12-05T23:33:37+00:00",
   "steps": {
     "image_rescue": {
       "attempted": 2,
@@ -88,9 +88,9 @@
     "monitor": {
       "discovered": 0,
       "jobs_enqueued": 0,
-      "sources_checked": 8,
-      "sources_failed": 0,
-      "sources_ok": 8,
+      "sources_checked": 25,
+      "sources_failed": 1,
+      "sources_ok": 24,
       "status": "ok"
     },
     "publish": {
@@ -146,8 +146,8 @@
     "db_path": "data/ane.db",
     "db_size_bytes": 41881600,
     "db_size_mb": 39.941,
-    "disk_free_bytes": 95680520192,
-    "disk_free_mb": 91248.05,
+    "disk_free_bytes": 95657164800,
+    "disk_free_mb": 91225.78,
     "disk_free_warn_mb": 500,
     "disk_total_bytes": 154993672192,
     "images_count": 4058,
