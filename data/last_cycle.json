@@ -1,12 +1,12 @@
 {
   "discovered": 0,
   "dry_run": false,
-  "duration_s": 30.748,
+  "duration_s": 31.903,
   "errors": {},
   "extracted": 0,
-  "finished_at": "2026-12-05T01:00:40+00:00",
+  "finished_at": "2026-12-05T01:03:26+00:00",
   "health": {
-    "checked_at": "2026-12-05T01:00:39Z",
+    "checked_at": "2026-12-05T01:03:26Z",
     "checks": {
       "database": {
         "integrity": "ok",
@@ -15,7 +15,7 @@
         "tables": 19
       },
       "disk": {
-        "free_mb": 87857.08,
+        "free_mb": 91355.44,
         "ok": true
       },
       "images": {
@@ -36,8 +36,8 @@
         "stuck": 0
       },
       "scheduler": {
-        "age_min": 0.02,
-        "last_cycle_at": "2026-12-05T01:00:39Z",
+        "age_min": 0.01,
+        "last_cycle_at": "2026-12-05T01:03:26Z",
         "ok": true
       },
       "sources": {
@@ -55,7 +55,7 @@
   "image_rescued": 0,
   "jobs_failed": 0,
   "migrations_applied": [],
-  "newest_story_latency_s": 2433.9,
+  "newest_story_latency_s": 2600.3,
   "published": 0,
   "refused": 1,
   "retired": 0,
@@ -63,10 +63,10 @@
   "retired_old": 0,
   "rewritten": 0,
   "rewritten_fresh": 0,
-  "sources_checked": 0,
+  "sources_checked": 8,
   "sources_failed": 0,
-  "sources_ok": 0,
-  "started_at": "2026-12-05T01:00:09+00:00",
+  "sources_ok": 8,
+  "started_at": "2026-12-05T01:02:54+00:00",
   "steps": {
     "image_rescue": {
       "attempted": 2,
@@ -88,14 +88,14 @@
     "monitor": {
       "discovered": 0,
       "jobs_enqueued": 0,
-      "sources_checked": 0,
+      "sources_checked": 8,
       "sources_failed": 0,
-      "sources_ok": 0,
+      "sources_ok": 8,
       "status": "ok"
     },
     "publish": {
       "failed": 0,
-      "held_for_rewrite": 97,
+      "held_for_rewrite": 96,
       "published": 0,
       "refused": 1,
       "skipped_no_image": 55,
@@ -122,7 +122,7 @@
       },
       "by_source": {},
       "done": 0,
-      "duration_s": 0.01,
+      "duration_s": 0.0,
       "errors": [],
       "failed": 0,
       "image_pending": 0,
@@ -146,8 +146,8 @@
     "db_path": "data/ane.db",
     "db_size_bytes": 38858752,
     "db_size_mb": 37.059,
-    "disk_free_bytes": 92124844032,
-    "disk_free_mb": 87857.1,
+    "disk_free_bytes": 95793135616,
+    "disk_free_mb": 91355.45,
     "disk_free_warn_mb": 500,
     "disk_total_bytes": 154993672192,
     "images_count": 3648,
