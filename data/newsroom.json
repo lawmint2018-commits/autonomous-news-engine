@@ -13,6 +13,59 @@
   },
   "stories": [
     {
+      "id": "what-mike-waltz-gains-with-his-new-role-as-press-secretary",
+      "section": "world",
+      "topics": [],
+      "major": true,
+      "title": "What Mike Waltz gains with his new role as press secretary",
+      "dek": "Mike Waltz’s appointment as White House press secretary may look like a step down from his post as US ambassador to the United Nations.",
+      "author": "usnews7-newsroom",
+      "author_name": "USNews7 Newsroom",
+      "mode": "R",
+      "published": "2026-12-05T17:54:40Z",
+      "readMins": 3,
+      "summary": [
+        "Mike Waltz’s appointment as White House press secretary may look like a step down from his post as US ambassador to the United Nations.",
+        "Waltz is the first former UN ambassador to become a White House press secretary.",
+        "For Trump, the choice reflects his desire for a prominent defender of his decisions."
+      ],
+      "body": [
+        "Mike Waltz’s appointment as White House press secretary may look like a step down from his post as US ambassador to the United Nations. But the role brings him back into President Donald Trump’s inner circle and closer to the Oval Office, after his earlier tenure as national security adviser ended in the Signal messaging scandal known as “Signalgate.”",
+        {
+          "type": "h",
+          "text": "A return to Trump’s inner circle"
+        },
+        "Waltz is the first former UN ambassador to become a White House press secretary. Trump described the job as one of the world’s most prestigious positions when he announced the appointment on Friday night. The post had been vacant since mid-October, after Katie Zacharia was hired and then dismissed following a single briefing. Trump’s announcement instead compared Waltz with Karoline Leavitt, who served as press secretary during the first 18 months of his second term.",
+        "For Trump, the choice reflects his desire for a prominent defender of his decisions. Waltz is a familiar face on television, particularly, where he worked as a paid contributor for a year before winning a seat in Congress in 2018. He had already been scheduled to appear on “ Sunday” in his UN ambassador capacity before the White House announcement.",
+        {
+          "type": "h",
+          "text": "A communications challenge"
+        },
+        "Waltz brings experience as a retired Army Green Beret colonel and a former three-term congressman, but he has not run a press office. The White House receives a steady flood of questions, and he will need to take up the job on January 1, two days before Democrats take control of Congress and alter the political landscape for the administration.",
+        "Trump often says he handles his own press. Yet the secretary’s job involves answering questions the president may prefer to avoid, as well as confronting reporters in the manner Trump appreciates. After Republicans suffered a midterm setback, Trump blamed weak messaging while also complaining that the press failed to highlight positive news. Stephen Miller, whom Trump later promoted to chief of staff and who had a significant role in the Waltz decision, has also urged Republicans to do a better job promoting their achievements.",
+        {
+          "type": "h",
+          "text": "From scandal to comeback"
+        },
+        "Waltz’s return to the White House follows a sharp fall from his earlier national security post. In March 2025, while still new to the job, he accidentally added Atlantic editor Jeffrey Goldberg to a Signal group discussing sensitive US military strikes in Yemen. Goldberg described the incident as a leak that could have put national security at serious risk. About a month later, Waltz was moved to the UN.",
+        "The appointment puts him back near the president, a change one foreign policy analyst described as a demotion only by conventional standards. Former press secretary Sean Spicer said Waltz’s military and political background could serve him well. Waltz is also the first man to hold the press secretary position since Spicer left in 2017. Trump’s closest aides had advised him to choose a man this time, two people familiar with the matter said.",
+        {
+          "type": "h",
+          "text": "Access and briefings"
+        },
+        "Waltz will also enter unresolved disputes over media access. A federal judge halted Trump’s effort to bar MS NOW and from the White House in September, but the administration has continued to restrict work in the Air Force One press pool. The three outlets have amended their lawsuit, and the judge is expected to rule soon. Trump has also floated moving the press corps out of the main White House building, an idea some allies have backed for years.",
+        "The briefing room remains in use, but how frequently Waltz will hold events there is unclear. Earlier administrations held briefings daily; during part of Trump’s first term, they stopped altogether. Leavitt averaged about one formal briefing a week, while responding to journalists through other channels. Briefings offer a televised measure of access and transparency, and the White House has recently provided fewer chances to question officials even as major news continues to emerge."
+      ],
+      "image": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-mike-waltz-acf04b5baa8d654d.jpg",
+      "imageThumb": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-mike-waltz-acf04b5baa8d654d-thumb.jpg",
+      "imageWidth": 1200,
+      "imageHeight": 800,
+      "thumbWidth": 400,
+      "imageAlt": "What Mike Waltz gains with his new role as press secretary",
+      "imageCredit": null,
+      "live": false
+    },
+    {
       "id": "what-does-winning-the-ai-race-actually-mean",
       "section": "ai",
       "topics": [],
@@ -375,10 +428,10 @@
     },
     {
       "id": "trump-renames-california-forest-after-john-wayne",
-      "section": "us",
+      "section": "culture",
       "topics": [],
-      "major": true,
-      "title": "Trump renames California forest after John Wayne",
+      "major": false,
+      "title": "Trump renames California forest after film star John Wayne",
       "dek": "Donald Trump has renamed a Southern California forest and a nearby mountain summit in honor of actor John Wayne, days after county officials voted to remove Wayne’s name from an airport over racist remarks he made in a 1971 interview.",
       "author": "usnews7-newsroom",
       "author_name": "USNews7 Newsroom",
@@ -416,7 +469,7 @@
       "imageWidth": 1024,
       "imageHeight": 576,
       "thumbWidth": 400,
-      "imageAlt": "Trump renames California forest after John Wayne",
+      "imageAlt": "Trump renames California forest after film star John Wayne",
       "imageCredit": null,
       "live": false
     },
@@ -72844,10 +72897,16 @@
   ],
   "live": [
     {
+      "text": "What Mike Waltz gains with his new role as press secretary",
+      "at": "2026-12-05T17:54:40Z",
+      "story": "what-mike-waltz-gains-with-his-new-role-as-press-secretary",
+      "key": true
+    },
+    {
       "text": "What does winning the AI race actually mean?",
       "at": "2026-12-05T17:35:14Z",
       "story": "what-does-winning-the-ai-race-actually-mean",
-      "key": true
+      "key": false
     },
     {
       "text": "The Taylor Swift pregnancy discourse is finally here",
@@ -72878,16 +72937,14 @@
       "at": "2026-12-05T17:00:31Z",
       "story": "fears-of-rural-revolt-as-farmers-paid-to-protect-nature-in-england-could-see",
       "key": false
-    },
-    {
-      "text": "Why Jensen Huang’s ignorance of his security clearance is a red flag",
-      "at": "2026-12-05T17:00:16Z",
-      "story": "why-jensen-huangs-ignorance-of-his-security-clearance-is-a-red-flag",
-      "key": false
     }
   ],
   "liveQueued": [],
   "ticker": [
+    {
+      "text": "What Mike Waltz gains with his new role as press secretary",
+      "story": "what-mike-waltz-gains-with-his-new-role-as-press-secretary"
+    },
     {
       "text": "What does winning the AI race actually mean?",
       "story": "what-does-winning-the-ai-race-actually-mean"
@@ -72903,10 +72960,6 @@
     {
       "text": "Polls close in The Gambia as Adama Barrow seeks third term",
       "story": "polls-close-in-the-gambia-as-adama-barrow-seeks-third-term"
-    },
-    {
-      "text": "Stones thrown at Venezuelan opposition leader Machado’s convoy",
-      "story": "stones-thrown-at-venezuelan-opposition-leader-machados-convoy"
     }
   ]
 }
