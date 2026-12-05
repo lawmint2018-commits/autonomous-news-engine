@@ -8,6 +8,47 @@
   },
   "stories": [
     {
+      "id": "transcript-of-jensen-huangs-closed-door-congressional-testimony-released",
+      "section": "tech",
+      "topics": [],
+      "major": true,
+      "title": "Transcript of Jensen Huang’s closed-door congressional testimony released",
+      "dek": "The transcript of Nvidia chief executive Jensen Huang’s closed-door congressional testimony was released late Friday, showing he repeatedly said he could not remember or did not know details during questioning by two House committees.",
+      "author": "usnews7-newsroom",
+      "mode": "R",
+      "published": "2026-12-05T01:35:10Z",
+      "readMins": 2,
+      "summary": [
+        "The transcript of Nvidia chief executive Jensen Huang’s closed-door congressional testimony was released late Friday, showing he repeatedly said he could not remember or did not know details during questioning by two House committees.",
+        "A committee summary says Huang used the phrase “I do not recall” 138 times and “I don’t know” 122 times in an interview lasting nearly 300 pages.",
+        "The two Republicans called on Congress to pass export-control legislation before the end of the year."
+      ],
+      "body": [
+        "The transcript of Nvidia chief executive Jensen Huang’s closed-door congressional testimony was released late Friday, showing he repeatedly said he could not remember or did not know details during questioning by two House committees. The panels are examining national security concerns tied to Nvidia’s business and allegations involving a Chinese businesswoman suspected by US officials of working for Chinese intelligence.",
+        {
+          "type": "h",
+          "text": "What lawmakers say the transcript shows"
+        },
+        "A committee summary says Huang used the phrase “I do not recall” 138 times and “I don’t know” 122 times in an interview lasting nearly 300 pages. House Foreign Affairs Committee chair Brian Mast and China committee chair John Moolenaar said the testimony raised concerns about Huang’s grasp of his company’s national security role. They argued that powerful chips could pose a danger to the United States if they reached the wrong hands.",
+        "The two Republicans called on Congress to pass export-control legislation before the end of the year. The inquiry is expanding across party lines, focusing on Nvidia’s sales of high-powered chips used in data centers and the national security risks lawmakers say those dealings may create.",
+        {
+          "type": "h",
+          "text": "From private questioning to public testimony"
+        },
+        "Huang met privately with Republican and Democratic leaders of the House committees on Tuesday. On Thursday, he testified publicly at a Senate banking committee hearing. He has also faced scrutiny over an alleged affair with Alice Huang, a Chinese businesswoman whom US officials suspect of being an intelligence asset.",
+        "President Donald Trump and Vice-President JD Vance personally urged Nvidia’s board to restore Huang as CEO after he abruptly resigned over the affair. Trump said Friday that Huang had made and apologized for a mistake, and said he hoped the executive could return to work.",
+        "At Thursday’s hearing, Huang acknowledged that Nvidia chips had been smuggled into China through what he described as a complicated supply chain. His answer during the private House session had been less definite. He told lawmakers he had seen media reports and said Nvidia’s legal and finance teams investigate when reports or intelligence bring such cases to the company’s attention."
+      ],
+      "image": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-transcript-jensen-697dce7189d6b7d4.jpg",
+      "imageThumb": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-transcript-jensen-697dce7189d6b7d4-thumb.jpg",
+      "imageWidth": 700,
+      "imageHeight": 560,
+      "thumbWidth": 400,
+      "imageAlt": "Transcript of Jensen Huang’s closed-door congressional testimony released",
+      "imageCredit": null,
+      "live": false
+    },
+    {
       "id": "rights-group-urges-probe-into-suspected-israeli-looting-of-property-in-gaza",
       "section": "world",
       "topics": [
@@ -808,7 +849,7 @@
       "section": "politics",
       "topics": [],
       "major": true,
-      "title": "Trump vows to intervene in removal of John Wayne’s name from Orange county airport",
+      "title": "Trump signs order to rename national forest for John Wayne after airport dispute",
       "dek": "Donald Trump vows to intervene in Orange County’s decision to remove John Wayne’s name from its airport, escalating a local debate over the actor’s racist remarks.",
       "author": "usnews7-newsroom",
       "mode": "R",
@@ -851,7 +892,7 @@
       "imageWidth": 700,
       "imageHeight": 560,
       "thumbWidth": 400,
-      "imageAlt": "Trump vows to intervene in removal of John Wayne’s name from Orange county airport",
+      "imageAlt": "Trump signs order to rename national forest for John Wayne after airport dispute",
       "imageCredit": null,
       "live": false
     },
@@ -64788,10 +64829,16 @@
   ],
   "live": [
     {
+      "text": "Transcript of Jensen Huang’s closed-door congressional testimony released",
+      "at": "2026-12-05T01:35:10Z",
+      "story": "transcript-of-jensen-huangs-closed-door-congressional-testimony-released",
+      "key": true
+    },
+    {
       "text": "Rights group urges probe into suspected Israeli looting of property in Gaza",
       "at": "2026-12-05T01:21:19Z",
       "story": "rights-group-urges-probe-into-suspected-israeli-looting-of-property-in-gaza",
-      "key": true
+      "key": false
     },
     {
       "text": "Behind the scenes with Kaitlan Collins: Trump voices support for Jensen Huang amid Nvidia scandal",
@@ -64822,16 +64869,14 @@
       "at": "2026-12-05T01:00:00Z",
       "story": "tech-now-2",
       "key": false
-    },
-    {
-      "text": "Sols 5091-5096: The Little Camera That Could",
-      "at": "2026-12-05T00:20:06Z",
-      "story": "sols-5091-5096-the-little-camera-that-could",
-      "key": false
     }
   ],
   "liveQueued": [],
   "ticker": [
+    {
+      "text": "Transcript of Jensen Huang’s closed-door congressional testimony released",
+      "story": "transcript-of-jensen-huangs-closed-door-congressional-testimony-released"
+    },
     {
       "text": "Rights group urges probe into suspected Israeli looting of property in Gaza",
       "story": "rights-group-urges-probe-into-suspected-israeli-looting-of-property-in-gaza"
@@ -64847,10 +64892,6 @@
     {
       "text": "Blacklisted Chinese AI firm trained models using company reliant on Nvidia chips, researchers say",
       "story": "blacklisted-chinese-ai-firm-trained-models-using-company-reliant-on-nvidia"
-    },
-    {
-      "text": "15 pop culture moments that defined 2026 - from Bad Bunny to Brooklyn Beckham",
-      "story": "15-pop-culture-moments-that-defined-2026-from-bad-bunny-to-brooklyn-beckham"
     }
   ]
 }
