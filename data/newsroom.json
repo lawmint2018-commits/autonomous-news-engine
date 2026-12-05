@@ -13,6 +13,50 @@
   },
   "stories": [
     {
+      "id": "greece-tax-site-temporarily-taken-offline-over-cyber-attack",
+      "section": "politics",
+      "topics": [],
+      "major": true,
+      "title": "Greece tax site temporarily taken offline over cyber-attack",
+      "dek": "Greece took its tax site temporarily offline for nearly three hours on Saturday afternoon while upgrading the portal, after a cyber attack on the government’s central digital systems came to light.",
+      "author": "usnews7-newsroom",
+      "author_name": "USNews7 Newsroom",
+      "mode": "R",
+      "published": "2026-12-05T20:16:36Z",
+      "readMins": 2,
+      "summary": [
+        "Greece took its tax site temporarily offline for nearly three hours on Saturday afternoon while upgrading the portal, after a cyber attack on the government’s central digital systems came to light.",
+        "The site lets residents handle tax payments.",
+        "Investigators are also examining when the hackers got in."
+      ],
+      "body": [
+        "Greece took its tax site temporarily offline for nearly three hours on Saturday afternoon while upgrading the portal, after a cyber attack on the government’s central digital systems came to light.",
+        "The site lets residents handle tax payments. The shutdown followed a Friday announcement from the country’s digital secretariat that its systems had been targeted. Officials said the scale of the breach was still under investigation, as cyber-security teams worked to block any further access.",
+        "Investigators are also examining when the hackers got in. The attack was detected on Thursday or Friday, but reports suggest the intruders may have entered government systems several days earlier. That has raised questions about what data they could have reached. There is no current indication that sensitive personal information was exposed.",
+        {
+          "type": "h",
+          "text": "Questions over the breach"
+        },
+        "Greek media reported that authorities were looking into a possible link to North Korea. Several outlets said officials had dismissed that possibility for now because there was not enough evidence. The attack’s origin remains under investigation.",
+        "The tax portal holds a large amount of sensitive data and connects with other state services, cyber-security professor Christos Xenakis told the state broadcaster ERT. Security researcher Sofia Clement Mavroudi, of the Hellenic Foundation for European and Foreign Policy, said cyber attacks were increasingly being used as part of hybrid warfare: pressure and destabilisation carried out through non-military means.",
+        {
+          "type": "h",
+          "text": "A wider wave of attacks"
+        },
+        "The incident is the latest in a series of attacks on government institutions around the world. Officials have not said whether artificial intelligence played any role, despite growing concern that AI tools can help identify and exploit weaknesses in computer systems.",
+        "Days earlier, websites belonging to Greece’s foreign and justice ministries were also attacked. A source said that Chinese hackers were suspected in that incident.",
+        "Other governments have faced recent breaches. Canada warned that some public webpages might need to be taken offline after hackers accessed hundreds of thousands of documents in an export-control system. The UK’s Department for Work and Pensions also took several sites offline after an attack. Hackers have recently targeted Ukraine’s air-raid alert app and FBI databases in the United States."
+      ],
+      "image": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-greece-site-7841e140e215c628.jpg",
+      "imageThumb": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-greece-site-7841e140e215c628-thumb.jpg",
+      "imageWidth": 1024,
+      "imageHeight": 575,
+      "thumbWidth": 400,
+      "imageAlt": "Greece tax site temporarily taken offline over cyber-attack",
+      "imageCredit": null,
+      "live": false
+    },
+    {
       "id": "december-6-deadline-looms-for-israels-government-where-do-things-stand",
       "section": "politics",
       "topics": [],
@@ -73717,10 +73761,16 @@
   ],
   "live": [
     {
+      "text": "Greece tax site temporarily taken offline over cyber-attack",
+      "at": "2026-12-05T20:16:36Z",
+      "story": "greece-tax-site-temporarily-taken-offline-over-cyber-attack",
+      "key": true
+    },
+    {
       "text": "December 6 deadline looms for Israel’s government: Where do things stand?",
       "at": "2026-12-05T19:42:57Z",
       "story": "december-6-deadline-looms-for-israels-government-where-do-things-stand",
-      "key": true
+      "key": false
     },
     {
       "text": "Luigi Mangione says he’s ‘not a hero’ as he requests 25 year jail sentence",
@@ -73751,16 +73801,14 @@
       "at": "2026-12-05T19:24:53Z",
       "story": "us-executes-fort-hood-gunman-nidal-hasan-by-firing-squad",
       "key": false
-    },
-    {
-      "text": "Anthropic and OpenAI say they are speeding up implementation of AI safeguards",
-      "at": "2026-12-05T19:15:21Z",
-      "story": "anthropic-and-openai-say-they-are-speeding-up-implementation-of-ai-safeguards",
-      "key": false
     }
   ],
   "liveQueued": [],
   "ticker": [
+    {
+      "text": "Greece tax site temporarily taken offline over cyber-attack",
+      "story": "greece-tax-site-temporarily-taken-offline-over-cyber-attack"
+    },
     {
       "text": "December 6 deadline looms for Israel’s government: Where do things stand?",
       "story": "december-6-deadline-looms-for-israels-government-where-do-things-stand"
@@ -73776,10 +73824,6 @@
     {
       "text": "Federal EHR helps coordinate care for community living center Veterans",
       "story": "federal-ehr-helps-coordinate-care-for-community-living-center-veterans"
-    },
-    {
-      "text": "US military executes Fort Hood attacker by firing squad",
-      "story": "us-military-executes-fort-hood-attacker-by-firing-squad"
     }
   ]
 }
