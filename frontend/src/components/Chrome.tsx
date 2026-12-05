@@ -1,15 +1,40 @@
 import { useDeferredValue, useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { Dialog } from 'radix-ui'
 import { motion } from 'motion/react'
-import { Bookmark, Search, X } from 'lucide-react'
+import { Bookmark, Languages, Search, X } from 'lucide-react'
 import { t } from '../i18n/en'
 import { SECTION_IDS, useContent } from '../data/content'
 import { TOPICS } from '../data/sections'
 import type { LStory } from '../data/types'
+import { currentLanguage, goLanguage, LANGUAGES } from '../lib/languages'
 import { goTo, storyHref, to } from '../lib/router'
 import { scoreStory } from '../lib/search'
 import { useUI } from '../state/store'
 import { Img, Logo, SavedCount } from './ui'
+
+/* ---------- language switcher (owner order, Dec 5 ~10:47 PKT) ----------
+ * A native <select> in the header (top row + sticky nav) offering
+ * the top 30 languages. On change it navigates to Google
+ * Translate's proxy for the current page (see lib/languages.ts for
+ * why the proxy, not the dead Google widget or GTranslate free).
+ * A native select is deliberate: it works on desktop and mobile,
+ * is keyboard-accessible, and cannot clip or overlap anything. */
+export function LanguageSelect({ className = '' }: { className?: string }) {
+  return (
+    <label className={`lang-select ${className}`.trim()} aria-label={t('language')}>
+      <Languages size={16} aria-hidden="true" />
+      <select
+        aria-label={t('language')}
+        value={currentLanguage()}
+        onChange={e => goLanguage(e.target.value)}
+      >
+        {LANGUAGES.map(l => (
+          <option key={l.code} value={l.code}>{l.native}</option>
+        ))}
+      </select>
+    </label>
+  )
+}
 
 /* ---------- header: masthead + sticky section bar ---------- */
 export function Header({ current, reading }: { current: string; reading: boolean }) {
@@ -68,6 +93,7 @@ export function Header({ current, reading }: { current: string; reading: boolean
           <div className="top-r">
             <button type="button" className="ibtn only-sm" onClick={() => setSearch(true)} aria-label={t('search')}><Search size={18} /></button>
             <a className="ibtn hide-xs" href="#saved" aria-label={t('savedStories')}><Bookmark size={18} /><SavedCount /></a>
+            <LanguageSelect />
             <a className="btn-live" href={liveHref} onClick={e => goTo(liveHref, 'live', e)} aria-label={t('liveCoverage')}>{t('live')}</a>
           </div>
         </div>
@@ -79,6 +105,7 @@ export function Header({ current, reading }: { current: string; reading: boolean
             {links.map(l => <a key={l.id} href={l.href} aria-current={current === l.id ? 'page' : undefined}>{l.name}</a>)}
           </div>
           <div className="nav-act">
+            <LanguageSelect className="nav-lang" />
             <button type="button" className="ibtn" onClick={() => setSearch(true)} aria-label={t('search')}><Search size={16} /></button>
             <a className="ibtn" href="#saved" aria-label={t('savedStories')}><Bookmark size={16} /><SavedCount /></a>
           </div>

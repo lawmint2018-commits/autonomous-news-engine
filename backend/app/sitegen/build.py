@@ -160,6 +160,98 @@ SECTION_INFO: dict[str, tuple[str, str]] = {
 #: Section ids in menu order (same order as SECTION_INFO above).
 SECTION_ORDER = tuple(SECTION_INFO)
 
+#: Language switcher (owner order, Dec 5 ~10:47 PKT): the top 30
+#: languages by total speakers worldwide (Ethnologue 2026) — the
+#: same list as ``frontend/src/lib/languages.ts`` (keep the two in
+#: sync). (code, English name, native name). Ordered by total
+#: speakers: the owner's 25 named languages plus the next 5 by
+#: count (Hausa, Punjabi, Tagalog, Korean, Persian).
+LANGUAGES = [
+    ("en", "English", "English"),
+    ("zh-CN", "Mandarin Chinese", "中文"),
+    ("hi", "Hindi", "हिन्दी"),
+    ("es", "Spanish", "Español"),
+    ("ar", "Arabic", "العربية"),
+    ("fr", "French", "Français"),
+    ("bn", "Bengali", "বাংলা"),
+    ("pt", "Portuguese", "Português"),
+    ("id", "Indonesian", "Bahasa Indonesia"),
+    ("ur", "Urdu", "اردو"),
+    ("ru", "Russian", "Русский"),
+    ("de", "German", "Deutsch"),
+    ("ja", "Japanese", "日本語"),
+    ("mr", "Marathi", "मराठी"),
+    ("te", "Telugu", "తెలుగు"),
+    ("ha", "Hausa", "Hausa"),
+    ("tr", "Turkish", "Türkçe"),
+    ("pa", "Punjabi", "ਪੰਜਾਬੀ"),
+    ("tl", "Tagalog", "Tagalog"),
+    ("ta", "Tamil", "தமிழ்"),
+    ("vi", "Vietnamese", "Tiếng Việt"),
+    ("ko", "Korean", "한국어"),
+    ("fa", "Persian", "فارسی"),
+    ("th", "Thai", "ไทย"),
+    ("it", "Italian", "Italiano"),
+    ("gu", "Gujarati", "ગુજરાતી"),
+    ("kn", "Kannada", "ಕನ್ನಡ"),
+    ("pl", "Polish", "Polski"),
+    ("uk", "Ukrainian", "Українська"),
+    ("ml", "Malayalam", "മലയാളം"),
+]
+
+
+def _lang_select_html(compact: bool = False) -> str:
+    """The language-switcher <select> (top 30 languages) for the
+    static header. A native <select>: it works on desktop and
+    mobile, is keyboard-accessible, and cannot clip or overlap
+    anything. The value is set on load by the ``usn7Lang`` script
+    (below) from the URL's ``_x_tr_tl`` param, or 'en'. On change
+    it navigates to Google Translate's proxy for the current page
+    (see ``frontend/src/lib/languages.ts`` for why the proxy, not
+    the dead Google widget or GTranslate free). ``compact`` is the
+    topbar variant: the select has a fixed narrow width (the closed
+    display shows the current language's native name; the opened
+    list shows all 30), so it fits the topbar's tight right cell
+    without squeezing the war nav row off the page."""
+    opts = "".join(
+        f"<option value=\"{code}\">{esc(native)}</option>"
+        for code, _name, native in LANGUAGES)
+    globe = ("<svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" "
+             "fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" "
+             "stroke-linecap=\"round\" stroke-linejoin=\"round\" "
+             "aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"10\"/>"
+             "<path d=\"M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20\"/>"
+             "<path d=\"M2 12h20\"/></svg>")
+    cls = "lang-select compact" if compact else "lang-select"
+    # The onchange builds the target URL from the current
+    # location: English -> usnews7.com, anything else -> Google's
+    # translate.goog proxy for the same path (and hash, so an SPA
+    # route survives). ``&amp;`` is the HTML-escaped ``&`` the
+    # browser decodes before the handler runs.
+    nav = ("var c=this.value,u=new URL(location.href);"
+           "location.href=c==='en'"
+           "?('https://usnews7.com'+u.pathname+u.hash)"
+           ":('https://usnews7-com.translate.goog'+u.pathname"
+           "+'?_x_tr_sl=en&amp;_x_tr_tl='+c"
+           "+'&amp;_x_tr_hl='+c+u.hash)")
+    return (f"<label class=\"{cls}\" aria-label=\"Language\">"
+            f"{globe}"
+            f"<select aria-label=\"Language\" "
+            f"onchange=\"{nav}\">{opts}</select></label>")
+
+
+#: No <script> tag for the switcher (owner order, Dec 5): the
+#: static pages pin exact <script> counts (self-contained 404,
+#: no-JS article pages, script-free pre-rendered homepage), so the
+#: select navigates via a tiny inline onchange that builds the
+#: proxy URL from the current location — the same logic as
+#: ``frontend/src/lib/languages.ts``. Option values stay language
+#: codes; the handler redirects to usnews7.com for English and to
+#: Google's translate.goog proxy otherwise. The select defaults
+#: to English (the pre-rendered page's language); it does not
+#: reflect the current language on a translated page (that would
+#: need a script).
+
 #: Static topic-page URL slug -> (classifier topic id, display
 #: label, blurb), mirroring ``frontend/src/data/sections.js``
 #: TOPICS. The URL slug is the LABEL slugified
@@ -1603,7 +1695,14 @@ _CHROME_CSS = (
     # explicit nav/footer colours win again.
     ":where(html:not(.spa-booted)) a{color:#e0182d;}"
     "img{display:block;max-width:100%;}"
-    ".masthead{background:#060d1c;}"
+    ".masthead{background:#060d1c;position:relative;}"
+    # Language switcher (owner order, Dec 5): the select sits in
+    # the masthead's top-right corner, beside the centred logo —
+    # the logo is centred, so the corner is free on desktop and on
+    # phones (the logo is ~200px wide at 390px, leaving ~95px a
+    # side). Dark navy, light text, red focus ring, matching the
+    # header. The options list is the browser's native one.
+    ".masthead .lang-select{position:absolute;top:16px;right:20px;z-index:2;}"
     ".masthead-logo{display:flex;justify-content:center;padding:26px 20px 22px;"
     "text-decoration:none;}"
     # Phase 8 (logo, Dec 5, owner report): the masthead logo size
@@ -1645,8 +1744,8 @@ _CHROME_CSS = (
     # white, solid — never translucent.
     ".topbar{position:sticky;top:0;z-index:60;background:#060d1c;"
     "border-bottom:1px solid rgb(255 255 255/.13);}"
-    ".topbar-inner{display:grid;grid-template-columns:auto minmax(0,1fr) auto;"
-    "align-items:center;gap:24px;max-width:1360px;margin:0 auto;"
+    ".topbar-inner{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;"
+    "align-items:center;gap:16px;max-width:1360px;margin:0 auto;"
     "padding:0 max(4vw,18px);min-height:78px;}"
     ".topbar-logo{display:inline-flex;}"
     ".topbar-logo .logo{font-size:23px;}"
@@ -1675,7 +1774,7 @@ _CHROME_CSS = (
     # "s" ("Syria vs Rebel") on every article/trust page. The
     # 12px gaps are cut to 10px (row ~1001px, fits with room).
     # The row stays scrollable below that width.
-    ".topbar-nav-war{gap:4px clamp(8px,1vw,10px);}"
+    ".topbar-nav-war{gap:4px clamp(6px,0.8vw,8px);}"
     ".topbar-nav-war a{font-size:13px;}"
     ".topbar-nav a:hover,.topbar-nav-war a:hover{color:#fff;}"
     ".topbar-nav a[aria-current='page'],"
@@ -1688,6 +1787,39 @@ _CHROME_CSS = (
     # Design audit 2026-12-03 (R-09): was padding 8px 14px (~37px
     # tall); 12px 16px brings the pill to ~45px.
     ".topbar-latest:hover{border-color:#fff;}"
+    # Language switcher (owner order, Dec 5): the select is the
+    # topbar-inner grid's fourth column (logo, navs, Latest,
+    # select), so it sits in the sticky topbar on article pages
+    # without moving Latest off the grid the R-01 test pins.
+    # The shared language-select styling (static mirror of the SPA's
+    # .lang-select): dark navy surface, light text, red focus ring.
+    ".lang-select{display:inline-flex;align-items:center;gap:7px;"
+    "height:42px;padding-inline:12px;border:1px solid rgb(255 255 255/.22);"
+    "border-radius:999px;color:#fff;font-size:14px;font-weight:600;cursor:pointer;}"
+    ".lang-select:hover{border-color:#fff;}"
+    ".lang-select:focus-within{outline:2px solid #e0182d;outline-offset:2px;}"
+    ".lang-select select{appearance:none;-webkit-appearance:none;background:transparent;"
+    "border:0;outline:0;color:inherit;font:inherit;max-width:132px;cursor:pointer;}"
+    ".lang-select select option{color:#0b1a33;}"
+    # appearance:none removes the native dropdown arrow — a small
+    # chevron on the label keeps it obvious this is a picker.
+    ".lang-select::after{content:'';width:7px;height:7px;border-right:1.6px solid currentColor;"
+    "border-bottom:1.6px solid currentColor;transform:rotate(45deg);margin-top:-3px;flex:none;}"
+    # Topbar variant (owner order, Dec 5): the article topbar's
+    # right cell is tight (Latest pill + select beside the war nav
+    # row, which was already at the edge before the switcher). The
+    # compact select has a fixed narrow width — the closed display
+    # shows the current language's native name ("English" fits);
+    # the opened list still shows all 30 native names. The war
+    # row's column gap is tightened 10px -> 8px to give the nav
+    # room (the 4px row gap and 13px links the Phase 36 test pins
+    # are untouched).
+    ".topbar .lang-select{padding-inline:10px;}"
+    ".lang-select.compact select{width:64px;max-width:64px;}"
+    # The compact topbar select is narrow — no chevron there (the
+    # globe + pill already reads as a picker; the chevron would
+    # cost width the war nav row does not have).
+    ".lang-select.compact::after{display:none;}"
     "main.section-main{width:100%;max-width:1360px;margin:0 auto;"
     "padding:0 max(4vw,18px) 48px;}"
     # Article head (Phase 34; Phase 3 React redesign): mirrors
@@ -2018,9 +2150,10 @@ _CHROME_CSS = (
     # rows are KEPT (scrollable, like .masthead-nav) and moved to a
     # full-width second row, so logo + Latest stay on row 1 and the
     # article page keeps persistent navigation.
-    ".topbar-inner{grid-template-columns:auto auto;grid-template-rows:auto auto;"
+    ".topbar-inner{grid-template-columns:auto auto auto;grid-template-rows:auto auto;"
     "justify-content:space-between;min-height:0;padding-top:8px;padding-bottom:8px;}"
     ".topbar-latest{grid-column:2;grid-row:1;}"
+    ".topbar .lang-select{grid-column:3;grid-row:1;}"
     ".topbar-navs{grid-column:1/-1;grid-row:2;}"
     ".topbar-nav,.topbar-nav-war{display:flex;}}"
     # Single column below 860px (Phase 41, T-10): no row to align
@@ -2049,6 +2182,14 @@ _CHROME_CSS = (
     # 48px desktop top padding on phones (~20px dead space above
     # every story title). 28px at <=760px, matching the SPA.
     "@media (max-width:760px){.story-head{padding-top:28px;}}"
+    # Language switcher (owner order, Dec 5): on phones the
+    # masthead's top-right select is compact (no globe icon, capped
+    # width) so it never crowds the centred logo. A separate 760px
+    # block (the story-head rule above is pinned verbatim by R-12).
+    "@media (max-width:760px){"
+    ".masthead .lang-select{top:10px;right:12px;height:36px;padding-inline:10px;gap:0;}"
+    ".masthead .lang-select svg{display:none;}"
+    ".masthead .lang-select select{max-width:84px;font-size:13px;}}"
     # Hub outline + coverage data (site-hubs, #4/#12): two matching
     # guide panels under the blurb — the outline ("What this page
     # covers") and the "Coverage on this page" box — both in the
@@ -2141,6 +2282,7 @@ def _static_masthead(active_kind=None, active_slug=None) -> str:
             "<a class=\"masthead-logo\" href=\"/\" aria-label=\"USNews7 home\">"
             "<span class=\"logo\"><span class=\"logo-us\">US</span>"
             f"<span class=\"logo-news\">News</span>{_mark_svg('logo-mark')}</span></a>"
+            f"{_lang_select_html()}"
             "<nav class=\"masthead-nav\" aria-label=\"Sections\">"
             + "".join(line1) + "</nav>"
             "<nav class=\"masthead-nav-war\" aria-label=\"War and conflicts\">"
@@ -2181,6 +2323,7 @@ def _static_topbar(active_kind=None, active_slug=None) -> str:
             "<span class=\"topbar-nav-war\">" + "".join(line2) + "</span>"
             "</nav>"
             "<a class=\"topbar-latest\" href=\"/\">Latest</a>"
+            f"{_lang_select_html(compact=True)}"
             "</div></header>")
 
 

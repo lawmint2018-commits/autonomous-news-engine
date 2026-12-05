@@ -165,6 +165,28 @@
   .btn-live { display: inline-flex; align-items: center; gap: 9px; height: 42px; padding-inline: 16px 18px; border-radius: 999px; background: var(--red); color: #fff; font-weight: 700; font-size: 14px; }
   .btn-live:hover { background: #c8102a; }
   .btn-live::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #fff; animation: pulsew 2.2s ease-out infinite; }
+  /* Language switcher (owner order, Dec 5): a native <select> in
+     the dark header — globe icon + the current language's native
+     name. Dark navy surface, light text, red focus ring, so it
+     reads as part of the header, not a foreign widget. The closed
+     select sizes to its value; the options list is the browser's
+     native one (it cannot clip or overlap the header). In the
+     sticky nav the select is compact (code-width) so it fits the
+     170px .nav-act beside the search/saved buttons. */
+  .lang-select { display: inline-flex; align-items: center; gap: 7px; height: 42px; padding-inline: 12px; border: 1px solid var(--glass-line); border-radius: 999px; color: #fff; font-size: 14px; font-weight: 600; cursor: pointer; }
+  .lang-select:hover { border-color: #fff; background: var(--glass); }
+  .lang-select:focus-within { outline: 2px solid var(--red); outline-offset: 2px; }
+  .lang-select select { appearance: none; -webkit-appearance: none; background: transparent; border: 0; outline: 0; color: inherit; font: inherit; max-width: 132px; cursor: pointer; }
+  .lang-select select option { color: #0b1a33; }
+  /* appearance:none removes the native dropdown arrow — a small
+     chevron on the label keeps it obvious this is a picker. */
+  .lang-select::after { content: ""; width: 7px; height: 7px; border-right: 1.6px solid currentColor; border-bottom: 1.6px solid currentColor; transform: rotate(45deg); margin-top: -3px; flex: none; }
+  .nav-lang { height: 36px; padding-inline: 10px; font-size: 13px; }
+  .nav-lang select { max-width: 84px; }
+  /* The sticky-nav select is narrow — no chevron there (the globe
+     + pill already reads as a picker; the chevron would cost width
+     the 170px .nav-act does not have). */
+  .nav-lang::after { display: none; }
   .only-sm { display: none; }
   .nav { position: sticky; top: 0; z-index: 50; background: color-mix(in srgb, var(--night) 94%, transparent); -webkit-backdrop-filter: saturate(1.4) blur(14px); backdrop-filter: saturate(1.4) blur(14px); border-top: 1px solid rgb(255 255 255 / .08); box-shadow: 0 1px 0 rgb(0 0 0 / .2); color: #fff; }
   .nav-in { display: flex; align-items: center; gap: 16px; height: 52px; }
@@ -617,6 +639,13 @@
     .only-sm { display: inline-grid; }
     .top-r { gap: 8px; }
     .btn-live { padding-inline: 12px 14px; }
+    /* Language switcher (owner order, Dec 5): on phones the top
+       row is tight (Menu + logo + search + select + Live) — hide
+       the globe icon and cap the select so the Live pill keeps its
+       place and nothing wraps or clips. */
+    .lang-select { height: 36px; padding-inline: 10px; gap: 0; }
+    .lang-select svg { display: none; }
+    .lang-select select { max-width: 84px; font-size: 13px; }
     .nav-in { height: 46px; gap: 0; }
     .nav-mini, .nav-act { display: none; }
     .nav-links { margin-inline: calc(-1 * var(--g)); padding-inline: calc(var(--g) - 13px); }

@@ -12,6 +12,7 @@ const en = {
   search: 'Search',
   searchPh: 'Search stories, people and places',
   searchTitle: 'Search stories',
+  language: 'Language',
   esc: 'Esc',
   saved: 'Saved',
   savedStories: 'Saved stories',
