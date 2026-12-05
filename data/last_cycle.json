@@ -1,12 +1,12 @@
 {
   "discovered": 0,
   "dry_run": false,
-  "duration_s": 27.293,
+  "duration_s": 35.743,
   "errors": {},
   "extracted": 0,
-  "finished_at": "2026-12-05T14:34:44+00:00",
+  "finished_at": "2026-12-05T14:37:40+00:00",
   "health": {
-    "checked_at": "2026-12-05T14:34:44Z",
+    "checked_at": "2026-12-05T14:37:40Z",
     "checks": {
       "database": {
         "integrity": "ok",
@@ -15,7 +15,7 @@
         "tables": 19
       },
       "disk": {
-        "free_mb": 87759.32,
+        "free_mb": 87769.73,
         "ok": true
       },
       "images": {
@@ -37,7 +37,7 @@
       },
       "scheduler": {
         "age_min": 0.01,
-        "last_cycle_at": "2026-12-05T14:34:44Z",
+        "last_cycle_at": "2026-12-05T14:37:40Z",
         "ok": true
       },
       "sources": {
@@ -55,7 +55,7 @@
   "image_rescued": 0,
   "jobs_failed": 0,
   "migrations_applied": [],
-  "newest_story_latency_s": 1136.7,
+  "newest_story_latency_s": 1312.4,
   "published": 0,
   "refused": 2,
   "retired": 0,
@@ -63,10 +63,10 @@
   "retired_old": 0,
   "rewritten": 0,
   "rewritten_fresh": 0,
-  "sources_checked": 0,
+  "sources_checked": 8,
   "sources_failed": 0,
-  "sources_ok": 0,
-  "started_at": "2026-12-05T14:34:17+00:00",
+  "sources_ok": 8,
+  "started_at": "2026-12-05T14:37:04+00:00",
   "steps": {
     "image_rescue": {
       "attempted": 2,
@@ -88,9 +88,9 @@
     "monitor": {
       "discovered": 0,
       "jobs_enqueued": 0,
-      "sources_checked": 0,
+      "sources_checked": 8,
       "sources_failed": 0,
-      "sources_ok": 0,
+      "sources_ok": 8,
       "status": "ok"
     },
     "publish": {
@@ -124,16 +124,16 @@
         "Al Jazeera": 1
       },
       "done": 0,
-      "duration_s": 0.52,
+      "duration_s": 0.33,
       "errors": [
         "4622: source text too short (60 words)"
       ],
       "failed": 1,
       "image_pending": 0,
       "job_durations_s": [
-        0.52
+        0.32
       ],
-      "max_job_s": 0.52,
+      "max_job_s": 0.32,
       "pace_cap": 3,
       "pace_capped": 0,
       "status": "ok"
@@ -153,8 +153,8 @@
     "db_path": "data/ane.db",
     "db_size_bytes": 40808448,
     "db_size_mb": 38.918,
-    "disk_free_bytes": 92022341632,
-    "disk_free_mb": 87759.34,
+    "disk_free_bytes": 92033245184,
+    "disk_free_mb": 87769.74,
     "disk_free_warn_mb": 500,
     "disk_total_bytes": 154993672192,
     "images_count": 3918,
