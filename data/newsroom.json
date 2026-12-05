@@ -8,6 +8,52 @@
   },
   "stories": [
     {
+      "id": "heart-surgeon-linked-to-seven-patient-deaths-sacked-by-nhs",
+      "section": "health",
+      "topics": [],
+      "major": true,
+      "title": "Heart surgeon linked to seven patient deaths sacked by NHS",
+      "dek": "A heart surgeon linked to seven patient deaths at Newcastle’s Freeman Hospital has been dismissed by her NHS trust.",
+      "author": "usnews7-newsroom",
+      "mode": "R",
+      "published": "2026-12-05T06:05:01Z",
+      "readMins": 2,
+      "summary": [
+        "A heart surgeon linked to seven patient deaths at Newcastle’s Freeman Hospital has been dismissed by her NHS trust.",
+        "The trust’s 2021 investigation examined 22 of Booth’s cases.",
+        "Eight families were later contacted about failures in Booth’s care: seven had lost relatives, while one patient had survived significant harm."
+      ],
+      "body": [
+        "A heart surgeon linked to seven patient deaths at Newcastle’s Freeman Hospital has been dismissed by her NHS trust. An internal review found that Karen Booth made clinical errors, took on operations beyond her skill and experience, and failed to seek help when needed.",
+        {
+          "type": "h",
+          "text": "Investigation findings"
+        },
+        "The trust’s 2021 investigation examined 22 of Booth’s cases. It found that seven patients had died following errors in their care and identified concerns about her understanding of her own abilities. The review also highlighted the department’s demanding workload and shortcomings in discussions among clinicians before surgery.",
+        "Eight families were later contacted about failures in Booth’s care: seven had lost relatives, while one patient had survived significant harm. Booth has since worked outside surgery, including as a mentor. A plan for her to return to operating, raised by the hospital in late 2024, did not go ahead after colleagues objected.",
+        {
+          "type": "h",
+          "text": "Regulator’s action"
+        },
+        "The General Medical Council has concluded that Booth’s fitness to practise is impaired. It asked her to agree to steps intended to support safe care, but she declined. Documents show the case has been referred to a tribunal. The GMC did not comment.",
+        "Booth said former patients and their families remained on her mind. She also said reporting on her case had affected her ability to return to work and declined to discuss the regulator’s ongoing process.",
+        {
+          "type": "h",
+          "text": "For families, dismissal brings relief but not closure"
+        },
+        "Melissa Cockburn’s husband, Ian Philip, was among the seven patients who died. His operation, led by Booth, took place in March 2021. Cockburn called the dismissal the best news her family could have received, but said they were angry about the time the process had taken. She said the grief and pain had not gone away.",
+        "The trust would not comment on Booth’s dismissal or explain its reasons. It said it had made changes in its cardiac department and offered an unreserved apology to those affected. It also acknowledged past criticism of weak governance and senior staff’s reluctance to take responsibility for safety concerns."
+      ],
+      "image": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-heart-surgeon-b98cad5bf3482f3b.jpg",
+      "imageThumb": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-heart-surgeon-b98cad5bf3482f3b-thumb.jpg",
+      "imageWidth": 1024,
+      "imageHeight": 576,
+      "thumbWidth": 400,
+      "imageAlt": "Heart surgeon linked to seven patient deaths sacked by NHS",
+      "imageCredit": null,
+      "live": false
+    },
+    {
       "id": "anthropic-investor-calls-for-global-ai-regulations-or-risk-extinction",
       "section": "ai",
       "topics": [],
@@ -1031,7 +1077,7 @@
       "section": "tech",
       "topics": [],
       "major": true,
-      "title": "Huang said 'I do not recall' and 'I don't know' more than 250 times in closed-door testimony",
+      "title": "Huang said 'I do not recall' 138 times in closed-door testimony",
       "dek": "Huang’s closed-door testimony ran for nearly 12 hours, and a tally released by congressional committee leaders found that he said “I do not recall” 138 times and “I do not know” 122 times.",
       "author": "usnews7-newsroom",
       "mode": "R",
@@ -1063,7 +1109,7 @@
       "imageWidth": 1024,
       "imageHeight": 575,
       "thumbWidth": 400,
-      "imageAlt": "Huang said 'I do not recall' and 'I don't know' more than 250 times in closed-door testimony",
+      "imageAlt": "Huang said 'I do not recall' 138 times in closed-door testimony",
       "imageCredit": null,
       "live": false
     },
@@ -66066,10 +66112,16 @@
   ],
   "live": [
     {
+      "text": "Heart surgeon linked to seven patient deaths sacked by NHS",
+      "at": "2026-12-05T06:05:01Z",
+      "story": "heart-surgeon-linked-to-seven-patient-deaths-sacked-by-nhs",
+      "key": true
+    },
+    {
       "text": "Anthropic investor calls for global AI regulations or risk extinction",
       "at": "2026-12-05T06:01:17Z",
       "story": "anthropic-investor-calls-for-global-ai-regulations-or-risk-extinction",
-      "key": true
+      "key": false
     },
     {
       "text": "US Ambassador to UN Mike Waltz named as new White House press secretary",
@@ -66100,16 +66152,14 @@
       "at": "2026-12-05T05:00:16Z",
       "story": "rivalries-rifts-and-an-electoral-rout-the-chaotic-demise-of-podemos",
       "key": false
-    },
-    {
-      "text": "Conway on Nvidia: ‘This is the biggest corporate scandal in history’",
-      "at": "2026-12-05T04:58:30Z",
-      "story": "conway-on-nvidia-this-is-the-biggest-corporate-scandal-in-history",
-      "key": false
     }
   ],
   "liveQueued": [],
   "ticker": [
+    {
+      "text": "Heart surgeon linked to seven patient deaths sacked by NHS",
+      "story": "heart-surgeon-linked-to-seven-patient-deaths-sacked-by-nhs"
+    },
     {
       "text": "Anthropic investor calls for global AI regulations or risk extinction",
       "story": "anthropic-investor-calls-for-global-ai-regulations-or-risk-extinction"
@@ -66125,10 +66175,6 @@
     {
       "text": "Her biggest fear was a genocidal army. Now it’s ICE, too",
       "story": "her-biggest-fear-was-a-genocidal-army-now-its-ice-too"
-    },
-    {
-      "text": "As a bleak winter beckons, ingenuity and technology give Ukraine a rare win on the battlefield",
-      "story": "as-a-bleak-winter-beckons-ingenuity-and-technology-give-ukraine-a-rare-win-on"
     }
   ]
 }
