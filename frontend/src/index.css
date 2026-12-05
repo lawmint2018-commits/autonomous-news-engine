@@ -368,7 +368,7 @@
   .body { grid-column: 2; margin-top: 52px; font: 400 var(--fs, 19px)/var(--lh-b) var(--serif); color: var(--ink); }
   .body[data-size=s] { --fs: 17px; } .body[data-size=l] { --fs: 21.5px; }
   .body > p { margin-bottom: 1.15em; }
-  .body > p.first::first-letter { float: inline-start; font: 400 4.6em/.8 var(--display); margin-block-start: .08em; margin-inline: -.02em .1em; color: var(--red-ink); }
+  .body > p.first::first-letter { float: inline-start; font: 400 4.6em/.8 var(--display); margin-block-start: .08em; margin-inline: -.02em .18em; color: var(--red-ink); }
   .kp { background: var(--mist); border-radius: 12px; padding: 26px 30px; margin-bottom: 42px; }
   .kp h2 { font: 700 14px/1.2 var(--sans); margin-bottom: 14px; }
   .kp .ul-sq { margin: 0; font-size: 16px; color: var(--ink); }

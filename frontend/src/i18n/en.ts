@@ -51,7 +51,7 @@ const en = {
   footerNote: 'Every story on USNews7 is written by the USNews7 newsroom.',
   photoCredit: 'Photos carry a credit line where one was supplied with the image.',
   goTo: 'Go to',
-  tagline: 'Reporting on America and the world, around the clock. Seven stories to know, every morning.',
+  tagline: 'News from around the world, as it happens. Seven stories to know, every morning.',
   copyright: '© 2026 USNews7.com.',
   backTop: 'Back to top',
   storyCount_one: '{{count}} story',

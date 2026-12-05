@@ -189,7 +189,16 @@ export default function StoryPage({ id }: { id: string }) {
           )}
           {body.map((b, i) => {
             if (typeof b === 'string') {
-              const cls = firstP ? 'first' : undefined
+              // Phase 8 (A6.4): the drop cap is a designed initial —
+              // it only applies when the opener starts with a
+              // letter (after skipping leading quote marks). A
+              // numeral opener ("2026's …", "14 French …") rendered
+              // as a stray giant figure — the audit saw a date as a
+              // giant red "4,". Mirrors the static _dropcap_class
+              // guard in build.py.
+              const startsWithLetter = firstP
+                && /^[A-Za-z]/.test(b.replace(/^['"‘“]+/, ''))
+              const cls = startsWithLetter ? 'first' : undefined
               firstP = false
               return <p key={i} className={cls}>{b}{i === lastP && <Mark className="endmark" />}</p>
             }

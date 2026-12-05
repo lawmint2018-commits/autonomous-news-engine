@@ -123,9 +123,14 @@ def test_layout_t12_date_suffix_stays_attached_to_title():
     html = _hub_data_html(kind="section", page_slug="world",
                           stories=TWO_STORIES, label="World")
     assert 'class="hub-data-date"' in html
-    # Non-breaking spaces inside the date: it cannot wrap alone.
-    assert "02\u00a0December\u00a02026" in html
-    assert " — 02 December 2026" not in html
+    # Phase 8 fix (A1.2): the date uses PLAIN spaces, not NBSPs.
+    # The NBSP rendered as zero-width in some browsers, jamming
+    # the date to "05December2026" on all 19 section/topic pages.
+    # The date still cannot wrap alone: the .hub-data-date span
+    # has white-space:nowrap, which keeps it on one line without
+    # relying on non-breaking spaces.
+    assert "02 December 2026" in html
+    assert "02\u00a0December\u00a02026" not in html
     assert ".hub-data .hub-data-date{white-space:nowrap;}" in _CHROME_CSS
 
 

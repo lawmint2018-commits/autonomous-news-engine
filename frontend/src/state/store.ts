@@ -52,15 +52,31 @@ export const usePrefs = create<Prefs>()(
       // readers keep their saved stories across the switch. One-shot:
       // the old key is removed once its ids are merged in. Runs on
       // every rehydration but is a no-op once the old key is gone.
+      // Phase 8 (A6.5): the static /article/ pages write their dock
+      // Save to a DIFFERENT key, `usnews7-saved` (hyphen), so an
+      // article-page save never reached #saved — the migration only
+      // read the colon key. Read both keys now (and remove both once
+      // merged); the hyphen key is the live one, the colon key is
+      // the legacy one. Story ids are the article slugs in both.
       onRehydrateStorage: () => state => {
         try {
-          const raw = safeStorage.getItem('usnews7:saved')
-          if (typeof raw !== 'string') return
-          const old: unknown = JSON.parse(raw)
-          if (!Array.isArray(old)) return
+          // Read BOTH legacy keys (either may hold saves) and merge
+          // them together; each is removed once merged.
+          const raws = ['usnews7:saved', 'usnews7-saved']
+            .map(k => safeStorage.getItem(k))
+            .filter((r): r is string => typeof r === 'string')
+          if (raws.length === 0) return
           const current = state?.saved ?? getPrefs?.().saved ?? []
-          const merged = [...new Set([...current, ...old.filter((id): id is string => typeof id === 'string')])]
+          const merged = [...new Set([...current, ...raws.flatMap(raw => {
+            try {
+              const old: unknown = JSON.parse(raw)
+              return Array.isArray(old)
+                ? old.filter((id): id is string => typeof id === 'string')
+                : []
+            } catch { return [] }
+          })])]
           safeStorage.removeItem('usnews7:saved')
+          safeStorage.removeItem('usnews7-saved')
           if (merged.length !== current.length) setPrefs?.({ saved: merged })
         } catch {
           /* Corrupt old key: leave the new store as-is. */

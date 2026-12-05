@@ -1528,7 +1528,15 @@ _CHROME_CSS = (
     "body{margin:0;background:#fff;color:#0b1a33;"
     "font-family:'Libre Franklin','Helvetica Neue',Arial,system-ui,sans-serif;"
     "font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased;}"
-    "a{color:#e0182d;}"
+    # Phase 8 (A6.1): the bare link colour is scoped off once the
+    # SPA boots — the SPA's own link colours live in @layer rules,
+    # and unlayered beats layered, so this rule was turning every
+    # SPA link red (nav, Live pill, buttons, LIVE tag), including
+    # red-on-red on the Live pill. main.tsx adds `spa-booted` to
+    # <html> on boot; static-only pages never get the class, so
+    # their links stay red. The pre-render keeps red links until
+    # the SPA boots.
+    "html:not(.spa-booted) a{color:#e0182d;}"
     "img{display:block;max-width:100%;}"
     ".masthead{background:#060d1c;}"
     ".masthead-logo{display:flex;justify-content:center;padding:26px 20px 22px;"
@@ -1665,7 +1673,7 @@ _CHROME_CSS = (
     # ("9 ...") used to let the float intrude into paragraph 2.
     ".story-body.has-dropcap>p:first-of-type::first-letter{float:left;"
     "font-family:'Libre Caslon Display','Times New Roman',Georgia,serif;"
-    "font-size:4.2em;line-height:.8;margin:.06em .1em 0 0;color:#0b1a33;}"
+    "font-size:4.2em;line-height:.8;margin:.06em .18em 0 0;color:#0b1a33;}"
     # End-mark (Phase 5): the SPA appends its red-7 end-mark after
     # the last body paragraph; the static page draws the same small
     # red mark in pure CSS. Scoped to a plain last paragraph, so a
@@ -1749,6 +1757,12 @@ _CHROME_CSS = (
     ".progress i{display:block;height:100%;background:#e0182d;transform:scaleX(0);"
     "transform-origin:0 50%;}"
     ".section-head{border-top:2px solid #0b1a33;padding-top:14px;margin-top:28px;}"
+    # Phase 8 (A1.3): the shared .crumbs is centred (right for the
+    # centred article head), but a section head is left-aligned —
+    # the breadcrumb sat in the middle while the H1 sat at the left
+    # on all 19 hub pages. Left-align it here only; the article
+    # head keeps its centred crumbs.
+    ".section-head .crumbs{justify-content:flex-start;}"
     ".section-head h1{font-family:'Libre Caslon Display','Times New Roman',Georgia,serif;"
     "font-size:clamp(30px,3vw,40px);line-height:1;margin:0 0 8px;font-weight:400;}"
     # Phase 4: the topic eyebrow ("War & Conflicts") above the H1 —
@@ -2077,14 +2091,14 @@ def _static_footer() -> str:
             "<span class=\"logo-news\">News</span>"
             f"{_mark_svg('footer-giant-mark')}</div>"
             "<div class=\"footer-base\">"
-            "<span>© 2026 USNews7.com</span>"
-            # Fix #25 (IMG-CREDIT): the old sentence claimed photos
-            # are credited "where a credit applies", but most
-            # images carry no credit at all. The honest wording is
-            # that a credit line appears where one was supplied
-            # with the image — nothing is claimed that is not so.
-            "<span>Photos carry a credit line where one was "
-            "supplied with the image.</span>"
+            # Phase 8 (A1.5): the copyright was two separate spans
+            # with no separator — it read as two fragments and
+            # split over two lines on hub pages. One line, one
+            # separator, so it reads and wraps as a single sentence.
+            # The photo-credit wording is Fix #25's honest form
+            # (a credit line appears where one was supplied).
+            "<span>© 2026 USNews7.com · Photos carry a credit line "
+            "where one was supplied with the image.</span>"
             "</div></footer>")
 
 
@@ -4015,10 +4029,13 @@ def _hub_data_html(*, kind: str, page_slug: str,
         url = story.get("url") or ""
         item = f'<li><a href="{esc(url)}">{esc(title)}</a>'
         if story.get("published"):
-            # Non-breaking date suffix (T-12): the dash + date
-            # rides in a nowrap span with non-breaking spaces, so
-            # it stays attached to its title.
-            date = str(story["published"]).replace(" ", "\u00a0")
+            # Phase 8 (A1.2): the date used non-breaking spaces
+            # (T-12), which render as zero-width in some browsers
+            # — the audit read "05December2026" on all 19 hub
+            # pages. Plain spaces now; the nowrap span (below)
+            # already keeps the whole date on one line, so the
+            # NBSP was redundant as well as fragile.
+            date = str(story["published"])
             item += (" <span class=\"hub-data-date\">— "
                      f"{esc(date)}</span>")
         item += "</li>"
