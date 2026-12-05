@@ -78,6 +78,32 @@ NEWSROOM_AUTHOR = {
     "bio": "Written by the USNews7 newsroom.",
 }
 
+#: The opinion author (owner order 2026-12-05): the daily opinion
+#: pieces are bylined with the owner's name, Nadeem. News stories
+#: stay with the newsroom author (no-source-mention rule).
+NADEEM_AUTHOR_KEY = "nadeem"
+NADEEM_AUTHOR = {
+    "name": "Nadeem",
+    "role": "Opinion",
+    "bio": "Opinion by Nadeem.",
+}
+
+
+def author_key_for(article: dict) -> str:
+    """The newsroom author key for one article dict: the Nadeem key
+    when the article's stored metadata author is Nadeem (daily
+    opinion pieces), else the newsroom key."""
+    return (NADEEM_AUTHOR_KEY
+            if (article.get("author") or "").strip() == "Nadeem"
+            else NEWSROOM_AUTHOR_KEY)
+
+
+def author_name_for(article: dict) -> str:
+    """The display name for one article dict's author."""
+    if (article.get("author") or "").strip() == "Nadeem":
+        return NADEEM_AUTHOR["name"]
+    return NEWSROOM_AUTHOR["name"]
+
 #: Source-mention scan (word-boundary, case-insensitive) for the
 #: public-JSON gate. Mode A bodies are verbatim public-domain text
 #: and are exempt; every other shipped field is scanned. The list
@@ -417,6 +443,10 @@ def build_newsroom(articles: list[dict], copied: dict,
     emits a source name, link or byline anywhere.
     """
     thumb_widths = thumb_widths or {}
+    # The authors map carries only the authors actually used by a
+    # story (the newsroom author always; Nadeem only when an
+    # opinion is present) — tests assert the exact map, and the SPA
+    # resolves each story's author key against this map.
     authors: dict[str, dict] = {NEWSROOM_AUTHOR_KEY: dict(NEWSROOM_AUTHOR)}
     stories: list[dict] = []
     for article in articles:
@@ -425,6 +455,10 @@ def build_newsroom(articles: list[dict], copied: dict,
                            or article.get("discovered_at"))
         if published is None:
             continue
+        # Register the story's author in the map (Nadeem only when
+        # an opinion is actually present).
+        if author_key_for(article) == NADEEM_AUTHOR_KEY:
+            authors[NADEEM_AUTHOR_KEY] = dict(NADEEM_AUTHOR)
         mode = article.get("mode")
         blocks, sections = _split_body(article)
         body_words = sum(_words(block) for block in blocks
@@ -541,7 +575,8 @@ def build_newsroom(articles: list[dict], copied: dict,
             "major": major,
             "title": _plain(article.get("title")),
             "dek": dek,
-            "author": NEWSROOM_AUTHOR_KEY,
+            "author": author_key_for(article),
+            "author_name": author_name_for(article),
             "mode": mode,
             "published": published,
             "readMins": max(1, round(body_words / 200)),

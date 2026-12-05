@@ -1388,10 +1388,12 @@ def _article_json_ld(article: dict, story: dict, site_url: str,
     """NewsArticle JSON-LD (SEO spec §1; Phase 8 approach restored
     for the P0 indexing fix), plus a BreadcrumbList (Fix #64 /
     #53). Dates and the headline come only from stored data —
-    never invented. The author is always the USNews7 newsroom
-    (no-source-mention rule, owner 2026-11-30): the stored
-    metadata author is a source byline and is never used. The
-    publisher carries the true USNews7 mark as its logo
+    never invented. The author is the USNews7 newsroom
+    (no-source-mention rule, owner 2026-11-30) — except for daily
+    opinion pieces, which are bylined with the owner's name,
+    Nadeem (owner order 2026-12-05), as a Person. The stored
+    metadata author is a source byline and is never used for news.
+    The publisher carries the true USNews7 mark as its logo
     (``/usnews7-logo.png`` — the red 7 tile on white, shipped in
     ``frontend/public/`` and copied into dist/ by the build).
     ``dateModified`` falls back to ``datePublished`` when
@@ -1414,13 +1416,21 @@ def _article_json_ld(article: dict, story: dict, site_url: str,
                              or article["discovered_at"])
     date_modified = _iso_dt(article["modified_at"]) or date_published
     logo_url = f"{site_url.rstrip('/')}{_LOGO_URL_PATH}"
+    # Author (owner order 2026-12-05): daily opinion pieces are
+    # bylined with the owner's name, Nadeem (a Person); news
+    # stories keep the USNews7 Newsroom Organization author.
+    if (article.get("author") or "").strip() == "Nadeem":
+        author_ld = {"@type": "Person", "name": "Nadeem",
+                     "url": site_url}
+    else:
+        author_ld = {"@type": "Organization", "name": "USNews7 Newsroom",
+                     "url": site_url}
     data: dict = {
         "@context": "https://schema.org",
         "@type": "NewsArticle",
         "headline": headline,
         "mainEntityOfPage": {"@type": "WebPage", "@id": canonical},
-        "author": {"@type": "Organization", "name": "USNews7 Newsroom",
-                   "url": site_url},
+        "author": author_ld,
         "publisher": {"@type": "Organization", "name": brand,
                       "url": site_url,
                       "logo": {"@type": "ImageObject",
@@ -2507,7 +2517,9 @@ _STATIC_PAGES: tuple = (
       ("Who writes it",
        ("Stories are written by the USNews7 Newsroom and carry "
         "that byline. There are no individual author pages: the "
-        "newsroom publishes as one desk.",
+        "newsroom publishes as one desk. Opinion pieces are the "
+        "exception: they are bylined with their author's name, "
+        "Nadeem.",
         "Questions about the newsroom belong on the "
         "<a href=\"/contact/\">contact page</a>; mistakes belong "
         "on the <a href=\"/corrections/\">corrections page</a>.",
@@ -2581,9 +2593,8 @@ _STATIC_PAGES: tuple = (
         ),
        ),
       ("Bylines",
-       ("Every story carries the byline “By USNews7 Newsroom”. "
-        "No story carries an individual author's name, because "
-        "no story is written by one person alone.",
+       ("Every news story carries the byline “By USNews7 Newsroom”. "
+        "Opinion pieces carry the byline “By Nadeem”.",
         ),
        ),
       ("Corrections",
@@ -3225,6 +3236,16 @@ def _render_article_page(article: dict, story: dict, *,
     # Phase 8 (A6.8): the role line must not repeat "Newsroom" —
     # the author name above it already reads "By USNews7
     # Newsroom". The role line is just the date + read time.
+    # Byline (owner order 2026-12-05): daily opinion pieces are
+    # bylined with the owner's name, Nadeem; news stories keep the
+    # newsroom byline. The monogram is the author's initials
+    # ("USNews7 Newsroom" -> "US", "Nadeem" -> "N").
+    byline_name = (article.get("author") or "").strip() or "USNews7 Newsroom"
+    _first = byline_name.split(" ")[0] if byline_name else ""
+    if len(_first) >= 2 and _first[0].isupper() and _first[1].isupper():
+        monogram = _first[:2]
+    else:
+        monogram = "".join(p[0] for p in byline_name.split(" ") if p)[:2] or "US"
     role_parts = []
     if published_human:
         time_tag = (f"<time datetime=\"{esc(published_iso)}\">"
@@ -3235,8 +3256,8 @@ def _render_article_page(article: dict, story: dict, *,
     if read_mins:
         role_parts.append(f"{read_mins} min read")
     body.append("<div class=\"byline\"><span class=\"monogram\" "
-                "aria-hidden=\"true\">US</span><div>"
-                "<p class=\"byline-name\">By USNews7 Newsroom</p>"
+                f"aria-hidden=\"true\">{esc(monogram)}</span><div>"
+                f"<p class=\"byline-name\">By {esc(byline_name)}</p>"
                 f"<p class=\"byline-role\">{' · '.join(role_parts)}</p>"
                 "</div></div>")
     body.append("</header>")
@@ -3732,8 +3753,12 @@ def _story_feature(story: dict, site_url: str) -> str:
     # Phase 8 (A4.11): the lead carries the same byline + read
     # time as the homepage cards (the SPA Meta: author, date,
     # read time) — the static cards showed only the date.
+    # Byline (owner order 2026-12-05): opinion pieces are bylined
+    # with the owner's name, Nadeem; news stories keep the
+    # newsroom byline.
     if story.get("published"):
-        meta = f"USNews7 Newsroom · {esc(story['published'])}"
+        meta = (f"{esc(story.get('author_name') or 'USNews7 Newsroom')} · "
+                f"{esc(story['published'])}")
         if story.get("read_mins"):
             meta += f" · {story['read_mins']} min read"
         parts.append(f"<p class=\"meta\">{meta}</p>")
@@ -3786,8 +3811,12 @@ def _story_card(story: dict, site_url: str) -> str:
     parts.append(f"<h3><a href=\"{url}\">{_headline_html(story['title'])}</a></h3>")
     # Phase 8 (A4.11): the grid cards carry the same byline +
     # read time as the homepage cards (see _story_feature).
+    # Byline (owner order 2026-12-05): opinion pieces are bylined
+    # with the owner's name, Nadeem; news stories keep the
+    # newsroom byline.
     if story.get("published"):
-        meta = f"USNews7 Newsroom · {esc(story['published'])}"
+        meta = (f"{esc(story.get('author_name') or 'USNews7 Newsroom')} · "
+                f"{esc(story['published'])}")
         if story.get("read_mins"):
             meta += f" · {story['read_mins']} min read"
         parts.append(f"<p class=\"meta\">{meta}</p>")

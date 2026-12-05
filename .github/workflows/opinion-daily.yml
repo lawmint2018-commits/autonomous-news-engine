@@ -1,0 +1,148 @@
+# Opinion Daily — the daily opinion automation (owner order 2026-12-05).
+#
+# Once a day (07:00 PKT = 02:00 UTC) this publishes 3 opinion articles
+# in the Opinion section, bylined with the owner's name, Nadeem. Each
+# opinion is grounded in ONE specific news story from the day's
+# newsroom, is independent in voice (talking justice, not taking a
+# partisan side), and reuses the source story's stored real photo.
+#
+# Why two phases: the collect chain pushes a new DB commit every
+# ~7-8 minutes, so the slow work (topic selection + 3 Pollinations
+# calls at 45 s pace, ~3 min) must happen BEFORE the DB is touched,
+# and the insert must happen on the freshest DB. Phase A
+# (--prepare) is read-only on the DB; the workflow then rebases onto
+# the freshest main; Phase B (--insert-from) inserts in seconds.
+# The push step has one retry: on a push conflict it resets to the
+# fresh main, re-runs Phase B (idempotent), and pushes again.
+#
+# Concurrency: shares group `ane-collect` (cancel-in-progress:
+# false) with the collect chain, so this serialises with collection
+# runs — two writers on the same SQLite file would corrupt the
+# commit-back. The opinion job is short (~4 min), so it only
+# briefly delays the chain.
+#
+# Deploy: when opinions were published, this dispatches the Deploy
+# workflow so they go live promptly (the 90-minute throttle guard
+# bounds the rate, and change detection still skips a no-op upload).
+# The 2-hourly deploy schedule is the backstop.
+#
+# Pollinations: the writing step calls Pollinations text (free, no
+# key, 100 replies/day per runner IP, 45 s pace). A fresh runner IP
+# each day is well within the limit. On HTTP 402/429 the step fails
+# loudly; the next day's run re-derives (topic selection is
+# deterministic for the day, and idempotency prevents duplicates).
+name: Opinion Daily
+
+on:
+  schedule:
+    # 02:00 UTC = 07:00 PKT, every morning.
+    - cron: "0 2 * * *"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Dry run: pick topics and write, publish nothing"
+        type: boolean
+        default: false
+      date:
+        description: "Day to publish for (YYYY-MM-DD, UTC); empty = today"
+        type: string
+        default: ""
+
+concurrency:
+  group: ane-collect
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  actions: write
+
+jobs:
+  opinion:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out (full history — the DB is versioned, rebase needs it)
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Cache pip packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/pip
+          key: ${{ runner.os }}-pip-${{ hashFiles('backend/requirements.txt') }}
+          restore-keys: |
+            ${{ runner.os }}-pip-
+
+      - name: Install dependencies
+        run: pip install -r backend/requirements.txt
+
+      - name: Phase A — pick topics and write the 3 opinions (read-only)
+        run: |
+          ARGS="--db data/ane.db --prepare /tmp/opinions.json"
+          if [ -n "${{ inputs.date }}" ]; then ARGS="$ARGS --date ${{ inputs.date }}"; fi
+          python scripts/opinion_daily.py $ARGS
+
+      - name: Rebase onto the freshest main before inserting
+        # Phase A wrote nothing to the DB, so this is a clean
+        # fast-forward (or a conflict-free rebase with no local
+        # changes to replay).
+        run: git pull --rebase
+
+      - name: Phase B — insert the 3 opinions
+        if: ${{ inputs.dry_run != true }}
+        run: |
+          ARGS="--db data/ane.db --insert-from /tmp/opinions.json"
+          if [ -n "${{ inputs.date }}" ]; then ARGS="$ARGS --date ${{ inputs.date }}"; fi
+          python scripts/opinion_daily.py $ARGS
+
+      - name: Commit the database and opinion log back
+        if: ${{ inputs.dry_run != true }}
+        # Only when opinions were published. One retry on a push
+        # conflict: reset to the fresh main, re-run Phase B
+        # (idempotent — already-inserted stories are skipped), and
+        # push again. A rebase conflict on the binary DB cannot be
+        # merged, so reset + re-insert is the only safe retry.
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data
+          if git diff --cached --quiet; then
+            echo "no opinions published; nothing to commit"
+            exit 0
+          fi
+          git commit -m "opinion: daily opinions $(date -u +%Y-%m-%d) [skip ci]"
+          if git push; then
+            echo "pushed"
+            exit 0
+          fi
+          echo "push rejected; re-applying opinions onto the fresh main"
+          git reset --hard origin/main
+          ARGS="--db data/ane.db --insert-from /tmp/opinions.json"
+          if [ -n "${{ inputs.date }}" ]; then ARGS="$ARGS --date ${{ inputs.date }}"; fi
+          python scripts/opinion_daily.py $ARGS
+          git add data
+          if git diff --cached --quiet; then
+            echo "re-insert produced nothing (already published); nothing to commit"
+            exit 0
+          fi
+          git commit -m "opinion: daily opinions $(date -u +%Y-%m-%d) [skip ci]"
+          git push
+
+      - name: Dispatch deploy when opinions were published
+        if: ${{ inputs.dry_run != true }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          COUNT=$(python3 -c "import json; print(len([e for e in json.load(open('data/opinion-log.json')) if e.get('date') == '$(date -u +%Y-%m-%d)']))" 2>/dev/null || echo 0)
+          if [ "$COUNT" -ge 1 ] 2>/dev/null; then
+            echo "published $COUNT opinion(s) today; dispatching deploy"
+            gh workflow run deploy.yml --ref main
+          else
+            echo "no opinions published today; no deploy dispatch"
+          fi
