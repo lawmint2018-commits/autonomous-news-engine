@@ -13,6 +13,49 @@
   },
   "stories": [
     {
+      "id": "irans-national-identity-in-the-face-of-the-us-israeli-war",
+      "section": "world",
+      "topics": [
+        "iran-us",
+        "iran-israel"
+      ],
+      "major": true,
+      "title": "Iran’s national identity in the face of the US-Israeli War",
+      "dek": "The US-Israeli war on Iran has entered its ninth month, with no clear end in sight.",
+      "author": "usnews7-newsroom",
+      "author_name": "USNews7 Newsroom",
+      "mode": "R",
+      "published": "2026-12-05T21:11:39Z",
+      "readMins": 1,
+      "summary": [
+        "The US-Israeli war on Iran has entered its ninth month, with no clear end in sight.",
+        "The conflict has sharpened divisions within Iran between moderates seeking diplomacy and hardliners who reject concessions.",
+        "Opposition to US involvement is growing across party lines as the conflict becomes increasingly unpopular among Republicans, a shift described as costing the party the midterm elections."
+      ],
+      "body": [
+        "The US-Israeli war on Iran has entered its ninth month, with no clear end in sight. After a ceasefire broke down in July, limited strikes have continued on both sides, with tensions focused in part on the disputed Strait of Hormuz, a US naval blockade and sanctions against Iran. President Donald Trump has said Washington is no longer seeking a negotiated agreement.",
+        {
+          "type": "h",
+          "text": "National unity under pressure"
+        },
+        "The conflict has sharpened divisions within Iran between moderates seeking diplomacy and hardliners who reject concessions. At the same time, it has raised questions about whether foreign intervention is strengthening Iranian nationalism and solidarity, and how much opposition to the government remains. The war’s effects may reach beyond immediate political disputes, reshaping Iranian society and the country’s future direction.",
+        {
+          "type": "h",
+          "text": "The wider political face of the war"
+        },
+        "Opposition to US involvement is growing across party lines as the conflict becomes increasingly unpopular among Republicans, a shift described as costing the party the midterm elections. Political changes in Israel may also affect how the war develops. These pressures add to uncertainty over whether diplomacy will return or the conflict will continue.",
+        "In an interview, Marc Lamont Hill discusses the war’s impact on Iranian identity, internal divisions and the country’s prospects with Hamid Dabashi, a professor of Iranian Studies and Comparative Literature at Columbia University in New York, and the author of several works."
+      ],
+      "image": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-iran-national-db913ae49c63f2cb.jpg",
+      "imageThumb": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-iran-national-db913ae49c63f2cb-thumb.jpg",
+      "imageWidth": 1280,
+      "imageHeight": 720,
+      "thumbWidth": 400,
+      "imageAlt": "Iran’s national identity in the face of the US-Israeli War",
+      "imageCredit": null,
+      "live": false
+    },
+    {
       "id": "openai-and-anthropic-say-their-discovery-prompted-us-encryption-warning",
       "section": "ai",
       "topics": [],
@@ -74032,10 +74075,16 @@
   ],
   "live": [
     {
+      "text": "Iran’s national identity in the face of the US-Israeli War",
+      "at": "2026-12-05T21:11:39Z",
+      "story": "irans-national-identity-in-the-face-of-the-us-israeli-war",
+      "key": true
+    },
+    {
       "text": "OpenAI and Anthropic say their discovery prompted US encryption warning",
       "at": "2026-12-05T20:56:26Z",
       "story": "openai-and-anthropic-say-their-discovery-prompted-us-encryption-warning",
-      "key": true
+      "key": false
     },
     {
       "text": "Luigi Mangione's lawyers ask for 25-year maximum sentence",
@@ -74066,16 +74115,14 @@
       "at": "2026-12-05T19:42:57Z",
       "story": "december-6-deadline-looms-for-israels-government-where-do-things-stand",
       "key": false
-    },
-    {
-      "text": "Luigi Mangione says he’s ‘not a hero’ as he requests 25 year jail sentence",
-      "at": "2026-12-05T19:35:28Z",
-      "story": "luigi-mangione-says-hes-not-a-hero-as-he-requests-25-year-jail-sentence",
-      "key": false
     }
   ],
   "liveQueued": [],
   "ticker": [
+    {
+      "text": "Iran’s national identity in the face of the US-Israeli War",
+      "story": "irans-national-identity-in-the-face-of-the-us-israeli-war"
+    },
     {
       "text": "OpenAI and Anthropic say their discovery prompted US encryption warning",
       "story": "openai-and-anthropic-say-their-discovery-prompted-us-encryption-warning"
@@ -74091,10 +74138,6 @@
     {
       "text": "Greece tax site temporarily taken offline over cyber-attack",
       "story": "greece-tax-site-temporarily-taken-offline-over-cyber-attack"
-    },
-    {
-      "text": "Serbia’s next gov’t to stop arms exports to Israel, says student movement",
-      "story": "serbias-next-govt-to-stop-arms-exports-to-israel-says-student-movement"
     }
   ]
 }
