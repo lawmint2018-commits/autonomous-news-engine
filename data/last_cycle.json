@@ -1,21 +1,21 @@
 {
   "discovered": 0,
   "dry_run": false,
-  "duration_s": 36.912,
+  "duration_s": 27.988,
   "errors": {},
   "extracted": 0,
-  "finished_at": "2026-12-06T08:37:43+00:00",
+  "finished_at": "2026-12-06T08:40:53+00:00",
   "health": {
-    "checked_at": "2026-12-06T08:37:43Z",
+    "checked_at": "2026-12-06T08:40:53Z",
     "checks": {
       "database": {
         "integrity": "ok",
         "ok": true,
-        "size_bytes": 42762240,
+        "size_bytes": 42766336,
         "tables": 19
       },
       "disk": {
-        "free_mb": 87702.05,
+        "free_mb": 87705.49,
         "ok": true
       },
       "images": {
@@ -36,8 +36,8 @@
         "stuck": 0
       },
       "scheduler": {
-        "age_min": 0.01,
-        "last_cycle_at": "2026-12-06T08:37:43Z",
+        "age_min": 0.0,
+        "last_cycle_at": "2026-12-06T08:40:53Z",
         "ok": true
       },
       "sources": {
@@ -55,7 +55,7 @@
   "image_rescued": 0,
   "jobs_failed": 0,
   "migrations_applied": [],
-  "newest_story_latency_s": 2213.6,
+  "newest_story_latency_s": 2403.1,
   "published": 0,
   "refused": 1,
   "retired": 0,
@@ -63,10 +63,10 @@
   "retired_old": 0,
   "rewritten": 0,
   "rewritten_fresh": 0,
-  "sources_checked": 8,
+  "sources_checked": 0,
   "sources_failed": 0,
-  "sources_ok": 8,
-  "started_at": "2026-12-06T08:37:06+00:00",
+  "sources_ok": 0,
+  "started_at": "2026-12-06T08:40:25+00:00",
   "steps": {
     "image_rescue": {
       "attempted": 2,
@@ -88,9 +88,9 @@
     "monitor": {
       "discovered": 0,
       "jobs_enqueued": 0,
-      "sources_checked": 8,
+      "sources_checked": 0,
       "sources_failed": 0,
-      "sources_ok": 8,
+      "sources_ok": 0,
       "status": "ok"
     },
     "publish": {
@@ -114,27 +114,21 @@
       "status": "ok"
     },
     "rewrite_fresh": {
-      "attempted": 1,
+      "attempted": 0,
       "by_kind": {
         "commons": 0,
         "feed": 0,
         "openverse": 0
       },
-      "by_source": {
-        "Al Jazeera": 1
-      },
+      "by_source": {},
       "done": 0,
-      "duration_s": 0.38,
-      "errors": [
-        "4799: source text too short (113 words)"
-      ],
-      "failed": 1,
+      "duration_s": 0.01,
+      "errors": [],
+      "failed": 0,
       "image_pending": 0,
-      "job_durations_s": [
-        0.37
-      ],
-      "max_job_s": 0.37,
-      "pace_cap": 3,
+      "job_durations_s": [],
+      "max_job_s": 0.0,
+      "pace_cap": null,
       "pace_capped": 0,
       "status": "ok"
     },
@@ -150,10 +144,10 @@
   },
   "storage": {
     "db_path": "data/ane.db",
-    "db_size_bytes": 42762240,
-    "db_size_mb": 40.781,
-    "disk_free_bytes": 91962298368,
-    "disk_free_mb": 87702.08,
+    "db_size_bytes": 42766336,
+    "db_size_mb": 40.785,
+    "disk_free_bytes": 91965890560,
+    "disk_free_mb": 87705.51,
     "disk_free_warn_mb": 500,
     "disk_total_bytes": 154993672192,
     "images_count": 4172,
