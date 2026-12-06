@@ -1,32 +1,32 @@
 {
-  "discovered": 0,
+  "discovered": 1,
   "dry_run": false,
-  "duration_s": 177.535,
+  "duration_s": 154.175,
   "errors": {},
-  "extracted": 0,
-  "finished_at": "2026-12-06T18:27:23+00:00",
+  "extracted": 1,
+  "finished_at": "2026-12-06T18:32:38+00:00",
   "health": {
-    "checked_at": "2026-12-06T18:27:23Z",
+    "checked_at": "2026-12-06T18:32:37Z",
     "checks": {
       "database": {
         "integrity": "ok",
         "ok": true,
-        "size_bytes": 44142592,
+        "size_bytes": 44146688,
         "tables": 19
       },
       "disk": {
-        "free_mb": 87627.49,
+        "free_mb": 87658.1,
         "ok": true
       },
       "images": {
-        "count": 440,
-        "dir_size_mb": 287.471,
+        "count": 441,
+        "dir_size_mb": 287.591,
         "ok": true
       },
       "publishing": {
         "last_deploy_at": "2026-12-06T17:10:55.262066+00:00",
         "ok": true,
-        "published_total": 1840
+        "published_total": 1841
       },
       "queue": {
         "failed": 765,
@@ -36,14 +36,14 @@
         "stuck": 0
       },
       "scheduler": {
-        "age_min": 0.0,
-        "last_cycle_at": "2026-12-06T18:27:23Z",
+        "age_min": 0.02,
+        "last_cycle_at": "2026-12-06T18:32:37Z",
         "ok": true
       },
       "sources": {
         "active": 33,
-        "failed": 14,
-        "healthy": 49,
+        "failed": 13,
+        "healthy": 50,
         "never_checked": 1,
         "total": 64
       }
@@ -55,18 +55,18 @@
   "image_rescued": 0,
   "jobs_failed": 0,
   "migrations_applied": [],
-  "newest_story_latency_s": 1090.0,
-  "published": 0,
+  "newest_story_latency_s": 1404.9,
+  "published": 1,
   "refused": 3,
   "retired": 0,
   "retired_extracted": 0,
   "retired_old": 0,
   "rewritten": 0,
-  "rewritten_fresh": 0,
-  "sources_checked": 8,
-  "sources_failed": 0,
-  "sources_ok": 8,
-  "started_at": "2026-12-06T18:24:25+00:00",
+  "rewritten_fresh": 1,
+  "sources_checked": 33,
+  "sources_failed": 1,
+  "sources_ok": 32,
+  "started_at": "2026-12-06T18:30:03+00:00",
   "steps": {
     "image_rescue": {
       "attempted": 2,
@@ -79,26 +79,26 @@
       "status": "ok"
     },
     "jobs": {
-      "claimed": 0,
-      "completed": 0,
+      "claimed": 1,
+      "completed": 1,
       "failed": 0,
       "recovered": 0,
       "status": "ok"
     },
     "monitor": {
-      "discovered": 0,
-      "jobs_enqueued": 0,
-      "sources_checked": 8,
-      "sources_failed": 0,
-      "sources_ok": 8,
+      "discovered": 1,
+      "jobs_enqueued": 1,
+      "sources_checked": 33,
+      "sources_failed": 1,
+      "sources_ok": 32,
       "status": "ok"
     },
     "publish": {
       "failed": 0,
-      "held_for_rewrite": 103,
-      "published": 0,
+      "held_for_rewrite": 101,
+      "published": 1,
       "refused": 3,
-      "skipped_no_image": 53,
+      "skipped_no_image": 54,
       "status": "ok"
     },
     "retire": {
@@ -117,54 +117,53 @@
       "attempted": 3,
       "by_kind": {
         "commons": 0,
-        "feed": 0,
+        "feed": 1,
         "openverse": 0
       },
       "by_source": {
-        "BBC News": 1,
+        "Al Jazeera": 1,
         "CNN Top Stories": 2
       },
-      "done": 0,
-      "duration_s": 139.95,
+      "done": 1,
+      "duration_s": 99.9,
       "errors": [
-        "4962: source text too short (157 words)",
-        "4951: github-models: unexpected response shape: OK\r\n | github-models: unexpected response shape: OK\r\n | pollinations-text validation: opening paragraph lacks title key terms (found [], need >= 2 of ['tillis', 'says', 'okay', 'trump', 'helping', 'jensen']) | pollinations-text validation: too short (191 shipped words, need 200); opening paragraph lacks title key terms (found [], need >= 2 of ['tillis', 'says', 'okay', 'trump', 'helping', 'jensen'])",
-        "4950: github-models: unexpected response shape: OK\r\n | github-models: github-models circuit open (repeated failures this cycle) | pollinations-text validation: too short (137 shipped words, need 200); opening paragraph lacks title key terms (found [], need >= 2 of ['chuck', 'schumer', 'speaks', 'retirement', 'announcement']) | pollinations-text validation: too short (146 shipped words, need 200); opening paragraph lacks title key terms (found [], need >= 2 of ['chuck', 'schumer', 'speaks', 'retirement"
+        "4942: source text too short (54 words)",
+        "4949: github-models: unexpected response shape: OK\r\n | github-models: github-models circuit open (repeated failures this cycle) | pollinations-text: Pollinations text HTTP 402: Free limit reached: 1 reply every 45 seconds per IP. Please wait 1 seconds or [get unlimited replies](https://enter.pollinations.ai/?ref=text), then try again.\n\nIf you're using someone else's app, ask | pollinations-text validation: opening paragraph lacks title key terms (found [], need >= 2 of ['schumer', 'says', 'mission', '"
       ],
-      "failed": 3,
+      "failed": 2,
       "image_pending": 0,
       "job_durations_s": [
-        22.08,
-        100.4,
-        139.94
+        2.47,
+        17.33,
+        99.89
       ],
-      "max_job_s": 139.94,
+      "max_job_s": 99.89,
       "pace_cap": 3,
-      "pace_capped": 10,
+      "pace_capped": 7,
       "status": "ok"
     },
     "sitegen": {
-      "articles": 1838,
+      "articles": 1839,
       "gate_excluded": [
         "celebrity-backed-protesters-march-to-protect-adelaide-parklands-as-motogp-tree",
         "congressional-bills-h-r-2302-h-r-2400-h-r-5254-h-r-7834-and-h-r-8454-signed"
       ],
-      "pages": 1894,
+      "pages": 1895,
       "status": "ok"
     }
   },
   "storage": {
     "db_path": "data/ane.db",
-    "db_size_bytes": 44142592,
-    "db_size_mb": 42.098,
-    "disk_free_bytes": 91884101632,
-    "disk_free_mb": 87627.51,
+    "db_size_bytes": 44146688,
+    "db_size_mb": 42.102,
+    "disk_free_bytes": 91916197888,
+    "disk_free_mb": 87658.12,
     "disk_free_warn_mb": 500,
     "disk_total_bytes": 154993672192,
-    "images_count": 4426,
+    "images_count": 4428,
     "images_dir": "/home/runner/work/autonomous-news-engine/autonomous-news-engine/storage/images",
-    "images_size_bytes": 301435489,
-    "images_size_mb": 287.471,
+    "images_size_bytes": 301561204,
+    "images_size_mb": 287.591,
     "ok": true
   },
   "temp_cleaned": {
