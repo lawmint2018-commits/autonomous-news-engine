@@ -1,12 +1,12 @@
 {
-  "discovered": 0,
+  "discovered": 2,
   "dry_run": false,
-  "duration_s": 44.493,
+  "duration_s": 173.898,
   "errors": {},
   "extracted": 0,
-  "finished_at": "2026-12-06T15:12:09+00:00",
+  "finished_at": "2026-12-06T15:17:24+00:00",
   "health": {
-    "checked_at": "2026-12-06T15:12:09Z",
+    "checked_at": "2026-12-06T15:17:23Z",
     "checks": {
       "database": {
         "integrity": "ok",
@@ -15,7 +15,7 @@
         "tables": 19
       },
       "disk": {
-        "free_mb": 87642.83,
+        "free_mb": 87642.66,
         "ok": true
       },
       "images": {
@@ -36,8 +36,8 @@
         "stuck": 0
       },
       "scheduler": {
-        "age_min": 0.0,
-        "last_cycle_at": "2026-12-06T15:12:09Z",
+        "age_min": 0.02,
+        "last_cycle_at": "2026-12-06T15:17:23Z",
         "ok": true
       },
       "sources": {
@@ -55,7 +55,7 @@
   "image_rescued": 0,
   "jobs_failed": 0,
   "migrations_applied": [],
-  "newest_story_latency_s": 1225.2,
+  "newest_story_latency_s": 1539.9,
   "published": 0,
   "refused": 2,
   "retired": 0,
@@ -63,10 +63,10 @@
   "retired_old": 0,
   "rewritten": 0,
   "rewritten_fresh": 0,
-  "sources_checked": 25,
-  "sources_failed": 1,
-  "sources_ok": 24,
-  "started_at": "2026-12-06T15:11:24+00:00",
+  "sources_checked": 8,
+  "sources_failed": 0,
+  "sources_ok": 8,
+  "started_at": "2026-12-06T15:14:30+00:00",
   "steps": {
     "image_rescue": {
       "attempted": 2,
@@ -86,16 +86,16 @@
       "status": "ok"
     },
     "monitor": {
-      "discovered": 0,
+      "discovered": 2,
       "jobs_enqueued": 0,
-      "sources_checked": 25,
-      "sources_failed": 1,
-      "sources_ok": 24,
+      "sources_checked": 8,
+      "sources_failed": 0,
+      "sources_ok": 8,
       "status": "ok"
     },
     "publish": {
       "failed": 0,
-      "held_for_rewrite": 94,
+      "held_for_rewrite": 96,
       "published": 0,
       "refused": 2,
       "skipped_no_image": 53,
@@ -114,26 +114,31 @@
       "status": "ok"
     },
     "rewrite_fresh": {
-      "attempted": 1,
+      "attempted": 3,
       "by_kind": {
         "commons": 0,
         "feed": 0,
         "openverse": 0
       },
       "by_source": {
-        "Al Jazeera": 1
+        "Al Jazeera": 2,
+        "BBC News": 1
       },
       "done": 0,
-      "duration_s": 0.62,
+      "duration_s": 141.61,
       "errors": [
-        "4910: source text too short (54 words)"
+        "4910: source text too short (54 words)",
+        "4912: github-models: unexpected response shape: OK\r\n | github-models: unexpected response shape: OK\r\n | pollinations-text validation: too short (190 shipped words, need 200); opening paragraph lacks title key terms (found ['mugabe'], need >= 2 of ['mugabe', 'secret', 'genocide', 'true', 'crime', 'reports']) | pollinations-text validation: too short (195 shipped words, need 200)",
+        "4911: github-models: unexpected response shape: OK\r\n | github-models: unexpected response shape: OK\r\n | pollinations-text: Pollinations text HTTP 402: Free limit reached: 1 reply every 45 seconds per IP. Please wait 1 seconds or [get unlimited replies](https://enter.pollinations.ai/?ref=text), then try again.\n\nIf you're using someone else's app, ask | pollinations-text: Pollinations text HTTP 402: Free limit reached: 1 reply every 45 seconds per IP. Please wait 1 seconds or [get unlimited replies](htt"
       ],
-      "failed": 1,
+      "failed": 3,
       "image_pending": 0,
       "job_durations_s": [
-        0.61
+        0.57,
+        101.7,
+        141.61
       ],
-      "max_job_s": 0.61,
+      "max_job_s": 141.61,
       "pace_cap": 3,
       "pace_capped": 0,
       "status": "ok"
@@ -152,8 +157,8 @@
     "db_path": "data/ane.db",
     "db_size_bytes": 43728896,
     "db_size_mb": 41.703,
-    "disk_free_bytes": 91900182528,
-    "disk_free_mb": 87642.84,
+    "disk_free_bytes": 91900010496,
+    "disk_free_mb": 87642.68,
     "disk_free_warn_mb": 500,
     "disk_total_bytes": 154993672192,
     "images_count": 4360,
