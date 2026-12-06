@@ -13,6 +13,58 @@
   },
   "stories": [
     {
+      "id": "in-tehran-a-semblance-of-normality-masks-the-toll-of-war",
+      "section": "world",
+      "topics": [],
+      "major": true,
+      "title": "In Tehran, a semblance of normality masks the toll of war",
+      "dek": "In Tehran, a semblance of normality masks the toll of war.",
+      "author": "usnews7-newsroom",
+      "author_name": "USNews7 Newsroom",
+      "mode": "R",
+      "published": "2026-12-06T13:46:30Z",
+      "readMins": 3,
+      "summary": [
+        "In Tehran, a semblance of normality masks the toll of war.",
+        "Before dawn, streets are already busy.",
+        "But the strain is visible in people’s lives."
+      ],
+      "body": [
+        "In Tehran, a semblance of normality masks the toll of war. Traffic clogs the roads, construction drills echo between buildings and children fill schoolyards with noise. Yet beneath the daily bustle, residents are worn down by years of upheaval, economic pressure and a new conflict that many say has never truly left the capital.",
+        {
+          "type": "h",
+          "text": "A city still moving"
+        },
+        "Before dawn, streets are already busy. Office workers sit at desks, food couriers weave through traffic and garbage trucks make their rounds after midnight. In northern Tehran, young people meet at Western-style cafes, some with uncovered hair. From a distance, the city of nearly 15 million appears to be carrying on.",
+        "But the strain is visible in people’s lives. Iranians have lived through decades of turmoil, including the revolution, an eight-year war with Iraq and repeated waves of unrest. Now, after months of war, sanctions and government mismanagement, inflation has made everyday shopping harder. At a market near an affluent neighborhood, shoppers described hardships they had never experienced before.",
+        "Imported goods remain available in upscale supermarkets, but are out of reach for many. Local markets offer domestically made products, though prices there have also risen sharply. Some customers can afford only a few vegetables at a time.",
+        "Marjan, a young dentist with silver-grey hair, left the market carrying a small bag of vegetables. She said she had lost most of her patients as families cut back on dental care. Although much of the fighting has shifted from the capital to Iran’s southern coast, she feels the war is still present.",
+        {
+          "type": "h",
+          "text": "War’s presence in public life"
+        },
+        "Signs of conflict are hard to avoid. Near the market, a soldier watches over a Revolutionary Guards training ground decorated with posters of commanders killed by Israel in clashes over the past two years. At another site near Azadi Square, boys who enrolled online practise running, climbing and exercising inside a barbed-wire enclosure. Some training grounds, including ones in busy markets, teach participants to fire rifles loaded with non-lethal ammunition.",
+        "Murals and posters around Tehran portray Donald Trump and Israeli officials wanted by Iranian authorities. Volunteers take shifts holding up a giant Iranian flag, while supporters of the Islamic Republic gather at junctions at night, sometimes standing for hours in the cold with pictures of Supreme Leader Mojtaba Khamenei and his father, Ali, who were killed in strikes by the US and Israel.",
+        "For residents such as Marjan, these displays keep the conflict in view. Yet Tehran is far from united over what the country should be willing to endure.",
+        {
+          "type": "h",
+          "text": "Finding distance from the conflict"
+        },
+        "At a northern Tehran cafe, two sisters prepare to launch a small jewelry business, hoping it will bring in extra money. Their uncovered hair, piercings and tattoos set them apart from the city’s public displays of defiance. One sister, Ariz, said she turned away from the conflict after nearly dying when her home was bombed. Her sibling said she had learned to become indifferent as a way to cope with repeated crises.",
+        "Ariz said living with uncertainty had changed her outlook: she and her sister were choosing to focus on the present because they did not know when the war would end.",
+        "Hardship is widespread, but people differ over whether the sacrifices demanded in the name of Iran and its government are justified. Wealthier pockets remain, with imported cars, luxury beauty products, Swiss chocolate, Pilates studios and fine-dining restaurants available to those who can afford them.",
+        "The rial recently fell to three million to the dollar, compared with 40,000 a decade ago. Shopkeepers struggle to keep prices current as the currency swings. Power cuts follow set schedules, motorists queue for rationed gasoline and the welfare system provides only a few dollars’ worth of basic groceries each month to those most in need. President Masoud Pezeshkian has sought to signal shared sacrifice, appearing in a video working by a single lamp and wearing a jacket after the heating had been turned off."
+      ],
+      "image": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-tehran-semblance-fa3f7c1a2ae0555c.jpg",
+      "imageThumb": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-tehran-semblance-fa3f7c1a2ae0555c-thumb.jpg",
+      "imageWidth": 1200,
+      "imageHeight": 800,
+      "thumbWidth": 400,
+      "imageAlt": "In Tehran, a semblance of normality masks the toll of war",
+      "imageCredit": null,
+      "live": false
+    },
+    {
       "id": "two-men-arrested-after-girl-dies-crossing-channel",
       "section": "world",
       "topics": [],
@@ -80415,10 +80467,16 @@
   ],
   "live": [
     {
+      "text": "In Tehran, a semblance of normality masks the toll of war",
+      "at": "2026-12-06T13:46:30Z",
+      "story": "in-tehran-a-semblance-of-normality-masks-the-toll-of-war",
+      "key": true
+    },
+    {
       "text": "Two men arrested after girl dies crossing Channel",
       "at": "2026-12-06T13:32:14Z",
       "story": "two-men-arrested-after-girl-dies-crossing-channel",
-      "key": true
+      "key": false
     },
     {
       "text": "Father of man who died from apricot kernel poisoning calls for ban in UK",
@@ -80449,16 +80507,14 @@
       "at": "2026-12-06T13:02:54Z",
       "story": "australia-remembers-bondi-shooting-victims-almost-one-year-on",
       "key": false
-    },
-    {
-      "text": "Schumer to make speech after announcing plans to retire in 2028",
-      "at": "2026-12-06T13:01:48Z",
-      "story": "schumer-to-make-speech-after-announcing-plans-to-retire-in-2028",
-      "key": false
     }
   ],
   "liveQueued": [],
   "ticker": [
+    {
+      "text": "In Tehran, a semblance of normality masks the toll of war",
+      "story": "in-tehran-a-semblance-of-normality-masks-the-toll-of-war"
+    },
     {
       "text": "Two men arrested after girl dies crossing Channel",
       "story": "two-men-arrested-after-girl-dies-crossing-channel"
@@ -80474,10 +80530,6 @@
     {
       "text": "Newcastle v Sunderland: Premier League – live",
       "story": "newcastle-v-sunderland-premier-league-live"
-    },
-    {
-      "text": "‘Existential’ protests continue in Beirut over Hezbollah explosives case",
-      "story": "existential-protests-continue-in-beirut-over-hezbollah-explosives-case"
     }
   ]
 }
