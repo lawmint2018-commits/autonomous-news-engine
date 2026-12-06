@@ -1,32 +1,32 @@
 {
-  "discovered": 2,
+  "discovered": 1,
   "dry_run": false,
-  "duration_s": 185.224,
+  "duration_s": 179.273,
   "errors": {},
   "extracted": 0,
-  "finished_at": "2026-12-06T11:23:11+00:00",
+  "finished_at": "2026-12-06T11:28:57+00:00",
   "health": {
-    "checked_at": "2026-12-06T11:23:10Z",
+    "checked_at": "2026-12-06T11:28:57Z",
     "checks": {
       "database": {
         "integrity": "ok",
         "ok": true,
-        "size_bytes": 43089920,
+        "size_bytes": 43114496,
         "tables": 19
       },
       "disk": {
-        "free_mb": 87709.13,
+        "free_mb": 87671.98,
         "ok": true
       },
       "images": {
         "count": 440,
-        "dir_size_mb": 275.684,
+        "dir_size_mb": 275.831,
         "ok": true
       },
       "publishing": {
         "last_deploy_at": "2026-12-06T10:45:14.199539+00:00",
         "ok": true,
-        "published_total": 1745
+        "published_total": 1747
       },
       "queue": {
         "failed": 765,
@@ -36,8 +36,8 @@
         "stuck": 0
       },
       "scheduler": {
-        "age_min": 0.02,
-        "last_cycle_at": "2026-12-06T11:23:10Z",
+        "age_min": 0.0,
+        "last_cycle_at": "2026-12-06T11:28:57Z",
         "ok": true
       },
       "sources": {
@@ -55,7 +55,7 @@
   "image_rescued": 0,
   "jobs_failed": 0,
   "migrations_applied": [],
-  "newest_story_latency_s": 1337.9,
+  "newest_story_latency_s": 1683.1,
   "published": 2,
   "refused": 1,
   "retired": 0,
@@ -66,7 +66,7 @@
   "sources_checked": 8,
   "sources_failed": 0,
   "sources_ok": 8,
-  "started_at": "2026-12-06T11:20:05+00:00",
+  "started_at": "2026-12-06T11:25:58+00:00",
   "steps": {
     "image_rescue": {
       "attempted": 2,
@@ -86,7 +86,7 @@
       "status": "ok"
     },
     "monitor": {
-      "discovered": 2,
+      "discovered": 1,
       "jobs_enqueued": 0,
       "sources_checked": 8,
       "sources_failed": 0,
@@ -95,7 +95,7 @@
     },
     "publish": {
       "failed": 0,
-      "held_for_rewrite": 97,
+      "held_for_rewrite": 96,
       "published": 2,
       "refused": 1,
       "skipped_no_image": 53,
@@ -122,48 +122,48 @@
       },
       "by_source": {
         "Al Jazeera": 1,
-        "The Guardian US": 1,
-        "The Guardian World": 1
+        "The Guardian Technology": 1,
+        "The Guardian US": 1
       },
       "done": 2,
-      "duration_s": 141.83,
+      "duration_s": 141.6,
       "errors": [
-        "4837: github-models: unexpected response shape: OK\r\n | github-models: github-models circuit open (repeated failures this cycle) | pollinations-text: Pollinations text HTTP 402: Free limit reached: 1 reply every 45 seconds per IP. Please wait 1 seconds or [get unlimited replies](https://enter.pollinations.ai/?ref=text), then try again.\n\nIf you're using someone else's app, ask | pollinations-text: Pollinations text HTTP 402: Free limit reached: 1 reply every 45 seconds per IP. Please wait 1 seconds or ["
+        "4838: github-models: unexpected response shape: OK\r\n | github-models: unexpected response shape: OK\r\n | pollinations-text: Pollinations text HTTP 402: Free limit reached: 1 reply every 45 seconds per IP. Please wait 1 seconds or [get unlimited replies](https://enter.pollinations.ai/?ref=text), then try again.\n\nIf you're using someone else's app, ask | pollinations-text: Pollinations text HTTP 402: Free limit reached: 1 reply every 45 seconds per IP. Please wait 1 seconds or [get unlimited replies](htt"
       ],
       "failed": 1,
       "image_pending": 0,
       "job_durations_s": [
-        18.52,
-        106.27,
-        141.83
+        17.01,
+        109.94,
+        141.6
       ],
-      "max_job_s": 141.83,
+      "max_job_s": 141.6,
       "pace_cap": 3,
-      "pace_capped": 2,
+      "pace_capped": 1,
       "status": "ok"
     },
     "sitegen": {
-      "articles": 1743,
+      "articles": 1745,
       "gate_excluded": [
         "celebrity-backed-protesters-march-to-protect-adelaide-parklands-as-motogp-tree",
         "congressional-bills-h-r-2302-h-r-2400-h-r-5254-h-r-7834-and-h-r-8454-signed"
       ],
-      "pages": 1796,
+      "pages": 1799,
       "status": "ok"
     }
   },
   "storage": {
     "db_path": "data/ane.db",
-    "db_size_bytes": 43089920,
-    "db_size_mb": 41.094,
-    "disk_free_bytes": 91969703936,
-    "disk_free_mb": 87709.14,
+    "db_size_bytes": 43114496,
+    "db_size_mb": 41.117,
+    "disk_free_bytes": 91930755072,
+    "disk_free_mb": 87672.0,
     "disk_free_warn_mb": 500,
     "disk_total_bytes": 154993672192,
-    "images_count": 4228,
+    "images_count": 4232,
     "images_dir": "/home/runner/work/autonomous-news-engine/autonomous-news-engine/storage/images",
-    "images_size_bytes": 289075277,
-    "images_size_mb": 275.684,
+    "images_size_bytes": 289230073,
+    "images_size_mb": 275.831,
     "ok": true
   },
   "temp_cleaned": {
