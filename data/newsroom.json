@@ -13,6 +13,48 @@
   },
   "stories": [
     {
+      "id": "us-military-says-friendly-fire-likely-downed-fighter-jet-near-strait-of-hormuz",
+      "section": "us",
+      "topics": [],
+      "major": true,
+      "title": "US military says friendly fire likely downed fighter jet near Strait of Hormuz",
+      "dek": "The US military says friendly fire likely downed an American fighter jet near the Strait of Hormuz last week.",
+      "author": "usnews7-newsroom",
+      "author_name": "USNews7 Newsroom",
+      "mode": "R",
+      "published": "2026-12-06T22:07:21Z",
+      "readMins": 1,
+      "summary": [
+        "The US military says friendly fire likely downed an American fighter jet near the Strait of Hormuz last week.",
+        "The incident happened Friday and prompted a rescue operation in the strategically important waterway, a flashpoint in the war with Iran.",
+        "Iran denied responsibility for the incident."
+      ],
+      "body": [
+        "The US military says friendly fire likely downed an American fighter jet near the Strait of Hormuz last week. A preliminary review by US Central Command found that an F-16 pilot ejected on Dec. 4 after another US aircraft targeted the plane incorrectly. The pilot was in good condition, the command said, while a full investigation continues.",
+        {
+          "type": "h",
+          "text": "Rescue in the strait"
+        },
+        "The incident happened Friday and prompted a rescue operation in the strategically important waterway, a flashpoint in the war with Iran. An unmanned surface vessel first reached the pilot after the ejection, then a US Air Force combat search and rescue team picked the pilot up. President Donald Trump said Friday the rescued pilot was in good shape.",
+        "Iran denied responsibility for the incident. Intelligence officials found no ground flashes that could be linked to Iranian fire, a US official previously said. Intercepted communications also suggested Iranian officials were surprised and questioned among themselves who had brought down the aircraft.",
+        {
+          "type": "h",
+          "text": "A hazardous operating area"
+        },
+        "The Strait of Hormuz remains dangerous for US forces, which are enforcing a blockade on Iran while guarding against Iranian missiles and drones. A US official has said near-miss incidents involving friendly forces have been common there. Defending ships and countering incoming threats can bring US aircraft close to missiles and drones, making it harder to distinguish targets.",
+        "Iranian Foreign Minister Abbas Araghchi did not identify what caused the F-16 to go down. Speaking at a forum in Qatar on Saturday, he said “perhaps the hands of God were involved.”",
+        "Other US aircraft have been lost during the war. In April, an American fighter jet was shot down over Iran, leading to a major search for its crew. Earlier in the conflict, Kuwaiti air defenses mistakenly brought down three US F-15s in a friendly-fire incident."
+      ],
+      "image": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-military-says-bba698c30864e133.jpg",
+      "imageThumb": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-military-says-bba698c30864e133-thumb.jpg",
+      "imageWidth": 1200,
+      "imageHeight": 800,
+      "thumbWidth": 400,
+      "imageAlt": "US military says friendly fire likely downed fighter jet near Strait of Hormuz",
+      "imageCredit": null,
+      "live": false
+    },
+    {
       "id": "the-college-football-playoff-is-set-cant-we-all-just-agree-thankfully-not",
       "section": "sports",
       "topics": [],
@@ -1397,7 +1439,7 @@
       "section": "sports",
       "topics": [],
       "major": true,
-      "title": "College Football Playoff: Georgia, Utah, Notre Dame and Wake Forest earn byes as Alabama and USC miss out",
+      "title": "Cignetti rails against ‘corrupted and rigged’ CFP after champions Indiana given trip to BYU",
       "dek": "Georgia will enter the college football playoff as the top seed, with Utah, Notre Dame and Wake Forest joining the Bulldogs among the first four teams to earn byes.",
       "author": "usnews7-newsroom",
       "author_name": "USNews7 Newsroom",
@@ -84157,10 +84199,16 @@
   ],
   "live": [
     {
+      "text": "US military says friendly fire likely downed fighter jet near Strait of Hormuz",
+      "at": "2026-12-06T22:07:21Z",
+      "story": "us-military-says-friendly-fire-likely-downed-fighter-jet-near-strait-of-hormuz",
+      "key": true
+    },
+    {
       "text": "The college football playoff is set. Can’t we all just agree? Thankfully not.",
       "at": "2026-12-06T21:50:40Z",
       "story": "the-college-football-playoff-is-set-cant-we-all-just-agree-thankfully-not",
-      "key": true
+      "key": false
     },
     {
       "text": "Kevin Godley: 10cc star and music video pioneer dies aged 81",
@@ -84191,16 +84239,14 @@
       "at": "2026-12-06T21:30:00Z",
       "story": "medical-foster-homes-create-family-like-care-for-veterans",
       "key": false
-    },
-    {
-      "text": "The Gambia’s incumbent Barrow re-elected for third presidential term",
-      "at": "2026-12-06T21:19:03Z",
-      "story": "the-gambias-incumbent-barrow-re-elected-for-third-presidential-term",
-      "key": false
     }
   ],
   "liveQueued": [],
   "ticker": [
+    {
+      "text": "US military says friendly fire likely downed fighter jet near Strait of Hormuz",
+      "story": "us-military-says-friendly-fire-likely-downed-fighter-jet-near-strait-of-hormuz"
+    },
     {
       "text": "The college football playoff is set. Can’t we all just agree? Thankfully not.",
       "story": "the-college-football-playoff-is-set-cant-we-all-just-agree-thankfully-not"
@@ -84216,10 +84262,6 @@
     {
       "text": "Blanche says there is no evidence Huang or Nvidia broke laws as lawmakers continue to cast doubts over the company",
       "story": "blanche-says-there-is-no-evidence-huang-or-nvidia-broke-laws-as-lawmakers"
-    },
-    {
-      "text": "Extraordinary era is over - but Arsenal set pace in throwback season",
-      "story": "extraordinary-era-is-over-but-arsenal-set-pace-in-throwback-season"
     }
   ]
 }
