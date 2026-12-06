@@ -13,6 +13,47 @@
   },
   "stories": [
     {
+      "id": "us-military-kills-2-in-strike-on-alleged-drug-boat-in-caribbean",
+      "section": "health",
+      "topics": [],
+      "major": true,
+      "title": "US military kills 2 in strike on alleged drug boat in Caribbean",
+      "dek": "The US military said it struck an alleged drug boat in the Caribbean Sea on Saturday, killing two people.",
+      "author": "usnews7-newsroom",
+      "author_name": "USNews7 Newsroom",
+      "mode": "R",
+      "published": "2026-12-06T23:24:58Z",
+      "readMins": 1,
+      "summary": [
+        "The US military said it struck an alleged drug boat in the Caribbean Sea on Saturday, killing two people.",
+        "The latest strike brings the reported death toll from these operations to at least 248 since the administration began targeting people it calls “narcoterrorists” in September 2025.",
+        "The military did not present evidence that the boat was carrying drugs."
+      ],
+      "body": [
+        "The US military said it struck an alleged drug boat in the Caribbean Sea on Saturday, killing two people. The attack is part of the Trump administration’s campaign against suspected drug traffickers in Latin America.",
+        {
+          "type": "h",
+          "text": "Scrutiny over boat strikes"
+        },
+        "The latest strike brings the reported death toll from these operations to at least 248 since the administration began targeting people it calls “narcoterrorists” in September 2025. US Southern Command said the boat was travelling along a known smuggling route and that intelligence indicated it was involved in drug trafficking. The command shared a video on social media showing an explosion engulfing a vessel.",
+        "The military did not present evidence that the boat was carrying drugs. Trump has described the US as being in an “armed conflict” with drug cartels, while his administration has offered little public proof that those killed in the strikes were “narcoterrorists”.",
+        {
+          "type": "h",
+          "text": "Legal questions"
+        },
+        "The campaign has drawn criticism over both its legality and its effectiveness. Democratic lawmakers and military legal scholars say the attacks amount to extrajudicial killings on the high seas.",
+        "At least two lawsuits have been filed against the administration. One was brought by Ecuadorian fishermen who survived a strike; another was filed by relatives of two Trinidadian nationals killed in a separate attack."
+      ],
+      "image": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-military-kills-08072f57443d8e93.jpg",
+      "imageThumb": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-military-kills-08072f57443d8e93-thumb.jpg",
+      "imageWidth": 1280,
+      "imageHeight": 900,
+      "thumbWidth": 400,
+      "imageAlt": "Breaking the almost total silence on British complicity in Saudi war crimes in Yemen.",
+      "imageCredit": "\"Breaking the almost total silence on British complicity in Saudi war crimes in Yemen. (25155194897)\" by Alisdare Hickson from Canterbury, United Kingdom is licensed under CC BY-SA 2.0. To view a copy of this license, visit https://creativecommons.org/licenses/by-sa/2.0/.",
+      "live": false
+    },
+    {
       "id": "f-16-fighter-jet-went-down-after-incorrect-targeting-by-us-aircraft-military",
       "section": "us",
       "topics": [],
@@ -869,7 +910,7 @@
       "section": "health",
       "topics": [],
       "major": true,
-      "title": "NSW resident isolating as possible first Ebola case in Australia",
+      "title": "NSW man isolating as possible first Ebola case in Australia",
       "dek": "A NSW resident is isolating while health authorities investigate a possible first Ebola case in Australia.",
       "author": "usnews7-newsroom",
       "author_name": "USNews7 Newsroom",
@@ -903,7 +944,7 @@
       "imageWidth": 700,
       "imageHeight": 560,
       "thumbWidth": 400,
-      "imageAlt": "NSW resident isolating as possible first Ebola case in Australia",
+      "imageAlt": "NSW man isolating as possible first Ebola case in Australia",
       "imageCredit": null,
       "live": false
     },
@@ -1089,7 +1130,7 @@
       "section": "politics",
       "topics": [],
       "major": true,
-      "title": "Israel’s Eisenkot announces formation of new government to oust Netanyahu – latest updates",
+      "title": "Israel’s Eisenkot announces formation of new government to oust Netanyahu – as it happened",
       "dek": "Gadi Eisenkot has told Israel’s President Isaac Herzog that he has formed a coalition, opening the way for Benjamin Netanyahu to leave the prime minister’s office.",
       "author": "usnews7-newsroom",
       "author_name": "USNews7 Newsroom",
@@ -1124,7 +1165,7 @@
       "imageWidth": 700,
       "imageHeight": 560,
       "thumbWidth": 400,
-      "imageAlt": "Israel’s Eisenkot announces formation of new government to oust Netanyahu – latest updates",
+      "imageAlt": "Israel’s Eisenkot announces formation of new government to oust Netanyahu – as it happened",
       "imageCredit": null,
       "live": false
     },
@@ -84529,10 +84570,16 @@
   ],
   "live": [
     {
+      "text": "US military kills 2 in strike on alleged drug boat in Caribbean",
+      "at": "2026-12-06T23:24:58Z",
+      "story": "us-military-kills-2-in-strike-on-alleged-drug-boat-in-caribbean",
+      "key": true
+    },
+    {
       "text": "F-16 fighter jet went down after ‘incorrect targeting’ by US aircraft, military says",
       "at": "2026-12-06T23:12:36Z",
       "story": "f-16-fighter-jet-went-down-after-incorrect-targeting-by-us-aircraft-military",
-      "key": true
+      "key": false
     },
     {
       "text": "NHS’s worst corridor care offenders to be named and shamed in effort to tackle crisis",
@@ -84563,16 +84610,14 @@
       "at": "2026-12-06T22:00:07Z",
       "story": "uks-online-creators-risk-losing-audience-trust-by-flouting-ad-rules-report-warns",
       "key": false
-    },
-    {
-      "text": "Tories risk throwing grenade at UK-EU relations with plan to leave ECHR, says Labour",
-      "at": "2026-12-06T22:00:06Z",
-      "story": "tories-risk-throwing-grenade-at-uk-eu-relations-with-plan-to-leave-echr-says",
-      "key": false
     }
   ],
   "liveQueued": [],
   "ticker": [
+    {
+      "text": "US military kills 2 in strike on alleged drug boat in Caribbean",
+      "story": "us-military-kills-2-in-strike-on-alleged-drug-boat-in-caribbean"
+    },
     {
       "text": "F-16 fighter jet went down after ‘incorrect targeting’ by US aircraft, military says",
       "story": "f-16-fighter-jet-went-down-after-incorrect-targeting-by-us-aircraft-military"
@@ -84588,10 +84633,6 @@
     {
       "text": "US military says friendly fire likely downed fighter jet near Strait of Hormuz",
       "story": "us-military-says-friendly-fire-likely-downed-fighter-jet-near-strait-of-hormuz"
-    },
-    {
-      "text": "‘Disguised funding’ and ‘unreliable witnesses’: Premier League’s full verdict on Manchester City’s rule breaches",
-      "story": "disguised-funding-and-unreliable-witnesses-premier-leagues-full-verdict-on"
     }
   ]
 }
