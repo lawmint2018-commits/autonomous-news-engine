@@ -1,21 +1,21 @@
 {
   "discovered": 1,
   "dry_run": false,
-  "duration_s": 187.969,
+  "duration_s": 90.685,
   "errors": {},
   "extracted": 0,
-  "finished_at": "2026-12-06T15:36:58+00:00",
+  "finished_at": "2026-12-06T15:43:55+00:00",
   "health": {
-    "checked_at": "2026-12-06T15:36:58Z",
+    "checked_at": "2026-12-06T15:43:55Z",
     "checks": {
       "database": {
         "integrity": "ok",
         "ok": true,
-        "size_bytes": 43773952,
+        "size_bytes": 43790336,
         "tables": 19
       },
       "disk": {
-        "free_mb": 91166.17,
+        "free_mb": 87680.41,
         "ok": true
       },
       "images": {
@@ -36,14 +36,14 @@
         "stuck": 0
       },
       "scheduler": {
-        "age_min": 0.01,
-        "last_cycle_at": "2026-12-06T15:36:58Z",
+        "age_min": 0.0,
+        "last_cycle_at": "2026-12-06T15:43:55Z",
         "ok": true
       },
       "sources": {
         "active": 33,
-        "failed": 15,
-        "healthy": 48,
+        "failed": 13,
+        "healthy": 50,
         "never_checked": 1,
         "total": 64
       }
@@ -55,18 +55,18 @@
   "image_rescued": 0,
   "jobs_failed": 0,
   "migrations_applied": [],
-  "newest_story_latency_s": 543.3,
-  "published": 4,
+  "newest_story_latency_s": 959.9,
+  "published": 0,
   "refused": 1,
   "retired": 0,
   "retired_extracted": 0,
   "retired_old": 0,
   "rewritten": 0,
-  "rewritten_fresh": 3,
-  "sources_checked": 8,
-  "sources_failed": 0,
-  "sources_ok": 8,
-  "started_at": "2026-12-06T15:33:50+00:00",
+  "rewritten_fresh": 0,
+  "sources_checked": 33,
+  "sources_failed": 1,
+  "sources_ok": 32,
+  "started_at": "2026-12-06T15:42:24+00:00",
   "steps": {
     "image_rescue": {
       "attempted": 2,
@@ -88,15 +88,15 @@
     "monitor": {
       "discovered": 1,
       "jobs_enqueued": 0,
-      "sources_checked": 8,
-      "sources_failed": 0,
-      "sources_ok": 8,
+      "sources_checked": 33,
+      "sources_failed": 1,
+      "sources_ok": 32,
       "status": "ok"
     },
     "publish": {
       "failed": 0,
-      "held_for_rewrite": 94,
-      "published": 4,
+      "held_for_rewrite": 95,
+      "published": 0,
       "refused": 1,
       "skipped_no_image": 53,
       "status": "ok"
@@ -114,29 +114,30 @@
       "status": "ok"
     },
     "rewrite_fresh": {
-      "attempted": 3,
+      "attempted": 2,
       "by_kind": {
         "commons": 0,
-        "feed": 3,
+        "feed": 0,
         "openverse": 0
       },
       "by_source": {
-        "BBC News": 1,
-        "CNN Top Stories": 2
+        "Al Jazeera": 2
       },
-      "done": 3,
-      "duration_s": 148.34,
-      "errors": [],
-      "failed": 0,
+      "done": 0,
+      "duration_s": 48.72,
+      "errors": [
+        "4918: source text too short (63 words)",
+        "4912: github-models: unexpected response shape: OK\r\n | github-models: unexpected response shape: OK\r\n | pollinations-text validation: too short (190 shipped words, need 200); opening paragraph lacks title key terms (found ['mugabe'], need >= 2 of ['mugabe', 'secret', 'genocide', 'true', 'crime', 'reports']) | pollinations-text validation: too short (195 shipped words, need 200)"
+      ],
+      "failed": 2,
       "image_pending": 0,
       "job_durations_s": [
-        13.75,
-        102.07,
-        148.33
+        2.45,
+        48.72
       ],
-      "max_job_s": 148.33,
+      "max_job_s": 48.72,
       "pace_cap": 3,
-      "pace_capped": 1,
+      "pace_capped": 0,
       "status": "ok"
     },
     "sitegen": {
@@ -151,10 +152,10 @@
   },
   "storage": {
     "db_path": "data/ane.db",
-    "db_size_bytes": 43773952,
-    "db_size_mb": 41.746,
-    "disk_free_bytes": 95594684416,
-    "disk_free_mb": 91166.2,
+    "db_size_bytes": 43790336,
+    "db_size_mb": 41.762,
+    "disk_free_bytes": 91939586048,
+    "disk_free_mb": 87680.42,
     "disk_free_warn_mb": 500,
     "disk_total_bytes": 154993672192,
     "images_count": 4372,
