@@ -1,14 +1,14 @@
 {
-  "checked_at": "2026-12-06T15:01:20Z",
+  "checked_at": "2026-12-06T15:04:06Z",
   "checks": {
     "database": {
       "integrity": "ok",
       "ok": true,
-      "size_bytes": 43704320,
+      "size_bytes": 43724800,
       "tables": 19
     },
     "disk": {
-      "free_mb": 87658.2,
+      "free_mb": 87658.11,
       "ok": true
     },
     "images": {
@@ -29,8 +29,8 @@
       "stuck": 0
     },
     "scheduler": {
-      "age_min": 0.0,
-      "last_cycle_at": "2026-12-06T15:01:20Z",
+      "age_min": 0.01,
+      "last_cycle_at": "2026-12-06T15:04:06Z",
       "ok": true
     },
     "sources": {
