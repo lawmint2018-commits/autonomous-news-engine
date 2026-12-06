@@ -1,21 +1,21 @@
 {
   "discovered": 0,
   "dry_run": false,
-  "duration_s": 22.787,
+  "duration_s": 42.576,
   "errors": {},
   "extracted": 0,
-  "finished_at": "2026-12-06T03:16:06+00:00",
+  "finished_at": "2026-12-06T03:19:41+00:00",
   "health": {
-    "checked_at": "2026-12-06T03:16:06Z",
+    "checked_at": "2026-12-06T03:19:41Z",
     "checks": {
       "database": {
         "integrity": "ok",
         "ok": true,
-        "size_bytes": 42283008,
+        "size_bytes": 42287104,
         "tables": 19
       },
       "disk": {
-        "free_mb": 87721.23,
+        "free_mb": 87706.15,
         "ok": true
       },
       "images": {
@@ -36,8 +36,8 @@
         "stuck": 0
       },
       "scheduler": {
-        "age_min": 0.01,
-        "last_cycle_at": "2026-12-06T03:16:06Z",
+        "age_min": 0.0,
+        "last_cycle_at": "2026-12-06T03:19:41Z",
         "ok": true
       },
       "sources": {
@@ -55,7 +55,7 @@
   "image_rescued": 0,
   "jobs_failed": 0,
   "migrations_applied": [],
-  "newest_story_latency_s": 2870.9,
+  "newest_story_latency_s": 3085.0,
   "published": 0,
   "refused": 1,
   "retired": 0,
@@ -63,10 +63,10 @@
   "retired_old": 0,
   "rewritten": 0,
   "rewritten_fresh": 0,
-  "sources_checked": 0,
+  "sources_checked": 8,
   "sources_failed": 0,
-  "sources_ok": 0,
-  "started_at": "2026-12-06T03:15:44+00:00",
+  "sources_ok": 8,
+  "started_at": "2026-12-06T03:18:58+00:00",
   "steps": {
     "image_rescue": {
       "attempted": 2,
@@ -88,9 +88,9 @@
     "monitor": {
       "discovered": 0,
       "jobs_enqueued": 0,
-      "sources_checked": 0,
+      "sources_checked": 8,
       "sources_failed": 0,
-      "sources_ok": 0,
+      "sources_ok": 8,
       "status": "ok"
     },
     "publish": {
@@ -122,7 +122,7 @@
       },
       "by_source": {},
       "done": 0,
-      "duration_s": 0.0,
+      "duration_s": 0.01,
       "errors": [],
       "failed": 0,
       "image_pending": 0,
@@ -144,10 +144,10 @@
   },
   "storage": {
     "db_path": "data/ane.db",
-    "db_size_bytes": 42283008,
-    "db_size_mb": 40.324,
-    "disk_free_bytes": 91982389248,
-    "disk_free_mb": 87721.24,
+    "db_size_bytes": 42287104,
+    "db_size_mb": 40.328,
+    "disk_free_bytes": 91966582784,
+    "disk_free_mb": 87706.17,
     "disk_free_warn_mb": 500,
     "disk_total_bytes": 154993672192,
     "images_count": 4106,
