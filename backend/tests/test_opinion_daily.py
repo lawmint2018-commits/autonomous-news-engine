@@ -5,7 +5,8 @@ is a tmp file (migrated); images are Pillow-generated fixtures.
 Covers: topic selection (diverse, significant), the Nadeem byline
 (newsroom author key, static article byline, card bylines, JSON-LD
 Person), opinion insertion (Mode R fields, section_override,
-idempotency), and opinion validation (200-word gate).
+idempotency), and opinion validation (writing standard: 700-900
+words, hook -> context -> argument -> counterpoint -> conclusion).
 """
 
 import json
@@ -263,11 +264,66 @@ def test_insert_opinion_idempotent(tmp_path):
 
 
 def test_validate_opinion_word_gate():
-    assert od.validate_opinion("T", "D", _opinion_body(200)) == []
-    problems = od.validate_opinion("T", "D", _opinion_body(199))
+    # Writing standard (owner order 2026-12-06): 700-900 words,
+    # hard floor 650.
+    assert od.validate_opinion("T", "D", _opinion_body(700)) == []
+    assert od.validate_opinion("T", "D", _opinion_body(900)) == []
+    problems = od.validate_opinion("T", "D", _opinion_body(649))
     assert any("too short" in p for p in problems)
-    assert od.validate_opinion("", "D", _opinion_body(300)) != []
-    assert od.validate_opinion("T", "", _opinion_body(300)) != []
+    problems = od.validate_opinion("T", "D", _opinion_body(300))
+    assert any("too short" in p for p in problems)
+    assert od.validate_opinion("", "D", _opinion_body(700)) != []
+    assert od.validate_opinion("T", "", _opinion_body(700)) != []
+
+
+def test_opinion_prompt_writing_standard():
+    """The prompt encodes the owner-ordered standard: 700-900
+    words, a hook, the five-part structure, and a strong ending."""
+    prompt = od.OPINION_PROMPT
+    assert "700-900" in prompt
+    assert od.OPINION_MIN_WORDS == 650
+    for part in ("HOOK", "CONTEXT", "ARGUMENT", "COUNTERPOINT",
+                 "CONCLUSION"):
+        assert part in prompt
+    # Flat news-lead openings are banned.
+    assert "This week..." in prompt
+    assert "never merely repeat the opening" in prompt
+
+
+class _FakeProvider:
+    """A stub Pollinations provider returning a fixed reply."""
+
+    def __init__(self, text):
+        self._text = text
+
+    def rewrite(self, _prompt):
+        class Result:
+            ok = True
+            error = None
+            text = self._text
+        return Result()
+
+
+def _fake_opinion_reply(words=800):
+    body = _opinion_body(words)
+    return f"TITLE: A crafted opinion title\nBODY:\n{body}"
+
+
+def test_write_opinion_enforces_word_floor(tmp_path):
+    db_path = _migrated_db(tmp_path)
+    session = _session(db_path)
+    src = _make_source(session, "test-source")
+    now = datetime.now(timezone.utc)
+    img = _make_image_file(tmp_path, "img.jpg")
+    news = _make_news(session, src, 1, "A news story",
+                      _opinion_body(400), img, now)
+    title, _dek, body = od.write_opinion(
+        _FakeProvider(_fake_opinion_reply(800)), news)
+    assert title == "A crafted opinion title"
+    assert len(body.split()) == 800
+    with pytest.raises(RuntimeError, match="too short"):
+        od.write_opinion(_FakeProvider(_fake_opinion_reply(500)), news)
+    session.close()
 
 
 # ------------------------------------------------------------------

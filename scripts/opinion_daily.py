@@ -41,8 +41,9 @@ Usage::
 The --opinions-json file is a JSON list of 3 objects, each with:
 ``source_id`` (the news article id the opinion is grounded in),
 ``title`` (original opinion title), ``dek`` (1-2 sentence summary),
-``body`` (the opinion text, >= 200 words). The script validates
-each body (>= 200 words, no invented-fact markers) and inserts it.
+``body`` (the opinion text, 700-900 words, never under 650). The
+script validates each body against the writing standard and inserts
+it.
 """
 
 from __future__ import annotations
@@ -83,7 +84,14 @@ OPINION_SOURCE_SITE_URL = "https://usnews7.com/opinion/"
 
 OPINION_AUTHOR = "Nadeem"
 OPINIONS_PER_DAY = 3
-MIN_WORDS = 200
+#: Writing standard (owner order 2026-12-06): detailed opinions in
+#: the manner of famous opinion writers — 700-900 words, a proper
+#: hook, a clear five-part structure (hook -> context -> argument ->
+#: counterpoint -> conclusion), and a strong ending. The hard floor
+#: is 650 words (a little slack under the 700 target); the site's
+#: 200-word Mode A gate is satisfied by any opinion that passes it.
+OPINION_MIN_WORDS = 650
+OPINION_TARGET_WORDS = "700-900"
 SITE_URL = "https://usnews7.com"
 LOG_PATH = REPO_ROOT / "data" / "opinion-log.json"
 
@@ -255,9 +263,11 @@ def select_topics(session, day: datetime,
     return picked
 
 
-OPINION_PROMPT = """You are writing a short opinion piece for USNews7, a world
-news site. The opinion must be INDEPENDENT and talk JUSTICE — not
-take a partisan side.
+OPINION_PROMPT = """You are writing an opinion piece for USNews7, a world
+news site. Write it the way a famous opinion writer would: detailed,
+structured, with an opening that grabs the reader and an ending that
+stays with them. The opinion must be INDEPENDENT and talk JUSTICE —
+not take a partisan side.
 
 SOURCE STORY (the facts — use ONLY these facts; do not invent
 quotes, stats, names, dates or events, and do not state anything
@@ -265,6 +275,28 @@ not in the source):
 Title: {title}
 Summary: {dek}
 Story: {body}
+
+STRUCTURE — write the opinion in this order, as plain paragraphs
+(no section headings, no bullet points, no numbered list):
+1. HOOK (first paragraph): grab the reader at once. Open with a
+   striking fact, a vivid image, a sharp question, or a bold claim
+   that makes the reader want to keep reading. NEVER open with a flat
+   news lead such as "This week...", "In recent days...", "The world
+   watched as..." or a date-led sentence such as "On Saturday, ...".
+2. CONTEXT: what is happening — the facts from the source story,
+   told clearly and in full. Give the reader the whole picture.
+3. ARGUMENT: the opinion's central point, developed in depth with
+   evidence and reasoning from the source. Explain why it matters,
+   who is affected, and what is at stake. This is the heart of the
+   piece — give it room.
+4. COUNTERPOINT: state the strongest opposing or complicating view
+   FAIRLY, then answer it. This is what makes the piece independent
+   rather than one-sided: acknowledge the complexity, and apply the
+   same principles to all parties.
+5. CONCLUSION: a strong, memorable ending that ties the piece
+   together and leaves a lasting impression — a final thought, a
+   question that lingers, or a clear statement of what justice
+   requires. NEVER trail off, and never merely repeat the opening.
 
 RULES:
 - Independent: not aligned with any party, ideology or government.
@@ -278,8 +310,13 @@ RULES:
   for the other side.
 - Grounded: every factual claim comes from the source story above.
   If a fact is not in the source, do not state it.
-- Length: 300-500 words of body text (never under 200).
-- Title: original, reflecting the justice angle, not sensationalised.
+- Detailed: 700-900 words of body text (never under 650). More
+  depth, more substance, more development of the argument — a real,
+  substantial opinion piece, not a short note.
+- Voice: clear and authoritative. Concrete detail over abstraction.
+  Vary sentence length. Every paragraph must earn its place.
+- Title: original, with craft — a good opinion title that reflects
+  the justice angle, not a news headline and not sensationalised.
 
 Reply in exactly this format, nothing else:
 TITLE: <your original title>
@@ -291,7 +328,7 @@ BODY:
 def write_opinion(provider, source: Article) -> tuple[str, str, str]:
     """Write one opinion from one source story. Returns
     (title, dek, body). Raises on provider failure or a body under
-    the 200-word gate."""
+    the 650-word floor of the writing standard (target 700-900)."""
     body_text = (source.rewrite_text or "").strip()
     prompt = OPINION_PROMPT.format(
         title=(source.title or "").strip(),
@@ -312,8 +349,11 @@ def write_opinion(provider, source: Article) -> tuple[str, str, str]:
     if not title or not body:
         raise RuntimeError("opinion provider reply missing TITLE/BODY")
     words = _word_count(body)
-    if words < MIN_WORDS:
-        raise RuntimeError(f"opinion body too short: {words} words")
+    if words < OPINION_MIN_WORDS:
+        raise RuntimeError(
+            f"opinion body too short: {words} words "
+            f"(need >= {OPINION_MIN_WORDS}, target "
+            f"{OPINION_TARGET_WORDS})")
     # The dek is the first sentence or two of the body.
     first = body.split("\n\n")[0].strip()
     dek = first if len(first) <= 300 else first[:297].rsplit(" ", 1)[0] + "..."
@@ -329,8 +369,11 @@ def validate_opinion(title: str, dek: str, body: str) -> list[str]:
     if not (dek or "").strip():
         problems.append("missing dek")
     words = _word_count(body)
-    if words < MIN_WORDS:
-        problems.append(f"body too short: {words} words (need >= {MIN_WORDS})")
+    if words < OPINION_MIN_WORDS:
+        problems.append(
+            f"body too short: {words} words "
+            f"(need >= {OPINION_MIN_WORDS}, target "
+            f"{OPINION_TARGET_WORDS})")
     return problems
 
 
