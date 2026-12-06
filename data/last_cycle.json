@@ -1,21 +1,21 @@
 {
-  "discovered": 0,
+  "discovered": 2,
   "dry_run": false,
-  "duration_s": 200.971,
+  "duration_s": 188.845,
   "errors": {},
   "extracted": 0,
-  "finished_at": "2026-12-06T17:20:53+00:00",
+  "finished_at": "2026-12-06T17:28:01+00:00",
   "health": {
-    "checked_at": "2026-12-06T17:20:53Z",
+    "checked_at": "2026-12-06T17:28:01Z",
     "checks": {
       "database": {
         "integrity": "ok",
         "ok": true,
-        "size_bytes": 44023808,
+        "size_bytes": 44032000,
         "tables": 19
       },
       "disk": {
-        "free_mb": 87632.24,
+        "free_mb": 87645.77,
         "ok": true
       },
       "images": {
@@ -37,7 +37,7 @@
       },
       "scheduler": {
         "age_min": 0.01,
-        "last_cycle_at": "2026-12-06T17:20:53Z",
+        "last_cycle_at": "2026-12-06T17:28:01Z",
         "ok": true
       },
       "sources": {
@@ -55,18 +55,18 @@
   "image_rescued": 0,
   "jobs_failed": 0,
   "migrations_applied": [],
-  "newest_story_latency_s": 1237.2,
-  "published": 1,
+  "newest_story_latency_s": 1665.2,
+  "published": 0,
   "refused": 3,
   "retired": 0,
   "retired_extracted": 0,
   "retired_old": 0,
   "rewritten": 0,
-  "rewritten_fresh": 1,
-  "sources_checked": 33,
-  "sources_failed": 1,
-  "sources_ok": 32,
-  "started_at": "2026-12-06T17:17:32+00:00",
+  "rewritten_fresh": 0,
+  "sources_checked": 8,
+  "sources_failed": 0,
+  "sources_ok": 8,
+  "started_at": "2026-12-06T17:24:52+00:00",
   "steps": {
     "image_rescue": {
       "attempted": 2,
@@ -86,17 +86,17 @@
       "status": "ok"
     },
     "monitor": {
-      "discovered": 0,
+      "discovered": 2,
       "jobs_enqueued": 0,
-      "sources_checked": 33,
-      "sources_failed": 1,
-      "sources_ok": 32,
+      "sources_checked": 8,
+      "sources_failed": 0,
+      "sources_ok": 8,
       "status": "ok"
     },
     "publish": {
       "failed": 0,
-      "held_for_rewrite": 101,
-      "published": 1,
+      "held_for_rewrite": 103,
+      "published": 0,
       "refused": 3,
       "skipped_no_image": 53,
       "status": "ok"
@@ -117,23 +117,30 @@
       "attempted": 3,
       "by_kind": {
         "commons": 0,
-        "feed": 1,
+        "feed": 0,
         "openverse": 0
       },
       "by_source": {
-        "Al Jazeera": 1
+        "Al Jazeera": 1,
+        "CNN Top Stories": 2
       },
-      "done": 1,
-      "duration_s": 150.0,
-      "errors": [],
-      "failed": 0,
+      "done": 0,
+      "duration_s": 140.51,
+      "errors": [
+        "4942: source text too short (54 words)",
+        "4951: github-models: unexpected response shape: OK\r\n | github-models: unexpected response shape: OK\r\n | pollinations-text validation: too short (148 shipped words, need 200); opening paragraph lacks title key terms (found [], need >= 2 of ['tillis', 'says', 'okay', 'trump', 'helping', 'jensen']) | pollinations-text: Pollinations text HTTP 402: Free limit reached: 1 reply every 45 seconds per IP. Please wait 1 seconds or [get unlimited replies](https://enter.pollinations.ai/?ref=text), then try again.\n",
+        "4950: github-models: unexpected response shape: OK\r\n | github-models: github-models circuit open (repeated failures this cycle) | pollinations-text validation: too short (137 shipped words, need 200); opening paragraph lacks title key terms (found [], need >= 2 of ['chuck', 'schumer', 'speaks', 'retirement', 'announcement']) | pollinations-text: Pollinations text HTTP 402: Free limit reached: 1 reply every 45 seconds per IP. Please wait 1 seconds or [get unlimited replies](https://enter.pollinations.a"
+      ],
+      "failed": 3,
       "image_pending": 0,
       "job_durations_s": [
-        59.81
+        2.15,
+        50.5,
+        140.5
       ],
-      "max_job_s": 59.81,
+      "max_job_s": 140.5,
       "pace_cap": 3,
-      "pace_capped": 9,
+      "pace_capped": 10,
       "status": "ok"
     },
     "sitegen": {
@@ -148,10 +155,10 @@
   },
   "storage": {
     "db_path": "data/ane.db",
-    "db_size_bytes": 44023808,
-    "db_size_mb": 41.984,
-    "disk_free_bytes": 91889078272,
-    "disk_free_mb": 87632.25,
+    "db_size_bytes": 44032000,
+    "db_size_mb": 41.992,
+    "disk_free_bytes": 91903275008,
+    "disk_free_mb": 87645.79,
     "disk_free_warn_mb": 500,
     "disk_total_bytes": 154993672192,
     "images_count": 4410,
