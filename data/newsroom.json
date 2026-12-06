@@ -13,11 +13,53 @@
   },
   "stories": [
     {
+      "id": "southern-california-beaches-close-after-storm-related-sewage-spills-into-ocean",
+      "section": "us",
+      "topics": [],
+      "major": true,
+      "title": "Southern California beaches close after storm-related sewage spills into ocean",
+      "dek": "Several beaches in southern California will remain closed until Monday after a storm-related sewage spill sent millions of gallons of wastewater and runoff into the ocean, prompting warnings about potential health risks to swimmers and surfers.",
+      "author": "usnews7-newsroom",
+      "author_name": "USNews7 Newsroom",
+      "mode": "R",
+      "published": "2026-12-06T20:00:04Z",
+      "readMins": 1,
+      "summary": [
+        "Several beaches in southern California will remain closed until Monday after a storm-related sewage spill sent millions of gallons of wastewater and runoff into the ocean, prompting warnings about potential health risks to swimmers and surfers.",
+        "Los Angeles and Ventura county officials urged visitors to avoid the coast from the Ventura County line south to Las Tunas State Beach.",
+        "The Tapia Water Reclamation Facility in Calabasas released about 4.79 million gallons of wastewater and stormwater into Malibu Lagoon."
+      ],
+      "body": [
+        "Several beaches in southern California will remain closed until Monday after a storm-related sewage spill sent millions of gallons of wastewater and runoff into the ocean, prompting warnings about potential health risks to swimmers and surfers.",
+        {
+          "type": "h",
+          "text": "Where closures apply"
+        },
+        "Los Angeles and Ventura county officials urged visitors to avoid the coast from the Ventura County line south to Las Tunas State Beach. The affected locations include Leo Carrillo, Nicholas Canyon, El Pescador and El Matador, as well as every beach in Ventura County.",
+        "The Tapia Water Reclamation Facility in Calabasas released about 4.79 million gallons of wastewater and stormwater into Malibu Lagoon. Public health officials advised people to stay out of the ocean and off wet sand in the affected areas.",
+        {
+          "type": "h",
+          "text": "Testing will determine when beaches reopen"
+        },
+        "Officials plan to take water samples before lifting the closures. Reopening requires two consecutive test results showing bacteria levels are within state safety standards. Ventura County officials said ocean water would be sampled again Monday.",
+        "Malibu city officials said the Camarillo Wastewater Treatment Plant was not involved in the discharge and remains fully operational.",
+        "Separately, Los Angeles County issued a rain-related ocean water advisory covering all county beaches on Friday. The department advised beachgoers to avoid contact with ocean water after recent rainfall, particularly near storm drains, creeks and rivers, where bacteria levels may be higher. The warning also covers runoff that reaches or pools on beach sand."
+      ],
+      "image": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-southern-california-c65848f8dbee28a4.jpg",
+      "imageThumb": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-southern-california-c65848f8dbee28a4-thumb.jpg",
+      "imageWidth": 1280,
+      "imageHeight": 904,
+      "thumbWidth": 400,
+      "imageAlt": "Private Railroad Spurs plaque, Santa Barbara, California",
+      "imageCredit": "\"Private Railroad Spurs plaque, Santa Barbara, California\" by Harry Cutts is licensed under CC BY-SA 4.0. To view a copy of this license, visit https://creativecommons.org/licenses/by-sa/4.0/.",
+      "live": false
+    },
+    {
       "id": "israels-eisenkot-announces-formation-of-new-government-ousting-netanyahu-latest",
       "section": "politics",
       "topics": [],
       "major": true,
-      "title": "Israel’s Eisenkot announces formation of new government, ousting Netanyahu – latest updates",
+      "title": "Israel’s Eisenkot announces formation of new government to oust Netanyahu – latest updates",
       "dek": "Gadi Eisenkot has told Israel’s President Isaac Herzog that he has formed a coalition, opening the way for Benjamin Netanyahu to leave the prime minister’s office.",
       "author": "usnews7-newsroom",
       "author_name": "USNews7 Newsroom",
@@ -52,7 +94,7 @@
       "imageWidth": 700,
       "imageHeight": 560,
       "thumbWidth": 400,
-      "imageAlt": "Israel’s Eisenkot announces formation of new government, ousting Netanyahu – latest updates",
+      "imageAlt": "Israel’s Eisenkot announces formation of new government to oust Netanyahu – latest updates",
       "imageCredit": null,
       "live": false
     },
@@ -152,7 +194,7 @@
       "section": "politics",
       "topics": [],
       "major": true,
-      "title": "Eisenkot secures agreement to form a government in Israel",
+      "title": "Eisenkot says Israel emergency government clinched, ousting Netanyahu",
       "dek": "Gadi Eisenkot says he has secured an agreement to form an emergency government in Israel, announcing the move shortly before midnight on Sunday.",
       "author": "usnews7-newsroom",
       "author_name": "USNews7 Newsroom",
@@ -185,7 +227,7 @@
       "imageWidth": 1280,
       "imageHeight": 960,
       "thumbWidth": 400,
-      "imageAlt": "Eisenkot secures agreement to form a government in Israel",
+      "imageAlt": "Eisenkot says Israel emergency government clinched, ousting Netanyahu",
       "imageCredit": null,
       "live": false
     },
@@ -83413,10 +83455,16 @@
   ],
   "live": [
     {
-      "text": "Israel’s Eisenkot announces formation of new government, ousting Netanyahu – latest updates",
+      "text": "Southern California beaches close after storm-related sewage spills into ocean",
+      "at": "2026-12-06T20:00:04Z",
+      "story": "southern-california-beaches-close-after-storm-related-sewage-spills-into-ocean",
+      "key": true
+    },
+    {
+      "text": "Israel’s Eisenkot announces formation of new government to oust Netanyahu – latest updates",
       "at": "2026-12-06T19:39:34Z",
       "story": "israels-eisenkot-announces-formation-of-new-government-ousting-netanyahu-latest",
-      "key": true
+      "key": false
     },
     {
       "text": "After three decades and two comebacks, is this the end of Netanyahu’s political career?",
@@ -83431,7 +83479,7 @@
       "key": false
     },
     {
-      "text": "Eisenkot secures agreement to form a government in Israel",
+      "text": "Eisenkot says Israel emergency government clinched, ousting Netanyahu",
       "at": "2026-12-06T19:28:45Z",
       "story": "eisenkot-secures-agreement-to-form-a-government-in-israel",
       "key": false
@@ -83447,18 +83495,16 @@
       "at": "2026-12-06T19:26:15Z",
       "story": "brainless-and-unprofessional-dedic-sorry-for-154-seconds-of-madness",
       "key": false
-    },
-    {
-      "text": "Israel’s Eisenkot announces he can form government and oust Netanyahu",
-      "at": "2026-12-06T19:22:11Z",
-      "story": "eisenkot-set-to-become-israels-new-pm-ousting-netanyahu-and-promising-change",
-      "key": false
     }
   ],
   "liveQueued": [],
   "ticker": [
     {
-      "text": "Israel’s Eisenkot announces formation of new government, ousting Netanyahu – latest updates",
+      "text": "Southern California beaches close after storm-related sewage spills into ocean",
+      "story": "southern-california-beaches-close-after-storm-related-sewage-spills-into-ocean"
+    },
+    {
+      "text": "Israel’s Eisenkot announces formation of new government to oust Netanyahu – latest updates",
       "story": "israels-eisenkot-announces-formation-of-new-government-ousting-netanyahu-latest"
     },
     {
@@ -83470,12 +83516,8 @@
       "story": "schumers-victory-the-establishment-strikes-back"
     },
     {
-      "text": "Eisenkot secures agreement to form a government in Israel",
+      "text": "Eisenkot says Israel emergency government clinched, ousting Netanyahu",
       "story": "eisenkot-secures-agreement-to-form-a-government-in-israel"
-    },
-    {
-      "text": "Emotions overwhelm Verstappen as he makes major statement with one of his great drives",
-      "story": "emotions-overwhelm-verstappen-as-he-makes-major-statement-with-one-of-his-great"
     }
   ]
 }
