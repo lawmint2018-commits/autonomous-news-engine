@@ -13,6 +13,49 @@
   },
   "stories": [
     {
+      "id": "new-york-city-activists-rally-against-plan-to-raze-and-rebuild-public-housing",
+      "section": "us",
+      "topics": [],
+      "major": true,
+      "title": "New York City activists rally against plan to raze and rebuild public housing",
+      "dek": "Dozens of activists rallied outside Gracie Mansion on Saturday to oppose New York City’s plan to raze and rebuild a public housing development in Manhattan.",
+      "author": "usnews7-newsroom",
+      "author_name": "USNews7 Newsroom",
+      "mode": "R",
+      "published": "2026-12-06T00:43:28Z",
+      "readMins": 1,
+      "summary": [
+        "Dozens of activists rallied outside Gracie Mansion on Saturday to oppose New York City’s plan to raze and rebuild a public housing development in Manhattan.",
+        "The proposal calls for private developers to build mixed-income apartments on land now occupied by the Fulton and Elliott-Chelsea houses in Chelsea.",
+        "The redevelopment comes as the city confronts aging public housing and complaints about poor conditions."
+      ],
+      "body": [
+        "Dozens of activists rallied outside Gracie Mansion on Saturday to oppose New York City’s plan to raze and rebuild a public housing development in Manhattan. Residents and other critics say the project would put public housing in private hands.",
+        "The proposal calls for private developers to build mixed-income apartments on land now occupied by the Fulton and Elliott-Chelsea houses in Chelsea. Tenants have been told they will receive apartments in the new building.",
+        {
+          "type": "h",
+          "text": "The housing debate"
+        },
+        "The redevelopment comes as the city confronts aging public housing and complaints about poor conditions. Opponents, including residents, have accused the Mamdani administration of privatizing public housing. Signs at the rally echoed that criticism.",
+        "A central dispute is the planned shift from Section 9, the federal program that funds public housing, to Section 8, which provides housing through vouchers. Housing lawyer Dannelly Rodriguez criticized Mayor Zohran Mamdani at the protest, saying in footage shared online: “Zohran, you said you were for the people, but you moving like you for profit.”",
+        {
+          "type": "h",
+          "text": "A second housing fight"
+        },
+        "One protester also held a sign about the administration’s response to a deadly building collapse in Flatbush. A three-story building in the Brooklyn neighborhood collapsed in November, killing eight people. The owner’s history of housing violations came to light after the disaster.",
+        "Families affected by the collapse are seeking permanent housing and have requested meetings with Mamdani and Gov. Kathy Hochul. Mamadou Mouctar Balde, whose pregnant wife, Fatoumata Bah, was pulled from the rubble, described the family’s situation in a recent video with neighborhood Council Member Farah Louis.",
+        "Balde said families needed more than a hotel room renewed a day at a time. He said city and state officials should help them regain some semblance of a normal life, adding, “We are not living at all.”"
+      ],
+      "image": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-york-city-8beebcd128727f86.jpg",
+      "imageThumb": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-york-city-8beebcd128727f86-thumb.jpg",
+      "imageWidth": 1280,
+      "imageHeight": 960,
+      "thumbWidth": 400,
+      "imageAlt": "Rally at New York Public Library (9270606188)",
+      "imageCredit": "\"Rally at New York Public Library (9270606188)\" by Bill de Blasio is licensed under CC BY-SA 2.0. To view a copy of this license, visit https://creativecommons.org/licenses/by-sa/2.0/.",
+      "live": false
+    },
+    {
       "id": "hits-misses-and-hidden-gems-the-games-that-made-2026",
       "section": "tech",
       "topics": [],
@@ -206,7 +249,7 @@
       "section": "world",
       "topics": [],
       "major": true,
-      "title": "Search under way for surfer after suspected shark attack on NSW south coast",
+      "title": "Human remains found in search for missing surfer after suspected shark attack on NSW south coast",
       "dek": "A search is under way for a missing person after a suspected shark attack at Handkerchief Beach on the NSW south coast.",
       "author": "usnews7-newsroom",
       "author_name": "USNews7 Newsroom",
@@ -238,7 +281,7 @@
       "imageWidth": 700,
       "imageHeight": 560,
       "thumbWidth": 400,
-      "imageAlt": "Search under way for surfer after suspected shark attack on NSW south coast",
+      "imageAlt": "Human remains found in search for missing surfer after suspected shark attack on NSW south coast",
       "imageCredit": null,
       "live": false
     },
@@ -74938,10 +74981,16 @@
   ],
   "live": [
     {
+      "text": "New York City activists rally against plan to raze and rebuild public housing",
+      "at": "2026-12-06T00:43:28Z",
+      "story": "new-york-city-activists-rally-against-plan-to-raze-and-rebuild-public-housing",
+      "key": true
+    },
+    {
       "text": "Hits, misses and hidden gems - the games that made 2026",
       "at": "2026-12-06T00:37:46Z",
       "story": "hits-misses-and-hidden-gems-the-games-that-made-2026",
-      "key": true
+      "key": false
     },
     {
       "text": "Beloved Fiona the hippo remembered at memorial for the joy she brought to millions",
@@ -74962,7 +75011,7 @@
       "key": false
     },
     {
-      "text": "Search under way for surfer after suspected shark attack on NSW south coast",
+      "text": "Human remains found in search for missing surfer after suspected shark attack on NSW south coast",
       "at": "2026-12-05T23:41:30Z",
       "story": "search-under-way-after-suspected-shark-attack-on-nsw-south-coast",
       "key": false
@@ -74972,16 +75021,14 @@
       "at": "2026-12-05T23:34:30Z",
       "story": "british-businessman-released-after-18-years-imprisonment-in-dubai",
       "key": false
-    },
-    {
-      "text": "Five oil tankers catch fire in Strait of Hormuz, Iran says",
-      "at": "2026-12-05T23:34:18Z",
-      "story": "five-oil-tankers-catch-fire-in-strait-of-hormuz-irgc-navy-says",
-      "key": false
     }
   ],
   "liveQueued": [],
   "ticker": [
+    {
+      "text": "New York City activists rally against plan to raze and rebuild public housing",
+      "story": "new-york-city-activists-rally-against-plan-to-raze-and-rebuild-public-housing"
+    },
     {
       "text": "Hits, misses and hidden gems - the games that made 2026",
       "story": "hits-misses-and-hidden-gems-the-games-that-made-2026"
@@ -74997,10 +75044,6 @@
     {
       "text": "Trump to face world champion Wu in UK final",
       "story": "trump-to-face-world-champion-wu-in-uk-final"
-    },
-    {
-      "text": "Search under way for surfer after suspected shark attack on NSW south coast",
-      "story": "search-under-way-after-suspected-shark-attack-on-nsw-south-coast"
     }
   ]
 }
