@@ -13,6 +13,53 @@
   },
   "stories": [
     {
+      "id": "crowds-gather-on-bondi-beach-to-mark-anniversary-of-mass-shooting",
+      "section": "world",
+      "topics": [],
+      "major": true,
+      "title": "Crowds gather on Bondi Beach to mark anniversary of mass shooting",
+      "dek": "Crowds gathered on Bondi Beach in Sydney as Hanukkah began, marking one year since a mass shooting at a Jewish community celebration left 15 people dead.",
+      "author": "usnews7-newsroom",
+      "author_name": "USNews7 Newsroom",
+      "mode": "R",
+      "published": "2026-12-06T09:12:23Z",
+      "readMins": 2,
+      "summary": [
+        "Crowds gathered on Bondi Beach in Sydney as Hanukkah began, marking one year since a mass shooting at a Jewish community celebration left 15 people dead.",
+        "The event, titled We Are One – From Darkness to Light, was organised to honour those killed and bring the community together.",
+        "Prime Minister Anthony Albanese attended and praised the Jewish Australian community for showing strength and resilience through grief."
+      ],
+      "body": [
+        "Crowds gathered on Bondi Beach in Sydney as Hanukkah began, marking one year since a mass shooting at a Jewish community celebration left 15 people dead. A 16th victim died from her injuries last month.",
+        {
+          "type": "h",
+          "text": "Remembering the victims"
+        },
+        "The event, titled We Are One – From Darkness to Light, was organised to honour those killed and bring the community together. Several thousand people sat on a lawn overlooking the beach, a few hundred metres from where the attack took place. A central stage hosted performances, readings and speeches, with screens set up so people could follow the program. Organisers also handed out sufganiyah, jam-filled doughnuts traditionally eaten during Hanukkah.",
+        "Prime Minister Anthony Albanese attended and praised the Jewish Australian community for showing strength and resilience through grief. He said its response had demonstrated the meaning of community and courage.",
+        {
+          "type": "h",
+          "text": "A year after the attack"
+        },
+        "The shooting happened on 14 December 2025, when two gunmen opened fire on Jewish families gathered in a park for the first night of Hanukkah. Police declared it a terrorist attack targeting the Jewish community. The incident prompted changes to gun laws and a crackdown on hate speech.",
+        "Authorities say the attackers, a father and son, were inspired by Islamic State. The father, Sajid Akram, died at the scene. His son, Naveed Akram, faces 78 charges, including murder, attempted murder and committing a terrorist act.",
+        "Rabbi Mendy Ulman, an event organiser, said the community would need more than a year to come to terms with the trauma, but that holding the gathering mattered. He said organisers decided not whether to proceed, but how large the event should be, describing the response to darkness as “more light”.",
+        {
+          "type": "h",
+          "text": "Police preparations"
+        },
+        "Hours before the anniversary gathering, police announced the arrest of a 32-year-old man and established an exclusion zone in the area. More than 30 Hanukkah events are planned across Sydney and New South Wales. Police have increased patrols, with about 2,000 officers, including riot squad members and officers carrying long-arm rifles, to be deployed during the festival. Authorities said they knew of no specific threat but were taking a deterrent approach."
+      ],
+      "image": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-crowds-gather-782682b08b257440.jpg",
+      "imageThumb": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-crowds-gather-782682b08b257440-thumb.jpg",
+      "imageWidth": 1024,
+      "imageHeight": 576,
+      "thumbWidth": 400,
+      "imageAlt": "Crowds gather on Bondi Beach to mark anniversary of mass shooting",
+      "imageCredit": null,
+      "live": false
+    },
+    {
       "id": "i-believe-in-a-thing-called-love-paid-for-my-house-and-two-cars-justin-hawkins",
       "section": "culture",
       "topics": [],
@@ -2492,7 +2539,7 @@
       "section": "world",
       "topics": [],
       "major": true,
-      "title": "Slopaganda? Never heard of it. How dictionaries choose their words of the year",
+      "title": "Reading between the lines - how the words of 2026 were picked and what they tell us",
       "dek": "As 2026 approaches, dictionaries are weighing words including microdrama, post-literate, hydration break, analogue and P(doom) for their annual word-of-the-year picks.",
       "author": "usnews7-newsroom",
       "author_name": "USNews7 Newsroom",
@@ -2532,7 +2579,7 @@
       "imageWidth": 1024,
       "imageHeight": 576,
       "thumbWidth": 400,
-      "imageAlt": "Slopaganda? Never heard of it. How dictionaries choose their words of the year",
+      "imageAlt": "Reading between the lines - how the words of 2026 were picked and what they tell us",
       "imageCredit": null,
       "live": false
     },
@@ -77453,10 +77500,16 @@
   ],
   "live": [
     {
+      "text": "Crowds gather on Bondi Beach to mark anniversary of mass shooting",
+      "at": "2026-12-06T09:12:23Z",
+      "story": "crowds-gather-on-bondi-beach-to-mark-anniversary-of-mass-shooting",
+      "key": true
+    },
+    {
       "text": "Drowsy driving can kill. What a doctor wants you to know about the dangers",
       "at": "2026-12-06T09:00:15Z",
       "story": "drowsy-driving-can-kill-what-a-doctor-wants-you-to-know-about-the-dangers",
-      "key": true
+      "key": false
     },
     {
       "text": "‘They know it’s racist’: Netherlands’ Black Pete tradition on its way out",
@@ -77487,16 +77540,14 @@
       "at": "2026-12-06T08:00:50Z",
       "story": "its-a-money-making-scheme-campaigners-welcome-investigation-into-birmingham",
       "key": false
-    },
-    {
-      "text": "‘Stab in the back’: Sellers close shops on Etsy in key Christmas period over new AI policy",
-      "at": "2026-12-06T08:00:50Z",
-      "story": "stab-in-the-back-sellers-close-shops-on-etsy-in-key-christmas-period-over-new",
-      "key": false
     }
   ],
   "liveQueued": [],
   "ticker": [
+    {
+      "text": "Crowds gather on Bondi Beach to mark anniversary of mass shooting",
+      "story": "crowds-gather-on-bondi-beach-to-mark-anniversary-of-mass-shooting"
+    },
     {
       "text": "Drowsy driving can kill. What a doctor wants you to know about the dangers",
       "story": "drowsy-driving-can-kill-what-a-doctor-wants-you-to-know-about-the-dangers"
@@ -77512,10 +77563,6 @@
     {
       "text": "How Republic of Ireland went from 'getting it wrong' to World Cup",
       "story": "how-republic-of-ireland-went-from-getting-it-wrong-to-world-cup"
-    },
-    {
-      "text": "David Benavidez stops Michal Cieslak to win WBC cruiserweight belt",
-      "story": "david-benavidez-stops-michal-cieslak-to-win-wbc-cruiserweight-belt"
     }
   ]
 }
