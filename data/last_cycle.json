@@ -1,12 +1,12 @@
 {
-  "discovered": 0,
+  "discovered": 1,
   "dry_run": false,
-  "duration_s": 24.658,
+  "duration_s": 60.306,
   "errors": {},
   "extracted": 0,
-  "finished_at": "2026-12-06T05:02:13+00:00",
+  "finished_at": "2026-12-06T05:05:27+00:00",
   "health": {
-    "checked_at": "2026-12-06T05:02:13Z",
+    "checked_at": "2026-12-06T05:05:27Z",
     "checks": {
       "database": {
         "integrity": "ok",
@@ -15,18 +15,18 @@
         "tables": 19
       },
       "disk": {
-        "free_mb": 87732.57,
+        "free_mb": 87721.2,
         "ok": true
       },
       "images": {
         "count": 439,
-        "dir_size_mb": 267.539,
+        "dir_size_mb": 267.596,
         "ok": true
       },
       "publishing": {
         "last_deploy_at": "2026-12-06T04:20:52.484135+00:00",
         "ok": true,
-        "published_total": 1688
+        "published_total": 1689
       },
       "queue": {
         "failed": 764,
@@ -36,8 +36,8 @@
         "stuck": 0
       },
       "scheduler": {
-        "age_min": 0.01,
-        "last_cycle_at": "2026-12-06T05:02:13Z",
+        "age_min": 0.0,
+        "last_cycle_at": "2026-12-06T05:05:27Z",
         "ok": true
       },
       "sources": {
@@ -55,18 +55,18 @@
   "image_rescued": 0,
   "jobs_failed": 0,
   "migrations_applied": [],
-  "newest_story_latency_s": 3020.5,
-  "published": 0,
+  "newest_story_latency_s": 311.8,
+  "published": 1,
   "refused": 2,
   "retired": 0,
   "retired_extracted": 0,
   "retired_old": 0,
   "rewritten": 0,
-  "rewritten_fresh": 0,
-  "sources_checked": 0,
-  "sources_failed": 0,
-  "sources_ok": 0,
-  "started_at": "2026-12-06T05:01:49+00:00",
+  "rewritten_fresh": 1,
+  "sources_checked": 33,
+  "sources_failed": 1,
+  "sources_ok": 32,
+  "started_at": "2026-12-06T05:04:27+00:00",
   "steps": {
     "image_rescue": {
       "attempted": 2,
@@ -86,17 +86,17 @@
       "status": "ok"
     },
     "monitor": {
-      "discovered": 0,
+      "discovered": 1,
       "jobs_enqueued": 0,
-      "sources_checked": 0,
-      "sources_failed": 0,
-      "sources_ok": 0,
+      "sources_checked": 33,
+      "sources_failed": 1,
+      "sources_ok": 32,
       "status": "ok"
     },
     "publish": {
       "failed": 0,
       "held_for_rewrite": 90,
-      "published": 0,
+      "published": 1,
       "refused": 2,
       "skipped_no_image": 54,
       "status": "ok"
@@ -114,31 +114,35 @@
       "status": "ok"
     },
     "rewrite_fresh": {
-      "attempted": 0,
+      "attempted": 1,
       "by_kind": {
         "commons": 0,
-        "feed": 0,
+        "feed": 1,
         "openverse": 0
       },
-      "by_source": {},
-      "done": 0,
-      "duration_s": 0.01,
+      "by_source": {
+        "CNN Top Stories": 1
+      },
+      "done": 1,
+      "duration_s": 17.13,
       "errors": [],
       "failed": 0,
       "image_pending": 0,
-      "job_durations_s": [],
-      "max_job_s": 0.0,
-      "pace_cap": null,
+      "job_durations_s": [
+        17.13
+      ],
+      "max_job_s": 17.13,
+      "pace_cap": 3,
       "pace_capped": 0,
       "status": "ok"
     },
     "sitegen": {
-      "articles": 1686,
+      "articles": 1687,
       "gate_excluded": [
         "celebrity-backed-protesters-march-to-protect-adelaide-parklands-as-motogp-tree",
         "congressional-bills-h-r-2302-h-r-2400-h-r-5254-h-r-7834-and-h-r-8454-signed"
       ],
-      "pages": 1738,
+      "pages": 1739,
       "status": "ok"
     }
   },
@@ -146,14 +150,14 @@
     "db_path": "data/ane.db",
     "db_size_bytes": 42389504,
     "db_size_mb": 40.426,
-    "disk_free_bytes": 91994279936,
-    "disk_free_mb": 87732.58,
+    "disk_free_bytes": 91982381056,
+    "disk_free_mb": 87721.23,
     "disk_free_warn_mb": 500,
     "disk_total_bytes": 154993672192,
-    "images_count": 4114,
+    "images_count": 4116,
     "images_dir": "/home/runner/work/autonomous-news-engine/autonomous-news-engine/storage/images",
-    "images_size_bytes": 280534921,
-    "images_size_mb": 267.539,
+    "images_size_bytes": 280594726,
+    "images_size_mb": 267.596,
     "ok": true
   },
   "temp_cleaned": {
