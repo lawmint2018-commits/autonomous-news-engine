@@ -13,6 +13,49 @@
   },
   "stories": [
     {
+      "id": "wall-streets-opening-bell-sounds-a-different-tune-as-23-hours-a-day-trading",
+      "section": "business",
+      "topics": [],
+      "major": true,
+      "title": "Wall Street’s opening bell sounds a different tune as 23 hours-a-day trading begins",
+      "dek": "Wall Street’s opening bell may soon sound like a different tune.",
+      "author": "usnews7-newsroom",
+      "author_name": "USNews7 Newsroom",
+      "mode": "R",
+      "published": "2026-12-06T14:39:33Z",
+      "readMins": 2,
+      "summary": [
+        "Wall Street’s opening bell may soon sound like a different tune.",
+        "The new schedule runs from 9pm ET on Sunday until 8pm ET on Friday, with a one-hour pause each day for maintenance and the processing of corporate actions.",
+        "That schedule has defined the New York market for generations, alongside trading before and after the main session."
+      ],
+      "body": [
+        "Wall Street’s opening bell may soon sound like a different tune. US stock trading is expanding to 23 hours a day, five days a week, giving investors around the world more time to buy and sell American shares. The change begins Sunday night and will make the familiar daily start and finish less central to the market’s rhythm.",
+        {
+          "type": "h",
+          "text": "A longer trading day"
+        },
+        "The new schedule runs from 9pm ET on Sunday until 8pm ET on Friday, with a one-hour pause each day for maintenance and the processing of corporate actions. Trading will be divided into overnight, premarket, regular and after-hours sessions. The regular session remains unchanged, opening at 9:30am ET and ending at 4pm ET.",
+        "That schedule has defined the New York market for generations, alongside trading before and after the main session. The official opening and closing bells will still mark the start and end of regular trading, but investors will have many more hours in which to act.",
+        "Investors across Asia, including in Tokyo, Shanghai, Seoul and Hong Kong, should find it easier to trade US equities during their local working day. London and other European investors may also gain, though they already had access to premarket trading.",
+        {
+          "type": "h",
+          "text": "Questions about the extended session"
+        },
+        "The added hours could give investors more protection during periods once considered out of hours. The expanded session is expected to provide access to the National Best Bid and Offer, which displays the best available prices, as well as actionable quotes for much of the day.",
+        "Not all US brokerages welcome the move. A poll conducted earlier this year found many equity traders worried that near-continuous trading could add risk without much benefit, while drawing liquidity and attention away from the core session.",
+        "Nasdaq chief economist Phil Mackintosh said the shift follows the growth of retail investing apps and round-the-clock trading in assets such as cryptocurrency, foreign exchange and futures. The market’s new timetable, he said, reflects a move toward more consistent trading conditions across the global session."
+      ],
+      "image": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-wall-street-87bdc9734bae7957.jpg",
+      "imageThumb": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-wall-street-87bdc9734bae7957-thumb.jpg",
+      "imageWidth": 1280,
+      "imageHeight": 1843,
+      "thumbWidth": 400,
+      "imageAlt": "File:St Mary, Woolnoth (36640083551).jpg",
+      "imageCredit": "\"File:St Mary, Woolnoth (36640083551).jpg\" by Amanda Slater from Coventry, West Midlands, UK is licensed under CC BY-SA 2.0. To view a copy of this license, visit https://creativecommons.org/licenses/by-sa/2.0/.",
+      "live": false
+    },
+    {
       "id": "barbaric-and-politicized-outcry-after-firing-squad-execution-of-nidal-hasan",
       "section": "world",
       "topics": [],
@@ -81053,10 +81096,16 @@
   ],
   "live": [
     {
+      "text": "Wall Street’s opening bell sounds a different tune as 23 hours-a-day trading begins",
+      "at": "2026-12-06T14:39:33Z",
+      "story": "wall-streets-opening-bell-sounds-a-different-tune-as-23-hours-a-day-trading",
+      "key": true
+    },
+    {
       "text": "‘Barbaric and politicized’: outcry after firing-squad execution of Nidal Hasan",
       "at": "2026-12-06T14:32:16Z",
       "story": "barbaric-and-politicized-outcry-after-firing-squad-execution-of-nidal-hasan",
-      "key": true
+      "key": false
     },
     {
       "text": "Netanyahu rival faces looming deadline to announce new government",
@@ -81087,16 +81136,14 @@
       "at": "2026-12-06T14:00:59Z",
       "story": "sydney-auction-clearance-rate-remains-on-six-year-low-ahead-of-reserve-bank",
       "key": false
-    },
-    {
-      "text": "Velankanni faces a $10,000 bill to stay in Australia while studying. Are Labor’s visa changes an overcorrection?",
-      "at": "2026-12-06T14:00:58Z",
-      "story": "velankanni-faces-a-10-000-bill-to-stay-in-australia-while-studying-are-labors",
-      "key": false
     }
   ],
   "liveQueued": [],
   "ticker": [
+    {
+      "text": "Wall Street’s opening bell sounds a different tune as 23 hours-a-day trading begins",
+      "story": "wall-streets-opening-bell-sounds-a-different-tune-as-23-hours-a-day-trading"
+    },
     {
       "text": "‘Barbaric and politicized’: outcry after firing-squad execution of Nidal Hasan",
       "story": "barbaric-and-politicized-outcry-after-firing-squad-execution-of-nidal-hasan"
@@ -81112,10 +81159,6 @@
     {
       "text": "Australia lags behind Asian trading partners in electrification, report finds",
       "story": "australia-lags-behind-asian-trading-partners-in-electrification-report-finds"
-    },
-    {
-      "text": "No office Christmas party to go to? Behold my self-employed slob’s guide to festive fun",
-      "story": "no-office-christmas-party-to-go-to-behold-my-self-employed-slobs-guide-to"
     }
   ]
 }
