@@ -13,6 +13,49 @@
   },
   "stories": [
     {
+      "id": "new-bill-requires-us-military-and-civilian-aircraft-to-be-equipped-with-traffic",
+      "section": "us",
+      "topics": [],
+      "major": true,
+      "title": "New bill requires US military and civilian aircraft to be equipped with traffic detection technology",
+      "dek": "A bipartisan bill would require military and civilian aircraft flying in crowded airspace to carry technology that shows pilots nearby traffic.",
+      "author": "usnews7-newsroom",
+      "author_name": "USNews7 Newsroom",
+      "mode": "R",
+      "published": "2026-12-07T23:19:36Z",
+      "readMins": 2,
+      "summary": [
+        "A bipartisan bill would require military and civilian aircraft flying in crowded airspace to carry technology that shows pilots nearby traffic.",
+        "The proposed rules are based on recommendations from the National Transportation Safety Board’s investigation into the crash involving an American Airlines jet and an Army Black Hawk helicopter.",
+        "Aircraft already fitted with ADS-B Out, which broadcasts their location, would also have to use ADS-B In to display nearby aircraft to pilots."
+      ],
+      "body": [
+        "A bipartisan bill would require military and civilian aircraft flying in crowded airspace to carry technology that shows pilots nearby traffic. Lawmakers say the measure could help prevent another collision like the one near Washington, DC, in January 2025, which killed 67 people.",
+        "The proposed rules are based on recommendations from the National Transportation Safety Board’s investigation into the crash involving an American Airlines jet and an Army Black Hawk helicopter. The NTSB’s review identified several contributing factors and found that pilots could have received more timely information if both aircraft had used the technology.",
+        {
+          "type": "h",
+          "text": "What the bill would require"
+        },
+        "Aircraft already fitted with ADS-B Out, which broadcasts their location, would also have to use ADS-B In to display nearby aircraft to pilots. The deadline would be the end of 2031, giving airlines five years to comply. The requirement would cover commercial and military flights in busy airspace, with an exception for special high-security missions.",
+        "Aircraft flying near busy airports are already required to use ADS-B Out, but the complementary system that displays traffic is not generally mandatory. Some airlines have installed it on newer planes, while private pilots may use portable receivers to view aircraft locations on an iPad.",
+        "The helicopter involved in the 2025 collision was not broadcasting its location during the training flight because of security concerns. Investigators also found that its ADS-B Out equipment was not working, even if the crew had attempted to activate it. NTSB chair Jennifer Homendy has said ADS-B In on both aircraft would have allowed their pilots to get accurate information in time to avoid the crash.",
+        {
+          "type": "h",
+          "text": "Path through Congress"
+        },
+        "The bill would also establish an office to improve information-sharing between the Federal Aviation Administration and the military, an area investigators found wanting after the collision. The FAA said the transportation secretary and the agency’s administrator support safety technology of this kind and that it would review the bill’s text.",
+        "House and Senate committees have been negotiating aviation reforms since spring, after each chamber passed a different version. The House bill covered all 50 NTSB recommendations; talks over military provisions delayed the final agreement. Lawmakers expect the compromise to be included in a year-end legislative package, possibly a government funding bill expected to face a vote this week. Families of those killed, including 28 members of the figure skating community, have repeatedly visited the Capitol to press for action."
+      ],
+      "image": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-bill-requires-66661d80337f6682.jpg",
+      "imageThumb": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-bill-requires-66661d80337f6682-thumb.jpg",
+      "imageWidth": 700,
+      "imageHeight": 560,
+      "thumbWidth": 400,
+      "imageAlt": "New bill requires US military and civilian aircraft to be equipped with traffic detection technology",
+      "imageCredit": null,
+      "live": false
+    },
+    {
       "id": "mps-back-burnham-s-eu-reset-bill-as-brexit-divisions-return",
       "section": "politics",
       "topics": [],
@@ -9641,7 +9684,7 @@
       "section": "world",
       "topics": [],
       "major": true,
-      "title": "Australian prison deaths at 46-year high labelled a ‘national shame’ amid concerns over tough-on-crime policies",
+      "title": "‘A national shame’: number of Indigenous deaths in custody reaches record level",
       "dek": "Deaths in custody crisis grows as Australia marks grim milestone for second year in a row",
       "author": "usnews7-newsroom",
       "author_name": "USNews7 Newsroom",
@@ -9683,7 +9726,7 @@
       "imageWidth": 700,
       "imageHeight": 560,
       "thumbWidth": 400,
-      "imageAlt": "Australian prison deaths at 46-year high labelled a ‘national shame’ amid concerns over tough-on-crime policies",
+      "imageAlt": "‘A national shame’: number of Indigenous deaths in custody reaches record level",
       "imageCredit": null,
       "live": false
     },
@@ -97288,10 +97331,16 @@
   ],
   "live": [
     {
+      "text": "New bill requires US military and civilian aircraft to be equipped with traffic detection technology",
+      "at": "2026-12-07T23:19:36Z",
+      "story": "new-bill-requires-us-military-and-civilian-aircraft-to-be-equipped-with-traffic",
+      "key": true
+    },
+    {
       "text": "MPs back Burnham's EU reset bill as Brexit divisions return",
       "at": "2026-12-07T23:15:11Z",
       "story": "mps-back-burnham-s-eu-reset-bill-as-brexit-divisions-return",
-      "key": true
+      "key": false
     },
     {
       "text": "Finding out about Huang's affair was 'not good', Nvidia's top lawyer says",
@@ -97322,16 +97371,14 @@
       "at": "2026-12-07T22:33:06Z",
       "story": "what-does-chuck-schumers-retirement-in-2028-mean-for-democrats",
       "key": false
-    },
-    {
-      "text": "UK under-16s social media ban could apply to 150 online services",
-      "at": "2026-12-07T22:30:42Z",
-      "story": "uk-under-16s-social-media-ban-could-apply-to-150-online-services",
-      "key": false
     }
   ],
   "liveQueued": [],
   "ticker": [
+    {
+      "text": "New bill requires US military and civilian aircraft to be equipped with traffic detection technology",
+      "story": "new-bill-requires-us-military-and-civilian-aircraft-to-be-equipped-with-traffic"
+    },
     {
       "text": "MPs back Burnham's EU reset bill as Brexit divisions return",
       "story": "mps-back-burnham-s-eu-reset-bill-as-brexit-divisions-return"
@@ -97347,10 +97394,6 @@
     {
       "text": "Trump threatens Ukraine aid, military shift over budget row with Democrats",
       "story": "trump-threatens-ukraine-aid-military-shift-over-budget-row-with-democrats"
-    },
-    {
-      "text": "I'm A Celebrity 2026 winner crowned in series final",
-      "story": "i-m-a-celebrity-2026-winner-crowned-in-series-final"
     }
   ]
 }
