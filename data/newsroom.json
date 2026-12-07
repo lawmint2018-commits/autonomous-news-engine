@@ -13,11 +13,55 @@
   },
   "stories": [
     {
+      "id": "russia-hates-the-uk-zelensky-warns-during-uk-visit",
+      "section": "politics",
+      "topics": [
+        "ukraine-russia"
+      ],
+      "major": true,
+      "title": "'Russia hates the UK', Zelensky warns during UK visit",
+      "dek": "Volodymyr Zelensky warned during his visit to the UK that Russia sees Britain as an enemy and could target its financial markets.",
+      "author": "usnews7-newsroom",
+      "author_name": "USNews7 Newsroom",
+      "mode": "R",
+      "published": "2026-12-07T05:49:18Z",
+      "readMins": 2,
+      "summary": [
+        "Volodymyr Zelensky warned during his visit to the UK that Russia sees Britain as an enemy and could target its financial markets.",
+        "Zelensky’s comments came days after MI6 chief Blaise Metreweli cautioned that Britain should prepare for further Russian attacks.",
+        "The warning followed the spread by Russian media and the Kremlin of a fabricated transcript of a call between the UK prime minister and French President Emmanuel Macron."
+      ],
+      "body": [
+        "Volodymyr Zelensky warned during his visit to the UK that Russia sees Britain as an enemy and could target its financial markets. The Ukrainian president said Moscow was likely to carry out more hybrid attacks, including against the City of London, one of the world’s major financial centres.",
+        {
+          "type": "h",
+          "text": "Threats and misinformation"
+        },
+        "Zelensky’s comments came days after MI6 chief Blaise Metreweli cautioned that Britain should prepare for further Russian attacks. In a speech on Saturday, she accused Moscow of sabotage, assassinations and cyber operations across Europe aimed at weakening Western support for Ukraine. She also warned of growing misinformation efforts.",
+        "The warning followed the spread by Russian media and the Kremlin of a fabricated transcript of a call between the UK prime minister and French President Emmanuel Macron. The false account claimed they had discussed extending the war until 2029; Metreweli described it as completely fake.",
+        {
+          "type": "h",
+          "text": "Support for Ukraine"
+        },
+        "Zelensky arrived in the UK on Sunday ahead of the fifth parliamentary summit on Crimea, a forum focused on the effects of Russia’s annexation of the Ukrainian territory. During his visit, he met pilots taking part in the Interflex training programme, which has trained more than 60,000 Ukrainians in the UK since Russia’s invasion began.",
+        "He also said he had discussed ways to strengthen Ukraine’s air defences with Defence Secretary Wes Streeting and was ready to sign a drone deal by the end of the year. Zelensky wrote that Britain was prepared to work together to find the anti-ballistic interceptors Ukraine needs. He also called on the prime minister to release frozen Russian assets to help pay for Ukraine’s war effort.",
+        "Zelensky was expected to meet the prime minister on Monday and was also due to meet Andy Burnham. He said he would be willing to travel to next week’s G20 summit to meet Vladimir Putin. Zelensky has not been invited by Donald Trump, while Putin has received an invitation but is not expected to attend."
+      ],
+      "image": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-russia-hates-28863dafee514b2a.jpg",
+      "imageThumb": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-russia-hates-28863dafee514b2a-thumb.jpg",
+      "imageWidth": 1024,
+      "imageHeight": 576,
+      "thumbWidth": 400,
+      "imageAlt": "'Russia hates the UK', Zelensky warns during UK visit",
+      "imageCredit": null,
+      "live": false
+    },
+    {
       "id": "23-year-old-woman-allegedly-beaten-to-death-by-partner-in-brisbane-cbd",
       "section": "world",
       "topics": [],
       "major": true,
-      "title": "23-year-old woman allegedly beaten to death by partner in Brisbane CBD",
+      "title": "Woman, 23, allegedly beaten to death by partner in Brisbane CBD",
       "dek": "A 23-year-old woman died after she was allegedly beaten by her 22-year-old partner in Brisbane’s CBD on Sunday.",
       "author": "usnews7-newsroom",
       "author_name": "USNews7 Newsroom",
@@ -86584,10 +86628,16 @@
   ],
   "live": [
     {
-      "text": "23-year-old woman allegedly beaten to death by partner in Brisbane CBD",
+      "text": "'Russia hates the UK', Zelensky warns during UK visit",
+      "at": "2026-12-07T05:49:18Z",
+      "story": "russia-hates-the-uk-zelensky-warns-during-uk-visit",
+      "key": true
+    },
+    {
+      "text": "Woman, 23, allegedly beaten to death by partner in Brisbane CBD",
       "at": "2026-12-07T05:37:35Z",
       "story": "23-year-old-woman-allegedly-beaten-to-death-by-partner-in-brisbane-cbd",
-      "key": true
+      "key": false
     },
     {
       "text": "Malaysia sends more Myanmar nationals home in second repatriation round",
@@ -86618,18 +86668,16 @@
       "at": "2026-12-07T05:00:16Z",
       "story": "i-have-a-responsibility-to-keep-being-a-loudmouth-humza-yousaf-on-politics",
       "key": false
-    },
-    {
-      "text": "Biggest UK employers warn of jobs market slowdown amid concerns over economy",
-      "at": "2026-12-07T05:00:16Z",
-      "story": "biggest-uk-employers-warn-of-jobs-market-slowdown-amid-concerns-over-economy",
-      "key": false
     }
   ],
   "liveQueued": [],
   "ticker": [
     {
-      "text": "23-year-old woman allegedly beaten to death by partner in Brisbane CBD",
+      "text": "'Russia hates the UK', Zelensky warns during UK visit",
+      "story": "russia-hates-the-uk-zelensky-warns-during-uk-visit"
+    },
+    {
+      "text": "Woman, 23, allegedly beaten to death by partner in Brisbane CBD",
       "story": "23-year-old-woman-allegedly-beaten-to-death-by-partner-in-brisbane-cbd"
     },
     {
@@ -86643,10 +86691,6 @@
     {
       "text": "Schumer’s move pushes AOC into 2028 choice",
       "story": "schumers-move-pushes-aoc-into-2028-choice"
-    },
-    {
-      "text": "‘Hugely troubling’ decline in England’s health sadly comes as no surprise",
-      "story": "hugely-troubling-decline-in-englands-health-sadly-comes-as-no-surprise"
     }
   ]
 }
