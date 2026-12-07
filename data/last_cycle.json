@@ -1,32 +1,32 @@
 {
   "discovered": 2,
   "dry_run": false,
-  "duration_s": 180.245,
+  "duration_s": 153.495,
   "errors": {},
   "extracted": 0,
-  "finished_at": "2026-12-07T08:24:39+00:00",
+  "finished_at": "2026-12-07T08:30:33+00:00",
   "health": {
-    "checked_at": "2026-12-07T08:24:38Z",
+    "checked_at": "2026-12-07T08:30:33Z",
     "checks": {
       "database": {
         "integrity": "ok",
         "ok": true,
-        "size_bytes": 45936640,
+        "size_bytes": 45957120,
         "tables": 19
       },
       "disk": {
-        "free_mb": 91054.22,
+        "free_mb": 87552.76,
         "ok": true
       },
       "images": {
         "count": 449,
-        "dir_size_mb": 303.844,
+        "dir_size_mb": 304.182,
         "ok": true
       },
       "publishing": {
         "last_deploy_at": "2026-12-07T07:58:20.135103+00:00",
         "ok": true,
-        "published_total": 1957
+        "published_total": 1959
       },
       "queue": {
         "failed": 767,
@@ -36,8 +36,8 @@
         "stuck": 0
       },
       "scheduler": {
-        "age_min": 0.02,
-        "last_cycle_at": "2026-12-07T08:24:38Z",
+        "age_min": 0.01,
+        "last_cycle_at": "2026-12-07T08:30:33Z",
         "ok": true
       },
       "sources": {
@@ -55,7 +55,7 @@
   "image_rescued": 0,
   "jobs_failed": 0,
   "migrations_applied": [],
-  "newest_story_latency_s": 1046.9,
+  "newest_story_latency_s": 1205.4,
   "published": 2,
   "refused": 1,
   "retired": 0,
@@ -66,7 +66,7 @@
   "sources_checked": 8,
   "sources_failed": 0,
   "sources_ok": 8,
-  "started_at": "2026-12-07T08:21:38+00:00",
+  "started_at": "2026-12-07T08:28:00+00:00",
   "steps": {
     "image_rescue": {
       "attempted": 2,
@@ -121,49 +121,49 @@
         "openverse": 0
       },
       "by_source": {
-        "BBC News": 1,
+        "Al Jazeera": 1,
         "CNN Top Stories": 1,
-        "The Guardian US": 1
+        "The Guardian World": 1
       },
       "done": 2,
-      "duration_s": 141.61,
+      "duration_s": 105.35,
       "errors": [
-        "5125: github-models: unexpected response shape: OK\r\n | github-models: github-models circuit open (repeated failures this cycle) | pollinations-text: Pollinations text HTTP 402: Free limit reached: 1 reply every 45 seconds per IP. Please wait 1 seconds or [get unlimited replies](https://enter.pollinations.ai/?ref=text), then try again.\n\nIf you're using someone else's app, ask | pollinations-text: Pollinations text HTTP 402: Free limit reached: 1 reply every 45 seconds per IP. Please wait 1 seconds or ["
+        "5127: source text too short (69 words)"
       ],
       "failed": 1,
       "image_pending": 0,
       "job_durations_s": [
-        17.66,
-        107.53,
-        141.6
+        2.18,
+        12.24,
+        105.33
       ],
-      "max_job_s": 141.6,
+      "max_job_s": 105.33,
       "pace_cap": 3,
       "pace_capped": 6,
       "status": "ok"
     },
     "sitegen": {
-      "articles": 1955,
+      "articles": 1957,
       "gate_excluded": [
         "celebrity-backed-protesters-march-to-protect-adelaide-parklands-as-motogp-tree",
         "congressional-bills-h-r-2302-h-r-2400-h-r-5254-h-r-7834-and-h-r-8454-signed"
       ],
-      "pages": 2012,
+      "pages": 2014,
       "status": "ok"
     }
   },
   "storage": {
     "db_path": "data/ane.db",
-    "db_size_bytes": 45936640,
-    "db_size_mb": 43.809,
-    "disk_free_bytes": 95477301248,
-    "disk_free_mb": 91054.25,
+    "db_size_bytes": 45957120,
+    "db_size_mb": 43.828,
+    "disk_free_bytes": 91805736960,
+    "disk_free_mb": 87552.77,
     "disk_free_warn_mb": 500,
     "disk_total_bytes": 154993672192,
-    "images_count": 4666,
+    "images_count": 4670,
     "images_dir": "/home/runner/work/autonomous-news-engine/autonomous-news-engine/storage/images",
-    "images_size_bytes": 318603210,
-    "images_size_mb": 303.844,
+    "images_size_bytes": 318957625,
+    "images_size_mb": 304.182,
     "ok": true
   },
   "temp_cleaned": {
