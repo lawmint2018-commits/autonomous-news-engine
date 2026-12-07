@@ -1,32 +1,32 @@
 {
   "discovered": 1,
   "dry_run": false,
-  "duration_s": 190.753,
+  "duration_s": 159.847,
   "errors": {},
   "extracted": 0,
-  "finished_at": "2026-12-07T18:26:49+00:00",
+  "finished_at": "2026-12-07T18:33:32+00:00",
   "health": {
-    "checked_at": "2026-12-07T18:26:49Z",
+    "checked_at": "2026-12-07T18:33:32Z",
     "checks": {
       "database": {
         "integrity": "ok",
         "ok": true,
-        "size_bytes": 48398336,
+        "size_bytes": 48402432,
         "tables": 19
       },
       "disk": {
-        "free_mb": 87481.16,
+        "free_mb": 87465.07,
         "ok": true
       },
       "images": {
         "count": 462,
-        "dir_size_mb": 323.443,
+        "dir_size_mb": 323.731,
         "ok": true
       },
       "publishing": {
         "last_deploy_at": "2026-12-07T16:52:56.591100+00:00",
         "ok": true,
-        "published_total": 2089
+        "published_total": 2092
       },
       "queue": {
         "failed": 792,
@@ -37,7 +37,7 @@
       },
       "scheduler": {
         "age_min": 0.01,
-        "last_cycle_at": "2026-12-07T18:26:49Z",
+        "last_cycle_at": "2026-12-07T18:33:32Z",
         "ok": true
       },
       "sources": {
@@ -55,18 +55,18 @@
   "image_rescued": 0,
   "jobs_failed": 0,
   "migrations_applied": [],
-  "newest_story_latency_s": 1168.7,
-  "published": 0,
+  "newest_story_latency_s": 578.3,
+  "published": 3,
   "refused": 2,
   "retired": 0,
   "retired_extracted": 0,
   "retired_old": 0,
   "rewritten": 0,
-  "rewritten_fresh": 0,
+  "rewritten_fresh": 2,
   "sources_checked": 8,
   "sources_failed": 0,
   "sources_ok": 8,
-  "started_at": "2026-12-07T18:23:39+00:00",
+  "started_at": "2026-12-07T18:30:52+00:00",
   "steps": {
     "image_rescue": {
       "attempted": 2,
@@ -95,8 +95,8 @@
     },
     "publish": {
       "failed": 0,
-      "held_for_rewrite": 104,
-      "published": 0,
+      "held_for_rewrite": 102,
+      "published": 3,
       "refused": 2,
       "skipped_no_image": 58,
       "status": "ok"
@@ -117,50 +117,54 @@
       "attempted": 3,
       "by_kind": {
         "commons": 0,
-        "feed": 0,
+        "feed": 2,
         "openverse": 0
       },
       "by_source": {
-        "BBC News": 1
+        "Al Jazeera": 1,
+        "BBC News": 1,
+        "BBC Technology": 1
       },
-      "done": 0,
-      "duration_s": 150.0,
+      "done": 2,
+      "duration_s": 118.79,
       "errors": [
-        "5329: github-models: unexpected response shape: OK\r\n | github-models: github-models circuit open (repeated failures this cycle) | pollinations-text validation: verbatim sentence from source: 'The New IRA is a militant dissident republican group.' | pollinations-text: Pollinations text HTTP 402: Free limit reached: 1 reply every 45 seconds per IP. Please wait 1 seconds or [get unlimited replies](https://enter.pollinations.ai/?ref=text), then try again.\n\nIf you're using someone else's app, ask"
+        "5328: source text too short (61 words)"
       ],
       "failed": 1,
       "image_pending": 0,
       "job_durations_s": [
-        141.73
+        0.58,
+        29.69,
+        118.77
       ],
-      "max_job_s": 141.73,
+      "max_job_s": 118.77,
       "pace_cap": 3,
       "pace_capped": 51,
       "status": "ok"
     },
     "sitegen": {
-      "articles": 2086,
+      "articles": 2089,
       "gate_excluded": [
         "celebrity-backed-protesters-march-to-protect-adelaide-parklands-as-motogp-tree",
         "congressional-bills-h-r-2302-h-r-2400-h-r-5254-h-r-7834-and-h-r-8454-signed",
         "nasa-heliophysics-prize"
       ],
-      "pages": 2146,
+      "pages": 2149,
       "status": "ok"
     }
   },
   "storage": {
     "db_path": "data/ane.db",
-    "db_size_bytes": 48398336,
-    "db_size_mb": 46.156,
-    "disk_free_bytes": 91730681856,
-    "disk_free_mb": 87481.2,
+    "db_size_bytes": 48402432,
+    "db_size_mb": 46.16,
+    "disk_free_bytes": 91713794048,
+    "disk_free_mb": 87465.09,
     "disk_free_warn_mb": 500,
     "disk_total_bytes": 154993672192,
-    "images_count": 4982,
+    "images_count": 4988,
     "images_dir": "/home/runner/work/autonomous-news-engine/autonomous-news-engine/storage/images",
-    "images_size_bytes": 339155034,
-    "images_size_mb": 323.443,
+    "images_size_bytes": 339456851,
+    "images_size_mb": 323.731,
     "ok": true
   },
   "temp_cleaned": {
