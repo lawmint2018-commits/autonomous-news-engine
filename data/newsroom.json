@@ -13,6 +13,54 @@
   },
   "stories": [
     {
+      "id": "tornado-leaves-trail-of-destruction-in-arkansas",
+      "section": "us",
+      "topics": [],
+      "major": true,
+      "title": "Tornado leaves trail of destruction in Arkansas",
+      "dek": "A tornado leaves a trail of destruction in Arkansas",
+      "author": "usnews7-newsroom",
+      "author_name": "USNews7 Newsroom",
+      "mode": "R",
+      "published": "2026-12-07T02:24:08Z",
+      "readMins": 1,
+      "summary": [
+        "A tornado leaves a trail of destruction in Arkansas",
+        "Severe thunderstorms swept across several states, bringing a tornado that caused major damage in Siloam Springs, Arkansas.",
+        "The tornado struck the Arkansas city as severe weather moved through the region."
+      ],
+      "body": [
+        "A tornado leaves a trail of destruction in Arkansas",
+        "Severe thunderstorms swept across several states, bringing a tornado that caused major damage in Siloam Springs, Arkansas. The storm left destruction in its wake, though the available report did not provide further details about the damage or any injuries.",
+        {
+          "type": "h",
+          "text": "Storm hits Siloam Springs"
+        },
+        "The tornado struck the Arkansas city as severe weather moved through the region. Siloam Springs was identified as the site of the significant damage, but no specific buildings, roads or other locations were described.",
+        "The storm was part of a broader spell of severe thunderstorms affecting multiple states. The report did not name the other states or explain how the weather developed.",
+        {
+          "type": "h",
+          "text": "Severe weather across several states"
+        },
+        "The account focused on the tornado’s impact in Siloam Springs. It did not include information about when the tornado touched down, how long it lasted or the path it took through the city.",
+        "Nor were details provided about the extent of the destruction, the number of people affected or whether emergency crews responded. The report offered no figures on damaged property or other losses.",
+        {
+          "type": "h",
+          "text": "Damage reported in Arkansas"
+        },
+        "The tornado’s impact was covered in a brief video report, which described severe damage in Siloam Springs. No additional observations from residents or officials were included.",
+        "The severe thunderstorms were reported across several states, but the information available centered on Arkansas. No forecast, warning details or update on conditions after the storm was provided."
+      ],
+      "image": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-tornado-leaves-14e71c19ea0b631d.jpg",
+      "imageThumb": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-tornado-leaves-14e71c19ea0b631d-thumb.jpg",
+      "imageWidth": 1200,
+      "imageHeight": 675,
+      "thumbWidth": 400,
+      "imageAlt": "Tornado leaves trail of destruction in Arkansas",
+      "imageCredit": null,
+      "live": false
+    },
+    {
       "id": "search-for-missing-mh370-plane-resumes-families-say-as-they-remain-hopeful",
       "section": "world",
       "topics": [],
@@ -85523,10 +85571,16 @@
   ],
   "live": [
     {
+      "text": "Tornado leaves trail of destruction in Arkansas",
+      "at": "2026-12-07T02:24:08Z",
+      "story": "tornado-leaves-trail-of-destruction-in-arkansas",
+      "key": true
+    },
+    {
       "text": "Search for missing MH370 plane resumes, families say, as they 'remain hopeful'",
       "at": "2026-12-07T01:35:32Z",
       "story": "search-for-missing-mh370-plane-resumes-families-say-as-they-remain-hopeful",
-      "key": true
+      "key": false
     },
     {
       "text": "New plot lines and corners of Hogwarts – Harry Potter cast on the new TV show",
@@ -85557,16 +85611,14 @@
       "at": "2026-12-07T00:49:47Z",
       "story": "ukraine-war-briefing-kyiv-and-moscow-in-strategic-stalemate-but-putin-poised-to",
       "key": false
-    },
-    {
-      "text": "Jacinta Nampijinpa Price ordered to pay $150,000 in damages for defamation against Indigenous leader",
-      "at": "2026-12-07T00:47:03Z",
-      "story": "jacinta-nampijinpa-price-to-pay-150-000-in-damages-for-defamation-against",
-      "key": false
     }
   ],
   "liveQueued": [],
   "ticker": [
+    {
+      "text": "Tornado leaves trail of destruction in Arkansas",
+      "story": "tornado-leaves-trail-of-destruction-in-arkansas"
+    },
     {
       "text": "Search for missing MH370 plane resumes, families say, as they 'remain hopeful'",
       "story": "search-for-missing-mh370-plane-resumes-families-say-as-they-remain-hopeful"
@@ -85582,10 +85634,6 @@
     {
       "text": "Houthis strike Riyadh’s Al Faisaliah Tower and power plant on Saudi resort island",
       "story": "houthis-strike-riyadhs-al-faisaliah-tower-and-power-plant-on-saudi-resort-island"
-    },
-    {
-      "text": "Hospital bosses given one month to draw up plans to end corridor care",
-      "story": "hospital-bosses-given-one-month-to-draw-up-plans-to-end-corridor-care"
     }
   ]
 }
