@@ -13,6 +13,48 @@
   },
   "stories": [
     {
+      "id": "hacked-personal-data-of-10m-woolworths-customers-offered-for-sale-on-dark-web",
+      "section": "tech",
+      "topics": [],
+      "major": true,
+      "title": "Hacked personal data of 10m Woolworths customers offered for sale on dark web",
+      "dek": "A seller on the dark web claims to have hacked Woolworths customer data and is offering it for sale, the supermarket group says.",
+      "author": "usnews7-newsroom",
+      "author_name": "USNews7 Newsroom",
+      "mode": "R",
+      "published": "2026-12-07T03:41:14Z",
+      "readMins": 2,
+      "summary": [
+        "A seller on the dark web claims to have hacked Woolworths customer data and is offering it for sale, the supermarket group says.",
+        "The seller claims to hold 93 gigabytes of information and is asking between US$100,000 and US$200,000.",
+        "Woolworths announced on Friday that as many as 14 million member and customer records could have been exposed."
+      ],
+      "body": [
+        "A seller on the dark web claims to have hacked Woolworths customer data and is offering it for sale, the supermarket group says. The person, using the name “KrimCo”, alleges the material includes 10.3 million records with email addresses and phone numbers. Woolworths has confirmed that a sample said to involve its customers has appeared online, but says it has not verified the data.",
+        "The seller claims to hold 93 gigabytes of information and is asking between US$100,000 and US$200,000. Woolworths said it was sorry for the worry and disruption caused, and that it began contacting customers when it became aware of the cyber incident on Friday. The company is responding with outside cybersecurity specialists and working with government authorities.",
+        {
+          "type": "h",
+          "text": "What customer information may be involved"
+        },
+        "Woolworths announced on Friday that as many as 14 million member and customer records could have been exposed. The potentially affected information includes names, home addresses, email addresses, phone numbers, dates of birth and Everyday Rewards card numbers.",
+        "The company said the database did not include credit card or banking information, passwords, transaction records or identity documents. Chief executive Amanda Bardwell said Woolworths discovered unauthorised access after its technology team noticed unusual activity on Friday morning. At that point, she said, the company had not received a ransom demand. Woolworths has a policy of not paying ransoms.",
+        {
+          "type": "h",
+          "text": "How customers can guard against scams"
+        },
+        "Cybersecurity specialists have warned that contact details and other personal information can help scammers make messages or calls seem convincing. One said customers should be cautious about unexpected contact claiming to come from Woolworths, a bank or a delivery company, even if the sender knows personal details.",
+        "Woolworths has reported the incident to the Australian Cyber Security Centre and the Office of the Australian Information Commissioner. The breach came amid other reported attacks on Australian businesses last week, including Monash IVF, DoorDash and Dan Murphy’s."
+      ],
+      "image": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-hacked-personal-8c8930f38c042e4b.jpg",
+      "imageThumb": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-hacked-personal-8c8930f38c042e4b-thumb.jpg",
+      "imageWidth": 700,
+      "imageHeight": 560,
+      "thumbWidth": 400,
+      "imageAlt": "Hacked personal data of 10m Woolworths customers offered for sale on dark web",
+      "imageCredit": null,
+      "live": false
+    },
+    {
       "id": "fatal-shark-bite-on-nsw-south-coast-believed-to-be-from-juvenile-great-white",
       "section": "world",
       "topics": [],
@@ -85913,10 +85955,16 @@
   ],
   "live": [
     {
+      "text": "Hacked personal data of 10m Woolworths customers offered for sale on dark web",
+      "at": "2026-12-07T03:41:14Z",
+      "story": "hacked-personal-data-of-10m-woolworths-customers-offered-for-sale-on-dark-web",
+      "key": true
+    },
+    {
       "text": "Fatal shark bite on NSW south coast believed to be from juvenile great white",
       "at": "2026-12-07T03:37:37Z",
       "story": "fatal-shark-bite-on-nsw-south-coast-believed-to-be-from-juvenile-great-white",
-      "key": true
+      "key": false
     },
     {
       "text": "Search for missing Malaysia Airlines Flight MH370 resumes",
@@ -85947,16 +85995,14 @@
       "at": "2026-12-07T02:49:47Z",
       "story": "the-papers-putin-hates-britain-and-red-and-blue-murder",
       "key": false
-    },
-    {
-      "text": "Pakistan says huge car bomb used in mine attack, blames India",
-      "at": "2026-12-07T02:28:46Z",
-      "story": "pakistan-says-huge-car-bomb-used-in-mine-attack-blames-india",
-      "key": false
     }
   ],
   "liveQueued": [],
   "ticker": [
+    {
+      "text": "Hacked personal data of 10m Woolworths customers offered for sale on dark web",
+      "story": "hacked-personal-data-of-10m-woolworths-customers-offered-for-sale-on-dark-web"
+    },
     {
       "text": "Fatal shark bite on NSW south coast believed to be from juvenile great white",
       "story": "fatal-shark-bite-on-nsw-south-coast-believed-to-be-from-juvenile-great-white"
@@ -85972,10 +86018,6 @@
     {
       "text": "Death toll in central Nigeria village attacks rises to 98",
       "story": "death-toll-in-central-nigeria-village-attacks-rises-to-98"
-    },
-    {
-      "text": "New 23-hour-a-day Wall Street trading kicks off in Asia",
-      "story": "wall-street-s-new-23-hour-a-day-trading-kicks-off-in-asia"
     }
   ]
 }
