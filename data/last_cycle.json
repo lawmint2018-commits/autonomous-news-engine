@@ -1,21 +1,21 @@
 {
   "discovered": 0,
   "dry_run": false,
-  "duration_s": 85.634,
+  "duration_s": 93.693,
   "errors": {},
   "extracted": 0,
-  "finished_at": "2026-12-07T05:53:59+00:00",
+  "finished_at": "2026-12-07T05:58:48+00:00",
   "health": {
-    "checked_at": "2026-12-07T05:53:59Z",
+    "checked_at": "2026-12-07T05:58:48Z",
     "checks": {
       "database": {
         "integrity": "ok",
         "ok": true,
-        "size_bytes": 45543424,
+        "size_bytes": 45547520,
         "tables": 19
       },
       "disk": {
-        "free_mb": 87586.59,
+        "free_mb": 87583.88,
         "ok": true
       },
       "images": {
@@ -29,7 +29,7 @@
         "published_total": 1927
       },
       "queue": {
-        "failed": 765,
+        "failed": 766,
         "ok": true,
         "pending": 0,
         "processing": 0,
@@ -37,7 +37,7 @@
       },
       "scheduler": {
         "age_min": 0.01,
-        "last_cycle_at": "2026-12-07T05:53:59Z",
+        "last_cycle_at": "2026-12-07T05:58:48Z",
         "ok": true
       },
       "sources": {
@@ -55,7 +55,7 @@
   "image_rescued": 0,
   "jobs_failed": 1,
   "migrations_applied": [],
-  "newest_story_latency_s": 984.7,
+  "newest_story_latency_s": 1273.5,
   "published": 0,
   "refused": 1,
   "retired": 0,
@@ -63,10 +63,10 @@
   "retired_old": 0,
   "rewritten": 0,
   "rewritten_fresh": 0,
-  "sources_checked": 8,
+  "sources_checked": 0,
   "sources_failed": 0,
-  "sources_ok": 8,
-  "started_at": "2026-12-07T05:52:34+00:00",
+  "sources_ok": 0,
+  "started_at": "2026-12-07T05:57:15+00:00",
   "steps": {
     "image_rescue": {
       "attempted": 2,
@@ -88,9 +88,9 @@
     "monitor": {
       "discovered": 0,
       "jobs_enqueued": 0,
-      "sources_checked": 8,
+      "sources_checked": 0,
       "sources_failed": 0,
-      "sources_ok": 8,
+      "sources_ok": 0,
       "status": "ok"
     },
     "publish": {
@@ -124,14 +124,14 @@
         "BBC News": 1
       },
       "done": 0,
-      "duration_s": 3.9,
+      "duration_s": 3.59,
       "errors": [],
       "failed": 0,
       "image_pending": 1,
       "job_durations_s": [
-        3.9
+        3.58
       ],
-      "max_job_s": 3.9,
+      "max_job_s": 3.58,
       "pace_cap": 3,
       "pace_capped": 0,
       "status": "ok"
@@ -148,10 +148,10 @@
   },
   "storage": {
     "db_path": "data/ane.db",
-    "db_size_bytes": 45543424,
-    "db_size_mb": 43.434,
-    "disk_free_bytes": 91841212416,
-    "disk_free_mb": 87586.61,
+    "db_size_bytes": 45547520,
+    "db_size_mb": 43.438,
+    "disk_free_bytes": 91838373888,
+    "disk_free_mb": 87583.9,
     "disk_free_warn_mb": 500,
     "disk_total_bytes": 154993672192,
     "images_count": 4604,
