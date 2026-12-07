@@ -17,7 +17,11 @@ section_override of "opinion" -> log the day's run.
 Idempotent: running twice in one day publishes nothing the second
 time (the day's opinions are counted first). The script is safe to
 re-run after a partial failure: it skips source stories that already
-have an opinion for the day.
+have an opinion for the day. Writing is resilient rather than
+all-or-nothing: each source gets bounded retries, a failed source
+is replaced from a wider diverse candidate pool where possible,
+and valid opinions are still prepared/published if fewer than three
+ultimately succeed.
 
 Writing: the daily GitHub Actions run calls Pollinations (fresh
 runner IP, 100 replies/day/IP, 45 s pace — 3 calls take ~2.5 min).
@@ -92,6 +96,14 @@ OPINIONS_PER_DAY = 3
 #: 200-word Mode A gate is satisfied by any opinion that passes it.
 OPINION_MIN_WORDS = 650
 OPINION_TARGET_WORDS = "700-900"
+#: Bounded resilience: retry one source at most three times, draw
+#: replacements from a wider candidate pool, and cap total provider
+#: calls so a provider outage cannot turn into an unbounded loop.
+#: Pollinations calls are paced 45 s apart, so 12 calls also keeps
+#: Phase A comfortably inside the workflow's 30-minute timeout.
+OPINION_MAX_ATTEMPTS = 3
+OPINION_CANDIDATE_LIMIT = 9
+OPINION_MAX_PROVIDER_CALLS = 12
 SITE_URL = "https://usnews7.com"
 LOG_PATH = REPO_ROOT / "data" / "opinion-log.json"
 
@@ -144,6 +156,12 @@ def _diversity_key(article: Article, extra: dict | None) -> str:
     if topics:
         return f"topic:{topics[0]}"
     return f"section:{classify_section(d)}"
+
+
+def _article_diversity_key(session, article: Article) -> str:
+    meta = (session.query(ArticleMetadata)
+            .filter(ArticleMetadata.article_id == article.id).first())
+    return _diversity_key(article, meta.extra if meta else None)
 
 
 def get_or_create_opinion_source(session) -> Source:
@@ -325,39 +343,68 @@ BODY:
 """
 
 
-def write_opinion(provider, source: Article) -> tuple[str, str, str]:
+def write_opinion(provider, source: Article,
+                  max_attempts: int = OPINION_MAX_ATTEMPTS
+                  ) -> tuple[str, str, str]:
     """Write one opinion from one source story. Returns
-    (title, dek, body). Raises on provider failure or a body under
-    the 650-word floor of the writing standard (target 700-900)."""
+    (title, dek, body).
+
+    Provider failures, malformed TITLE/BODY replies, and bodies
+    under the 650-word floor are retried up to ``max_attempts``
+    total attempts. The quality gate is never weakened: after the
+    bounded retries are exhausted, the last failure is raised so
+    the caller can move on to a replacement source.
+    """
     body_text = (source.rewrite_text or "").strip()
     prompt = OPINION_PROMPT.format(
         title=(source.title or "").strip(),
         dek=(source.summary or "").strip(),
         body=body_text[:6000])
-    result = provider.rewrite(prompt)
-    if not result.ok:
-        raise RuntimeError(f"opinion provider failed: {result.error}")
-    text = (result.text or "").strip()
-    title = ""
-    body = ""
-    m = re.search(r"^TITLE:\s*(.+)$", text, re.MULTILINE)
-    if m:
-        title = m.group(1).strip()
-    m = re.search(r"^BODY:\s*\n(.*)$", text, re.MULTILINE | re.DOTALL)
-    if m:
-        body = m.group(1).strip()
-    if not title or not body:
-        raise RuntimeError("opinion provider reply missing TITLE/BODY")
-    words = _word_count(body)
-    if words < OPINION_MIN_WORDS:
-        raise RuntimeError(
-            f"opinion body too short: {words} words "
-            f"(need >= {OPINION_MIN_WORDS}, target "
-            f"{OPINION_TARGET_WORDS})")
-    # The dek is the first sentence or two of the body.
-    first = body.split("\n\n")[0].strip()
-    dek = first if len(first) <= 300 else first[:297].rsplit(" ", 1)[0] + "..."
-    return title, dek, body
+    attempts = max(1, int(max_attempts))
+    last_error = "no attempt made"
+    for attempt in range(1, attempts + 1):
+        try:
+            result = provider.rewrite(prompt)
+        except Exception as exc:  # provider transport errors are data
+            last_error = f"opinion provider failed: {exc!r}"
+            print(f"  attempt {attempt}/{attempts} failed: "
+                  f"{last_error}")
+            continue
+        if not result.ok:
+            last_error = f"opinion provider failed: {result.error}"
+            print(f"  attempt {attempt}/{attempts} failed: "
+                  f"{last_error}")
+            continue
+        text = (result.text or "").strip()
+        title = ""
+        body = ""
+        m = re.search(r"^TITLE:\s*(.+)$", text, re.MULTILINE)
+        if m:
+            title = m.group(1).strip()
+        m = re.search(r"^BODY:\s*\n(.*)$", text,
+                      re.MULTILINE | re.DOTALL)
+        if m:
+            body = m.group(1).strip()
+        if not title or not body:
+            last_error = "opinion provider reply missing TITLE/BODY"
+            print(f"  attempt {attempt}/{attempts} failed: "
+                  f"{last_error}")
+            continue
+        words = _word_count(body)
+        if words < OPINION_MIN_WORDS:
+            last_error = (
+                f"opinion body too short: {words} words "
+                f"(need >= {OPINION_MIN_WORDS}, target "
+                f"{OPINION_TARGET_WORDS})")
+            print(f"  attempt {attempt}/{attempts} failed: "
+                  f"{last_error}")
+            continue
+        # The dek is the first sentence or two of the body.
+        first = body.split("\n\n")[0].strip()
+        dek = (first if len(first) <= 300
+               else first[:297].rsplit(" ", 1)[0] + "...")
+        return title, dek, body
+    raise RuntimeError(last_error)
 
 
 def validate_opinion(title: str, dek: str, body: str) -> list[str]:
@@ -482,12 +529,22 @@ def _done_source_ids(session, source_id: int, day: datetime) -> set[int]:
 
 
 def prepare_opinions(session, day: datetime,
-                     opinions_json: str | None) -> list[dict]:
+                     opinions_json: str | None,
+                     provider=None) -> list[dict]:
     """Phase A (slow, read-only on the DB): pick source stories and
     write the opinions. Returns prepared opinions as dicts
     (``source_id``, ``title``, ``dek``, ``body``). Writes nothing
     to the DB, so the caller can rebase onto the freshest DB before
-    inserting."""
+    inserting.
+
+    This is deliberately not all-or-nothing. Provider/manual
+    failures are recorded and skipped; provider-written opinions
+    draw replacement candidates from a wider diverse pool; and any
+    valid opinions are returned even if fewer than the daily target
+    ultimately succeed. If every attempted opinion fails, a single
+    aggregated error is raised so the scheduled run still fails
+    loudly instead of silently publishing nothing.
+    """
     source = _find_opinion_source(session)
     source_id = source.id if source else None
     existing = (opinions_for_day(session, source_id, day)
@@ -497,54 +554,141 @@ def prepare_opinions(session, day: datetime,
               f"nothing to prepare (idempotent).")
         return []
 
+    needed = OPINIONS_PER_DAY - len(existing)
+    done = _done_source_ids(session, source_id, day) if source_id else set()
+    used_keys: set[str] = set()
+    for done_id in done:
+        done_src = (session.query(Article)
+                    .filter(Article.id == done_id).first())
+        if done_src is not None:
+            used_keys.add(_article_diversity_key(session, done_src))
+
+    prepared: list[dict] = []
+    failures: list[str] = []
+
     if opinions_json:
         manual = _load_manual(opinions_json)
-        if len(manual) != OPINIONS_PER_DAY:
-            raise ValueError(f"--opinions-json must hold exactly "
-                             f"{OPINIONS_PER_DAY} opinions, got "
-                             f"{len(manual)}")
-        picks: list[Article] = []
+        seen_source_ids = set(done)
         for item in manual:
+            if len(prepared) >= needed:
+                break
+            if not isinstance(item, dict):
+                failures.append("manual opinion is not an object")
+                print("Skipping invalid manual opinion: not an object")
+                continue
+            try:
+                manual_source_id = int(item.get("source_id"))
+            except (TypeError, ValueError):
+                failures.append("manual opinion missing source_id")
+                print("Skipping manual opinion without a source_id")
+                continue
+            if manual_source_id in seen_source_ids:
+                print(f"Source {manual_source_id} already has an "
+                      f"opinion today; skipping")
+                continue
             src = (session.query(Article)
-                   .filter(Article.id == item["source_id"]).first())
+                   .filter(Article.id == manual_source_id).first())
             if src is None:
-                raise ValueError(f"source story not found: "
-                                 f"id {item['source_id']}")
-            picks.append(src)
-    else:
-        picks = select_topics(session, day)
-        if len(picks) < OPINIONS_PER_DAY:
-            print(f"Only {len(picks)} suitable source stories today "
-                  f"(need {OPINIONS_PER_DAY}); preparing {len(picks)}.")
-        if not picks:
-            print("No suitable source stories today; nothing to do.")
-            return []
-
-    done = _done_source_ids(session, source_id, day) if source_id else set()
-    todo = [(src, manual[i] if opinions_json else None)
-            for i, src in enumerate(picks) if src.id not in done]
-    if not todo:
-        print("All picked source stories already have an opinion "
-              "today; nothing to do.")
-        return []
-
-    provider = None if opinions_json else PollinationsTextProvider()
-    prepared: list[dict] = []
-    for src, manual_item in todo:
-        if manual_item is not None:
-            title = (manual_item.get("title") or "").strip()
-            dek = (manual_item.get("dek") or "").strip()
-            body = (manual_item.get("body") or "").strip()
+                failures.append(
+                    f"source story not found: id {manual_source_id}")
+                print(f"Skipping missing source story "
+                      f"id {manual_source_id}")
+                continue
+            if not src.rewrite_image_local_path:
+                failures.append(
+                    f"source story {src.id} has no stored real photo")
+                print(f"Skipping source {src.id}: no stored real photo")
+                continue
+            title = (item.get("title") or "").strip()
+            dek = (item.get("dek") or "").strip()
+            body = (item.get("body") or "").strip()
             problems = validate_opinion(title, dek, body)
             if problems:
-                raise ValueError(f"Opinion for source {src.id} "
-                                 f"invalid: {'; '.join(problems)}")
-        else:
-            print(f"Writing opinion from: {src.title}")
-            title, dek, body = write_opinion(provider, src)
-        prepared.append({"source_id": src.id, "title": title,
-                         "dek": dek, "body": body})
-        print(f"  -> {title} ({_word_count(body)} words)")
+                failures.append(
+                    f"opinion for source {src.id} invalid: "
+                    f"{'; '.join(problems)}")
+                print(f"Skipping invalid opinion for source {src.id}: "
+                      f"{'; '.join(problems)}")
+                continue
+            prepared.append({"source_id": src.id, "title": title,
+                             "dek": dek, "body": body})
+            seen_source_ids.add(src.id)
+            used_keys.add(_article_diversity_key(session, src))
+            print(f"  -> {title} ({_word_count(body)} words)")
+    else:
+        candidates = [src for src in select_topics(
+            session, day, limit=OPINION_CANDIDATE_LIMIT)
+            if src.id not in done]
+        if not candidates:
+            print("No suitable source stories today; nothing to do.")
+            return []
+        if len(candidates) < needed:
+            print(f"Only {len(candidates)} suitable source stories "
+                  f"today (need {needed}); preparing what passes.")
+
+        inner_provider = provider or PollinationsTextProvider()
+
+        class _CountingProvider:
+            def __init__(self, inner):
+                self.inner = inner
+                self.calls = 0
+
+            def rewrite(self, prompt):
+                self.calls += 1
+                return self.inner.rewrite(prompt)
+
+        counting_provider = _CountingProvider(inner_provider)
+        attempted_source_ids: set[int] = set()
+
+        # First pass preserves diversity. Only if failures leave
+        # the day short do we revisit same-key candidates as a
+        # last-resort fill, mirroring select_topics' own fallback.
+        for allow_duplicate_key in (False, True):
+            for src in candidates:
+                if len(prepared) >= needed:
+                    break
+                if counting_provider.calls >= OPINION_MAX_PROVIDER_CALLS:
+                    failures.append(
+                        "provider call budget exhausted "
+                        f"({OPINION_MAX_PROVIDER_CALLS} calls)")
+                    break
+                if src.id in attempted_source_ids:
+                    continue
+                key = _article_diversity_key(session, src)
+                if not allow_duplicate_key and key in used_keys:
+                    continue
+                attempted_source_ids.add(src.id)
+                attempts = min(
+                    OPINION_MAX_ATTEMPTS,
+                    OPINION_MAX_PROVIDER_CALLS - counting_provider.calls)
+                print(f"Writing opinion from: {src.title}")
+                try:
+                    title, dek, body = write_opinion(
+                        counting_provider, src,
+                        max_attempts=attempts)
+                except RuntimeError as exc:
+                    failures.append(f"source {src.id}: {exc}")
+                    print(f"Skipping source {src.id} after bounded "
+                          f"retries: {exc}")
+                    continue
+                prepared.append({"source_id": src.id, "title": title,
+                                 "dek": dek, "body": body})
+                used_keys.add(key)
+                print(f"  -> {title} ({_word_count(body)} words)")
+            if len(prepared) >= needed:
+                break
+            if counting_provider.calls >= OPINION_MAX_PROVIDER_CALLS:
+                break
+
+    if failures:
+        print(f"Opinion preparation failures ({len(failures)}): "
+              + " | ".join(failures))
+    if not prepared and failures:
+        raise RuntimeError(
+            "no opinions could be prepared: " + " | ".join(failures))
+    if len(prepared) < needed:
+        print(f"Prepared {len(prepared)} of {needed} needed "
+              f"opinion(s); publishing the valid partial set.")
     return prepared
 
 
@@ -554,38 +698,78 @@ def insert_opinions(session, day: datetime,
     """Phase B (fast): idempotency check + insert + commit + log.
     Returns the log entries. Safe to re-run: already-inserted
     source stories are skipped. ``log_path`` is injectable so tests
-    never touch the real ``data/opinion-log.json``."""
+    never touch the real ``data/opinion-log.json``.
+
+    Insertion is partial-failure tolerant: an invalid, missing,
+    duplicate, or database-rejected item is skipped inside its own
+    savepoint and does not prevent valid opinions from committing.
+    The daily total is also capped at ``OPINIONS_PER_DAY``.
+    """
     if not prepared:
         return []
     opinion_source = get_or_create_opinion_source(session)
+    existing = opinions_for_day(session, opinion_source.id, day)
+    if len(existing) >= OPINIONS_PER_DAY:
+        print(f"Already {len(existing)} opinions for {day.date()}: "
+              f"nothing to insert (idempotent).")
+        return []
+    needed = OPINIONS_PER_DAY - len(existing)
     done = _done_source_ids(session, opinion_source.id, day)
     entries: list[dict] = []
     for item in prepared:
+        if len(entries) >= needed:
+            break
+        if not isinstance(item, dict):
+            print("Skipping invalid prepared opinion: not an object")
+            continue
+        try:
+            source_id = int(item.get("source_id"))
+        except (TypeError, ValueError):
+            print("Skipping prepared opinion without a source_id")
+            continue
         src = (session.query(Article)
-               .filter(Article.id == item["source_id"]).first())
+               .filter(Article.id == source_id).first())
         if src is None:
-            print(f"Source story gone: id {item['source_id']}; skipping")
+            print(f"Source story gone: id {source_id}; skipping")
             continue
         if src.id in done:
             print(f"Source {src.id} already has an opinion today; "
                   f"skipping")
             continue
-        article = insert_opinion(session, src, item["title"],
-                                 item["dek"], item["body"])
-        entries.append({
-            "date": day.date().isoformat(),
-            "title": item["title"],
-            "url": article.published_url,
-            "slug": article.slug,
-            "byline": OPINION_AUTHOR,
-            "source_story_id": src.id,
-            "source_story_title": src.title,
-            "source_story_slug": src.slug,
-            "word_count": _word_count(item["body"]),
-            "image": src.rewrite_image_local_path,
-        })
-        print(f"Published: {item['title']}")
-        print(f"  URL: {article.published_url}")
+        title = (item.get("title") or "").strip()
+        dek = (item.get("dek") or "").strip()
+        body = (item.get("body") or "").strip()
+        problems = validate_opinion(title, dek, body)
+        if problems:
+            print(f"Skipping invalid opinion for source {src.id}: "
+                  f"{'; '.join(problems)}")
+            continue
+        if not src.rewrite_image_local_path:
+            print(f"Skipping source {src.id}: no stored real photo")
+            continue
+        try:
+            with session.begin_nested():
+                article = insert_opinion(
+                    session, src, title, dek, body)
+                entry = {
+                    "date": day.date().isoformat(),
+                    "title": title,
+                    "url": article.published_url,
+                    "slug": article.slug,
+                    "byline": OPINION_AUTHOR,
+                    "source_story_id": src.id,
+                    "source_story_title": src.title,
+                    "source_story_slug": src.slug,
+                    "word_count": _word_count(body),
+                    "image": src.rewrite_image_local_path,
+                }
+        except Exception as exc:  # one bad row must not lose the rest
+            print(f"Skipping source {src.id}: insert failed: {exc!r}")
+            continue
+        entries.append(entry)
+        done.add(src.id)
+        print(f"Published: {title}")
+        print(f"  URL: {entry['url']}")
         print(f"  Source: {src.title} (id {src.id})")
     if entries:
         session.commit()

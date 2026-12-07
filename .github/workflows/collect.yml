@@ -105,12 +105,16 @@
 # nominal envelope against 30 min).
 #
 # Why each setting exists:
-# - concurrency group `ane-collect`, cancel-in-progress: false: runs
-#   SERIALIZE and never overlap. A slow run delays the next one; it
-#   never duplicates it. Two writers on the same SQLite file would
-#   corrupt the commit-back, so overlap is forbidden, not merely
-#   unlikely. (Manual operations in manual.yml share this group, so
-#   an admin run also waits its turn instead of racing a cycle.)
+# - concurrency group `ane-collect`, cancel-in-progress: false,
+#   queue: max: runs SERIALIZE and never overlap. A slow run delays
+#   the next one; it never duplicates it. Two writers on the same
+#   SQLite file would corrupt the commit-back, so overlap is
+#   forbidden, not merely unlikely. queue: max prevents a newly
+#   dispatched collect run from cancelling another pending writer
+#   (notably Opinion Daily) under GitHub's default single-pending
+#   concurrency behavior. (Manual operations in manual.yml share
+#   this group, so an admin run also waits its turn instead of
+#   racing a cycle.)
 # - timeout-minutes: 30 (Phase 23: was 20, and the cycle's own
 #   nominal envelope — sleep + jobs 240 s + fresh 180 s + backfill
 #   120 s + monitor/publish/sitegen — already filled 20 minutes
@@ -189,6 +193,7 @@ on:
 concurrency:
   group: ane-collect
   cancel-in-progress: false
+  queue: max
 
 permissions:
   contents: write

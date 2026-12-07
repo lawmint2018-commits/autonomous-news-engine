@@ -16,10 +16,12 @@
 # fresh main, re-runs Phase B (idempotent), and pushes again.
 #
 # Concurrency: shares group `ane-collect` (cancel-in-progress:
-# false) with the collect chain, so this serialises with collection
-# runs — two writers on the same SQLite file would corrupt the
-# commit-back. The opinion job is short (~4 min), so it only
-# briefly delays the chain.
+# false, queue: max) with the collect chain, so this serialises
+# with collection runs — two writers on the same SQLite file would
+# corrupt the commit-back. queue: max is essential: with GitHub's
+# default single pending slot, the self-chaining collect workflow
+# can replace/cancel a pending opinion run before it ever starts.
+# The opinion job is short, so it only briefly delays the chain.
 #
 # Deploy: when opinions were published, this dispatches the Deploy
 # workflow so they go live promptly (the 90-minute throttle guard
@@ -28,9 +30,10 @@
 #
 # Pollinations: the writing step calls Pollinations text (free, no
 # key, 100 replies/day per runner IP, 45 s pace). A fresh runner IP
-# each day is well within the limit. On HTTP 402/429 the step fails
-# loudly; the next day's run re-derives (topic selection is
-# deterministic for the day, and idempotency prevents duplicates).
+# each day is well within the limit. The script retries each source
+# a bounded number of times, substitutes replacement topics, and
+# publishes any valid partial set; only a total preparation failure
+# fails the step loudly. Idempotency prevents duplicates.
 name: Opinion Daily
 
 on:
@@ -51,6 +54,7 @@ on:
 concurrency:
   group: ane-collect
   cancel-in-progress: false
+  queue: max
 
 permissions:
   contents: write

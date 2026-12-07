@@ -62,6 +62,7 @@ on:
 concurrency:
   group: ane-collect
   cancel-in-progress: false
+  queue: max
 
 permissions:
   contents: write

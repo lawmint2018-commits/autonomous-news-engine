@@ -246,7 +246,7 @@ def test_insert_opinion_idempotent(tmp_path):
     body = _opinion_body(400)
     news = _make_news(session, src, 1, "A news story", body, img, now)
     prepared = [{"source_id": news.id, "title": "Justice demands better",
-                 "dek": "A short dek.", "body": _opinion_body(350)}]
+                 "dek": "A short dek.", "body": _opinion_body(700)}]
     log_path = tmp_path / "opinion-log.json"
     first = od.insert_opinions(session, now, prepared, log_path=log_path)
     assert len(first) == 1
@@ -323,6 +323,138 @@ def test_write_opinion_enforces_word_floor(tmp_path):
     assert len(body.split()) == 800
     with pytest.raises(RuntimeError, match="too short"):
         od.write_opinion(_FakeProvider(_fake_opinion_reply(500)), news)
+    session.close()
+
+
+class _SequenceProvider:
+    """Provider stub returning/raising a scripted sequence."""
+
+    def __init__(self, outcomes):
+        self.outcomes = list(outcomes)
+        self.calls = 0
+
+    def rewrite(self, _prompt):
+        self.calls += 1
+        outcome = self.outcomes.pop(0)
+        if isinstance(outcome, Exception):
+            raise outcome
+
+        class Result:
+            ok = outcome[0]
+            text = outcome[1]
+            error = outcome[2] if len(outcome) > 2 else None
+        return Result()
+
+
+def test_write_opinion_retries_malformed_and_short_replies(tmp_path):
+    db_path = _migrated_db(tmp_path)
+    session = _session(db_path)
+    src = _make_source(session, "test-source")
+    now = datetime.now(timezone.utc)
+    img = _make_image_file(tmp_path, "img.jpg")
+    news = _make_news(session, src, 1, "A news story",
+                      _opinion_body(400), img, now)
+    provider = _SequenceProvider([
+        (False, "", "temporary provider failure"),
+        (True, "not in TITLE/BODY format"),
+        (True, _fake_opinion_reply(800)),
+    ])
+    title, _dek, body = od.write_opinion(provider, news)
+    assert title == "A crafted opinion title"
+    assert len(body.split()) == 800
+    assert provider.calls == 3
+    session.close()
+
+
+def test_prepare_opinions_replaces_exhausted_source(tmp_path):
+    db_path = _migrated_db(tmp_path)
+    session = _session(db_path)
+    src = _make_source(session, "test-source")
+    now = datetime.now(timezone.utc)
+    img = _make_image_file(tmp_path, "img.jpg")
+    body = _opinion_body(400)
+    failed = _make_news(session, src, 1, "World story fails",
+                        body, img, now, section_override="world")
+    business = _make_news(session, src, 2, "Business story works",
+                          body, img, now, section_override="business")
+    health = _make_news(session, src, 3, "Health story works",
+                        body, img, now, section_override="health")
+    tech = _make_news(session, src, 4, "Tech story replaces",
+                      body, img, now, section_override="tech")
+    session.commit()
+    provider = _SequenceProvider([
+        (False, "", "provider down"),
+        (True, "malformed"),
+        (True, _fake_opinion_reply(500)),
+        (True, _fake_opinion_reply(800)),
+        (True, _fake_opinion_reply(800)),
+        (True, _fake_opinion_reply(800)),
+    ])
+    prepared = od.prepare_opinions(session, now, None,
+                                   provider=provider)
+    assert [p["source_id"] for p in prepared] == [
+        health.id, business.id, tech.id]
+    assert failed.id not in [p["source_id"] for p in prepared]
+    assert provider.calls == 6
+    session.close()
+
+
+def test_prepare_and_insert_partial_manual_set(tmp_path):
+    db_path = _migrated_db(tmp_path)
+    session = _session(db_path)
+    src = _make_source(session, "test-source")
+    now = datetime.now(timezone.utc)
+    img = _make_image_file(tmp_path, "img.jpg")
+    body = _opinion_body(400)
+    first = _make_news(session, src, 1, "First valid source",
+                       body, img, now, section_override="world")
+    invalid = _make_news(session, src, 2, "Invalid manual source",
+                         body, img, now, section_override="business")
+    second = _make_news(session, src, 3, "Second valid source",
+                        body, img, now, section_override="health")
+    session.commit()
+    manual_path = tmp_path / "opinions.json"
+    manual_path.write_text(json.dumps([
+        {"source_id": first.id, "title": "First opinion",
+         "dek": "First dek.", "body": _opinion_body(700)},
+        {"source_id": invalid.id, "title": "Too short",
+         "dek": "Short dek.", "body": _opinion_body(300)},
+        {"source_id": second.id, "title": "Second opinion",
+         "dek": "Second dek.", "body": _opinion_body(700)},
+    ]), encoding="utf-8")
+    prepared = od.prepare_opinions(session, now, str(manual_path))
+    assert [p["source_id"] for p in prepared] == [first.id, second.id]
+    log_path = tmp_path / "opinion-log.json"
+    entries = od.insert_opinions(session, now, prepared,
+                                 log_path=log_path)
+    assert [e["source_story_id"] for e in entries] == [
+        first.id, second.id]
+    assert len(json.loads(log_path.read_text(encoding="utf-8"))) == 2
+    session.close()
+
+
+def test_insert_opinions_skips_invalid_and_publishes_valid(tmp_path):
+    db_path = _migrated_db(tmp_path)
+    session = _session(db_path)
+    src = _make_source(session, "test-source")
+    now = datetime.now(timezone.utc)
+    img = _make_image_file(tmp_path, "img.jpg")
+    body = _opinion_body(400)
+    invalid = _make_news(session, src, 1, "Invalid insert source",
+                         body, img, now, section_override="world")
+    valid = _make_news(session, src, 2, "Valid insert source",
+                       body, img, now, section_override="business")
+    session.commit()
+    prepared = [
+        {"source_id": invalid.id, "title": "Too short",
+         "dek": "Short dek.", "body": _opinion_body(300)},
+        {"source_id": valid.id, "title": "Valid opinion",
+         "dek": "Valid dek.", "body": _opinion_body(700)},
+    ]
+    entries = od.insert_opinions(
+        session, now, prepared,
+        log_path=tmp_path / "opinion-log.json")
+    assert [e["source_story_id"] for e in entries] == [valid.id]
     session.close()
 
 
