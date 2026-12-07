@@ -290,12 +290,12 @@ def main(argv=None):
     # img with non-empty alt, FAQ answers never fragments, FAQ
     # counts for the QA-04 articles.
     article_checks = {
-        "/article/large-nih-supported-study-identifies-key-underlying-pathways-in-endometriosis/": 3,
-        "/article/most-significant-bipartisan-victory-in-decades-congress-sends-landmark/": 5,
-        "/article/weeks-after-ghosting-trump-north-koreas-kim-gets-the-red-carpet-treatment-in/": None,
-        "/article/ukraine-war-briefing-russia-seizing-displaced-ukrainians-homes-in-mass/": None,
-        "/article/federal-judge-pauses-planned-firing-squad-execution-of-fort-hood-shooter/": None,
-        "/article/federal-reserve-board-finalizes-rule-that-will-allow-u-s-banks-and-credit/": None,
+        "/article/large-nih-supported-study-identifies-key-underlying-pathways-in-endometriosis/": 0,
+        "/article/most-significant-bipartisan-victory-in-decades-congress-sends-landmark/": 0,
+        "/article/weeks-after-ghosting-trump-north-koreas-kim-gets-the-red-carpet-treatment-in/": 0,
+        "/article/ukraine-war-briefing-russia-seizing-displaced-ukrainians-homes-in-mass/": 0,
+        "/article/federal-judge-pauses-planned-firing-squad-execution-of-fort-hood-shooter/": 0,
+        "/article/federal-reserve-board-finalizes-rule-that-will-allow-u-s-banks-and-credit/": 0,
     }
     for relpath, want_faq in article_checks.items():
         status, _, page = _fetch(base + relpath, args.timeout)
@@ -326,7 +326,7 @@ def main(argv=None):
                 ev.append(f"fragment FAQ answer: {answer[:60]!r}")
         if want_faq is not None and len(pairs) != want_faq:
             ok = False
-            ev.append(f"FAQPage has {len(pairs)} pairs, want {want_faq} (QA-04)")
+            ev.append(f"FAQPage has {len(pairs)} pairs, want {want_faq}")
         record(f"live:article:{relpath.strip('/').split('/')[-1][:40]}",
                ok, ev, base + relpath)
 

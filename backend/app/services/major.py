@@ -56,6 +56,7 @@ __all__ = [
     "HOMEPAGE_NEWS_SECTIONS",
     "WAR_TOPICS",
     "is_commerce",
+    "is_outlet_branded",
     "is_major",
     "is_war",
 ]
@@ -197,3 +198,69 @@ def is_major(title: str, section: str, topics=(), url: str | None = None) -> boo
     if (section or "").lower() not in HOMEPAGE_NEWS_SECTIONS:
         return False
     return not is_commerce(title, url=url)
+
+
+# --- outlet-branded pieces -------------------------------------------------
+# Owner order 2026-12-07: other outlets' branded editorials, recipe
+# columns and reader callouts must not publish on USNews7. This is a
+# format/brand test, not a topic test: legitimate news that merely
+# mentions an outlet, a recipe metaphor, or a public callout by
+# officials stays publishable.
+
+_BRANDED_TITLE_RES = (
+    # Outlet editorials / house views.
+    re.compile(r"^the guardian view on\b", re.I),
+    re.compile(
+        r"^(?:the )?(?:guardian|bbc|cnn|reuters|associated press|"
+        r"new york times|washington post|financial times|"
+        r"wall street journal|bloomberg|politico|axios|npr|"
+        r"sky news|fox news|al jazeera|euronews|france 24|"
+        r"the independent|the conversation) view on\b", re.I),
+    re.compile(r"\|\s*editorial\s*$", re.I),
+    # Recipe columns. The metaphor guard below keeps phrases such
+    # as "a recipe for disaster" in legitimate news.
+    re.compile(r"\brecipes?\b", re.I),
+    # Reader callouts / community prompts.
+    re.compile(
+        r"^(?:share your|tell us|send us|we want to hear)\b", re.I),
+    re.compile(r"\btell us (?:how|what|your)\b", re.I),
+    re.compile(r"\breader call ?outs?\b", re.I),
+    # Outlet podcast pages and named branded series.
+    re.compile(r"(?:[|–—-]\s*)podcast\s*$", re.I),
+    re.compile(
+        r"\|\s*(?:a kitchen in rome|the sweet spot|the close up|"
+        r"first dog on the moon)\s*$", re.I),
+    # Reader-branded features and outlet self-promotion.
+    re.compile(r"\bguardian readers\b", re.I),
+    re.compile(
+        r"\b(?:watch|stream)\b.*\bguardian(?:'s|’s)?\b.*"
+        r"\bdocumentary\b|\bguardian(?:'s|’s)?\b.*"
+        r"\bdocumentary\b.*\b(?:watch|stream|free)\b|"
+        r"\bdocumentary\b.*\bstream on the guardian\b", re.I),
+)
+_RECIPE_METAPHOR_RE = re.compile(
+    r"\brecipe for (?:success|disaster|chaos|failure|trouble|"
+    r"conflict|war|crisis|collapse|instability)\b", re.I)
+_BRANDED_AUTHOR_RE = re.compile(
+    r"^(?:editorial|guardian community team)$", re.I)
+
+
+def is_outlet_branded(title: str, author: str | None = None,
+                      url: str | None = None,
+                      categories=None) -> bool:
+    """True for another outlet's branded editorial/column/callout.
+
+    ``categories`` is accepted for call-site compatibility; category
+    alone (Food, Culture, Life and style) never condemns a story.
+    """
+    text = _text(title)
+    if author and _BRANDED_AUTHOR_RE.match(author.strip()):
+        return True
+    if not text:
+        return False
+    if _RECIPE_METAPHOR_RE.search(text) and not re.search(
+            r"\brecipes\b|['’]s recipe\b", text, re.I):
+        # Do not let the generic recipe pattern catch the metaphor;
+        # other branded patterns below can still apply.
+        text = _RECIPE_METAPHOR_RE.sub("", text)
+    return any(pattern.search(text) for pattern in _BRANDED_TITLE_RES)

@@ -320,7 +320,7 @@ export function Footer() {
         <div className="foot-brand">
           <a href={to.home} aria-label={t('frontPage')}><Logo /></a>
           <p className="foot-tag">{t('tagline')}</p>
-          <p className="foot-note">{t('footerNote')}</p>
+          <p className="foot-note">{t('footerNote')} Contact: <a href="mailto:lawmint2018@gmail.com">lawmint2018@gmail.com</a></p>
         </div>
         <div>
           <h2>{t('sectionsNav')}</h2>

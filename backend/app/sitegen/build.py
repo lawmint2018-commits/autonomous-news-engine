@@ -107,6 +107,7 @@ from backend.app.security.paths import UnsafePathError, safe_join
 from backend.app.security.sanitize import sanitize_html
 from backend.app.sitegen.newsroom import (
     RAW_IMAGES_BASE,
+    author_name_for,
     build_live_newsroom,
     build_newsroom,
     map_section,
@@ -131,6 +132,11 @@ _TAG_RE = re.compile(r"<[^>]*>")
 #: Whitespace collapsing for excerpts / descriptions.
 _WS_RE = re.compile(r"\s+")
 
+
+#: Owner/editor identity (owner order 2026-12-07). One named
+#: person only; do not invent other editors or staff.
+SITE_OWNER_NAME = "Nadeem Tanwari"
+SITE_CONTACT_EMAIL = "lawmint2018@gmail.com"
 
 #: Section id -> (display label, blurb), mirroring
 #: ``frontend/src/data/sections.js`` (BBC menu order). Used for the
@@ -1431,10 +1437,7 @@ def _article_json_ld(article: dict, story: dict, site_url: str,
         "headline": headline,
         "mainEntityOfPage": {"@type": "WebPage", "@id": canonical},
         "author": author_ld,
-        "publisher": {"@type": "Organization", "name": brand,
-                      "url": site_url,
-                      "logo": {"@type": "ImageObject",
-                               "url": logo_url}},
+        "publisher": _publisher_json_ld(site_url, brand),
         "inLanguage": "en",
     }
     if description is None:
@@ -1550,10 +1553,22 @@ def _article_breadcrumbs(article: dict, story: dict,
 
 
 def _publisher_json_ld(site_url: str, brand: str) -> dict:
-    """The shared publisher block for JSON-LD: the newsroom's
-    organisation with the true-mark logo."""
+    """The shared publisher block for JSON-LD: organisation,
+    true-mark logo, named owner/editor and contact email."""
+    person = {"@type": "Person", "name": SITE_OWNER_NAME,
+              "email": SITE_CONTACT_EMAIL,
+              "jobTitle": "Owner and editor"}
     return {"@type": "Organization", "name": brand,
             "url": site_url,
+            "email": SITE_CONTACT_EMAIL,
+            "founder": person,
+            "employee": person,
+            "contactPoint": {
+                "@type": "ContactPoint",
+                "contactType": "editorial",
+                "email": SITE_CONTACT_EMAIL,
+                "url": f"{site_url.rstrip('/')}/contact/",
+            },
             "logo": {"@type": "ImageObject",
                      "url": f"{site_url.rstrip('/')}{_LOGO_URL_PATH}"}}
 
@@ -2362,8 +2377,10 @@ def _static_footer() -> str:
             f"{_mark_svg('footer-mark')}"
             "<p class=\"footer-tagline\">News from around the world, "
             "as it happens. Seven stories to know, every morning.</p>"
-            "<p class=\"footer-note\">Every story on USNews7 is written "
-            "by the USNews7 newsroom.</p>"
+            "<p class=\"footer-note\">Owner and editor: "
+            f"{SITE_OWNER_NAME}. Contact: "
+            f"<a href=\"mailto:{SITE_CONTACT_EMAIL}\">"
+            f"{SITE_CONTACT_EMAIL}</a></p>"
             "</div>"
             "<nav class=\"footer-col\" aria-label=\"Sections\">"
             f"<h2>Sections</h2>{sections}</nav>"
@@ -2405,9 +2422,10 @@ def _render_static_page(*, path: str, page_title: str,
     top bar, centred head, 680px reading column, shared footer
     with links to all five pages), self-canonical, meta
     description, WebPage + BreadcrumbList JSON-LD. Every claim
-    is one the site itself can stand behind: no staff names, no
-    invented credentials, no contact address that does not
-    exist, no third-party source names (no-source-mention rule).
+    is one the site itself can stand behind: the named
+    owner/editor and contact email are owner-supplied; no other
+    staff names, invented credentials or third-party source
+    names (no-source-mention rule).
     ``sections`` is ``((heading, (paragraph, ...)), ...)``.
     Paragraphs are trusted HTML written in :data:`_STATIC_PAGES`
     (plain text plus the occasional link to the site's own pages
@@ -2520,9 +2538,12 @@ _STATIC_PAGES: tuple = (
         "newsroom publishes as one desk. Opinion pieces are the "
         "exception: they are bylined with their author's name, "
         "Nadeem.",
-        "Questions about the newsroom belong on the "
-        "<a href=\"/contact/\">contact page</a>; mistakes belong "
-        "on the <a href=\"/corrections/\">corrections page</a>.",
+        "USNews7 is owned and edited by Nadeem Tanwari. "
+        "Contact him at <a href=\"mailto:lawmint2018@gmail.com\">"
+        "lawmint2018@gmail.com</a>. Questions about the newsroom "
+        "belong on the <a href=\"/contact/\">contact page</a>; "
+        "mistakes belong on the "
+        "<a href=\"/corrections/\">corrections page</a>.",
         ),
        ),
       ("How to read the site",
@@ -2639,9 +2660,19 @@ _STATIC_PAGES: tuple = (
     ("contact", "Contact — USNews7",
      "Contact USNews7 — how to reach the newsroom.",
      "Contact",
-     "USNews7 does not publish an email address, a phone number "
-     "or a postal address. The way to reach the newsroom is on X.",
-     (("On X",
+     "USNews7 is owned and edited by Nadeem Tanwari. "
+     "Email lawmint2018@gmail.com, or reach the newsroom on X.",
+     (("Email",
+       ("Email the owner and editor, Nadeem Tanwari, at "
+        "<a href=\"mailto:lawmint2018@gmail.com\">"
+        "lawmint2018@gmail.com</a> — story tips, corrections and "
+        "questions about the site all go there. A correction sent "
+        "this way is checked against the story and, when it "
+        "stands, listed on the "
+        "<a href=\"/corrections/\">corrections page</a>.",
+        ),
+       ),
+      ("On X",
        ("Message <a href=\"https://x.com/USnews7official\">"
         "@USnews7official on X</a> — story tips, corrections and "
         "questions about the site all go there. A correction sent "
@@ -2653,9 +2684,8 @@ _STATIC_PAGES: tuple = (
       ("What the newsroom can and cannot do",
        ("The newsroom can check a story, fix a mistake and answer "
         "a question about the site. It cannot take phone calls or "
-        "post, and it does not run a separate inbox — anything "
-        "that needs a reply should come through X so it can be "
-        "answered in writing.",
+        "post; anything that needs a reply should come by email "
+        "or through X so it can be answered in writing.",
         ),
        ),
       ("Story tips",
@@ -2677,9 +2707,9 @@ _STATIC_PAGES: tuple = (
         ),
        ),
       ("What to expect after you message",
-       ("Messages are read by the newsroom and answered in "
-        "writing on X. There is no phone line and no separate "
-        "inbox, so a reply comes the same way the message did.",
+       ("Messages are read by the owner and editor, Nadeem "
+        "Tanwari, and answered in writing by email or on X. "
+        "There is no phone line.",
         "The newsroom is a small desk and answers take time. A "
         "correction that stands is fixed and listed; a tip that "
         "checks out becomes a story.",
@@ -2695,10 +2725,12 @@ _STATIC_PAGES: tuple = (
      "a fact wrong, the story is fixed and the fix is listed "
      "here, with the date, the story and what changed.",
      (("How to report a mistake",
-       ("Message <a href=\"https://x.com/USnews7official\">"
-        "@USnews7official on X</a> with the story and what is "
-        "wrong, or use the <a href=\"/contact/\">contact "
-        "page</a>. The newsroom checks the story against the "
+       ("Email the owner and editor, Nadeem Tanwari, at "
+        "<a href=\"mailto:lawmint2018@gmail.com\">"
+        "lawmint2018@gmail.com</a>, or message "
+        "<a href=\"https://x.com/USnews7official\">"
+        "@USnews7official on X</a>, with the story and what is "
+        "wrong. The newsroom checks the story against the "
         "reporting it is based on before changing anything.",
         ),
        ),
@@ -2756,7 +2788,11 @@ _STATIC_PAGES: tuple = (
         ),
        ),
       ("Contacting the newsroom",
-       ("If you message the newsroom on X, that message is held "
+       ("If you email the owner and editor, Nadeem Tanwari, at "
+        "<a href=\"mailto:lawmint2018@gmail.com\">"
+        "lawmint2018@gmail.com</a>, your message is used to "
+        "answer you and check any correction or tip. If you "
+        "message the newsroom on X, that message is held "
         "by X under X's own privacy rules.",
         ),
        ),
@@ -3023,22 +3059,6 @@ def _qa_html(story: dict) -> str:
     return "".join(parts)
 
 
-def _faq_json_ld(story: dict) -> str:
-    """FAQPage JSON-LD for an article page (same ``_json_ld_script``
-    escaping as the NewsArticle block). Empty when the story has no
-    Q&A pairs."""
-    pairs = _qa_pairs(story)
-    if not pairs:
-        return ""
-    return _json_ld_script({
-        "@context": "https://schema.org",
-        "@type": "FAQPage",
-        "mainEntity": [
-            {"@type": "Question", "name": q,
-             "acceptedAnswer": {"@type": "Answer", "text": a}}
-            for q, a in pairs],
-    })
-
 
 def _older_link(section: str | None, section_label: str,
                 section_total_pages: int) -> str:
@@ -3186,11 +3206,8 @@ def _render_article_page(article: dict, story: dict, *,
     head.append(f"<style>{_CHROME_CSS}</style>")
     head.append(_article_json_ld(article, story, site_url, brand,
                                  image_abs, description=description))
-    # Structured answers (#18/#70): FAQPage JSON-LD for the Q&A
-    # section below — same escaping as the NewsArticle block.
-    faq_script = _faq_json_ld(story)
-    if faq_script:
-        head.append(faq_script)
+    # Owner order 2026-12-07: no automatically generated
+    # FAQPage JSON-LD. The visible Q&A/body content is unchanged.
     head.append(GA4_TAG)
     head.append("</head>")
 
@@ -3240,7 +3257,7 @@ def _render_article_page(article: dict, story: dict, *,
     # bylined with the owner's name, Nadeem; news stories keep the
     # newsroom byline. The monogram is the author's initials
     # ("USNews7 Newsroom" -> "US", "Nadeem" -> "N").
-    byline_name = (article.get("author") or "").strip() or "USNews7 Newsroom"
+    byline_name = author_name_for(article)
     _first = byline_name.split(" ")[0] if byline_name else ""
     if len(_first) >= 2 and _first[0].isupper() and _first[1].isupper():
         monogram = _first[:2]

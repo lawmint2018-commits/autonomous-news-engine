@@ -1,5 +1,5 @@
 {
-  "_note": "Extra redirect rules for usnews7.com, applied on top of the legacy /category/ and /topic/ rules (see backend/app/sitegen/build.py render_redirects_text). Each rule 301s a retired URL to the page that replaces it. This is the mechanism for purged commerce URLs (Fix #63, CANON-301): the 410-vs-301-to-section decision for those URLs is still OPEN (owner decision). A 410 is expressed by LEAVING the URL out of this file — with no rule it serves the real 404 page (filed for removal in Search Console). A 301-to-section is expressed by ADDING a rule here, e.g. {\"from\": \"/article/<slug>/\", \"to\": \"/business/\", \"status\": 301}. Cloudflare Pages _redirects has no 410 status, so 'gone' can only be expressed as a real 404. After editing this file, regenerate the committed copy with: python scripts/build_redirects.py — build_site writes the same rules to dist/_redirects on every build, but the deploy's Vite merge overwrites dist/_redirects with frontend/public/_redirects, so the committed file is the one that ships.",
+  "_note": "Extra redirect rules for usnews7.com, applied on top of the legacy /category/ and /topic/ rules (see backend/app/sitegen/build.py render_redirects_text). Each rule 301s a retired URL to the page that replaces it. This is the mechanism for purged commerce URLs (Fix #63, CANON-301): the 410-vs-301-to-section decision for those URLs is still OPEN (owner decision). A 410 is expressed by LEAVING the URL out of this file \u2014 with no rule it serves the real 404 page (filed for removal in Search Console). A 301-to-section is expressed by ADDING a rule here, e.g. {\"from\": \"/article/<slug>/\", \"to\": \"/business/\", \"status\": 301}. Cloudflare Pages _redirects has no 410 status, so 'gone' can only be expressed as a real 404. After editing this file, regenerate the committed copy with: python scripts/build_redirects.py \u2014 build_site writes the same rules to dist/_redirects on every build, but the deploy's Vite merge overwrites dist/_redirects with frontend/public/_redirects, so the committed file is the one that ships.",
   "redirects": [
     {
       "from": "/article/weeks-after-ghosting-trump-north-koreas-kim-gets-the-red-carpet-treatment-in-2/",
@@ -78,6 +78,36 @@
       "to": "/article/trump-names-mike-waltz-as-next-white-house-press-secretary/",
       "status": 301,
       "note": "Duplicate purge 2026-12-05: remove id 4489, keep id 4476 (same-event duplicate)."
+    },
+    {
+      "from": "/article/nvidias-top-lawyer-helped-shape-us-chip-policy-now-lawmakers-want-answers/",
+      "to": "/article/lawmakers-say-top-nvidia-lawyer-contradicted-ceo-jensen-huang-in-candid/",
+      "status": 301,
+      "note": "Nvidia lawyer duplicate merge 2026-12-07: six-URL cluster merged into the longest post-testimony report."
+    },
+    {
+      "from": "/article/lawmaker-says-jensen-huang-admitted-nvidia-chips-were-diverted-to-china-us/",
+      "to": "/article/lawmakers-say-top-nvidia-lawyer-contradicted-ceo-jensen-huang-in-candid/",
+      "status": 301,
+      "note": "Nvidia lawyer duplicate merge 2026-12-07: six-URL cluster merged into the longest post-testimony report."
+    },
+    {
+      "from": "/article/nvidia-ceo-back-on-us-capitol-hill-as-companys-top-lawyer-is-questioned/",
+      "to": "/article/lawmakers-say-top-nvidia-lawyer-contradicted-ceo-jensen-huang-in-candid/",
+      "status": 301,
+      "note": "Nvidia lawyer duplicate merge 2026-12-07: six-URL cluster merged into the longest post-testimony report."
+    },
+    {
+      "from": "/article/us-lawmakers-say-nvidias-top-lawyer-absolutely-contradicted-huang-in-closed/",
+      "to": "/article/lawmakers-say-top-nvidia-lawyer-contradicted-ceo-jensen-huang-in-candid/",
+      "status": 301,
+      "note": "Nvidia lawyer duplicate merge 2026-12-07: six-URL cluster merged into the longest post-testimony report."
+    },
+    {
+      "from": "/article/nvidias-top-lawyer-contradicted-ceo-huang-in-testimony-us-lawmakers-say/",
+      "to": "/article/lawmakers-say-top-nvidia-lawyer-contradicted-ceo-jensen-huang-in-candid/",
+      "status": 301,
+      "note": "Nvidia lawyer duplicate merge 2026-12-07: six-URL cluster merged into the longest post-testimony report."
     }
   ]
 }

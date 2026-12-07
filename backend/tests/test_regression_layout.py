@@ -861,41 +861,15 @@ def test_article_cache_control_capped():
         f"article s-maxage is {smax.group(1)}s, must be <= 3600 (QA-01b)"
 
 
-def test_faq_answers_never_fragments(fixture_site):
-    """AI-search articles (audit fix item 5) + QA-04: the NIH-like
-    article's FAQPage carries 3 Q&A pairs (one per subhead) and
-    the bipartisan-like article's carries 5; every question comes
-    from a body subhead; no answer is an initial/title fragment
-    ('President Donald J.', 'Idaho Gov.') and no answer equals
-    the dek or a Key point."""
-    nih = _read(
-        fixture_site,
-        "article/large-nih-supported-study-identifies-key-pathways-in-endometriosis/index.html")
-    nih_pairs = _faq_pairs(nih)
-    assert len(nih_pairs) == 3, nih_pairs
-    bip = _read(
-        fixture_site,
-        "article/congress-sends-landmark-permitting-reform-bill/index.html")
-    bip_pairs = _faq_pairs(bip)
-    assert len(bip_pairs) == 5, bip_pairs
-    for pairs in (nih_pairs, bip_pairs):
-        for question, answer in pairs:
-            assert question.endswith("?"), question
-            assert not _is_fragment(answer), \
-                f"fragment answer shipped: {answer!r}"
-            assert 10 <= len(answer) <= 300, answer
-    assert [q for q, _ in nih_pairs] == [
-        "A study of more than 1 million people?",
-        "What the study found?",
-        "About the institutes behind the study?"]
-    assert [q for q, _ in bip_pairs] == [
-        "President and White House?", "Senate?",
-        "House of Representatives?", "Governors?",
-        "Unions and advocacy groups?"]
-    gov_answer = dict(bip_pairs)["Governors?"]
-    assert gov_answer.startswith("Brad Little:"), gov_answer
-    assert "Idaho Gov." not in gov_answer
-
+def test_no_faqpage_json_ld(fixture_site):
+    """Owner order 2026-12-07: no automatically generated FAQPage
+    JSON-LD on article pages, including subhead-rich articles."""
+    for relpath in (
+            "article/large-nih-supported-study-identifies-key-pathways-in-endometriosis/index.html",
+            "article/congress-sends-landmark-permitting-reform-bill/index.html"):
+        page = _read(fixture_site, relpath)
+        assert "FAQPage" not in page
+        assert _faq_pairs(page) == []
 
 def test_qa_pairs_quote_led_subheads():
     """QA-04 (unit): a quote-led subhead produces a pair from

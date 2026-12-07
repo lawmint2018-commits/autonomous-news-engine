@@ -10,7 +10,6 @@ import json
 import re
 
 from backend.app.sitegen.build import (
-    _faq_json_ld,
     _qa_html,
     _qa_pairs,
     _render_article_page,
@@ -82,7 +81,6 @@ def test_qa_pairs_empty_without_subheads():
     assert _qa_pairs({"dek": "Something happened.",
                       "summary": [], "body": ["Something happened."]}) == []
     assert _qa_html({"dek": "", "summary": [], "body": []}) == ""
-    assert _faq_json_ld({"dek": "", "summary": [], "body": []}) == ""
 
 
 def test_qa_renders_on_article_page():
@@ -112,12 +110,6 @@ def test_qa_renders_on_article_page():
     # The dek and Key points still appear exactly once each (Fix 4)
     # — the Q&A does not repeat them.
     assert page.count("The minister resigned after the report.") == 1
+    # Owner order 2026-12-07: visible Q&A stays, FAQPage JSON-LD goes.
     faqs = [b for b in _ld_blocks(page) if b.get("@type") == "FAQPage"]
-    assert len(faqs) == 1
-    qs = [e["name"] for e in faqs[0]["mainEntity"]]
-    assert qs == ["Markets react?", "What happens next?"]
-    # Answers are verbatim body text — nothing invented.
-    answers = " ".join(e["acceptedAnswer"]["text"]
-                       for e in faqs[0]["mainEntity"])
-    assert "Stocks fell sharply" in answers
-    assert "A vote is expected next week." in answers
+    assert faqs == []

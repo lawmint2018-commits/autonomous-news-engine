@@ -49,7 +49,7 @@ const en = {
   contact: 'Contact',
   corrections: 'Corrections',
   privacy: 'Privacy',
-  footerNote: 'Every story on USNews7 is written by the USNews7 newsroom.',
+  footerNote: 'Owner and editor: Nadeem Tanwari.',
   photoCredit: 'Photos carry a credit line where one was supplied with the image.',
   goTo: 'Go to',
   tagline: 'News from around the world, as it happens. Seven stories to know, every morning.',

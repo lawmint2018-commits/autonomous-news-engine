@@ -534,8 +534,7 @@ def test_t28_9_page_self_contained_no_js_required(tmp_path):
         # No executable JS except data + analytics + the reader
         # dock: the <script> blocks are the JSON-LD data blocks
         # (Fix #64: NewsArticle + BreadcrumbList; #18/#70 Q&A adds
-        # a third, FAQPage, on articles whose body has subheads —
-        # these fixture articles have none), the GA4 pair
+        # owner order 2026-12-07 removed FAQPage JSON-LD), the GA4 pair
         # (2026-12-03, async analytics — the page still needs no JS
         # to render), and the design/layout L-12 dock inline script
         # (Listen/Save/Share — no external dependency, no SPA
