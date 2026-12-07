@@ -1,32 +1,32 @@
 {
-  "discovered": 2,
+  "discovered": 1,
   "dry_run": false,
-  "duration_s": 205.471,
+  "duration_s": 190.127,
   "errors": {},
-  "extracted": 2,
-  "finished_at": "2026-12-07T11:01:57+00:00",
+  "extracted": 0,
+  "finished_at": "2026-12-07T11:08:29+00:00",
   "health": {
-    "checked_at": "2026-12-07T11:01:57Z",
+    "checked_at": "2026-12-07T11:08:29Z",
     "checks": {
       "database": {
         "integrity": "ok",
         "ok": true,
-        "size_bytes": 46583808,
+        "size_bytes": 46673920,
         "tables": 19
       },
       "disk": {
-        "free_mb": 87558.93,
+        "free_mb": 87560.39,
         "ok": true
       },
       "images": {
         "count": 452,
-        "dir_size_mb": 309.125,
+        "dir_size_mb": 309.339,
         "ok": true
       },
       "publishing": {
         "last_deploy_at": "2026-12-07T09:32:56.963068+00:00",
         "ok": true,
-        "published_total": 1997
+        "published_total": 1999
       },
       "queue": {
         "failed": 768,
@@ -37,7 +37,7 @@
       },
       "scheduler": {
         "age_min": 0.01,
-        "last_cycle_at": "2026-12-07T11:01:57Z",
+        "last_cycle_at": "2026-12-07T11:08:29Z",
         "ok": true
       },
       "sources": {
@@ -55,18 +55,18 @@
   "image_rescued": 0,
   "jobs_failed": 0,
   "migrations_applied": [],
-  "newest_story_latency_s": 845.7,
-  "published": 1,
+  "newest_story_latency_s": 343.7,
+  "published": 2,
   "refused": 1,
   "retired": 0,
   "retired_extracted": 0,
   "retired_old": 0,
   "rewritten": 0,
-  "rewritten_fresh": 1,
-  "sources_checked": 33,
-  "sources_failed": 1,
-  "sources_ok": 32,
-  "started_at": "2026-12-07T10:58:32+00:00",
+  "rewritten_fresh": 2,
+  "sources_checked": 8,
+  "sources_failed": 0,
+  "sources_ok": 8,
+  "started_at": "2026-12-07T11:05:19+00:00",
   "steps": {
     "image_rescue": {
       "attempted": 2,
@@ -79,24 +79,24 @@
       "status": "ok"
     },
     "jobs": {
-      "claimed": 2,
-      "completed": 2,
+      "claimed": 0,
+      "completed": 0,
       "failed": 0,
       "recovered": 0,
       "status": "ok"
     },
     "monitor": {
-      "discovered": 2,
-      "jobs_enqueued": 2,
-      "sources_checked": 33,
-      "sources_failed": 1,
-      "sources_ok": 32,
+      "discovered": 1,
+      "jobs_enqueued": 0,
+      "sources_checked": 8,
+      "sources_failed": 0,
+      "sources_ok": 8,
       "status": "ok"
     },
     "publish": {
       "failed": 0,
-      "held_for_rewrite": 101,
-      "published": 1,
+      "held_for_rewrite": 100,
+      "published": 2,
       "refused": 1,
       "skipped_no_image": 59,
       "status": "ok"
@@ -117,53 +117,53 @@
       "attempted": 3,
       "by_kind": {
         "commons": 0,
-        "feed": 1,
+        "feed": 2,
         "openverse": 0
       },
       "by_source": {
-        "Al Jazeera": 2,
-        "BBC News": 1
+        "Al Jazeera": 1,
+        "BBC News": 1,
+        "The Guardian US": 1
       },
-      "done": 1,
-      "duration_s": 141.86,
+      "done": 2,
+      "duration_s": 141.69,
       "errors": [
-        "5171: source text too short (70 words)",
-        "5170: github-models: unexpected response shape: OK\r\n | github-models: unexpected response shape: OK\r\n | pollinations-text validation: too short (173 shipped words, need 200) | pollinations-text validation: too short (191 shipped words, need 200)"
+        "5161: github-models: unexpected response shape: OK\r\n | github-models: github-models circuit open (repeated failures this cycle) | pollinations-text validation: opening paragraph lacks title key terms (found [], need >= 2 of ['young', 'lionesses', 'point', 'prove', 'brazil', '2027']) | pollinations-text: Pollinations text HTTP 402: Free limit reached: 1 reply every 45 seconds per IP. Please wait 1 seconds or [get unlimited replies](https://enter.pollinations.ai/?ref=text), then try again.\n\nIf you're us"
       ],
-      "failed": 2,
+      "failed": 1,
       "image_pending": 0,
       "job_durations_s": [
-        18.28,
-        108.87,
-        141.86
+        21.92,
+        108.2,
+        141.68
       ],
-      "max_job_s": 141.86,
+      "max_job_s": 141.68,
       "pace_cap": 3,
       "pace_capped": 10,
       "status": "ok"
     },
     "sitegen": {
-      "articles": 1995,
+      "articles": 1997,
       "gate_excluded": [
         "celebrity-backed-protesters-march-to-protect-adelaide-parklands-as-motogp-tree",
         "congressional-bills-h-r-2302-h-r-2400-h-r-5254-h-r-7834-and-h-r-8454-signed"
       ],
-      "pages": 2053,
+      "pages": 2055,
       "status": "ok"
     }
   },
   "storage": {
     "db_path": "data/ane.db",
-    "db_size_bytes": 46583808,
-    "db_size_mb": 44.426,
-    "disk_free_bytes": 91812216832,
-    "disk_free_mb": 87558.95,
+    "db_size_bytes": 46673920,
+    "db_size_mb": 44.512,
+    "disk_free_bytes": 91813740544,
+    "disk_free_mb": 87560.41,
     "disk_free_warn_mb": 500,
     "disk_total_bytes": 154993672192,
-    "images_count": 4746,
+    "images_count": 4750,
     "images_dir": "/home/runner/work/autonomous-news-engine/autonomous-news-engine/storage/images",
-    "images_size_bytes": 324140597,
-    "images_size_mb": 309.125,
+    "images_size_bytes": 324364968,
+    "images_size_mb": 309.339,
     "ok": true
   },
   "temp_cleaned": {
