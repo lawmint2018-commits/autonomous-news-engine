@@ -13,6 +13,48 @@
   },
   "stories": [
     {
+      "id": "belgian-murderer-swaps-clothes-with-daughter-to-escape-prison",
+      "section": "world",
+      "topics": [],
+      "major": true,
+      "title": "Belgian murderer swaps clothes with daughter to escape prison",
+      "dek": "A Belgian murderer escaped from prison after she and her teenage daughter swapped clothes during a visit, allowing the prisoner to leave while her daughter stayed behind.",
+      "author": "usnews7-newsroom",
+      "author_name": "USNews7 Newsroom",
+      "mode": "R",
+      "published": "2026-12-07T17:08:23Z",
+      "readMins": 1,
+      "summary": [
+        "A Belgian murderer escaped from prison after she and her teenage daughter swapped clothes during a visit, allowing the prisoner to leave while her daughter stayed behind.",
+        "Lancini was visited on Sunday at the Haren prison, near Brussels, by her partner and two daughters.",
+        "The daughter, aged 15, remained at the prison and is being questioned about the escape."
+      ],
+      "body": [
+        "A Belgian murderer escaped from prison after she and her teenage daughter swapped clothes during a visit, allowing the prisoner to leave while her daughter stayed behind. Jessica Lancini, who was serving a 30-year sentence for killing her former husband, is still at large.",
+        {
+          "type": "h",
+          "text": "How the escape unfolded"
+        },
+        "Lancini was visited on Sunday at the Haren prison, near Brussels, by her partner and two daughters. The visit was reportedly unsupervised. During it, she changed clothes with her eldest daughter and then walked out of the facility with other family members.",
+        "The daughter, aged 15, remained at the prison and is being questioned about the escape. A spokesperson for Belgium’s prison service said the switch had been carefully planned and that Lancini and her daughter looked very similar.",
+        {
+          "type": "h",
+          "text": "Investigation underway"
+        },
+        "If caught, Lancini could face up to three years in prison for escaping, an offence added to Belgian law this year. The Justice Ministry has ordered an investigation into how she got out.",
+        "A prison staff union said the escape could have been prevented with more officers on duty and less automation at the facility.",
+        "Lancini’s appeal against her murder conviction was rejected last week. Belgian media have reported that she was convicted earlier this year over the fatal stabbing of her ex-husband in 2019. They also reported that her mother, Élisabeth Simaz, lured the victim into a trap and received a 14-year sentence for manslaughter."
+      ],
+      "image": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-belgian-murderer-5752b9b66ab12ccf.jpg",
+      "imageThumb": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-belgian-murderer-5752b9b66ab12ccf-thumb.jpg",
+      "imageWidth": 1024,
+      "imageHeight": 578,
+      "thumbWidth": 400,
+      "imageAlt": "Belgian murderer swaps clothes with daughter to escape prison",
+      "imageCredit": null,
+      "live": false
+    },
+    {
       "id": "bbc-holds-urgent-talks-after-public-backlash-over-licence-fee-plans",
       "section": "politics",
       "topics": [],
@@ -93224,10 +93266,16 @@
   ],
   "live": [
     {
+      "text": "Belgian murderer swaps clothes with daughter to escape prison",
+      "at": "2026-12-07T17:08:23Z",
+      "story": "belgian-murderer-swaps-clothes-with-daughter-to-escape-prison",
+      "key": true
+    },
+    {
       "text": "BBC holds urgent talks after public backlash over licence fee plans",
       "at": "2026-12-07T16:53:29Z",
       "story": "bbc-holds-urgent-talks-after-public-backlash-over-licence-fee-plans",
-      "key": true
+      "key": false
     },
     {
       "text": "La Monte Young obituary",
@@ -93258,16 +93306,14 @@
       "at": "2026-12-07T16:23:49Z",
       "story": "us-pilot-found-with-cocaine-at-heathrow-sentenced",
       "key": false
-    },
-    {
-      "text": "Government declares Nigeria Ebola-free after 42 days without infection",
-      "at": "2026-12-07T16:22:49Z",
-      "story": "government-declares-nigeria-ebola-free-after-42-days-without-infection",
-      "key": false
     }
   ],
   "liveQueued": [],
   "ticker": [
+    {
+      "text": "Belgian murderer swaps clothes with daughter to escape prison",
+      "story": "belgian-murderer-swaps-clothes-with-daughter-to-escape-prison"
+    },
     {
       "text": "BBC holds urgent talks after public backlash over licence fee plans",
       "story": "bbc-holds-urgent-talks-after-public-backlash-over-licence-fee-plans"
@@ -93283,10 +93329,6 @@
     {
       "text": "Dr. Anna E. Mazzucco named director of the National Institute of Arthritis and Musculoskeletal and Skin Diseases",
       "story": "dr-anna-e-mazzucco-named-director-of-the-national-institute-of-arthritis-and"
-    },
-    {
-      "text": "Far-right AfD on verge of governing first German state as vote for premier looms",
-      "story": "far-right-afd-on-verge-of-governing-first-german-state-as-vote-for-premier-looms"
     }
   ]
 }
