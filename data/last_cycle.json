@@ -1,21 +1,21 @@
 {
-  "discovered": 2,
+  "discovered": 1,
   "dry_run": false,
-  "duration_s": 190.193,
+  "duration_s": 182.101,
   "errors": {},
   "extracted": 0,
-  "finished_at": "2026-12-07T15:03:06+00:00",
+  "finished_at": "2026-12-07T15:09:10+00:00",
   "health": {
-    "checked_at": "2026-12-07T15:03:06Z",
+    "checked_at": "2026-12-07T15:09:10Z",
     "checks": {
       "database": {
         "integrity": "ok",
         "ok": true,
-        "size_bytes": 47624192,
+        "size_bytes": 47648768,
         "tables": 19
       },
       "disk": {
-        "free_mb": 87513.82,
+        "free_mb": 87513.27,
         "ok": true
       },
       "images": {
@@ -37,7 +37,7 @@
       },
       "scheduler": {
         "age_min": 0.01,
-        "last_cycle_at": "2026-12-07T15:03:06Z",
+        "last_cycle_at": "2026-12-07T15:09:10Z",
         "ok": true
       },
       "sources": {
@@ -55,18 +55,18 @@
   "image_rescued": 0,
   "jobs_failed": 0,
   "migrations_applied": [],
-  "newest_story_latency_s": 769.4,
-  "published": 2,
+  "newest_story_latency_s": 1133.3,
+  "published": 0,
   "refused": 2,
   "retired": 0,
   "retired_extracted": 0,
   "retired_old": 0,
   "rewritten": 0,
-  "rewritten_fresh": 2,
+  "rewritten_fresh": 0,
   "sources_checked": 8,
   "sources_failed": 0,
   "sources_ok": 8,
-  "started_at": "2026-12-07T14:59:56+00:00",
+  "started_at": "2026-12-07T15:06:08+00:00",
   "steps": {
     "image_rescue": {
       "attempted": 2,
@@ -86,7 +86,7 @@
       "status": "ok"
     },
     "monitor": {
-      "discovered": 2,
+      "discovered": 1,
       "jobs_enqueued": 0,
       "sources_checked": 8,
       "sources_failed": 0,
@@ -95,10 +95,10 @@
     },
     "publish": {
       "failed": 0,
-      "held_for_rewrite": 104,
-      "published": 2,
+      "held_for_rewrite": 105,
+      "published": 0,
       "refused": 2,
-      "skipped_no_image": 56,
+      "skipped_no_image": 54,
       "status": "ok"
     },
     "retire": {
@@ -117,28 +117,30 @@
       "attempted": 3,
       "by_kind": {
         "commons": 0,
-        "feed": 1,
-        "openverse": 1
+        "feed": 0,
+        "openverse": 0
       },
       "by_source": {
-        "BBC World": 1,
-        "The Guardian World": 2
+        "Al Jazeera": 1,
+        "CNN Top Stories": 2
       },
-      "done": 2,
-      "duration_s": 141.84,
+      "done": 0,
+      "duration_s": 139.85,
       "errors": [
-        "5278: github-models: unexpected response shape: OK\r\n | github-models: github-models circuit open (repeated failures this cycle) | pollinations-text: Pollinations text HTTP 402: Free limit reached: 1 reply every 45 seconds per IP. Please wait 1 seconds or [get unlimited replies](https://enter.pollinations.ai/?ref=text), then try again.\n\nIf you're using someone else's app, ask | pollinations-text: Pollinations text HTTP 402: Free limit reached: 1 reply every 45 seconds per IP. Please wait 1 seconds or ["
+        "5265: source text too short (76 words)",
+        "5269: github-models: unexpected response shape: OK\r\n | github-models: unexpected response shape: OK\r\n | pollinations-text validation: too short (175 shipped words, need 200) | pollinations-text: Pollinations text HTTP 402: Free limit reached: 1 reply every 45 seconds per IP. Please wait 1 seconds or [get unlimited replies](https://enter.pollinations.ai/?ref=text), then try again.\n\nIf you're using someone else's app, ask",
+        "5280: github-models: unexpected response shape: OK\r\n | github-models: github-models circuit open (repeated failures this cycle) | pollinations-text validation: too short (88 shipped words, need 200) | pollinations-text: Pollinations text HTTP 402: Free limit reached: 1 reply every 45 seconds per IP. Please wait 1 seconds or [get unlimited replies](https://enter.pollinations.ai/?ref=text), then try again.\n\nIf you're using someone else's app, ask"
       ],
-      "failed": 1,
+      "failed": 3,
       "image_pending": 0,
       "job_durations_s": [
-        27.15,
-        112.9,
-        141.82
+        7.96,
+        49.82,
+        139.83
       ],
-      "max_job_s": 141.82,
+      "max_job_s": 139.83,
       "pace_cap": 3,
-      "pace_capped": 32,
+      "pace_capped": 31,
       "status": "ok"
     },
     "sitegen": {
@@ -153,10 +155,10 @@
   },
   "storage": {
     "db_path": "data/ane.db",
-    "db_size_bytes": 47624192,
-    "db_size_mb": 45.418,
-    "disk_free_bytes": 91764903936,
-    "disk_free_mb": 87513.83,
+    "db_size_bytes": 47648768,
+    "db_size_mb": 45.441,
+    "disk_free_bytes": 91764334592,
+    "disk_free_mb": 87513.29,
     "disk_free_warn_mb": 500,
     "disk_total_bytes": 154993672192,
     "images_count": 4886,
