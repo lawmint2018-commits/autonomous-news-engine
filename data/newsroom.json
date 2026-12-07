@@ -13,6 +13,49 @@
   },
   "stories": [
     {
+      "id": "iran-says-us-must-meet-demands-before-return-to-negotiations",
+      "section": "world",
+      "topics": [
+        "iran-us"
+      ],
+      "major": true,
+      "title": "Iran says US must meet demands before return to negotiations",
+      "dek": "Iran says the United States must meet its demands before the two countries return to negotiations, Iranian Foreign Ministry spokesman Esmail Baghaei said in an interview in Tehran.",
+      "author": "usnews7-newsroom",
+      "author_name": "USNews7 Newsroom",
+      "mode": "R",
+      "published": "2026-12-07T10:06:36Z",
+      "readMins": 1,
+      "summary": [
+        "Iran says the United States must meet its demands before the two countries return to negotiations, Iranian Foreign Ministry spokesman Esmail Baghaei said in an interview in Tehran.",
+        "Baghaei spoke with Senior International Correspondent Fred Pleitgen.",
+        "The interview focused on whether discussions between Iran and the United States could begin again."
+      ],
+      "body": [
+        "Iran says the United States must meet its demands before the two countries return to negotiations, Iranian Foreign Ministry spokesman Esmail Baghaei said in an interview in Tehran. He said ending the war and lifting the blockade were necessary steps before talks could resume.",
+        {
+          "type": "h",
+          "text": "Conditions for a return to talks"
+        },
+        "Baghaei spoke with Senior International Correspondent Fred Pleitgen. His comments set out Iran’s stated conditions for restarting negotiations with Washington: an end to the war and an end to the blockade. The source did not provide further details about how those conditions might be met.",
+        "The interview focused on whether discussions between Iran and the United States could begin again. Baghaei’s answer was that the US would first have to address the demands he described. Until then, he indicated, negotiations would not resume.",
+        {
+          "type": "h",
+          "text": "What Iran says must happen"
+        },
+        "The remarks leave the return to negotiations tied to changes Iran is seeking, rather than simply a decision by both sides to sit down. Baghaei named two requirements: the war must end, and the blockade must be lifted. He did not offer a timeline for progress on either issue.",
+        "The interview took place in Tehran. No further information was provided about a US response to Baghaei’s comments or about any planned meeting between the two governments."
+      ],
+      "image": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-iran-says-71a3cfaab172aa0f.jpg",
+      "imageThumb": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-iran-says-71a3cfaab172aa0f-thumb.jpg",
+      "imageWidth": 1200,
+      "imageHeight": 675,
+      "thumbWidth": 400,
+      "imageAlt": "Iran says US must meet demands before return to negotiations",
+      "imageCredit": null,
+      "live": false
+    },
+    {
       "id": "jordans-investment-moment",
       "section": "science",
       "topics": [],
@@ -3722,7 +3765,7 @@
       "section": "world",
       "topics": [],
       "major": true,
-      "title": "Search for missing MH370 plane resumes as families cling to hope for answers",
+      "title": "Search for MH370 plane which vanished 12 years ago resumes as families cling to hope",
       "dek": "The search for missing Malaysia Airlines flight MH370 has resumed, families of those on board said, adding that they remain hopeful the latest effort will help explain what happened to the plane.",
       "author": "usnews7-newsroom",
       "author_name": "USNews7 Newsroom",
@@ -3756,7 +3799,7 @@
       "imageWidth": 1024,
       "imageHeight": 575,
       "thumbWidth": 400,
-      "imageAlt": "Search for missing MH370 plane resumes as families cling to hope for answers",
+      "imageAlt": "Search for MH370 plane which vanished 12 years ago resumes as families cling to hope",
       "imageCredit": null,
       "live": false
     },
@@ -89312,10 +89355,16 @@
   ],
   "live": [
     {
+      "text": "Iran says US must meet demands before return to negotiations",
+      "at": "2026-12-07T10:06:36Z",
+      "story": "iran-says-us-must-meet-demands-before-return-to-negotiations",
+      "key": true
+    },
+    {
       "text": "Jordan’s investment moment",
       "at": "2026-12-07T10:02:47Z",
       "story": "jordans-investment-moment",
-      "key": true
+      "key": false
     },
     {
       "text": "Bomb disposal team called after suspicious package sent to Oxfordshire barracks",
@@ -89346,16 +89395,14 @@
       "at": "2026-12-07T09:36:45Z",
       "story": "japans-biggest-ipo-of-2026-suspended-after-cyberattack",
       "key": false
-    },
-    {
-      "text": "South Korea’s LG battery plants hit by cyberattack: What we know",
-      "at": "2026-12-07T09:27:39Z",
-      "story": "south-koreas-lg-battery-plants-hit-by-cyberattack-what-we-know",
-      "key": false
     }
   ],
   "liveQueued": [],
   "ticker": [
+    {
+      "text": "Iran says US must meet demands before return to negotiations",
+      "story": "iran-says-us-must-meet-demands-before-return-to-negotiations"
+    },
     {
       "text": "Jordan’s investment moment",
       "story": "jordans-investment-moment"
@@ -89371,10 +89418,6 @@
     {
       "text": "Balloon-powered aviation could take space tourism to new heights",
       "story": "balloon-powered-aviation-could-take-space-tourism-to-new-heights"
-    },
-    {
-      "text": "Eisenkot government would be a chance for US to ‘readjust’ relationship with Israel, says Schumer – live",
-      "story": "eisenkot-government-would-be-a-chance-for-us-to-readjust-relationship-with"
     }
   ]
 }
