@@ -1,26 +1,26 @@
 {
-  "discovered": 1,
+  "discovered": 0,
   "dry_run": false,
-  "duration_s": 194.222,
+  "duration_s": 190.834,
   "errors": {},
   "extracted": 0,
-  "finished_at": "2026-12-08T04:07:01+00:00",
+  "finished_at": "2026-12-08T04:13:17+00:00",
   "health": {
-    "checked_at": "2026-12-08T04:07:01Z",
+    "checked_at": "2026-12-08T04:13:17Z",
     "checks": {
       "database": {
         "integrity": "ok",
         "ok": true,
-        "size_bytes": 50884608,
+        "size_bytes": 50896896,
         "tables": 19
       },
       "disk": {
-        "free_mb": 87443.61,
+        "free_mb": 87427.22,
         "ok": true
       },
       "images": {
         "count": 479,
-        "dir_size_mb": 342.021,
+        "dir_size_mb": 342.451,
         "ok": true
       },
       "publishing": {
@@ -37,7 +37,7 @@
       },
       "scheduler": {
         "age_min": 0.01,
-        "last_cycle_at": "2026-12-08T04:07:01Z",
+        "last_cycle_at": "2026-12-08T04:13:17Z",
         "ok": true
       },
       "sources": {
@@ -55,18 +55,18 @@
   "image_rescued": 0,
   "jobs_failed": 0,
   "migrations_applied": [],
-  "newest_story_latency_s": 2250.3,
-  "published": 1,
+  "newest_story_latency_s": 2626.7,
+  "published": 0,
   "refused": 2,
   "retired": 0,
   "retired_extracted": 0,
   "retired_old": 0,
   "rewritten": 0,
   "rewritten_fresh": 1,
-  "sources_checked": 33,
-  "sources_failed": 1,
-  "sources_ok": 32,
-  "started_at": "2026-12-08T04:03:47+00:00",
+  "sources_checked": 8,
+  "sources_failed": 0,
+  "sources_ok": 8,
+  "started_at": "2026-12-08T04:10:07+00:00",
   "steps": {
     "image_rescue": {
       "attempted": 2,
@@ -86,17 +86,17 @@
       "status": "ok"
     },
     "monitor": {
-      "discovered": 1,
+      "discovered": 0,
       "jobs_enqueued": 0,
-      "sources_checked": 33,
-      "sources_failed": 1,
-      "sources_ok": 32,
+      "sources_checked": 8,
+      "sources_failed": 0,
+      "sources_ok": 8,
       "status": "ok"
     },
     "publish": {
       "failed": 0,
-      "held_for_rewrite": 94,
-      "published": 1,
+      "held_for_rewrite": 93,
+      "published": 0,
       "refused": 2,
       "skipped_no_image": 53,
       "status": "ok"
@@ -121,23 +121,19 @@
         "openverse": 0
       },
       "by_source": {
-        "BBC News": 1,
-        "CNN Top Stories": 1
+        "The Guardian US": 1
       },
       "done": 1,
       "duration_s": 150.0,
-      "errors": [
-        "5336: github-models: unexpected response shape: OK\r\n | github-models: github-models circuit open (repeated failures this cycle) | pollinations-text: Pollinations text HTTP 402: Free limit reached: 1 reply every 45 seconds per IP. Please wait 1 seconds or [get unlimited replies](https://enter.pollinations.ai/?ref=text), then try again.\n\nIf you're using someone else's app, ask | pollinations-text validation: opening paragraph lacks title key terms (found [], need >= 2 of ['haley', 'stevens', 'plans', 'm"
-      ],
-      "failed": 1,
+      "errors": [],
+      "failed": 0,
       "image_pending": 0,
       "job_durations_s": [
-        18.45,
-        146.62
+        70.63
       ],
-      "max_job_s": 146.62,
+      "max_job_s": 70.63,
       "pace_cap": 3,
-      "pace_capped": 39,
+      "pace_capped": 36,
       "status": "ok"
     },
     "sitegen": {
@@ -153,16 +149,16 @@
   },
   "storage": {
     "db_path": "data/ane.db",
-    "db_size_bytes": 50884608,
-    "db_size_mb": 48.527,
-    "disk_free_bytes": 91691298816,
-    "disk_free_mb": 87443.64,
+    "db_size_bytes": 50896896,
+    "db_size_mb": 48.539,
+    "disk_free_bytes": 91674103808,
+    "disk_free_mb": 87427.24,
     "disk_free_warn_mb": 500,
     "disk_total_bytes": 154993672192,
-    "images_count": 5242,
+    "images_count": 5246,
     "images_dir": "/home/runner/work/autonomous-news-engine/autonomous-news-engine/storage/images",
-    "images_size_bytes": 358635440,
-    "images_size_mb": 342.021,
+    "images_size_bytes": 359086079,
+    "images_size_mb": 342.451,
     "ok": true
   },
   "temp_cleaned": {
