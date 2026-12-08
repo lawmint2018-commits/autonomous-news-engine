@@ -1,32 +1,32 @@
 {
-  "discovered": 0,
+  "discovered": 2,
   "dry_run": false,
-  "duration_s": 148.711,
+  "duration_s": 157.068,
   "errors": {},
   "extracted": 0,
-  "finished_at": "2026-12-08T08:00:15+00:00",
+  "finished_at": "2026-12-08T08:06:28+00:00",
   "health": {
-    "checked_at": "2026-12-08T08:00:15Z",
+    "checked_at": "2026-12-08T08:06:28Z",
     "checks": {
       "database": {
         "integrity": "ok",
         "ok": true,
-        "size_bytes": 51380224,
+        "size_bytes": 51396608,
         "tables": 19
       },
       "disk": {
-        "free_mb": 87403.7,
+        "free_mb": 87402.79,
         "ok": true
       },
       "images": {
         "count": 479,
-        "dir_size_mb": 348.974,
+        "dir_size_mb": 349.149,
         "ok": true
       },
       "publishing": {
         "last_deploy_at": "2026-12-08T07:52:16.983355+00:00",
         "ok": true,
-        "published_total": 2250
+        "published_total": 2252
       },
       "queue": {
         "failed": 849,
@@ -36,8 +36,8 @@
         "stuck": 0
       },
       "scheduler": {
-        "age_min": 0.0,
-        "last_cycle_at": "2026-12-08T08:00:15Z",
+        "age_min": 0.01,
+        "last_cycle_at": "2026-12-08T08:06:28Z",
         "ok": true
       },
       "sources": {
@@ -55,7 +55,7 @@
   "image_rescued": 0,
   "jobs_failed": 0,
   "migrations_applied": [],
-  "newest_story_latency_s": 1048.0,
+  "newest_story_latency_s": 704.6,
   "published": 2,
   "refused": 1,
   "retired": 0,
@@ -66,7 +66,7 @@
   "sources_checked": 8,
   "sources_failed": 0,
   "sources_ok": 8,
-  "started_at": "2026-12-08T07:57:46+00:00",
+  "started_at": "2026-12-08T08:03:51+00:00",
   "steps": {
     "image_rescue": {
       "attempted": 2,
@@ -86,7 +86,7 @@
       "status": "ok"
     },
     "monitor": {
-      "discovered": 0,
+      "discovered": 2,
       "jobs_enqueued": 0,
       "sources_checked": 8,
       "sources_failed": 0,
@@ -121,49 +121,50 @@
         "openverse": 0
       },
       "by_source": {
-        "BBC News": 2,
-        "CNN Top Stories": 1
+        "BBC News": 1,
+        "BBC World": 1,
+        "The Guardian World": 1
       },
       "done": 2,
-      "duration_s": 112.76,
+      "duration_s": 109.81,
       "errors": [
-        "5654: source text too short (124 words)"
+        "5657: source text too short (81 words)"
       ],
       "failed": 1,
       "image_pending": 0,
       "job_durations_s": [
-        1.37,
-        21.03,
-        112.75
+        0.93,
+        27.68,
+        109.8
       ],
-      "max_job_s": 112.75,
+      "max_job_s": 109.8,
       "pace_cap": 3,
       "pace_capped": 10,
       "status": "ok"
     },
     "sitegen": {
-      "articles": 2247,
+      "articles": 2249,
       "gate_excluded": [
         "celebrity-backed-protesters-march-to-protect-adelaide-parklands-as-motogp-tree",
         "congressional-bills-h-r-2302-h-r-2400-h-r-5254-h-r-7834-and-h-r-8454-signed",
         "nasa-heliophysics-prize"
       ],
-      "pages": 2311,
+      "pages": 2313,
       "status": "ok"
     }
   },
   "storage": {
     "db_path": "data/ane.db",
-    "db_size_bytes": 51380224,
-    "db_size_mb": 49.0,
-    "disk_free_bytes": 91649433600,
-    "disk_free_mb": 87403.71,
+    "db_size_bytes": 51396608,
+    "db_size_mb": 49.016,
+    "disk_free_bytes": 91648483328,
+    "disk_free_mb": 87402.8,
     "disk_free_warn_mb": 500,
     "disk_total_bytes": 154993672192,
-    "images_count": 5354,
+    "images_count": 5358,
     "images_dir": "/home/runner/work/autonomous-news-engine/autonomous-news-engine/storage/images",
-    "images_size_bytes": 365925956,
-    "images_size_mb": 348.974,
+    "images_size_bytes": 366109131,
+    "images_size_mb": 349.149,
     "ok": true
   },
   "temp_cleaned": {
