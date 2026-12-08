@@ -1,21 +1,21 @@
 {
-  "discovered": 0,
+  "discovered": 2,
   "dry_run": false,
-  "duration_s": 176.995,
+  "duration_s": 201.497,
   "errors": {},
   "extracted": 0,
-  "finished_at": "2026-12-08T04:23:50+00:00",
+  "finished_at": "2026-12-08T04:31:02+00:00",
   "health": {
-    "checked_at": "2026-12-08T04:23:50Z",
+    "checked_at": "2026-12-08T04:31:01Z",
     "checks": {
       "database": {
         "integrity": "ok",
         "ok": true,
-        "size_bytes": 50905088,
+        "size_bytes": 50921472,
         "tables": 19
       },
       "disk": {
-        "free_mb": 87413.96,
+        "free_mb": 87428.36,
         "ok": true
       },
       "images": {
@@ -37,7 +37,7 @@
       },
       "scheduler": {
         "age_min": 0.01,
-        "last_cycle_at": "2026-12-08T04:23:50Z",
+        "last_cycle_at": "2026-12-08T04:31:01Z",
         "ok": true
       },
       "sources": {
@@ -55,18 +55,18 @@
   "image_rescued": 0,
   "jobs_failed": 0,
   "migrations_applied": [],
-  "newest_story_latency_s": 3259.3,
+  "newest_story_latency_s": 3690.8,
   "published": 0,
   "refused": 2,
   "retired": 0,
   "retired_extracted": 0,
   "retired_old": 0,
   "rewritten": 0,
-  "rewritten_fresh": 2,
-  "sources_checked": 25,
-  "sources_failed": 1,
-  "sources_ok": 24,
-  "started_at": "2026-12-08T04:20:53+00:00",
+  "rewritten_fresh": 0,
+  "sources_checked": 8,
+  "sources_failed": 0,
+  "sources_ok": 8,
+  "started_at": "2026-12-08T04:27:40+00:00",
   "steps": {
     "image_rescue": {
       "attempted": 2,
@@ -86,16 +86,16 @@
       "status": "ok"
     },
     "monitor": {
-      "discovered": 0,
+      "discovered": 2,
       "jobs_enqueued": 0,
-      "sources_checked": 25,
-      "sources_failed": 1,
-      "sources_ok": 24,
+      "sources_checked": 8,
+      "sources_failed": 0,
+      "sources_ok": 8,
       "status": "ok"
     },
     "publish": {
       "failed": 0,
-      "held_for_rewrite": 93,
+      "held_for_rewrite": 94,
       "published": 0,
       "refused": 2,
       "skipped_no_image": 53,
@@ -117,28 +117,25 @@
       "attempted": 3,
       "by_kind": {
         "commons": 0,
-        "feed": 2,
+        "feed": 0,
         "openverse": 0
       },
       "by_source": {
-        "BBC News": 2,
-        "The Guardian US": 1
+        "CNN Top Stories": 1
       },
-      "done": 2,
-      "duration_s": 116.41,
+      "done": 0,
+      "duration_s": 150.0,
       "errors": [
-        "5295: source text too short (107 words)"
+        "5602: github-models: unexpected response shape: OK\r\n | github-models: unexpected response shape: OK\r\n | pollinations-text validation: too short (88 shipped words, need 200) | pollinations-text validation: too short (167 shipped words, need 200)"
       ],
       "failed": 1,
       "image_pending": 0,
       "job_durations_s": [
-        3.17,
-        26.55,
-        116.4
+        101.64
       ],
-      "max_job_s": 116.4,
+      "max_job_s": 101.64,
       "pace_cap": 3,
-      "pace_capped": 30,
+      "pace_capped": 29,
       "status": "ok"
     },
     "sitegen": {
@@ -154,10 +151,10 @@
   },
   "storage": {
     "db_path": "data/ane.db",
-    "db_size_bytes": 50905088,
-    "db_size_mb": 48.547,
-    "disk_free_bytes": 91660206080,
-    "disk_free_mb": 87413.98,
+    "db_size_bytes": 50921472,
+    "db_size_mb": 48.562,
+    "disk_free_bytes": 91675295744,
+    "disk_free_mb": 87428.38,
     "disk_free_warn_mb": 500,
     "disk_total_bytes": 154993672192,
     "images_count": 5252,
