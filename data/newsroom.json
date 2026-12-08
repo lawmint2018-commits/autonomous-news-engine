@@ -13,6 +13,53 @@
   },
   "stories": [
     {
+      "id": "microsoft-calls-for-urgent-safety-laws-as-it-says-ai-is-slipping-beyond-our",
+      "section": "ai",
+      "topics": [],
+      "major": true,
+      "title": "Microsoft calls for urgent safety laws as it says AI is ‘slipping beyond our control’",
+      "dek": "Microsoft says artificial intelligence is “slipping beyond our control” and wants Congress to pass urgent safety laws by July 2027.",
+      "author": "usnews7-newsroom",
+      "author_name": "USNews7 Newsroom",
+      "mode": "R",
+      "published": "2026-12-08T14:22:39Z",
+      "readMins": 2,
+      "summary": [
+        "Microsoft says artificial intelligence is “slipping beyond our control” and wants Congress to pass urgent safety laws by July 2027.",
+        "Brad Smith, Microsoft’s president and vice-chair, said misuse of AI was spreading while society struggled to keep pace.",
+        "Smith pointed to warnings that advanced AI could threaten encryption, which helps protect financial transactions and private information."
+      ],
+      "body": [
+        {
+          "type": "h",
+          "text": "Microsoft urges Congress to set AI safety laws"
+        },
+        "Microsoft says artificial intelligence is “slipping beyond our control” and wants Congress to pass urgent safety laws by July 2027. The company is calling for tougher checks on access to AI models and new legal limits on systems that could pose serious risks.",
+        {
+          "type": "h",
+          "text": "A call for stronger controls"
+        },
+        "Brad Smith, Microsoft’s president and vice-chair, said misuse of AI was spreading while society struggled to keep pace. He argued that recent safety measures announced in the US, UK and France were not moving quickly or going far enough.",
+        "Smith pointed to warnings that advanced AI could threaten encryption, which helps protect financial transactions and private information. He said risks might extend beyond mathematics and coding into chemical, biological, radiological and nuclear fields.",
+        "Microsoft wants governments to test AI models and have the legal power to stop the release of systems considered too dangerous. It has also proposed reserving the most advanced AI research for governments and national laboratories, and setting clear limits on private use of AI designed to break encryption.",
+        {
+          "type": "h",
+          "text": "Rules for access and deployment"
+        },
+        "The company is also calling for cloud providers to identify customers using AI models, comparing the proposal with rules requiring banks to check customers and report suspicious activity after the September 11 attacks. Microsoft wants Congress to act as Democrats who favour stronger safeguards prepare to take control of the chamber.",
+        "The push follows recent warnings from cybersecurity agencies in the US and UK, after advances in mathematics and cryptography raised concerns about cyber-attacks. OpenAI and Anthropic have said their researchers found weaknesses in some internet-protecting cryptography while testing unreleased models.",
+        "The US National Security Agency has described the threat to cryptographic systems protecting sensitive information as significant. OpenAI and Anthropic say they are accelerating plans to move their own systems to stronger protections, aiming to complete the work in the first half of 2027."
+      ],
+      "image": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-microsoft-calls-0fc9d388328a7dc9.jpg",
+      "imageThumb": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-microsoft-calls-0fc9d388328a7dc9-thumb.jpg",
+      "imageWidth": 700,
+      "imageHeight": 560,
+      "thumbWidth": 400,
+      "imageAlt": "Microsoft calls for urgent safety laws as it says AI is ‘slipping beyond our control’",
+      "imageCredit": null,
+      "live": false
+    },
+    {
       "id": "rsf-raids-in-south-kordofan-kill-14-civilians-force-thousands-to-flee",
       "section": "world",
       "topics": [
@@ -106158,10 +106205,16 @@
   ],
   "live": [
     {
+      "text": "Microsoft calls for urgent safety laws as it says AI is ‘slipping beyond our control’",
+      "at": "2026-12-08T14:22:39Z",
+      "story": "microsoft-calls-for-urgent-safety-laws-as-it-says-ai-is-slipping-beyond-our",
+      "key": true
+    },
+    {
       "text": "RSF raids in South Kordofan kill 14 civilians, force thousands to flee",
       "at": "2026-12-08T14:11:31Z",
       "story": "rsf-raids-in-south-kordofan-kill-14-civilians-force-thousands-to-flee",
-      "key": true
+      "key": false
     },
     {
       "text": "Raw milk myths busted: why unpasteurised milk won’t boost your immunity",
@@ -106192,16 +106245,14 @@
       "at": "2026-12-08T13:43:34Z",
       "story": "zelenskyy-says-he-hopes-us-will-not-suspend-aid-to-ukraine",
       "key": false
-    },
-    {
-      "text": "Mpox outbreak declared in Toronto: What we know",
-      "at": "2026-12-08T13:42:23Z",
-      "story": "mpox-outbreak-declared-in-toronto-what-we-know",
-      "key": false
     }
   ],
   "liveQueued": [],
   "ticker": [
+    {
+      "text": "Microsoft calls for urgent safety laws as it says AI is ‘slipping beyond our control’",
+      "story": "microsoft-calls-for-urgent-safety-laws-as-it-says-ai-is-slipping-beyond-our"
+    },
     {
       "text": "RSF raids in South Kordofan kill 14 civilians, force thousands to flee",
       "story": "rsf-raids-in-south-kordofan-kill-14-civilians-force-thousands-to-flee"
@@ -106217,10 +106268,6 @@
     {
       "text": "Labor unions representing 200 million workers issue report calling for AI regulation and policymaking",
       "story": "labor-unions-representing-200-million-workers-issue-report-calling-for-ai"
-    },
-    {
-      "text": "Trump’s Ukraine threat to Congress has practical flaws. But it’s the messaging that will do the most damage",
-      "story": "trumps-ukraine-threat-to-congress-has-practical-flaws-but-its-the-messaging"
     }
   ]
 }
