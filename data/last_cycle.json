@@ -1,26 +1,26 @@
 {
-  "discovered": 1,
+  "discovered": 0,
   "dry_run": false,
-  "duration_s": 76.139,
+  "duration_s": 58.242,
   "errors": {},
   "extracted": 0,
-  "finished_at": "2026-12-08T03:37:11+00:00",
+  "finished_at": "2026-12-08T03:41:20+00:00",
   "health": {
-    "checked_at": "2026-12-08T03:37:10Z",
+    "checked_at": "2026-12-08T03:41:20Z",
     "checks": {
       "database": {
         "integrity": "ok",
         "ok": true,
-        "size_bytes": 50860032,
+        "size_bytes": 50864128,
         "tables": 19
       },
       "disk": {
-        "free_mb": 87429.45,
+        "free_mb": 90914.99,
         "ok": true
       },
       "images": {
         "count": 479,
-        "dir_size_mb": 340.733,
+        "dir_size_mb": 341.452,
         "ok": true
       },
       "publishing": {
@@ -36,8 +36,8 @@
         "stuck": 0
       },
       "scheduler": {
-        "age_min": 0.02,
-        "last_cycle_at": "2026-12-08T03:37:10Z",
+        "age_min": 0.0,
+        "last_cycle_at": "2026-12-08T03:41:20Z",
         "ok": true
       },
       "sources": {
@@ -55,18 +55,18 @@
   "image_rescued": 0,
   "jobs_failed": 0,
   "migrations_applied": [],
-  "newest_story_latency_s": 638.9,
-  "published": 1,
+  "newest_story_latency_s": 888.2,
+  "published": 0,
   "refused": 2,
   "retired": 0,
   "retired_extracted": 0,
   "retired_old": 0,
   "rewritten": 0,
   "rewritten_fresh": 1,
-  "sources_checked": 8,
+  "sources_checked": 0,
   "sources_failed": 0,
-  "sources_ok": 8,
-  "started_at": "2026-12-08T03:35:54+00:00",
+  "sources_ok": 0,
+  "started_at": "2026-12-08T03:40:22+00:00",
   "steps": {
     "image_rescue": {
       "attempted": 2,
@@ -86,17 +86,17 @@
       "status": "ok"
     },
     "monitor": {
-      "discovered": 1,
+      "discovered": 0,
       "jobs_enqueued": 0,
-      "sources_checked": 8,
+      "sources_checked": 0,
       "sources_failed": 0,
-      "sources_ok": 8,
+      "sources_ok": 0,
       "status": "ok"
     },
     "publish": {
       "failed": 0,
       "held_for_rewrite": 94,
-      "published": 1,
+      "published": 0,
       "refused": 2,
       "skipped_no_image": 53,
       "status": "ok"
@@ -117,28 +117,29 @@
       "attempted": 3,
       "by_kind": {
         "commons": 0,
-        "feed": 1,
-        "openverse": 0
+        "feed": 0,
+        "openverse": 1
       },
       "by_source": {
-        "Al Jazeera": 3
+        "Al Jazeera": 2,
+        "BBC News": 1
       },
       "done": 1,
-      "duration_s": 25.26,
+      "duration_s": 27.32,
       "errors": [
-        "5494: source text too short (64 words)",
-        "5479: source text too short (66 words)"
+        "5427: source text too short (188 words)",
+        "5432: source text too short (72 words)"
       ],
       "failed": 2,
       "image_pending": 0,
       "job_durations_s": [
-        0.64,
-        20.58,
-        25.23
+        0.43,
+        20.34,
+        27.3
       ],
-      "max_job_s": 25.23,
+      "max_job_s": 27.3,
       "pace_cap": 3,
-      "pace_capped": 52,
+      "pace_capped": 49,
       "status": "ok"
     },
     "sitegen": {
@@ -154,16 +155,16 @@
   },
   "storage": {
     "db_path": "data/ane.db",
-    "db_size_bytes": 50860032,
-    "db_size_mb": 48.504,
-    "disk_free_bytes": 91676438528,
-    "disk_free_mb": 87429.46,
+    "db_size_bytes": 50864128,
+    "db_size_mb": 48.508,
+    "disk_free_bytes": 95331295232,
+    "disk_free_mb": 90915.01,
     "disk_free_warn_mb": 500,
     "disk_total_bytes": 154993672192,
-    "images_count": 5230,
+    "images_count": 5232,
     "images_dir": "/home/runner/work/autonomous-news-engine/autonomous-news-engine/storage/images",
-    "images_size_bytes": 357284066,
-    "images_size_mb": 340.733,
+    "images_size_bytes": 358038324,
+    "images_size_mb": 341.452,
     "ok": true
   },
   "temp_cleaned": {
