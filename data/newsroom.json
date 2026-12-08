@@ -13,6 +13,47 @@
   },
   "stories": [
     {
+      "id": "new-york-times-investigation-trump-waived-rules-at-texas-plant-spewing",
+      "section": "us",
+      "topics": [],
+      "major": true,
+      "title": "New York Times investigation: Trump waived rules at Texas plant spewing carcinogens",
+      "dek": "A investigation found that President Donald Trump waived air-pollution rules for a Texas chemical plant that is emitting cancer-causing substances into a nearby residential neighborhood.",
+      "author": "usnews7-newsroom",
+      "author_name": "USNews7 Newsroom",
+      "mode": "R",
+      "published": "2026-12-08T02:14:20Z",
+      "readMins": 1,
+      "summary": [
+        "A investigation found that President Donald Trump waived air-pollution rules for a Texas chemical plant that is emitting cancer-causing substances into a nearby residential neighborhood.",
+        "The investigation reported that the facility was allowed to operate under rules from which it had been exempted by Trump.",
+        "The available account does not identify the plant, name the chemicals or describe how the exemption was granted."
+      ],
+      "body": [
+        "A investigation found that President Donald Trump waived air-pollution rules for a Texas chemical plant that is emitting cancer-causing substances into a nearby residential neighborhood. The findings focus on the effects of the exemption on people living close to the facility.",
+        {
+          "type": "h",
+          "text": "The plant and the exemption"
+        },
+        "The investigation reported that the facility was allowed to operate under rules from which it had been exempted by Trump. It described the emissions as carcinogenic, meaning they can cause cancer, and said they were reaching a residential area near the plant.",
+        "The available account does not identify the plant, name the chemicals or describe how the exemption was granted. It also provides no measurements of the emissions or details about their potential health effects.",
+        {
+          "type": "h",
+          "text": "What the findings describe"
+        },
+        "The report’s central finding is that the Texas plant continues to release cancer-causing emissions while benefiting from a waiver of air-pollution requirements. The people living nearby are therefore at the center of concerns raised by the investigation, though the account does not detail residents’ experiences or any health outcomes.",
+        "An investigative reporter explained the findings in a video accompanying the report. The account does not include further information about the plant’s operations, the rules that were waived or any response from the administration or facility."
+      ],
+      "image": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-york-times-b1b3476699f4a53e.jpg",
+      "imageThumb": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-york-times-b1b3476699f4a53e-thumb.jpg",
+      "imageWidth": 1200,
+      "imageHeight": 675,
+      "thumbWidth": 400,
+      "imageAlt": "New York Times investigation: Trump waived rules at Texas plant spewing carcinogens",
+      "imageCredit": null,
+      "live": false
+    },
+    {
       "id": "belgian-woman-convicted-of-killing-her-husband-escapes-jail-after-swapping",
       "section": "world",
       "topics": [],
@@ -98772,10 +98813,16 @@
   ],
   "live": [
     {
+      "text": "New York Times investigation: Trump waived rules at Texas plant spewing carcinogens",
+      "at": "2026-12-08T02:14:20Z",
+      "story": "new-york-times-investigation-trump-waived-rules-at-texas-plant-spewing",
+      "key": true
+    },
+    {
       "text": "Belgian woman convicted of killing her husband escapes jail after swapping clothes with daughter",
       "at": "2026-12-08T01:56:37Z",
       "story": "belgian-woman-convicted-of-killing-her-husband-escapes-jail-after-swapping",
-      "key": true
+      "key": false
     },
     {
       "text": "The Nigerian girls filming their way back to school",
@@ -98806,16 +98853,14 @@
       "at": "2026-12-08T01:30:12Z",
       "story": "more-than-10-000-homes-built-on-flood-risk-land-this-year",
       "key": false
-    },
-    {
-      "text": "German parties back unified candidate in state vote to block far-right AfD",
-      "at": "2026-12-08T01:27:35Z",
-      "story": "german-parties-back-unified-candidate-in-state-vote-to-block-far-right-afd",
-      "key": false
     }
   ],
   "liveQueued": [],
   "ticker": [
+    {
+      "text": "New York Times investigation: Trump waived rules at Texas plant spewing carcinogens",
+      "story": "new-york-times-investigation-trump-waived-rules-at-texas-plant-spewing"
+    },
     {
       "text": "Belgian woman convicted of killing her husband escapes jail after swapping clothes with daughter",
       "story": "belgian-woman-convicted-of-killing-her-husband-escapes-jail-after-swapping"
@@ -98831,10 +98876,6 @@
     {
       "text": "Utah prosecutors say they won’t retry a man who spent decades on death row for murder",
       "story": "utah-prosecutors-say-they-wont-retry-a-man-who-spent-decades-on-death-row-for"
-    },
-    {
-      "text": "Feeling gloomy? Parts of the UK have gone a week without sunshine",
-      "story": "feeling-gloomy-parts-of-the-uk-have-gone-a-week-without-sunshine"
     }
   ]
 }
