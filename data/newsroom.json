@@ -13,6 +13,48 @@
   },
   "stories": [
     {
+      "id": "feeling-gloomy-parts-of-the-uk-have-gone-a-week-without-sunshine",
+      "section": "world",
+      "topics": [],
+      "major": true,
+      "title": "Feeling gloomy? Parts of the UK have gone a week without sunshine",
+      "dek": "Parts of the UK have gone a week without sunshine, leaving some people feeling gloomy as low cloud, mist and fog linger under a weather pattern called anticyclonic gloom.",
+      "author": "usnews7-newsroom",
+      "author_name": "USNews7 Newsroom",
+      "mode": "R",
+      "published": "2026-12-08T01:32:27Z",
+      "readMins": 2,
+      "summary": [
+        "Parts of the UK have gone a week without sunshine, leaving some people feeling gloomy as low cloud, mist and fog linger under a weather pattern called anticyclonic gloom.",
+        "High pressure is often linked with warm, sunny weather in summer.",
+        "With shorter days and weaker sunshine, the murk can persist well into the day and sometimes barely lift."
+      ],
+      "body": [
+        "Parts of the UK have gone a week without sunshine, leaving some people feeling gloomy as low cloud, mist and fog linger under a weather pattern called anticyclonic gloom. East Anglia has had no sunshine so far this month, while much of southern England and south Wales recorded less than an hour during the first six days.",
+        {
+          "type": "h",
+          "text": "Why winter high pressure can feel gloomy"
+        },
+        "High pressure is often linked with warm, sunny weather in summer. In winter, though, it can trap cold, damp air near the ground. A layer of warmer air above it acts like a lid, keeping moisture from rising and allowing low cloud, mist or fog to form as temperatures drop overnight.",
+        "With shorter days and weaker sunshine, the murk can persist well into the day and sometimes barely lift. Light winds can let it linger, while breezier conditions may disperse it. Valleys can stay cold and grey beneath the cloud, even as higher ground sits in sunshine and slightly milder air.",
+        {
+          "type": "h",
+          "text": "Where sunshine has returned"
+        },
+        "Some areas of southern and eastern England saw sunshine return on Monday. Scotland, Northern Ireland and North Wales, which began the month with brighter conditions, instead turned cloudier.",
+        "High pressure is expected to remain nearby over the next few days, limiting how far south weather fronts can travel. On Tuesday, rain will clear Shetland early, then weaken as it moves southeast across Scotland, Northern Ireland and parts of England and Wales. A few sunny spells are possible, but stronger winds behind the rain will bring showers or longer periods of rain.",
+        "Cloudy, damp weather is forecast in the west on Wednesday, becoming heavier in the northwest later. The south and east should be mostly fine, with some sunshine, though a coastal shower near the North Sea is possible; strong winds there may make it feel cooler. By Thursday, a band of rain is expected to move southeast across the country and clear, leaving showers and sunny breaks. Snow could fall in showers over Scotland’s highest peak as temperatures in the northeast return closer to average."
+      ],
+      "image": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feeling-gloomy-20b485643aba5325.jpg",
+      "imageThumb": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feeling-gloomy-20b485643aba5325-thumb.jpg",
+      "imageWidth": 1280,
+      "imageHeight": 1111,
+      "thumbWidth": 400,
+      "imageAlt": "The Fall Of The House Of Usher by Edgar Allan Poe (PART 6) (8101359579)",
+      "imageCredit": "\"The Fall Of The House Of Usher by Edgar Allan Poe (PART 6) (8101359579)\" by Thomas's Pics is licensed under CC BY 2.0. To view a copy of this license, visit https://creativecommons.org/licenses/by/2.0/.",
+      "live": false
+    },
+    {
       "id": "vietnam-unveils-plans-for-an-86-storey-trump-tower-in-hanoi-making-it-the-citys",
       "section": "business",
       "topics": [],
@@ -98277,10 +98319,16 @@
   ],
   "live": [
     {
+      "text": "Feeling gloomy? Parts of the UK have gone a week without sunshine",
+      "at": "2026-12-08T01:32:27Z",
+      "story": "feeling-gloomy-parts-of-the-uk-have-gone-a-week-without-sunshine",
+      "key": true
+    },
+    {
       "text": "Vietnam unveils plans for an 86-storey Trump Tower in Hanoi, making it the city’s tallest skyscraper",
       "at": "2026-12-08T01:19:54Z",
       "story": "vietnam-unveils-plans-for-an-86-storey-trump-tower-in-hanoi-making-it-the-citys",
-      "key": true
+      "key": false
     },
     {
       "text": "Girl awarded George Cross for heroism during Southport attack",
@@ -98311,16 +98359,14 @@
       "at": "2026-12-08T00:38:07Z",
       "story": "5-ways-nvidias-top-lawyer-called-jensen-huangs-testimony-into-question",
       "key": false
-    },
-    {
-      "text": "NASA reveals breathtaking first images from Roman Space Telescope",
-      "at": "2026-12-08T00:26:24Z",
-      "story": "nasa-reveals-breathtaking-first-images-from-roman-space-telescope",
-      "key": false
     }
   ],
   "liveQueued": [],
   "ticker": [
+    {
+      "text": "Feeling gloomy? Parts of the UK have gone a week without sunshine",
+      "story": "feeling-gloomy-parts-of-the-uk-have-gone-a-week-without-sunshine"
+    },
     {
       "text": "Vietnam unveils plans for an 86-storey Trump Tower in Hanoi, making it the city’s tallest skyscraper",
       "story": "vietnam-unveils-plans-for-an-86-storey-trump-tower-in-hanoi-making-it-the-citys"
@@ -98336,10 +98382,6 @@
     {
       "text": "The Papers: 'Severe social media clampdown' and 'Fresh support for Ukraine'",
       "story": "the-papers-severe-social-media-clampdown-and-fresh-support-for-ukraine"
-    },
-    {
-      "text": "Alabama coach Kalen DeBoer says he will remain with the Tide amid Michigan speculation",
-      "story": "alabama-coach-kalen-deboer-says-he-will-remain-with-the-tide-amid-michigan"
     }
   ]
 }
