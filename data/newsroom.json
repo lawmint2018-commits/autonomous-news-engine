@@ -13,6 +13,48 @@
   },
   "stories": [
     {
+      "id": "estonia-questions-whether-nato-ready-to-fend-off-russian-threat-by-2030",
+      "section": "politics",
+      "topics": [],
+      "major": true,
+      "title": "Estonia questions whether Nato ready to fend off Russian threat by 2030",
+      "dek": "Estonia’s defence minister has questioned whether Nato allies, including the UK, would be ready to fend off a Russian attack before 2030.",
+      "author": "usnews7-newsroom",
+      "author_name": "USNews7 Newsroom",
+      "mode": "R",
+      "published": "2026-12-08T17:18:43Z",
+      "readMins": 2,
+      "summary": [
+        "Estonia’s defence minister has questioned whether Nato allies, including the UK, would be ready to fend off a Russian attack before 2030.",
+        "A pause in the war could leave Estonia facing a threat sooner than its allies are prepared for, Herem said.",
+        "Herem cited a war-game by the International Institute for Strategic Studies, which simulated a Russian invasion of Estonia in July 2029."
+      ],
+      "body": [
+        "Estonia’s defence minister has questioned whether Nato allies, including the UK, would be ready to fend off a Russian attack before 2030. Martin Herem, a former commander of Estonia’s armed forces, warned that a ceasefire in Ukraine could give Russia time to rebuild its military and create a dangerous opening for the alliance.",
+        "A pause in the war could leave Estonia facing a threat sooner than its allies are prepared for, Herem said. Russia is increasing weapons production, he told journalists in London. He also pointed to the scale of Russian drone and bomb use in Ukraine, saying an attack on Estonia would involve air strikes. He challenged Nato to consider how long it could withstand such an assault.",
+        {
+          "type": "h",
+          "text": "A test of readiness"
+        },
+        "Herem cited a war-game by the International Institute for Strategic Studies, which simulated a Russian invasion of Estonia in July 2029. The exercise found that Estonian and Nato forces could stop the advance within 72 hours, but would suffer heavy losses, with about a third of their starting strength remaining at the end of the third day.",
+        "The scenario assumed the UK would send more than 4,000 troops in a brigade to support Estonia before an attack. About 1,000 British troops are currently based there as part of Nato’s enhanced military presence. Herem said deploying additional forces could prove politically difficult.",
+        {
+          "type": "h",
+          "text": "Building Estonia’s defences"
+        },
+        "The war-game also assumed defensive measures that are not yet in place, including new fortifications along Estonia’s 200-mile border with Russia. Around 100 British Army engineers are helping build trenches, concrete bunkers and barriers known as dragon’s teeth; more than 13 miles of defensive lines have been completed.",
+        "Estonia plans three defensive lines, with 200 bunkers, sensors, additional weapons and anti-drone netting on roads, but Herem said more funding is needed. The country closed its Russian border earlier this month after reporting that it had foiled a Russian-backed sabotage operation targeting a defence company. Herem said an attack was possible, particularly if Nato was unprepared, but did not describe one as inevitable."
+      ],
+      "image": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-estonia-questions-23201502d1089528.jpg",
+      "imageThumb": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-estonia-questions-23201502d1089528-thumb.jpg",
+      "imageWidth": 1024,
+      "imageHeight": 576,
+      "thumbWidth": 400,
+      "imageAlt": "Estonia questions whether Nato ready to fend off Russian threat by 2030",
+      "imageCredit": null,
+      "live": false
+    },
+    {
       "id": "social-media-ban-will-be-emergency-brake-for-online-harms-government-says",
       "section": "tech",
       "topics": [],
@@ -887,7 +929,7 @@
       "section": "tech",
       "topics": [],
       "major": true,
-      "title": "Nvidia investor sues board for damage caused by rehiring Jensen Huang",
+      "title": "Nvidia investor sues board for damages caused by rehiring Jensen Huang",
       "dek": "An Nvidia investor has sued the board, alleging that its decision to rehire Jensen Huang exposed the company to damage.",
       "author": "usnews7-newsroom",
       "author_name": "USNews7 Newsroom",
@@ -921,7 +963,7 @@
       "imageWidth": 700,
       "imageHeight": 560,
       "thumbWidth": 400,
-      "imageAlt": "Nvidia investor sues board for damage caused by rehiring Jensen Huang",
+      "imageAlt": "Nvidia investor sues board for damages caused by rehiring Jensen Huang",
       "imageCredit": null,
       "live": false
     },
@@ -1957,7 +1999,7 @@
       "section": "ai",
       "topics": [],
       "major": true,
-      "title": "Labor unions representing 200 million workers issue report calling for AI regulation and policymaking",
+      "title": "Global labor unions call for AI regulation to tackle ‘significant risks’ to workers",
       "dek": "Labor unions representing 200 million workers worldwide have issued a report calling for strong rules on artificial intelligence, warning that workplace AI can threaten workers’ rights.",
       "author": "usnews7-newsroom",
       "author_name": "USNews7 Newsroom",
@@ -1990,7 +2032,7 @@
       "imageWidth": 700,
       "imageHeight": 560,
       "thumbWidth": 400,
-      "imageAlt": "Labor unions representing 200 million workers issue report calling for AI regulation and policymaking",
+      "imageAlt": "Global labor unions call for AI regulation to tackle ‘significant risks’ to workers",
       "imageCredit": null,
       "live": false
     },
@@ -108015,10 +108057,16 @@
   ],
   "live": [
     {
+      "text": "Estonia questions whether Nato ready to fend off Russian threat by 2030",
+      "at": "2026-12-08T17:18:43Z",
+      "story": "estonia-questions-whether-nato-ready-to-fend-off-russian-threat-by-2030",
+      "key": true
+    },
+    {
       "text": "Social media ban will be 'emergency brake' for online harms, government says",
       "at": "2026-12-08T17:14:28Z",
       "story": "social-media-ban-will-be-emergency-brake-for-online-harms-government-says",
-      "key": true
+      "key": false
     },
     {
       "text": "London private school fined £140,000 for taking fees for children of jailed Putin ally",
@@ -108049,16 +108097,14 @@
       "at": "2026-12-08T16:44:49Z",
       "story": "syrian-prison-survivor-looks-back-at-his-time-in-captivity",
       "key": false
-    },
-    {
-      "text": "‘Is every girl getting one?’: why Southport survivor given medal for courage hates the word ‘hero’",
-      "at": "2026-12-08T16:39:11Z",
-      "story": "is-every-girl-getting-one-why-southport-survivor-given-medal-for-courage-hates",
-      "key": false
     }
   ],
   "liveQueued": [],
   "ticker": [
+    {
+      "text": "Estonia questions whether Nato ready to fend off Russian threat by 2030",
+      "story": "estonia-questions-whether-nato-ready-to-fend-off-russian-threat-by-2030"
+    },
     {
       "text": "Social media ban will be 'emergency brake' for online harms, government says",
       "story": "social-media-ban-will-be-emergency-brake-for-online-harms-government-says"
@@ -108074,10 +108120,6 @@
     {
       "text": "Barcelona vs Manchester City LIVE: UEFA Champions League",
       "story": "barcelona-vs-manchester-city-live-uefa-champions-league"
-    },
-    {
-      "text": "Boy, 14, found guilty of murdering Lilly Jones in south Wales",
-      "story": "boy-14-found-guilty-of-murdering-lilly-jones-in-south-wales"
     }
   ]
 }
