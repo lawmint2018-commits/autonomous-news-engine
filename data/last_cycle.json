@@ -1,26 +1,26 @@
 {
   "discovered": 0,
   "dry_run": false,
-  "duration_s": 190.834,
+  "duration_s": 75.403,
   "errors": {},
   "extracted": 0,
-  "finished_at": "2026-12-08T04:13:17+00:00",
+  "finished_at": "2026-12-08T04:18:10+00:00",
   "health": {
-    "checked_at": "2026-12-08T04:13:17Z",
+    "checked_at": "2026-12-08T04:18:10Z",
     "checks": {
       "database": {
         "integrity": "ok",
         "ok": true,
-        "size_bytes": 50896896,
+        "size_bytes": 50900992,
         "tables": 19
       },
       "disk": {
-        "free_mb": 87427.22,
+        "free_mb": 87414.59,
         "ok": true
       },
       "images": {
         "count": 479,
-        "dir_size_mb": 342.451,
+        "dir_size_mb": 342.66,
         "ok": true
       },
       "publishing": {
@@ -37,7 +37,7 @@
       },
       "scheduler": {
         "age_min": 0.01,
-        "last_cycle_at": "2026-12-08T04:13:17Z",
+        "last_cycle_at": "2026-12-08T04:18:10Z",
         "ok": true
       },
       "sources": {
@@ -55,7 +55,7 @@
   "image_rescued": 0,
   "jobs_failed": 0,
   "migrations_applied": [],
-  "newest_story_latency_s": 2626.7,
+  "newest_story_latency_s": 2919.3,
   "published": 0,
   "refused": 2,
   "retired": 0,
@@ -66,7 +66,7 @@
   "sources_checked": 8,
   "sources_failed": 0,
   "sources_ok": 8,
-  "started_at": "2026-12-08T04:10:07+00:00",
+  "started_at": "2026-12-08T04:16:55+00:00",
   "steps": {
     "image_rescue": {
       "attempted": 2,
@@ -121,19 +121,25 @@
         "openverse": 0
       },
       "by_source": {
-        "The Guardian US": 1
+        "Al Jazeera": 2,
+        "CNN Top Stories": 1
       },
       "done": 1,
-      "duration_s": 150.0,
-      "errors": [],
-      "failed": 0,
+      "duration_s": 25.15,
+      "errors": [
+        "5328: source text too short (61 words)",
+        "5323: source text too short (75 words)"
+      ],
+      "failed": 2,
       "image_pending": 0,
       "job_durations_s": [
-        70.63
+        2.09,
+        22.03,
+        25.13
       ],
-      "max_job_s": 70.63,
+      "max_job_s": 25.13,
       "pace_cap": 3,
-      "pace_capped": 36,
+      "pace_capped": 33,
       "status": "ok"
     },
     "sitegen": {
@@ -149,16 +155,16 @@
   },
   "storage": {
     "db_path": "data/ane.db",
-    "db_size_bytes": 50896896,
-    "db_size_mb": 48.539,
-    "disk_free_bytes": 91674103808,
-    "disk_free_mb": 87427.24,
+    "db_size_bytes": 50900992,
+    "db_size_mb": 48.543,
+    "disk_free_bytes": 91660857344,
+    "disk_free_mb": 87414.61,
     "disk_free_warn_mb": 500,
     "disk_total_bytes": 154993672192,
-    "images_count": 5246,
+    "images_count": 5248,
     "images_dir": "/home/runner/work/autonomous-news-engine/autonomous-news-engine/storage/images",
-    "images_size_bytes": 359086079,
-    "images_size_mb": 342.451,
+    "images_size_bytes": 359304711,
+    "images_size_mb": 342.66,
     "ok": true
   },
   "temp_cleaned": {
