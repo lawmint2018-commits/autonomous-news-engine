@@ -1,21 +1,21 @@
 {
-  "discovered": 0,
+  "discovered": 1,
   "dry_run": false,
-  "duration_s": 189.695,
+  "duration_s": 135.634,
   "errors": {},
   "extracted": 0,
-  "finished_at": "2026-12-08T18:59:28+00:00",
+  "finished_at": "2026-12-08T19:04:36+00:00",
   "health": {
-    "checked_at": "2026-12-08T18:59:27Z",
+    "checked_at": "2026-12-08T19:04:36Z",
     "checks": {
       "database": {
         "integrity": "ok",
         "ok": true,
-        "size_bytes": 54558720,
+        "size_bytes": 54575104,
         "tables": 19
       },
       "disk": {
-        "free_mb": 87298.38,
+        "free_mb": 87313.43,
         "ok": true
       },
       "images": {
@@ -24,7 +24,7 @@
         "ok": true
       },
       "publishing": {
-        "last_deploy_at": "2026-12-08T17:21:52.783748+00:00",
+        "last_deploy_at": "2026-12-08T18:52:58.267178+00:00",
         "ok": true,
         "published_total": 2422
       },
@@ -37,7 +37,7 @@
       },
       "scheduler": {
         "age_min": 0.01,
-        "last_cycle_at": "2026-12-08T18:59:27Z",
+        "last_cycle_at": "2026-12-08T19:04:36Z",
         "ok": true
       },
       "sources": {
@@ -55,18 +55,18 @@
   "image_rescued": 0,
   "jobs_failed": 0,
   "migrations_applied": [],
-  "newest_story_latency_s": 1218.3,
-  "published": 1,
+  "newest_story_latency_s": 1527.2,
+  "published": 0,
   "refused": 2,
   "retired": 0,
   "retired_extracted": 0,
   "retired_old": 0,
   "rewritten": 0,
-  "rewritten_fresh": 2,
-  "sources_checked": 33,
-  "sources_failed": 1,
-  "sources_ok": 32,
-  "started_at": "2026-12-08T18:56:18+00:00",
+  "rewritten_fresh": 0,
+  "sources_checked": 8,
+  "sources_failed": 0,
+  "sources_ok": 8,
+  "started_at": "2026-12-08T19:02:21+00:00",
   "steps": {
     "image_rescue": {
       "attempted": 2,
@@ -86,17 +86,17 @@
       "status": "ok"
     },
     "monitor": {
-      "discovered": 0,
+      "discovered": 1,
       "jobs_enqueued": 0,
-      "sources_checked": 33,
-      "sources_failed": 1,
-      "sources_ok": 32,
+      "sources_checked": 8,
+      "sources_failed": 0,
+      "sources_ok": 8,
       "status": "ok"
     },
     "publish": {
       "failed": 0,
-      "held_for_rewrite": 103,
-      "published": 1,
+      "held_for_rewrite": 104,
+      "published": 0,
       "refused": 2,
       "skipped_no_image": 55,
       "status": "ok"
@@ -117,28 +117,30 @@
       "attempted": 3,
       "by_kind": {
         "commons": 0,
-        "feed": 1,
-        "openverse": 1
+        "feed": 0,
+        "openverse": 0
       },
       "by_source": {
-        "CNN Top Stories": 1,
-        "The Guardian US": 2
+        "Al Jazeera": 1,
+        "The Guardian World": 2
       },
-      "done": 2,
-      "duration_s": 142.04,
+      "done": 0,
+      "duration_s": 96.69,
       "errors": [
-        "5988: github-models: unexpected response shape: OK\r\n | github-models: github-models circuit open (repeated failures this cycle) | pollinations-text: Pollinations text HTTP 402: Free limit reached: 1 reply every 45 seconds per IP. Please wait 1 seconds or [get unlimited replies](https://enter.pollinations.ai/?ref=text), then try again.\n\nIf you're using someone else's app, ask | pollinations-text validation: invented quote: 'The Trump administration is leaving migrants in limbo after '; opening paragrap"
+        "5982: source text too short (61 words)",
+        "5985: github-models: unexpected response shape: OK\r\n | github-models: unexpected response shape: OK\r\n | pollinations-text validation: verbatim sentence from source: 'The defendants could not be reached for comment.' | pollinations-text validation: opening paragraph lacks title key terms (found ['china'], need >= 2 of ['chinese', 'accused', 'diverting', 'chips', 'china', 'behalf'])",
+        "5993: github-models: unexpected response shape: OK\r\n | github-models: unexpected response shape: OK\r\n | pollinations-text: Pollinations text HTTP 503: {'status': 503, 'success': False, 'error': {'code': 'SERVICE_UNAVAILABLE', 'message': 'The Classic API is at its limit right now. Retry after 10s, or get full access to every model with a Pollinations"
       ],
-      "failed": 1,
+      "failed": 3,
       "image_pending": 0,
       "job_durations_s": [
-        19.79,
-        103.83,
-        142.02
+        0.97,
+        59.67,
+        96.67
       ],
-      "max_job_s": 142.02,
+      "max_job_s": 96.67,
       "pace_cap": 3,
-      "pace_capped": 92,
+      "pace_capped": 91,
       "status": "ok"
     },
     "sitegen": {
@@ -154,10 +156,10 @@
   },
   "storage": {
     "db_path": "data/ane.db",
-    "db_size_bytes": 54558720,
-    "db_size_mb": 52.031,
-    "disk_free_bytes": 91538997248,
-    "disk_free_mb": 87298.39,
+    "db_size_bytes": 54575104,
+    "db_size_mb": 52.047,
+    "disk_free_bytes": 91554787328,
+    "disk_free_mb": 87313.45,
     "disk_free_warn_mb": 500,
     "disk_total_bytes": 154993672192,
     "images_count": 5714,
