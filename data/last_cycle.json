@@ -1,32 +1,32 @@
 {
-  "discovered": 0,
+  "discovered": 1,
   "dry_run": false,
-  "duration_s": 150.575,
+  "duration_s": 172.796,
   "errors": {},
   "extracted": 0,
-  "finished_at": "2026-12-08T10:50:33+00:00",
+  "finished_at": "2026-12-08T10:57:07+00:00",
   "health": {
-    "checked_at": "2026-12-08T10:50:33Z",
+    "checked_at": "2026-12-08T10:57:07Z",
     "checks": {
       "database": {
         "integrity": "ok",
         "ok": true,
-        "size_bytes": 51990528,
+        "size_bytes": 52002816,
         "tables": 19
       },
       "disk": {
-        "free_mb": 90877.94,
+        "free_mb": 87380.68,
         "ok": true
       },
       "images": {
         "count": 482,
-        "dir_size_mb": 355.162,
+        "dir_size_mb": 355.418,
         "ok": true
       },
       "publishing": {
         "last_deploy_at": "2026-12-08T09:24:29.807218+00:00",
         "ok": true,
-        "published_total": 2293
+        "published_total": 2295
       },
       "queue": {
         "failed": 855,
@@ -37,7 +37,7 @@
       },
       "scheduler": {
         "age_min": 0.01,
-        "last_cycle_at": "2026-12-08T10:50:33Z",
+        "last_cycle_at": "2026-12-08T10:57:07Z",
         "ok": true
       },
       "sources": {
@@ -55,18 +55,18 @@
   "image_rescued": 0,
   "jobs_failed": 0,
   "migrations_applied": [],
-  "newest_story_latency_s": 678.0,
-  "published": 3,
+  "newest_story_latency_s": 1072.4,
+  "published": 2,
   "refused": 2,
   "retired": 0,
   "retired_extracted": 0,
   "retired_old": 0,
   "rewritten": 0,
-  "rewritten_fresh": 1,
-  "sources_checked": 33,
-  "sources_failed": 1,
-  "sources_ok": 32,
-  "started_at": "2026-12-08T10:48:02+00:00",
+  "rewritten_fresh": 2,
+  "sources_checked": 8,
+  "sources_failed": 0,
+  "sources_ok": 8,
+  "started_at": "2026-12-08T10:54:15+00:00",
   "steps": {
     "image_rescue": {
       "attempted": 2,
@@ -86,17 +86,17 @@
       "status": "ok"
     },
     "monitor": {
-      "discovered": 0,
+      "discovered": 1,
       "jobs_enqueued": 0,
-      "sources_checked": 33,
-      "sources_failed": 1,
-      "sources_ok": 32,
+      "sources_checked": 8,
+      "sources_failed": 0,
+      "sources_ok": 8,
       "status": "ok"
     },
     "publish": {
       "failed": 0,
-      "held_for_rewrite": 97,
-      "published": 3,
+      "held_for_rewrite": 95,
+      "published": 2,
       "refused": 2,
       "skipped_no_image": 55,
       "status": "ok"
@@ -117,55 +117,53 @@
       "attempted": 3,
       "by_kind": {
         "commons": 0,
-        "feed": 1,
+        "feed": 2,
         "openverse": 0
       },
       "by_source": {
-        "BBC News": 1,
-        "CNN Top Stories": 1,
-        "The Guardian World": 1
+        "Al Jazeera": 1,
+        "CNN Top Stories": 2
       },
-      "done": 1,
-      "duration_s": 103.68,
+      "done": 2,
+      "duration_s": 120.81,
       "errors": [
-        "5689: source text too short (182 words)",
-        "5695: github-models: unexpected response shape: OK\r\n | github-models: unexpected response shape: OK\r\n | pollinations-text: Pollinations text HTTP 402: Free limit reached: 1 reply every 45 seconds per IP. Please wait 1 seconds or [get unlimited replies](https://enter.pollinations.ai/?ref=text), then try again.\n\nIf you're using someone else's app, ask | pollinations-text validation: too short (9 shipped words, need 200); opening paragraph lacks title key terms (found [], need >= 2 of ['adults', 'face', "
+        "5724: source text too short (56 words)"
       ],
-      "failed": 2,
+      "failed": 1,
       "image_pending": 0,
       "job_durations_s": [
-        0.89,
-        32.02,
-        103.67
+        3.43,
+        33.09,
+        120.8
       ],
-      "max_job_s": 103.67,
+      "max_job_s": 120.8,
       "pace_cap": 3,
       "pace_capped": 20,
       "status": "ok"
     },
     "sitegen": {
-      "articles": 2290,
+      "articles": 2292,
       "gate_excluded": [
         "celebrity-backed-protesters-march-to-protect-adelaide-parklands-as-motogp-tree",
         "congressional-bills-h-r-2302-h-r-2400-h-r-5254-h-r-7834-and-h-r-8454-signed",
         "nasa-heliophysics-prize"
       ],
-      "pages": 2357,
+      "pages": 2359,
       "status": "ok"
     }
   },
   "storage": {
     "db_path": "data/ane.db",
-    "db_size_bytes": 51990528,
-    "db_size_mb": 49.582,
-    "disk_free_bytes": 95292452864,
-    "disk_free_mb": 90877.96,
+    "db_size_bytes": 52002816,
+    "db_size_mb": 49.594,
+    "disk_free_bytes": 91625304064,
+    "disk_free_mb": 87380.7,
     "disk_free_warn_mb": 500,
     "disk_total_bytes": 154993672192,
-    "images_count": 5442,
+    "images_count": 5446,
     "images_dir": "/home/runner/work/autonomous-news-engine/autonomous-news-engine/storage/images",
-    "images_size_bytes": 372414525,
-    "images_size_mb": 355.162,
+    "images_size_bytes": 372682822,
+    "images_size_mb": 355.418,
     "ok": true
   },
   "temp_cleaned": {
