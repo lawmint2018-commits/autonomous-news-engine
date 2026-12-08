@@ -1,32 +1,32 @@
 {
-  "discovered": 0,
+  "discovered": 5,
   "dry_run": false,
-  "duration_s": 175.143,
+  "duration_s": 171.675,
   "errors": {},
   "extracted": 0,
-  "finished_at": "2026-12-08T00:47:00+00:00",
+  "finished_at": "2026-12-08T00:53:21+00:00",
   "health": {
-    "checked_at": "2026-12-08T00:46:59Z",
+    "checked_at": "2026-12-08T00:53:21Z",
     "checks": {
       "database": {
         "integrity": "ok",
         "ok": true,
-        "size_bytes": 50515968,
+        "size_bytes": 50524160,
         "tables": 19
       },
       "disk": {
-        "free_mb": 87431.49,
+        "free_mb": 87446.47,
         "ok": true
       },
       "images": {
         "count": 479,
-        "dir_size_mb": 335.621,
+        "dir_size_mb": 335.864,
         "ok": true
       },
       "publishing": {
         "last_deploy_at": "2026-12-07T23:51:35.577889+00:00",
         "ok": true,
-        "published_total": 2171
+        "published_total": 2173
       },
       "queue": {
         "failed": 847,
@@ -36,8 +36,8 @@
         "stuck": 0
       },
       "scheduler": {
-        "age_min": 0.02,
-        "last_cycle_at": "2026-12-08T00:46:59Z",
+        "age_min": 0.0,
+        "last_cycle_at": "2026-12-08T00:53:21Z",
         "ok": true
       },
       "sources": {
@@ -55,18 +55,18 @@
   "image_rescued": 0,
   "jobs_failed": 0,
   "migrations_applied": [],
-  "newest_story_latency_s": 532.7,
-  "published": 0,
+  "newest_story_latency_s": 497.6,
+  "published": 2,
   "refused": 1,
   "retired": 0,
   "retired_extracted": 0,
   "retired_old": 0,
   "rewritten": 0,
   "rewritten_fresh": 2,
-  "sources_checked": 0,
-  "sources_failed": 0,
-  "sources_ok": 0,
-  "started_at": "2026-12-08T00:44:05+00:00",
+  "sources_checked": 33,
+  "sources_failed": 1,
+  "sources_ok": 32,
+  "started_at": "2026-12-08T00:50:29+00:00",
   "steps": {
     "image_rescue": {
       "attempted": 2,
@@ -86,17 +86,17 @@
       "status": "ok"
     },
     "monitor": {
-      "discovered": 0,
+      "discovered": 5,
       "jobs_enqueued": 0,
-      "sources_checked": 0,
-      "sources_failed": 0,
-      "sources_ok": 0,
+      "sources_checked": 33,
+      "sources_failed": 1,
+      "sources_ok": 32,
       "status": "ok"
     },
     "publish": {
       "failed": 0,
-      "held_for_rewrite": 93,
-      "published": 0,
+      "held_for_rewrite": 96,
+      "published": 2,
       "refused": 1,
       "skipped_no_image": 55,
       "status": "ok"
@@ -122,48 +122,49 @@
       },
       "by_source": {
         "Al Jazeera": 1,
-        "The Guardian US": 2
+        "CNN Top Stories": 1,
+        "The Guardian World": 1
       },
       "done": 2,
-      "duration_s": 141.86,
+      "duration_s": 112.67,
       "errors": [
-        "5264: source text too short (61 words)"
+        "5560: source text too short (91 words)"
       ],
       "failed": 1,
       "image_pending": 0,
       "job_durations_s": [
-        0.72,
-        29.92,
-        141.84
+        1.98,
+        26.22,
+        112.64
       ],
-      "max_job_s": 141.84,
+      "max_job_s": 112.64,
       "pace_cap": 3,
-      "pace_capped": 62,
+      "pace_capped": 65,
       "status": "ok"
     },
     "sitegen": {
-      "articles": 2168,
+      "articles": 2170,
       "gate_excluded": [
         "celebrity-backed-protesters-march-to-protect-adelaide-parklands-as-motogp-tree",
         "congressional-bills-h-r-2302-h-r-2400-h-r-5254-h-r-7834-and-h-r-8454-signed",
         "nasa-heliophysics-prize"
       ],
-      "pages": 2230,
+      "pages": 2232,
       "status": "ok"
     }
   },
   "storage": {
     "db_path": "data/ane.db",
-    "db_size_bytes": 50515968,
-    "db_size_mb": 48.176,
-    "disk_free_bytes": 91678588928,
-    "disk_free_mb": 87431.52,
+    "db_size_bytes": 50524160,
+    "db_size_mb": 48.184,
+    "disk_free_bytes": 91694284800,
+    "disk_free_mb": 87446.48,
     "disk_free_warn_mb": 500,
     "disk_total_bytes": 154993672192,
-    "images_count": 5164,
+    "images_count": 5168,
     "images_dir": "/home/runner/work/autonomous-news-engine/autonomous-news-engine/storage/images",
-    "images_size_bytes": 351924077,
-    "images_size_mb": 335.621,
+    "images_size_bytes": 352178716,
+    "images_size_mb": 335.864,
     "ok": true
   },
   "temp_cleaned": {
