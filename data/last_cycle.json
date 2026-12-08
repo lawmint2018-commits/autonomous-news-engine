@@ -1,32 +1,32 @@
 {
-  "discovered": 5,
+  "discovered": 4,
   "dry_run": false,
-  "duration_s": 218.235,
+  "duration_s": 180.09,
   "errors": {},
   "extracted": 0,
-  "finished_at": "2026-12-08T10:10:28+00:00",
+  "finished_at": "2026-12-08T10:16:24+00:00",
   "health": {
-    "checked_at": "2026-12-08T10:10:28Z",
+    "checked_at": "2026-12-08T10:16:24Z",
     "checks": {
       "database": {
         "integrity": "ok",
         "ok": true,
-        "size_bytes": 51802112,
+        "size_bytes": 51843072,
         "tables": 19
       },
       "disk": {
-        "free_mb": 87386.41,
+        "free_mb": 87371.15,
         "ok": true
       },
       "images": {
         "count": 481,
-        "dir_size_mb": 353.588,
+        "dir_size_mb": 353.85,
         "ok": true
       },
       "publishing": {
         "last_deploy_at": "2026-12-08T09:24:29.807218+00:00",
         "ok": true,
-        "published_total": 2282
+        "published_total": 2284
       },
       "queue": {
         "failed": 855,
@@ -36,8 +36,8 @@
         "stuck": 0
       },
       "scheduler": {
-        "age_min": 0.01,
-        "last_cycle_at": "2026-12-08T10:10:28Z",
+        "age_min": 0.0,
+        "last_cycle_at": "2026-12-08T10:16:24Z",
         "ok": true
       },
       "sources": {
@@ -55,18 +55,18 @@
   "image_rescued": 0,
   "jobs_failed": 0,
   "migrations_applied": [],
-  "newest_story_latency_s": 1179.7,
+  "newest_story_latency_s": 927.2,
   "published": 2,
-  "refused": 1,
+  "refused": 2,
   "retired": 0,
   "retired_extracted": 0,
   "retired_old": 0,
   "rewritten": 0,
-  "rewritten_fresh": 1,
-  "sources_checked": 33,
-  "sources_failed": 1,
-  "sources_ok": 32,
-  "started_at": "2026-12-08T10:06:50+00:00",
+  "rewritten_fresh": 2,
+  "sources_checked": 8,
+  "sources_failed": 0,
+  "sources_ok": 8,
+  "started_at": "2026-12-08T10:13:24+00:00",
   "steps": {
     "image_rescue": {
       "attempted": 2,
@@ -86,19 +86,19 @@
       "status": "ok"
     },
     "monitor": {
-      "discovered": 5,
+      "discovered": 4,
       "jobs_enqueued": 0,
-      "sources_checked": 33,
-      "sources_failed": 1,
-      "sources_ok": 32,
+      "sources_checked": 8,
+      "sources_failed": 0,
+      "sources_ok": 8,
       "status": "ok"
     },
     "publish": {
       "failed": 0,
-      "held_for_rewrite": 105,
+      "held_for_rewrite": 103,
       "published": 2,
-      "refused": 1,
-      "skipped_no_image": 56,
+      "refused": 2,
+      "skipped_no_image": 55,
       "status": "ok"
     },
     "retire": {
@@ -117,48 +117,52 @@
       "attempted": 3,
       "by_kind": {
         "commons": 0,
-        "feed": 1,
+        "feed": 2,
         "openverse": 0
       },
       "by_source": {
-        "The Guardian World": 1
+        "The Guardian US": 3
       },
-      "done": 1,
-      "duration_s": 150.0,
-      "errors": [],
-      "failed": 0,
+      "done": 2,
+      "duration_s": 141.69,
+      "errors": [
+        "5717: github-models: unexpected response shape: OK\r\n | github-models: unexpected response shape: OK\r\n | pollinations-text: Pollinations text HTTP 402: Free limit reached: 1 reply every 45 seconds per IP. Please wait 1 seconds or [get unlimited replies](https://enter.pollinations.ai/?ref=text), then try again.\n\nIf you're using someone else's app, ask | pollinations-text: Pollinations text HTTP 402: Free limit reached: 1 reply every 45 seconds per IP. Please wait 1 seconds or [get unlimited replies](htt"
+      ],
+      "failed": 1,
       "image_pending": 0,
       "job_durations_s": [
-        29.46
+        28.45,
+        118.81,
+        141.68
       ],
-      "max_job_s": 29.46,
+      "max_job_s": 141.68,
       "pace_cap": 3,
-      "pace_capped": 24,
+      "pace_capped": 26,
       "status": "ok"
     },
     "sitegen": {
-      "articles": 2279,
+      "articles": 2281,
       "gate_excluded": [
         "celebrity-backed-protesters-march-to-protect-adelaide-parklands-as-motogp-tree",
         "congressional-bills-h-r-2302-h-r-2400-h-r-5254-h-r-7834-and-h-r-8454-signed",
         "nasa-heliophysics-prize"
       ],
-      "pages": 2346,
+      "pages": 2348,
       "status": "ok"
     }
   },
   "storage": {
     "db_path": "data/ane.db",
-    "db_size_bytes": 51802112,
-    "db_size_mb": 49.402,
-    "disk_free_bytes": 91631312896,
-    "disk_free_mb": 87386.43,
+    "db_size_bytes": 51843072,
+    "db_size_mb": 49.441,
+    "disk_free_bytes": 91615305728,
+    "disk_free_mb": 87371.16,
     "disk_free_warn_mb": 500,
     "disk_total_bytes": 154993672192,
-    "images_count": 5420,
+    "images_count": 5424,
     "images_dir": "/home/runner/work/autonomous-news-engine/autonomous-news-engine/storage/images",
-    "images_size_bytes": 370764255,
-    "images_size_mb": 353.588,
+    "images_size_bytes": 371038493,
+    "images_size_mb": 353.85,
     "ok": true
   },
   "temp_cleaned": {
