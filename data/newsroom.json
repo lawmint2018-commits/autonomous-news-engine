@@ -13,6 +13,48 @@
   },
   "stories": [
     {
+      "id": "anthropic-bans-using-claude-chatbot-to-crack-encryption-systems",
+      "section": "ai",
+      "topics": [],
+      "major": true,
+      "title": "Anthropic bans using Claude chatbot to crack encryption systems",
+      "dek": "Anthropic bans using Claude to research ways to crack encryption systems that protect online communications and transactions.",
+      "author": "usnews7-newsroom",
+      "author_name": "USNews7 Newsroom",
+      "mode": "R",
+      "published": "2026-12-08T22:37:46Z",
+      "readMins": 2,
+      "summary": [
+        "Anthropic bans using Claude to research ways to crack encryption systems that protect online communications and transactions.",
+        "The announcement came as the US National Security Agency was reportedly considering limits on AI-assisted cryptography research.",
+        "Anthropic has also been linked to the discovery of a flaw in elliptic-curve cryptography, a commonly used method."
+      ],
+      "body": [
+        "Anthropic bans using Claude to research ways to crack encryption systems that protect online communications and transactions. The company said Tuesday it had changed its chatbot’s usage policy as concern grows that increasingly capable AI could undermine widely used digital security.",
+        {
+          "type": "h",
+          "text": "Policy changes and government concerns"
+        },
+        "The announcement came as the US National Security Agency was reportedly considering limits on AI-assisted cryptography research. Anthropic co-founder Sam McCandlish said the company was strengthening safeguards as AI’s abilities in mathematics and cryptography advance, with the aim of making Claude harder to misuse and more useful to defenders.",
+        "Anthropic has also been linked to the discovery of a flaw in elliptic-curve cryptography, a commonly used method. The company has not commented on that report. Google and OpenAI have also paused cryptography research at the NSA’s request, the news agency reported; neither company responded to a request for comment.",
+        {
+          "type": "h",
+          "text": "A shift toward post-quantum protection"
+        },
+        "Last week, Anthropic and OpenAI said they had separately identified weaknesses in some cryptography used to secure the internet. They described the flaws as long-standing and not an immediate public threat. After the companies alerted the US government, the NSA urged organizations to speed up their move to post-quantum cryptography, a more advanced form of encryption.",
+        "Anthropic, OpenAI, Google, Meta, Apple, Microsoft and other companies publicly backed that advice, calling for organizations to make the transition as soon as possible. The firms offered few details about their findings, however, prompting unease in industries that depend heavily on encryption, including cryptocurrency. Bitcoin fell to its lowest level in two years late last week and has not recovered.",
+        "The companies said they had restricted access to their findings, strengthened security around their most capable models and would not release their research methods or precise timelines. They also said they were adding safeguards to commercial and internal AI systems to stop them from helping develop attacks on widely used cryptography. Anthropic and OpenAI noted that research into these capabilities was not limited to US laboratories."
+      ],
+      "image": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-anthropic-bans-0f718105cb661772.jpg",
+      "imageThumb": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-anthropic-bans-0f718105cb661772-thumb.jpg",
+      "imageWidth": 700,
+      "imageHeight": 560,
+      "thumbWidth": 400,
+      "imageAlt": "Anthropic bans using Claude chatbot to crack encryption systems",
+      "imageCredit": null,
+      "live": false
+    },
+    {
       "id": "whos-the-ceo-allegedly-working-to-divert-nvidia-ai-chips-to-china",
       "section": "ai",
       "topics": [],
@@ -282,7 +324,7 @@
       "section": "tech",
       "topics": [],
       "major": true,
-      "title": "Woolworths customers refunded for online orders amid second cyber-attack in a week",
+      "title": "Woolworths cyber-attack: customers refunded for online orders amid second data breach in a week",
       "dek": "Woolworths customers are being refunded for online orders as the retailer deals with a second cyber-attack this month.",
       "author": "usnews7-newsroom",
       "author_name": "USNews7 Newsroom",
@@ -320,7 +362,7 @@
       "imageWidth": 700,
       "imageHeight": 560,
       "thumbWidth": 400,
-      "imageAlt": "Woolworths customers refunded for online orders amid second cyber-attack in a week",
+      "imageAlt": "Woolworths cyber-attack: customers refunded for online orders amid second data breach in a week",
       "imageCredit": null,
       "live": false
     },
@@ -111745,10 +111787,16 @@
   ],
   "live": [
     {
+      "text": "Anthropic bans using Claude chatbot to crack encryption systems",
+      "at": "2026-12-08T22:37:46Z",
+      "story": "anthropic-bans-using-claude-chatbot-to-crack-encryption-systems",
+      "key": true
+    },
+    {
       "text": "Who’s the CEO allegedly working to divert Nvidia AI chips to China?",
       "at": "2026-12-08T22:18:21Z",
       "story": "whos-the-ceo-allegedly-working-to-divert-nvidia-ai-chips-to-china",
-      "key": true
+      "key": false
     },
     {
       "text": "Louise Minchin says she had toes removed after Arctic challenge",
@@ -111775,20 +111823,18 @@
       "key": false
     },
     {
-      "text": "Woolworths customers refunded for online orders amid second cyber-attack in a week",
+      "text": "Woolworths cyber-attack: customers refunded for online orders amid second data breach in a week",
       "at": "2026-12-08T21:58:33Z",
       "story": "woolworths-customers-refunded-for-online-orders-amid-second-cyber-attack-in-a",
-      "key": false
-    },
-    {
-      "text": "Fourteen US sailors took their lives during Iran war, Pentagon confirms",
-      "at": "2026-12-08T21:41:20Z",
-      "story": "fourteen-sailors-took-their-lives-during-iran-war-raising-questions-about-war",
       "key": false
     }
   ],
   "liveQueued": [],
   "ticker": [
+    {
+      "text": "Anthropic bans using Claude chatbot to crack encryption systems",
+      "story": "anthropic-bans-using-claude-chatbot-to-crack-encryption-systems"
+    },
     {
       "text": "Who’s the CEO allegedly working to divert Nvidia AI chips to China?",
       "story": "whos-the-ceo-allegedly-working-to-divert-nvidia-ai-chips-to-china"
@@ -111804,10 +111850,6 @@
     {
       "text": "‘I think that she’s biding her time\": Brian Tyler Cohen reacts to AOC’s decision to run for Senate",
       "story": "i-think-that-shes-biding-her-time-brian-tyler-cohen-reacts-to-aocs-decision-to"
-    },
-    {
-      "text": "Victor Montagliani to be re-elected unopposed as Concacaf president",
-      "story": "victor-montagliani-to-be-re-elected-unopposed-as-concacaf-president"
     }
   ]
 }
