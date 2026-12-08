@@ -1,21 +1,21 @@
 {
-  "discovered": 2,
+  "discovered": 5,
   "dry_run": false,
-  "duration_s": 199.976,
+  "duration_s": 106.504,
   "errors": {},
-  "extracted": 0,
-  "finished_at": "2026-12-08T21:22:08+00:00",
+  "extracted": 2,
+  "finished_at": "2026-12-08T21:27:31+00:00",
   "health": {
-    "checked_at": "2026-12-08T21:22:08Z",
+    "checked_at": "2026-12-08T21:27:30Z",
     "checks": {
       "database": {
         "integrity": "ok",
         "ok": true,
-        "size_bytes": 55578624,
+        "size_bytes": 55599104,
         "tables": 19
       },
       "disk": {
-        "free_mb": 87274.2,
+        "free_mb": 87307.41,
         "ok": true
       },
       "images": {
@@ -29,7 +29,7 @@
         "published_total": 2469
       },
       "queue": {
-        "failed": 919,
+        "failed": 922,
         "ok": true,
         "pending": 0,
         "processing": 0,
@@ -37,7 +37,7 @@
       },
       "scheduler": {
         "age_min": 0.01,
-        "last_cycle_at": "2026-12-08T21:22:08Z",
+        "last_cycle_at": "2026-12-08T21:27:30Z",
         "ok": true
       },
       "sources": {
@@ -53,20 +53,20 @@
   },
   "health_path": "data/health.json",
   "image_rescued": 0,
-  "jobs_failed": 0,
+  "jobs_failed": 3,
   "migrations_applied": [],
-  "newest_story_latency_s": 324.5,
-  "published": 2,
+  "newest_story_latency_s": 646.8,
+  "published": 0,
   "refused": 3,
   "retired": 0,
   "retired_extracted": 0,
   "retired_old": 0,
   "rewritten": 0,
-  "rewritten_fresh": 2,
-  "sources_checked": 8,
-  "sources_failed": 0,
-  "sources_ok": 8,
-  "started_at": "2026-12-08T21:18:48+00:00",
+  "rewritten_fresh": 0,
+  "sources_checked": 33,
+  "sources_failed": 1,
+  "sources_ok": 32,
+  "started_at": "2026-12-08T21:25:44+00:00",
   "steps": {
     "image_rescue": {
       "attempted": 2,
@@ -79,26 +79,26 @@
       "status": "ok"
     },
     "jobs": {
-      "claimed": 0,
-      "completed": 0,
-      "failed": 0,
+      "claimed": 5,
+      "completed": 2,
+      "failed": 3,
       "recovered": 0,
       "status": "ok"
     },
     "monitor": {
-      "discovered": 2,
-      "jobs_enqueued": 0,
-      "sources_checked": 8,
-      "sources_failed": 0,
-      "sources_ok": 8,
+      "discovered": 5,
+      "jobs_enqueued": 5,
+      "sources_checked": 33,
+      "sources_failed": 1,
+      "sources_ok": 32,
       "status": "ok"
     },
     "publish": {
       "failed": 0,
       "held_for_rewrite": 96,
-      "published": 2,
+      "published": 0,
       "refused": 3,
-      "skipped_no_image": 58,
+      "skipped_no_image": 60,
       "status": "ok"
     },
     "retire": {
@@ -117,28 +117,30 @@
       "attempted": 3,
       "by_kind": {
         "commons": 0,
-        "feed": 2,
+        "feed": 0,
         "openverse": 0
       },
       "by_source": {
-        "Al Jazeera": 1,
-        "CNN Top Stories": 2
+        "Al Jazeera": 2,
+        "The Guardian World": 1
       },
-      "done": 2,
-      "duration_s": 143.45,
+      "done": 0,
+      "duration_s": 48.71,
       "errors": [
-        "6068: github-models: unexpected response shape: OK\r\n | github-models: github-models circuit open (repeated failures this cycle) | pollinations-text: Pollinations text HTTP 402: Free limit reached: 1 reply every 45 seconds per IP. Please wait 1 seconds or [get unlimited replies](https://enter.pollinations.ai/?ref=text), then try again.\n\nIf you're using someone else's app, ask | pollinations-text: Pollinations text HTTP 402: Free limit reached: 1 reply every 45 seconds per IP. Please wait 1 seconds or ["
+        "6065: source text too short (63 words)",
+        "6063: source text too short (62 words)",
+        "5976: github-models: unexpected response shape: OK\r\n | github-models: unexpected response shape: OK\r\n | pollinations-text validation: verbatim sentence from source: 'A man and a woman have been arrested on suspicion of neglect after the body of a' | pollinations-text: Pollinations text HTTP 402: Free limit reached: 1 reply every 45 seconds per IP. Please wait 1 seconds or [get unlimited replies](https://enter.pollinations.ai/?ref=text), then try again.\n\nIf you're using someone else's app, ask"
       ],
-      "failed": 1,
+      "failed": 3,
       "image_pending": 0,
       "job_durations_s": [
-        22.79,
-        115.48,
-        143.4
+        17.87,
+        17.88,
+        48.68
       ],
-      "max_job_s": 143.4,
+      "max_job_s": 48.68,
       "pace_cap": 3,
-      "pace_capped": 101,
+      "pace_capped": 99,
       "status": "ok"
     },
     "sitegen": {
@@ -154,10 +156,10 @@
   },
   "storage": {
     "db_path": "data/ane.db",
-    "db_size_bytes": 55578624,
-    "db_size_mb": 53.004,
-    "disk_free_bytes": 91513647104,
-    "disk_free_mb": 87274.21,
+    "db_size_bytes": 55599104,
+    "db_size_mb": 53.023,
+    "disk_free_bytes": 91548467200,
+    "disk_free_mb": 87307.42,
     "disk_free_warn_mb": 500,
     "disk_total_bytes": 154993672192,
     "images_count": 5806,
