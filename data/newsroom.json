@@ -13,6 +13,48 @@
   },
   "stories": [
     {
+      "id": "australian-police-arrest-citizen-accused-of-spying-for-china",
+      "section": "world",
+      "topics": [],
+      "major": true,
+      "title": "Australian police arrest citizen accused of spying for China",
+      "dek": "An Australian citizen has been arrested in Sydney on suspicion of gathering information for China’s intelligence service, police said.",
+      "author": "usnews7-newsroom",
+      "author_name": "USNews7 Newsroom",
+      "mode": "R",
+      "published": "2026-12-08T02:29:42Z",
+      "readMins": 1,
+      "summary": [
+        "An Australian citizen has been arrested in Sydney on suspicion of gathering information for China’s intelligence service, police said.",
+        "Police allege the man arranged contact with an official from China’s Ministry of State Security and hired a private investigator to collect personal information about an Australian resident known for supporting democracy in Hong Kong.",
+        "Hilda Sirec, the Australian Federal Police deputy commissioner for national security investigations, said the information was gathered on behalf of a foreign principal."
+      ],
+      "body": [
+        "An Australian citizen has been arrested in Sydney on suspicion of gathering information for China’s intelligence service, police said. The 40-year-old was detained in the city’s central business district on Tuesday and is expected to face foreign interference charges.",
+        "Police allege the man arranged contact with an official from China’s Ministry of State Security and hired a private investigator to collect personal information about an Australian resident known for supporting democracy in Hong Kong.",
+        {
+          "type": "h",
+          "text": "Police inquiry"
+        },
+        "Hilda Sirec, the Australian Federal Police deputy commissioner for national security investigations, said the information was gathered on behalf of a foreign principal. She said much of it was available from public sources. Police have not suggested that the private investigator acted improperly.",
+        "The Counter Foreign Interference Taskforce began investigating the allegations in August 2025 under Operation Gravensteen. Sirec declined to discuss the suspect’s possible motives, finances or travel, or whether he had contact with other people suspected of working for Chinese intelligence.",
+        {
+          "type": "h",
+          "text": "Foreign interference cases"
+        },
+        "Australia has tightened its national security and foreign interference laws in recent years in response to covert influence efforts by foreign governments. The Sydney arrest comes amid continued police attention to alleged interference in the country’s affairs.",
+        "In a separate case in August, federal police charged a 27-year-old dual Russian-Australian citizen with attempting to engage in foreign interference. Investigators allege he went to Russia for military-style training and later infiltrated Ukrainian forces to gather operational information."
+      ],
+      "image": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-australian-police-db41c4cca15ec60f.jpg",
+      "imageThumb": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-australian-police-db41c4cca15ec60f-thumb.jpg",
+      "imageWidth": 1200,
+      "imageHeight": 630,
+      "thumbWidth": 400,
+      "imageAlt": "Australian police arrest citizen accused of spying for China",
+      "imageCredit": null,
+      "live": false
+    },
+    {
       "id": "dezi-freeman-suspected-of-trying-to-create-child-abuse-material-before-killing",
       "section": "world",
       "topics": [],
@@ -8240,10 +8282,10 @@
     },
     {
       "id": "what-counts-as-a-measles-death-an-update-today-should-align-federal-and-state",
-      "section": "us",
+      "section": "health",
       "topics": [],
       "major": true,
-      "title": "What counts as a measles death? An update today should align federal and state totals",
+      "title": "What counts as a measles death? State officials’ update urges CDC to accept their total",
       "dek": "The United States is having its worst year for measles in decades, while state and federal counts of deaths linked to the disease have diverged.",
       "author": "usnews7-newsroom",
       "author_name": "USNews7 Newsroom",
@@ -8283,7 +8325,7 @@
       "imageWidth": 1200,
       "imageHeight": 800,
       "thumbWidth": 400,
-      "imageAlt": "What counts as a measles death? An update today should align federal and state totals",
+      "imageAlt": "What counts as a measles death? State officials’ update urges CDC to accept their total",
       "imageCredit": null,
       "live": false
     },
@@ -98898,10 +98940,16 @@
   ],
   "live": [
     {
+      "text": "Australian police arrest citizen accused of spying for China",
+      "at": "2026-12-08T02:29:42Z",
+      "story": "australian-police-arrest-citizen-accused-of-spying-for-china",
+      "key": true
+    },
+    {
       "text": "Dezi Freeman suspected of trying to create child abuse material before killing two police officers during raid, coroner hears",
       "at": "2026-12-08T02:25:18Z",
       "story": "dezi-freeman-suspected-of-trying-to-create-child-abuse-material-before-killing",
-      "key": true
+      "key": false
     },
     {
       "text": "New York Times investigation: Trump waived rules at Texas plant spewing carcinogens",
@@ -98932,16 +98980,14 @@
       "at": "2026-12-08T01:36:36Z",
       "story": "utah-prosecutors-say-they-wont-retry-a-man-who-spent-decades-on-death-row-for",
       "key": false
-    },
-    {
-      "text": "Feeling gloomy? Parts of the UK have gone a week without sunshine",
-      "at": "2026-12-08T01:32:27Z",
-      "story": "feeling-gloomy-parts-of-the-uk-have-gone-a-week-without-sunshine",
-      "key": false
     }
   ],
   "liveQueued": [],
   "ticker": [
+    {
+      "text": "Australian police arrest citizen accused of spying for China",
+      "story": "australian-police-arrest-citizen-accused-of-spying-for-china"
+    },
     {
       "text": "Dezi Freeman suspected of trying to create child abuse material before killing two police officers during raid, coroner hears",
       "story": "dezi-freeman-suspected-of-trying-to-create-child-abuse-material-before-killing"
@@ -98957,10 +99003,6 @@
     {
       "text": "The Nigerian girls filming their way back to school",
       "story": "the-nigerian-girls-filming-their-way-back-to-school"
-    },
-    {
-      "text": "US lawmakers release transcript of talk with Nvidia’s top lawyer Tim Teter",
-      "story": "us-lawmakers-release-transcript-of-talk-with-nvidias-top-lawyer-tim-teter"
     }
   ]
 }
