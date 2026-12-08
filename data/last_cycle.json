@@ -1,21 +1,21 @@
 {
-  "discovered": 0,
+  "discovered": 1,
   "dry_run": false,
-  "duration_s": 180.076,
+  "duration_s": 160.129,
   "errors": {},
   "extracted": 0,
-  "finished_at": "2026-12-08T05:36:25+00:00",
+  "finished_at": "2026-12-08T05:42:55+00:00",
   "health": {
-    "checked_at": "2026-12-08T05:36:25Z",
+    "checked_at": "2026-12-08T05:42:55Z",
     "checks": {
       "database": {
         "integrity": "ok",
         "ok": true,
-        "size_bytes": 51068928,
+        "size_bytes": 51085312,
         "tables": 19
       },
       "disk": {
-        "free_mb": 87402.77,
+        "free_mb": 87420.05,
         "ok": true
       },
       "images": {
@@ -26,7 +26,7 @@
       "publishing": {
         "last_deploy_at": "2026-12-08T04:41:52.336546+00:00",
         "ok": true,
-        "published_total": 2219
+        "published_total": 2220
       },
       "queue": {
         "failed": 849,
@@ -37,7 +37,7 @@
       },
       "scheduler": {
         "age_min": 0.01,
-        "last_cycle_at": "2026-12-08T05:36:25Z",
+        "last_cycle_at": "2026-12-08T05:42:55Z",
         "ok": true
       },
       "sources": {
@@ -55,18 +55,18 @@
   "image_rescued": 0,
   "jobs_failed": 0,
   "migrations_applied": [],
-  "newest_story_latency_s": 2109.9,
+  "newest_story_latency_s": 2499.3,
   "published": 1,
   "refused": 1,
   "retired": 0,
   "retired_extracted": 0,
   "retired_old": 0,
   "rewritten": 0,
-  "rewritten_fresh": 1,
-  "sources_checked": 0,
-  "sources_failed": 0,
-  "sources_ok": 0,
-  "started_at": "2026-12-08T05:33:25+00:00",
+  "rewritten_fresh": 0,
+  "sources_checked": 33,
+  "sources_failed": 1,
+  "sources_ok": 32,
+  "started_at": "2026-12-08T05:40:15+00:00",
   "steps": {
     "image_rescue": {
       "attempted": 2,
@@ -86,11 +86,11 @@
       "status": "ok"
     },
     "monitor": {
-      "discovered": 0,
+      "discovered": 1,
       "jobs_enqueued": 0,
-      "sources_checked": 0,
-      "sources_failed": 0,
-      "sources_ok": 0,
+      "sources_checked": 33,
+      "sources_failed": 1,
+      "sources_ok": 32,
       "status": "ok"
     },
     "publish": {
@@ -117,42 +117,50 @@
       "attempted": 3,
       "by_kind": {
         "commons": 0,
-        "feed": 1,
+        "feed": 0,
         "openverse": 0
       },
       "by_source": {
-        "The Guardian World": 1
+        "Al Jazeera": 1,
+        "CNN Top Stories": 1,
+        "The Guardian US": 1
       },
-      "done": 1,
-      "duration_s": 150.0,
-      "errors": [],
-      "failed": 0,
+      "done": 0,
+      "duration_s": 99.8,
+      "errors": [
+        "5614: source text too short (177 words)",
+        "5622: github-models: unexpected response shape: OK\r\n | github-models: github-models circuit open (repeated failures this cycle) | pollinations-text: Pollinations text HTTP 503: {'status': 503, 'success': False, 'error': {'code': 'SERVICE_UNAVAILABLE', 'message': 'The Classic API is at its limit right now. Retry after 10s, or get full access to every model with a Pollinations",
+        "5620: github-models: unexpected response shape: OK\r\n | github-models: unexpected response shape: OK\r\n | pollinations-text validation: too short (37 shipped words, need 200) | pollinations-text validation: too short (9 shipped words, need 200); opening paragraph lacks title key terms (found [], need >= 2 of ['onlyfans', 'creators', 'really', 'selling']); title key terms too rare in body (0 hits)"
+      ],
+      "failed": 3,
       "image_pending": 0,
       "job_durations_s": [
-        25.06
+        2.2,
+        48.94,
+        99.78
       ],
-      "max_job_s": 25.06,
+      "max_job_s": 99.78,
       "pace_cap": 3,
-      "pace_capped": 30,
+      "pace_capped": 29,
       "status": "ok"
     },
     "sitegen": {
-      "articles": 2216,
+      "articles": 2217,
       "gate_excluded": [
         "celebrity-backed-protesters-march-to-protect-adelaide-parklands-as-motogp-tree",
         "congressional-bills-h-r-2302-h-r-2400-h-r-5254-h-r-7834-and-h-r-8454-signed",
         "nasa-heliophysics-prize"
       ],
-      "pages": 2279,
+      "pages": 2280,
       "status": "ok"
     }
   },
   "storage": {
     "db_path": "data/ane.db",
-    "db_size_bytes": 51068928,
-    "db_size_mb": 48.703,
-    "disk_free_bytes": 91648462848,
-    "disk_free_mb": 87402.79,
+    "db_size_bytes": 51085312,
+    "db_size_mb": 48.719,
+    "disk_free_bytes": 91666579456,
+    "disk_free_mb": 87420.06,
     "disk_free_warn_mb": 500,
     "disk_total_bytes": 154993672192,
     "images_count": 5284,
