@@ -13,6 +13,49 @@
   },
   "stories": [
     {
+      "id": "trump-doesnt-want-ukraine-to-win-the-war-zelensky-says",
+      "section": "politics",
+      "topics": [],
+      "major": true,
+      "title": "Trump doesn’t want Ukraine to win the war, Zelensky says",
+      "dek": "Ukrainian President Volodymyr Zelensky says the Trump administration does not want Ukraine to win its war against Russia, arguing that Washington sees a Ukrainian victory as a risk of escalation.",
+      "author": "usnews7-newsroom",
+      "author_name": "USNews7 Newsroom",
+      "mode": "R",
+      "published": "2026-12-09T08:48:53Z",
+      "readMins": 1,
+      "summary": [
+        "Ukrainian President Volodymyr Zelensky says the Trump administration does not want Ukraine to win its war against Russia, arguing that Washington sees a Ukrainian victory as a risk of escalation.",
+        "In an interview published Tuesday, Zelensky was asked whether the US administration wanted Ukraine to defeat Russia.",
+        "Zelensky said he believed US officials viewed giving Ukraine the chance to win as an escalation."
+      ],
+      "body": [
+        "Ukrainian President Volodymyr Zelensky says the Trump administration does not want Ukraine to win its war against Russia, arguing that Washington sees a Ukrainian victory as a risk of escalation. His remarks come as relations between Kyiv and the US government face growing strain.",
+        "In an interview published Tuesday, Zelensky was asked whether the US administration wanted Ukraine to defeat Russia. He answered that it did not, reasoning that a Ukrainian win would mean Russia’s defeat.",
+        {
+          "type": "h",
+          "text": "Ceasefire as the preferred outcome"
+        },
+        "Zelensky said he believed US officials viewed giving Ukraine the chance to win as an escalation. He said Kyiv had been strongly in favor of a ceasefire, describing the apparent goal as ending the fighting without either side winning.",
+        "For Ukraine, he said, victory means preserving the country and its people. His comments underscored a difference between what Kyiv considers success and what he believes the American administration is seeking.",
+        {
+          "type": "h",
+          "text": "Signs of tension with Washington"
+        },
+        "The remarks came after the Pentagon prepared a memorandum that would halt all US support for Ukraine and pull American troops out of Europe if the government shuts down later in the week. The proposal links potential changes in support to a shutdown, rather than describing a decision already carried out.",
+        "Trump also said Monday that he had never considered inviting Zelensky to the next gathering of G20 leaders. Russia is expected to be represented at the meeting.",
+        "The gathering is scheduled for the following week, with a Russian delegation attending. Taken together, Zelensky’s comments and the developments around US support and the G20 invitation point to mounting friction between Kyiv and the Trump administration."
+      ],
+      "image": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-trump-doesn-af8effec2e6d6ca2.jpg",
+      "imageThumb": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-trump-doesn-af8effec2e6d6ca2-thumb.jpg",
+      "imageWidth": 1200,
+      "imageHeight": 800,
+      "thumbWidth": 400,
+      "imageAlt": "Trump doesn’t want Ukraine to win the war, Zelensky says",
+      "imageCredit": null,
+      "live": false
+    },
+    {
       "id": "extra-powers-to-target-hackers-in-uk-cyber-crime-action-plan",
       "section": "tech",
       "topics": [],
@@ -116777,10 +116820,16 @@
   ],
   "live": [
     {
+      "text": "Trump doesn’t want Ukraine to win the war, Zelensky says",
+      "at": "2026-12-09T08:48:53Z",
+      "story": "trump-doesnt-want-ukraine-to-win-the-war-zelensky-says",
+      "key": true
+    },
+    {
       "text": "Extra powers to target hackers in UK cyber crime action plan",
       "at": "2026-12-09T08:31:36Z",
       "story": "extra-powers-to-target-hackers-in-uk-cyber-crime-action-plan",
-      "key": true
+      "key": false
     },
     {
       "text": "What xG tells us about how well Premier League teams are playing",
@@ -116811,16 +116860,14 @@
       "at": "2026-12-09T07:37:51Z",
       "story": "photos-roads-blocked-in-beirut-as-hezbollah-calls-for-nationwide-shutdown",
       "key": false
-    },
-    {
-      "text": "JCB boss called before MPs over claims its diggers are being sold to Russia",
-      "at": "2026-12-09T07:34:38Z",
-      "story": "jcb-boss-called-before-mps-over-claims-its-diggers-are-being-sold-to-russia",
-      "key": false
     }
   ],
   "liveQueued": [],
   "ticker": [
+    {
+      "text": "Trump doesn’t want Ukraine to win the war, Zelensky says",
+      "story": "trump-doesnt-want-ukraine-to-win-the-war-zelensky-says"
+    },
     {
       "text": "Extra powers to target hackers in UK cyber crime action plan",
       "story": "extra-powers-to-target-hackers-in-uk-cyber-crime-action-plan"
@@ -116836,10 +116883,6 @@
     {
       "text": "Cuts to energy efficiency rules in Australia’s building code will leave renters worse off, housing groups warn",
       "story": "cuts-to-energy-efficiency-rules-in-australias-building-code-will-leave-renters"
-    },
-    {
-      "text": "Cyberattacks hit Australia’s top grocer as AI-enabled hacks mount",
-      "story": "cyberattacks-hit-australias-top-grocer-as-ai-enabled-hacks-mount"
     }
   ]
 }
