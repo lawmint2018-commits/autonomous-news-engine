@@ -2671,7 +2671,7 @@ _STATIC_PAGES: tuple = (
      "Contact USNews7 — how to reach the newsroom.",
      "Contact",
      "USNews7 is owned and edited by Nadeem Tanwari. "
-     "Email <!--email_off-->lawmint2018@gmail.com<!--/email_off-->, or reach the newsroom on X.",
+     "Email the newsroom, or reach it on X.",
      (("Email",
        ("Email the owner and editor, Nadeem Tanwari, at "
          "<!--email_off--><a href=\"mailto:lawmint2018@gmail.com\">"
