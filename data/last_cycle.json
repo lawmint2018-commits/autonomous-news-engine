@@ -1,26 +1,26 @@
 {
   "discovered": 0,
   "dry_run": false,
-  "duration_s": 90.847,
+  "duration_s": 200.271,
   "errors": {},
   "extracted": 0,
-  "finished_at": "2026-12-09T02:40:03+00:00",
+  "finished_at": "2026-12-09T02:47:36+00:00",
   "health": {
-    "checked_at": "2026-12-09T02:40:03Z",
+    "checked_at": "2026-12-09T02:47:36Z",
     "checks": {
       "database": {
         "integrity": "ok",
         "ok": true,
-        "size_bytes": 56770560,
+        "size_bytes": 56782848,
         "tables": 19
       },
       "disk": {
-        "free_mb": 90752.96,
+        "free_mb": 87277.84,
         "ok": true
       },
       "images": {
         "count": 508,
-        "dir_size_mb": 388.929,
+        "dir_size_mb": 388.976,
         "ok": true
       },
       "publishing": {
@@ -37,7 +37,7 @@
       },
       "scheduler": {
         "age_min": 0.0,
-        "last_cycle_at": "2026-12-09T02:40:03Z",
+        "last_cycle_at": "2026-12-09T02:47:36Z",
         "ok": true
       },
       "sources": {
@@ -55,18 +55,18 @@
   "image_rescued": 0,
   "jobs_failed": 0,
   "migrations_applied": [],
-  "newest_story_latency_s": 1540.2,
+  "newest_story_latency_s": 1993.1,
   "published": 0,
   "refused": 1,
   "retired": 0,
   "retired_extracted": 0,
   "retired_old": 0,
   "rewritten": 0,
-  "rewritten_fresh": 0,
+  "rewritten_fresh": 1,
   "sources_checked": 8,
   "sources_failed": 0,
   "sources_ok": 8,
-  "started_at": "2026-12-09T02:38:32+00:00",
+  "started_at": "2026-12-09T02:44:16+00:00",
   "steps": {
     "image_rescue": {
       "attempted": 2,
@@ -95,7 +95,7 @@
     },
     "publish": {
       "failed": 0,
-      "held_for_rewrite": 101,
+      "held_for_rewrite": 100,
       "published": 0,
       "refused": 1,
       "skipped_no_image": 55,
@@ -117,28 +117,25 @@
       "attempted": 3,
       "by_kind": {
         "commons": 0,
-        "feed": 0,
+        "feed": 1,
         "openverse": 0
       },
       "by_source": {
         "Al Jazeera": 1,
-        "CNN Top Stories": 2
+        "The Guardian US": 1
       },
-      "done": 0,
-      "duration_s": 48.76,
+      "done": 1,
+      "duration_s": 150.0,
       "errors": [
-        "6174: source text too short (196 words)",
-        "6175: source text too short (177 words)",
-        "6178: github-models: unexpected response shape: OK\r\n | github-models: unexpected response shape: OK\r\n | pollinations-text validation: verbatim sentence from source: 'In November, attacks also targeted the Public Investment Fund tower and an Aramc' | pollinations-text: Pollinations text HTTP 402: Free limit reached: 1 reply every 45 seconds per IP. Please wait 1 seconds or [get unlimited replies](https://enter.pollinations.ai/?ref=text), then try again.\n\nIf you're using someone else's app, ask"
+        "5812: github-models: unexpected response shape: OK\r\n | github-models: unexpected response shape: OK\r\n | pollinations-text: Pollinations text HTTP 402: Free limit reached: 1 reply every 45 seconds per IP. Please wait 1 seconds or [get unlimited replies](https://enter.pollinations.ai/?ref=text), then try again.\n\nIf you're using someone else's app, ask | pollinations-text: Pollinations text HTTP 402: Free limit reached: 1 reply every 45 seconds per IP. Please wait 1 seconds or [get unlimited replies](htt"
       ],
-      "failed": 3,
+      "failed": 1,
       "image_pending": 0,
       "job_durations_s": [
-        0.89,
-        20.91,
-        48.74
+        22.05,
+        141.88
       ],
-      "max_job_s": 48.74,
+      "max_job_s": 141.88,
       "pace_cap": 3,
       "pace_capped": 100,
       "status": "ok"
@@ -157,16 +154,16 @@
   },
   "storage": {
     "db_path": "data/ane.db",
-    "db_size_bytes": 56770560,
-    "db_size_mb": 54.141,
-    "disk_free_bytes": 95161393152,
-    "disk_free_mb": 90752.98,
+    "db_size_bytes": 56782848,
+    "db_size_mb": 54.152,
+    "disk_free_bytes": 91517468672,
+    "disk_free_mb": 87277.86,
     "disk_free_warn_mb": 500,
     "disk_total_bytes": 154993672192,
-    "images_count": 5948,
+    "images_count": 5950,
     "images_dir": "/home/runner/work/autonomous-news-engine/autonomous-news-engine/storage/images",
-    "images_size_bytes": 407821923,
-    "images_size_mb": 388.929,
+    "images_size_bytes": 407871193,
+    "images_size_mb": 388.976,
     "ok": true
   },
   "temp_cleaned": {
