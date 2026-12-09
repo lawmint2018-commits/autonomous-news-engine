@@ -137,6 +137,15 @@ _WS_RE = re.compile(r"\s+")
 #: person only; do not invent other editors or staff.
 SITE_OWNER_NAME = "Nadeem Tanwari"
 SITE_CONTACT_EMAIL = "lawmint2018@gmail.com"
+#: Cloudflare Email Obfuscation rewrites mailto links to
+#: /cdn-cgi/l/email-protection, which crawlers (Ahrefs, 2026-12-09:
+#: 2,786 pages) report as a broken internal link. The email_off
+#: comments tell Cloudflare to leave our contact link alone.
+CONTACT_EMAIL_LINK = (
+    "<!--email_off-->"
+    f'<a href="mailto:{SITE_CONTACT_EMAIL}">{SITE_CONTACT_EMAIL}</a>'
+    "<!--/email_off-->"
+)
 
 #: Section id -> (display label, blurb), mirroring
 #: ``frontend/src/data/sections.js`` (BBC menu order). Used for the
@@ -2379,8 +2388,7 @@ def _static_footer() -> str:
             "as it happens. Seven stories to know, every morning.</p>"
             "<p class=\"footer-note\">Owner and editor: "
             f"{SITE_OWNER_NAME}. Contact: "
-            f"<a href=\"mailto:{SITE_CONTACT_EMAIL}\">"
-            f"{SITE_CONTACT_EMAIL}</a></p>"
+            f"{CONTACT_EMAIL_LINK}</p>"
             "</div>"
             "<nav class=\"footer-col\" aria-label=\"Sections\">"
             f"<h2>Sections</h2>{sections}</nav>"
@@ -2539,8 +2547,10 @@ _STATIC_PAGES: tuple = (
         "exception: they are bylined with their author's name, "
         "Nadeem.",
         "USNews7 is owned and edited by Nadeem Tanwari. "
-        "Contact him at <a href=\"mailto:lawmint2018@gmail.com\">"
-        "lawmint2018@gmail.com</a>. Questions about the newsroom "
+        "Contact him at <!--email_off-->"
+        "<a href=\"mailto:lawmint2018@gmail.com\">"
+        "lawmint2018@gmail.com</a><!--/email_off-->. "
+        "Questions about the newsroom "
         "belong on the <a href=\"/contact/\">contact page</a>; "
         "mistakes belong on the "
         "<a href=\"/corrections/\">corrections page</a>.",
@@ -2661,11 +2671,11 @@ _STATIC_PAGES: tuple = (
      "Contact USNews7 — how to reach the newsroom.",
      "Contact",
      "USNews7 is owned and edited by Nadeem Tanwari. "
-     "Email lawmint2018@gmail.com, or reach the newsroom on X.",
+     "Email <!--email_off-->lawmint2018@gmail.com<!--/email_off-->, or reach the newsroom on X.",
      (("Email",
        ("Email the owner and editor, Nadeem Tanwari, at "
-        "<a href=\"mailto:lawmint2018@gmail.com\">"
-        "lawmint2018@gmail.com</a> — story tips, corrections and "
+         "<!--email_off--><a href=\"mailto:lawmint2018@gmail.com\">"
+        "lawmint2018@gmail.com</a><!--/email_off--> — story tips, corrections and "
         "questions about the site all go there. A correction sent "
         "this way is checked against the story and, when it "
         "stands, listed on the "
@@ -2726,8 +2736,8 @@ _STATIC_PAGES: tuple = (
      "here, with the date, the story and what changed.",
      (("How to report a mistake",
        ("Email the owner and editor, Nadeem Tanwari, at "
-        "<a href=\"mailto:lawmint2018@gmail.com\">"
-        "lawmint2018@gmail.com</a>, or message "
+         "<!--email_off--><a href=\"mailto:lawmint2018@gmail.com\">"
+        "lawmint2018@gmail.com</a><!--/email_off-->, or message "
         "<a href=\"https://x.com/USnews7official\">"
         "@USnews7official on X</a>, with the story and what is "
         "wrong. The newsroom checks the story against the "
@@ -2789,8 +2799,8 @@ _STATIC_PAGES: tuple = (
        ),
       ("Contacting the newsroom",
        ("If you email the owner and editor, Nadeem Tanwari, at "
-        "<a href=\"mailto:lawmint2018@gmail.com\">"
-        "lawmint2018@gmail.com</a>, your message is used to "
+         "<!--email_off--><a href=\"mailto:lawmint2018@gmail.com\">"
+        "lawmint2018@gmail.com</a><!--/email_off-->, your message is used to "
         "answer you and check any correction or tip. If you "
         "message the newsroom on X, that message is held "
         "by X under X's own privacy rules.",
