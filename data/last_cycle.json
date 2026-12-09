@@ -1,26 +1,26 @@
 {
-  "discovered": 0,
+  "discovered": 1,
   "dry_run": false,
-  "duration_s": 190.461,
+  "duration_s": 187.465,
   "errors": {},
   "extracted": 0,
-  "finished_at": "2026-12-09T20:41:09+00:00",
+  "finished_at": "2026-12-09T20:47:37+00:00",
   "health": {
-    "checked_at": "2026-12-09T20:41:09Z",
+    "checked_at": "2026-12-09T20:47:37Z",
     "checks": {
       "database": {
         "integrity": "ok",
         "ok": true,
-        "size_bytes": 61239296,
+        "size_bytes": 61251584,
         "tables": 19
       },
       "disk": {
-        "free_mb": 87105.66,
+        "free_mb": 87110.1,
         "ok": true
       },
       "images": {
         "count": 533,
-        "dir_size_mb": 423.807,
+        "dir_size_mb": 424.033,
         "ok": true
       },
       "publishing": {
@@ -37,7 +37,7 @@
       },
       "scheduler": {
         "age_min": 0.01,
-        "last_cycle_at": "2026-12-09T20:41:09Z",
+        "last_cycle_at": "2026-12-09T20:47:37Z",
         "ok": true
       },
       "sources": {
@@ -55,7 +55,7 @@
   "image_rescued": 0,
   "jobs_failed": 0,
   "migrations_applied": [],
-  "newest_story_latency_s": 2308.4,
+  "newest_story_latency_s": 2696.7,
   "published": 0,
   "refused": 3,
   "retired": 0,
@@ -66,7 +66,7 @@
   "sources_checked": 8,
   "sources_failed": 0,
   "sources_ok": 8,
-  "started_at": "2026-12-09T20:37:59+00:00",
+  "started_at": "2026-12-09T20:44:30+00:00",
   "steps": {
     "image_rescue": {
       "attempted": 2,
@@ -86,7 +86,7 @@
       "status": "ok"
     },
     "monitor": {
-      "discovered": 0,
+      "discovered": 1,
       "jobs_enqueued": 0,
       "sources_checked": 8,
       "sources_failed": 0,
@@ -95,7 +95,7 @@
     },
     "publish": {
       "failed": 0,
-      "held_for_rewrite": 100,
+      "held_for_rewrite": 99,
       "published": 0,
       "refused": 3,
       "skipped_no_image": 60,
@@ -121,20 +121,24 @@
         "openverse": 0
       },
       "by_source": {
-        "BBC News": 2
+        "BBC News": 2,
+        "CNN Top Stories": 1
       },
       "done": 2,
-      "duration_s": 150.0,
-      "errors": [],
-      "failed": 0,
+      "duration_s": 141.84,
+      "errors": [
+        "6638: github-models: unexpected response shape: OK\r\n | github-models: github-models circuit open (repeated failures this cycle) | pollinations-text: Pollinations text HTTP 402: Free limit reached: 1 reply every 45 seconds per IP. Please wait 1 seconds or [get unlimited replies](https://enter.pollinations.ai/?ref=text), then try again.\n\nIf you're using someone else's app, ask | pollinations-text: Pollinations text HTTP 402: Free limit reached: 1 reply every 45 seconds per IP. Please wait 1 seconds or ["
+      ],
+      "failed": 1,
       "image_pending": 0,
       "job_durations_s": [
-        24.1,
-        112.21
+        19.98,
+        107.34,
+        141.8
       ],
-      "max_job_s": 112.21,
+      "max_job_s": 141.8,
       "pace_cap": 3,
-      "pace_capped": 174,
+      "pace_capped": 173,
       "status": "ok"
     },
     "sitegen": {
@@ -151,16 +155,16 @@
   },
   "storage": {
     "db_path": "data/ane.db",
-    "db_size_bytes": 61239296,
-    "db_size_mb": 58.402,
-    "disk_free_bytes": 91336933376,
-    "disk_free_mb": 87105.69,
+    "db_size_bytes": 61251584,
+    "db_size_mb": 58.414,
+    "disk_free_bytes": 91341574144,
+    "disk_free_mb": 87110.11,
     "disk_free_warn_mb": 500,
     "disk_total_bytes": 154993672192,
-    "images_count": 6478,
+    "images_count": 6482,
     "images_dir": "/home/runner/work/autonomous-news-engine/autonomous-news-engine/storage/images",
-    "images_size_bytes": 444394356,
-    "images_size_mb": 423.807,
+    "images_size_bytes": 444631208,
+    "images_size_mb": 424.033,
     "ok": true
   },
   "temp_cleaned": {
