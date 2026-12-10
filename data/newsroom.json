@@ -13,6 +13,57 @@
   },
   "stories": [
     {
+      "id": "putins-year-end-news-conference-what-are-the-key-takeaways",
+      "section": "world",
+      "topics": [
+        "ukraine-russia"
+      ],
+      "major": true,
+      "title": "Putin’s year-end news conference: What are the key takeaways?",
+      "dek": "Putin used his annual news conference to make claims about battlefield gains, address tensions with Western governments and discuss Russia’s economy and military power.",
+      "author": "usnews7-newsroom",
+      "author_name": "USNews7 Newsroom",
+      "mode": "R",
+      "published": "2026-12-10T20:00:35Z",
+      "readMins": 2,
+      "summary": [
+        "Putin used his annual news conference to make claims about battlefield gains, address tensions with Western governments and discuss Russia’s economy and military power.",
+        "Putin said Russian forces were advancing in Ukraine’s Donetsk region and claimed Ukrainian troops held only about eight percent of it.",
+        "He also cited a total of about 8,100 square kilometres of Russian territorial gains, based on figures from the army chief."
+      ],
+      "body": [
+        "Putin used his annual news conference to make claims about battlefield gains, address tensions with Western governments and discuss Russia’s economy and military power. The four-hour broadcast offered few clues about when the war in Ukraine might end: he gave no timeline and did not mention US-mediated peace talks.",
+        {
+          "type": "h",
+          "text": "Battlefield claims and war aims"
+        },
+        "Putin said Russian forces were advancing in Ukraine’s Donetsk region and claimed Ukrainian troops held only about eight percent of it. He set the “complete liberation” of the region as a goal for spring, while leaving the timing and any subsequent steps open.",
+        "He also cited a total of about 8,100 square kilometres of Russian territorial gains, based on figures from the army chief. The Institute for the Study of War put verified gains at just under 600 square kilometres. Ukraine disputed Moscow’s picture of inevitable progress; its commander-in-chief, Mykhailo Drapatyi, said Ukrainian forces had largely repelled Russian advances in recent months.",
+        {
+          "type": "h",
+          "text": "Claims about Kaliningrad"
+        },
+        "Putin repeated an allegation that British Prime Minister Andy Burnham and French President Emmanuel Macron had discussed a blockade of Kaliningrad. Both leaders denied having such a conversation and called the claim an attempt to spread disinformation.",
+        "The Russian president said Moscow would strengthen its military presence in the Baltic exclave, which lies between Lithuania and Poland. He also insisted Russia had no plans to attack Europe, asking what interests Moscow would have in doing so.",
+        "His remarks came amid concern about the war spreading beyond Ukraine, including reported Russian airspace violations and accusations by European countries of hybrid attacks. Putin also warned that Russia would respond to attacks on its shipping. In November, Ukrainian forces struck Russian vessels off Libya and in the Gulf of Finland; US Secretary of State Marco Rubio said the conflict could draw in other countries.",
+        {
+          "type": "h",
+          "text": "Coca-Cola and nuclear power"
+        },
+        "Putin said US President Donald Trump had asked him not to put Coca-Cola’s Russian assets under temporary state management. Putin said he had acted on the request, while raising concerns with Trump about the company’s influence on international sports bodies and its effects on Russian sport. He said Trump promised to respond, and that Coca-Cola’s management had also given a positive response.",
+        "Coca-Cola suspended operations in Russia after Russian troops entered Ukraine in 2022, though some chains, including Costa Coffee, continued operating. More than 1,000 foreign companies have halted operations in Russia since the invasion began.",
+        "Putin also touted Russia’s nuclear arsenal, claiming it was larger than NATO’s stockpile and that Russian tactical warheads were far more powerful than American bombs. The conference ranged across domestic and international issues, but its clearest messages concerned Moscow’s stated aims in Donetsk, its military posture and the absence of any public timetable for ending the war."
+      ],
+      "image": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-putin-year-010c64389b2c8b70.jpg",
+      "imageThumb": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-putin-year-010c64389b2c8b70-thumb.jpg",
+      "imageWidth": 1280,
+      "imageHeight": 960,
+      "thumbWidth": 400,
+      "imageAlt": "Putin’s year-end news conference: What are the key takeaways?",
+      "imageCredit": null,
+      "live": false
+    },
+    {
       "id": "stocks-slide-as-investors-face-concerns-about-the-sustainability-of-the-ai",
       "section": "ai",
       "topics": [],
@@ -6283,7 +6334,7 @@
       "section": "politics",
       "topics": [],
       "major": true,
-      "title": "Jensen Huang to testify before House intelligence committee",
+      "title": "Jensen Huang expresses regret in testimony before House intelligence committee",
       "dek": "Nvidia chief executive Jensen Huang is due to testify Thursday at a closed-door hearing of the House intelligence committee in Washington, where lawmakers plan to question him about the company’s security measures and efforts to guard its technology from foreign espionage.",
       "author": "usnews7-newsroom",
       "author_name": "USNews7 Newsroom",
@@ -6317,7 +6368,7 @@
       "imageWidth": 700,
       "imageHeight": 560,
       "thumbWidth": 400,
-      "imageAlt": "Jensen Huang to testify before House intelligence committee",
+      "imageAlt": "Jensen Huang expresses regret in testimony before House intelligence committee",
       "imageCredit": null,
       "live": false
     },
@@ -7880,7 +7931,7 @@
       "section": "world",
       "topics": [],
       "major": true,
-      "title": "Gunmen kill teacher and abduct 25 students in Nigeria school raid",
+      "title": "Gunmen kill teacher and abduct students in Nigeria school raid",
       "dek": "Gunmen killed a teacher and abducted 25 students during a raid on a secondary school in Nigeria’s north-central Kogi State, police said.",
       "author": "usnews7-newsroom",
       "author_name": "USNews7 Newsroom",
@@ -7913,7 +7964,7 @@
       "imageWidth": 1024,
       "imageHeight": 682,
       "thumbWidth": 400,
-      "imageAlt": "Gunmen kill teacher and abduct 25 students in Nigeria school raid",
+      "imageAlt": "Gunmen kill teacher and abduct students in Nigeria school raid",
       "imageCredit": null,
       "live": false
     },
@@ -139102,10 +139153,16 @@
   ],
   "live": [
     {
+      "text": "Putin’s year-end news conference: What are the key takeaways?",
+      "at": "2026-12-10T20:00:35Z",
+      "story": "putins-year-end-news-conference-what-are-the-key-takeaways",
+      "key": true
+    },
+    {
       "text": "Stocks slide as investors face concerns about the sustainability of the AI buildout and brace for prolonged-rate hike cycle",
       "at": "2026-12-10T19:50:30Z",
       "story": "stocks-slide-as-investors-face-concerns-about-the-sustainability-of-the-ai",
-      "key": true
+      "key": false
     },
     {
       "text": "Construction jobs shielded as visa rules tightened further",
@@ -139136,16 +139193,14 @@
       "at": "2026-12-10T19:32:35Z",
       "story": "javokhir-sindarov-dethrones-gukesh-dommaraju-to-win-world-chess-championship",
       "key": false
-    },
-    {
-      "text": "Ukrainian strike on Russian city of Taganrog kills 14, authorities say",
-      "at": "2026-12-10T19:23:11Z",
-      "story": "ukrainian-strike-on-russian-city-of-taganrog-kills-14-authorities-say",
-      "key": false
     }
   ],
   "liveQueued": [],
   "ticker": [
+    {
+      "text": "Putin’s year-end news conference: What are the key takeaways?",
+      "story": "putins-year-end-news-conference-what-are-the-key-takeaways"
+    },
     {
       "text": "Stocks slide as investors face concerns about the sustainability of the AI buildout and brace for prolonged-rate hike cycle",
       "story": "stocks-slide-as-investors-face-concerns-about-the-sustainability-of-the-ai"
@@ -139161,10 +139216,6 @@
     {
       "text": "Residents of Saddam Hussein’s birthplace return home after long Iraq exile",
       "story": "residents-of-saddam-husseins-birthplace-return-home-after-long-iraq-exile"
-    },
-    {
-      "text": "‘Ukrainians have few reasons to be grateful for this administration,’ says fmr. Ukrainian foreign minister",
-      "story": "ukrainians-have-few-reasons-to-be-grateful-for-this-administration-says-fmr"
     }
   ]
 }
