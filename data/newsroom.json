@@ -13,6 +13,54 @@
   },
   "stories": [
     {
+      "id": "us-inflation-remains-stubbornly-high-as-consumer-prices-rise",
+      "section": "business",
+      "topics": [
+        "iran-us"
+      ],
+      "major": true,
+      "title": "US inflation remains stubbornly high as consumer prices rise",
+      "dek": "Inflation remains stubbornly high in the US, with consumer prices rising 3.7% over the year to November even as they edged down 0.1% from October, new figures show.",
+      "author": "usnews7-newsroom",
+      "author_name": "USNews7 Newsroom",
+      "mode": "R",
+      "published": "2026-12-10T13:47:09Z",
+      "readMins": 2,
+      "summary": [
+        "Inflation remains stubbornly high in the US, with consumer prices rising 3.7% over the year to November even as they edged down 0.1% from October, new figures show.",
+        "Energy prices have fluctuated amid the war on Iran.",
+        "A government shutdown last fall meant no headline consumer price index figure was published for October."
+      ],
+      "body": [
+        "Inflation remains stubbornly high in the US, with consumer prices rising 3.7% over the year to November even as they edged down 0.1% from October, new figures show. The annual rate reflects ongoing pressure from energy costs, while the monthly dip offers a different snapshot of price changes.",
+        {
+          "type": "h",
+          "text": "Energy and underlying costs"
+        },
+        "Energy prices have fluctuated amid the war on Iran. Gas has fallen from record levels, but a gallon still costs about 50 cents more than it did a year earlier. Core inflation, which excludes food and energy, climbed to 2.9%, up 0.2 percentage points from the previous month. The increase suggests energy costs are beginning to feed into services and other essentials. For 2025, overall consumer inflation averaged 2.7% at an annual rate.",
+        "A government shutdown last fall meant no headline consumer price index figure was published for October. Separate Commerce Department data, based on personal consumption expenditures, put annual inflation that month at 3.8%—its highest reading since May.",
+        {
+          "type": "h",
+          "text": "Rates and housing"
+        },
+        "Rising energy bills were a key concern for voters in November’s midterm elections, which resulted in Democrats taking control of Congress. The latest inflation figures arrived a day after the Federal Reserve raised interest rates by a quarter-point for the second time this year. The central bank also signaled that further increases may follow next year.",
+        "Higher rates make borrowing more expensive and have contributed to climbing mortgage costs. The typical 30-year mortgage rate stood at 7.21%, about one percentage point above its level a year earlier. Existing-home sales fell in November to their lowest level in 16 years, and the second-lowest on record since July 2010, the National Association of Realtors reported.",
+        {
+          "type": "h",
+          "text": "The Fed’s inflation challenge"
+        },
+        "Fed Chair Kevin Warsh said Wednesday that inflation was still too high, describing its effect as a burden on people’s wellbeing as well as the economy. When inflation will return to the Fed’s 2% target remains unclear. Officials’ projections suggest the fight may take years: most expect the Fed’s preferred measure, PCE inflation, to be between 2.3% and 2.6% by the end of 2027, reaching 2% by the end of 2029."
+      ],
+      "image": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-inflation-remains-cfbada051f09f5e3.jpg",
+      "imageThumb": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-inflation-remains-cfbada051f09f5e3-thumb.jpg",
+      "imageWidth": 700,
+      "imageHeight": 560,
+      "thumbWidth": 400,
+      "imageAlt": "US inflation remains stubbornly high as consumer prices rise",
+      "imageCredit": null,
+      "live": false
+    },
+    {
       "id": "qatar-targets-expanded-budget-deficit-in-2027-as-iran-war-hits-revenue",
       "section": "politics",
       "topics": [],
@@ -135342,10 +135390,16 @@
   ],
   "live": [
     {
+      "text": "US inflation remains stubbornly high as consumer prices rise",
+      "at": "2026-12-10T13:47:09Z",
+      "story": "us-inflation-remains-stubbornly-high-as-consumer-prices-rise",
+      "key": true
+    },
+    {
       "text": "Qatar targets expanded budget deficit in 2027 as Iran war hits revenue",
       "at": "2026-12-10T13:43:41Z",
       "story": "qatar-targets-expanded-budget-deficit-in-2027-as-iran-war-hits-revenue",
-      "key": true
+      "key": false
     },
     {
       "text": "FIA confirms Formula One return of V8 engines for 2030",
@@ -135376,16 +135430,14 @@
       "at": "2026-12-10T13:00:43Z",
       "story": "ainslie-to-helm-final-gb-america-s-cup-challenge",
       "key": false
-    },
-    {
-      "text": "The future of weed killing features AI, lasers and maybe a huge reduction in pesticides",
-      "at": "2026-12-10T13:00:28Z",
-      "story": "the-future-of-weed-killing-features-ai-lasers-and-maybe-a-huge-reduction-in",
-      "key": false
     }
   ],
   "liveQueued": [],
   "ticker": [
+    {
+      "text": "US inflation remains stubbornly high as consumer prices rise",
+      "story": "us-inflation-remains-stubbornly-high-as-consumer-prices-rise"
+    },
     {
       "text": "Qatar targets expanded budget deficit in 2027 as Iran war hits revenue",
       "story": "qatar-targets-expanded-budget-deficit-in-2027-as-iran-war-hits-revenue"
@@ -135401,10 +135453,6 @@
     {
       "text": "Trump administration suspends funding to California coastal commission amid SpaceX dispute",
       "story": "trump-administration-suspends-funding-to-california-coastal-commission-amid"
-    },
-    {
-      "text": "Places of worship, clubs and charities referred to Prevent counter-terror scheme, FoI shows",
-      "story": "places-of-worship-clubs-and-charities-referred-to-prevent-counter-terror-scheme"
     }
   ]
 }
