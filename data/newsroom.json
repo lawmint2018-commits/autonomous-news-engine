@@ -13,6 +13,48 @@
   },
   "stories": [
     {
+      "id": "data-of-1-7-million-passengers-stolen-in-singapore-changi-airport-hack",
+      "section": "world",
+      "topics": [],
+      "major": true,
+      "title": "Data of 1.7 million passengers stolen in Singapore Changi airport hack",
+      "dek": "Personal data linked to about 1.7 million passengers who travelled through Singapore’s Changi Airport was stolen after hackers accessed an airport cloud-computing environment.",
+      "author": "usnews7-newsroom",
+      "author_name": "USNews7 Newsroom",
+      "mode": "R",
+      "published": "2026-12-10T11:25:53Z",
+      "readMins": 2,
+      "summary": [
+        "Personal data linked to about 1.7 million passengers who travelled through Singapore’s Changi Airport was stolen after hackers accessed an airport cloud-computing environment.",
+        "The airport said it detected the unauthorised access on 6 December.",
+        "Changi apologised and urged passengers to be wary of attempts at identity fraud or phishing."
+      ],
+      "body": [
+        "Personal data linked to about 1.7 million passengers who travelled through Singapore’s Changi Airport was stolen after hackers accessed an airport cloud-computing environment. The information was connected to flight bookings and included passport details. Changi has warned travellers to watch for suspicious calls, emails and messages that could be used in scams.",
+        {
+          "type": "h",
+          "text": "What the Changi airport hack exposed"
+        },
+        "The airport said it detected the unauthorised access on 6 December. The affected environment hosted support systems, but officials said no credit card or banking information was taken. They also reported no disruption to critical airport systems, flight safety or passenger travel; operations continued as usual.",
+        "Changi apologised and urged passengers to be wary of attempts at identity fraud or phishing. Suspicious contact may appear to come from an airline, airport operator or government agency. An airport spokesperson said the organisation needed time to assess the incident internally and notify authorities before announcing it. Officials could not say when the affected passengers had travelled through Changi, as the investigation was continuing.",
+        {
+          "type": "h",
+          "text": "A significant breach at a major travel hub"
+        },
+        "The incident is an unprecedented hack of this scale disclosed by Changi. The airport handles around six million passengers each month and serves as a major Asian hub, including for travellers stopping over between Europe and Australia.",
+        "The breach came a day after a software problem disrupted flights at airports across Japan, affecting thousands of passengers. That issue involved Amadeus travel-booking software and has since been resolved. The Singapore hack was not connected to the Japanese disruption, and it did not involve Amadeus systems at Changi.",
+        "Changi was also affected by the worldwide IT outage caused by updates to cybersecurity firm CrowdStrike’s software in 2024. The airport has not previously disclosed a hack on this scale. The incident comes amid other prominent cyberattacks, including investigations in Australia into breaches involving the country’s largest supermarket chain and its postal system."
+      ],
+      "image": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-data-million-d7d832cbd9eed0f4.jpg",
+      "imageThumb": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-data-million-d7d832cbd9eed0f4-thumb.jpg",
+      "imageWidth": 1024,
+      "imageHeight": 576,
+      "thumbWidth": 400,
+      "imageAlt": "Data of 1.7 million passengers stolen in Singapore Changi airport hack",
+      "imageCredit": null,
+      "live": false
+    },
+    {
       "id": "auschwitz-survivor-ginette-kolinka-dies-aged-101",
       "section": "world",
       "topics": [],
@@ -133441,10 +133483,16 @@
   ],
   "live": [
     {
+      "text": "Data of 1.7 million passengers stolen in Singapore Changi airport hack",
+      "at": "2026-12-10T11:25:53Z",
+      "story": "data-of-1-7-million-passengers-stolen-in-singapore-changi-airport-hack",
+      "key": true
+    },
+    {
       "text": "Auschwitz survivor Ginette Kolinka dies aged 101",
       "at": "2026-12-10T11:11:34Z",
       "story": "auschwitz-survivor-ginette-kolinka-dies-aged-101",
-      "key": true
+      "key": false
     },
     {
       "text": "Mamdani is facing off with Amazon – and Amazon is playing dirty | Steven Greenhouse",
@@ -133475,16 +133523,14 @@
       "at": "2026-12-10T10:33:35Z",
       "story": "eu-states-agree-deal-to-fast-track-military-movement-across-europe",
       "key": false
-    },
-    {
-      "text": "Boos turn to cheers for Cummins before NZ dig in",
-      "at": "2026-12-10T10:30:37Z",
-      "story": "boos-turn-to-cheers-for-cummins-before-nz-dig-in",
-      "key": false
     }
   ],
   "liveQueued": [],
   "ticker": [
+    {
+      "text": "Data of 1.7 million passengers stolen in Singapore Changi airport hack",
+      "story": "data-of-1-7-million-passengers-stolen-in-singapore-changi-airport-hack"
+    },
     {
       "text": "Auschwitz survivor Ginette Kolinka dies aged 101",
       "story": "auschwitz-survivor-ginette-kolinka-dies-aged-101"
@@ -133500,10 +133546,6 @@
     {
       "text": "Royal Mail may be allowed to scrap Saturday deliveries after Ofcom warning",
       "story": "royal-mail-may-be-allowed-to-scrap-saturday-deliveries-after-ofcom-warning"
-    },
-    {
-      "text": "Nvidia cuts Jensen Huang’s salary to $1: How will he get by?",
-      "story": "nvidia-cuts-jensen-huangs-salary-to-1-how-will-he-get-by"
     }
   ]
 }
