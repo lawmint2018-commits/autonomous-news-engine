@@ -1,26 +1,26 @@
 {
   "discovered": 1,
   "dry_run": false,
-  "duration_s": 193.552,
+  "duration_s": 177.903,
   "errors": {},
   "extracted": 0,
-  "finished_at": "2026-12-10T13:45:57+00:00",
+  "finished_at": "2026-12-10T13:53:31+00:00",
   "health": {
-    "checked_at": "2026-12-10T13:45:57Z",
+    "checked_at": "2026-12-10T13:53:31Z",
     "checks": {
       "database": {
         "integrity": "ok",
         "ok": true,
-        "size_bytes": 65110016,
+        "size_bytes": 65130496,
         "tables": 19
       },
       "disk": {
-        "free_mb": 87008.66,
+        "free_mb": 87031.82,
         "ok": true
       },
       "images": {
         "count": 549,
-        "dir_size_mb": 453.961,
+        "dir_size_mb": 454.124,
         "ok": true
       },
       "publishing": {
@@ -37,7 +37,7 @@
       },
       "scheduler": {
         "age_min": 0.01,
-        "last_cycle_at": "2026-12-10T13:45:57Z",
+        "last_cycle_at": "2026-12-10T13:53:31Z",
         "ok": true
       },
       "sources": {
@@ -55,18 +55,18 @@
   "image_rescued": 0,
   "jobs_failed": 0,
   "migrations_applied": [],
-  "newest_story_latency_s": 757.8,
-  "published": 3,
+  "newest_story_latency_s": 1211.8,
+  "published": 0,
   "refused": 1,
   "retired": 0,
   "retired_extracted": 0,
   "retired_old": 0,
   "rewritten": 0,
   "rewritten_fresh": 2,
-  "sources_checked": 8,
-  "sources_failed": 0,
-  "sources_ok": 8,
-  "started_at": "2026-12-10T13:42:44+00:00",
+  "sources_checked": 33,
+  "sources_failed": 1,
+  "sources_ok": 32,
+  "started_at": "2026-12-10T13:50:33+00:00",
   "steps": {
     "image_rescue": {
       "attempted": 2,
@@ -88,15 +88,15 @@
     "monitor": {
       "discovered": 1,
       "jobs_enqueued": 0,
-      "sources_checked": 8,
-      "sources_failed": 0,
-      "sources_ok": 8,
+      "sources_checked": 33,
+      "sources_failed": 1,
+      "sources_ok": 32,
       "status": "ok"
     },
     "publish": {
       "failed": 0,
-      "held_for_rewrite": 102,
-      "published": 3,
+      "held_for_rewrite": 98,
+      "published": 0,
       "refused": 1,
       "skipped_no_image": 57,
       "status": "ok"
@@ -121,25 +121,25 @@
         "openverse": 0
       },
       "by_source": {
+        "Al Jazeera": 1,
         "BBC News": 1,
-        "CNN Top Stories": 1,
         "The Guardian US": 1
       },
       "done": 2,
-      "duration_s": 141.85,
+      "duration_s": 104.6,
       "errors": [
-        "6956: github-models: unexpected response shape: OK\r\n | github-models: github-models circuit open (repeated failures this cycle) | pollinations-text: Pollinations text HTTP 402: Free limit reached: 1 reply every 45 seconds per IP. Please wait 1 seconds or [get unlimited replies](https://enter.pollinations.ai/?ref=text), then try again.\n\nIf you're using someone else's app, ask | pollinations-text: Pollinations text HTTP 402: Free limit reached: 1 reply every 45 seconds per IP. Please wait 1 seconds or ["
+        "7006: source text too short (53 words)"
       ],
       "failed": 1,
       "image_pending": 0,
       "job_durations_s": [
-        28.75,
-        110.94,
-        141.79
+        0.57,
+        14.81,
+        104.5
       ],
-      "max_job_s": 141.79,
+      "max_job_s": 104.5,
       "pace_cap": 3,
-      "pace_capped": 224,
+      "pace_capped": 223,
       "status": "ok"
     },
     "sitegen": {
@@ -156,16 +156,16 @@
   },
   "storage": {
     "db_path": "data/ane.db",
-    "db_size_bytes": 65110016,
-    "db_size_mb": 62.094,
-    "disk_free_bytes": 91235209216,
-    "disk_free_mb": 87008.68,
+    "db_size_bytes": 65130496,
+    "db_size_mb": 62.113,
+    "disk_free_bytes": 91259506688,
+    "disk_free_mb": 87031.85,
     "disk_free_warn_mb": 500,
     "disk_total_bytes": 154993672192,
-    "images_count": 6966,
+    "images_count": 6970,
     "images_dir": "/home/runner/work/autonomous-news-engine/autonomous-news-engine/storage/images",
-    "images_size_bytes": 476012347,
-    "images_size_mb": 453.961,
+    "images_size_bytes": 476183566,
+    "images_size_mb": 454.124,
     "ok": true
   },
   "temp_cleaned": {
