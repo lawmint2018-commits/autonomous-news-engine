@@ -13,6 +13,54 @@
   },
   "stories": [
     {
+      "id": "the-white-house-s-natalie-harp-problem",
+      "section": "politics",
+      "topics": [],
+      "major": true,
+      "title": "The White House's Natalie Harp problem",
+      "dek": "Natalie Harp’s role around President Donald Trump may look like an odd sideshow: she is described as a “human printer” who follows him and brings him favorable news.",
+      "author": "usnews7-newsroom",
+      "author_name": "USNews7 Newsroom",
+      "mode": "R",
+      "published": "2026-12-10T05:01:20Z",
+      "readMins": 3,
+      "summary": [
+        "Natalie Harp’s role around President Donald Trump may look like an odd sideshow: she is described as a “human printer” who follows him and brings him favorable news.",
+        "A New York magazine investigation raised doubts about Harp’s account of having cancer and being helped by a law Trump supported.",
+        "There have also been longstanding questions about Harp’s claim that Trump’s “right to try” law saved her life."
+      ],
+      "body": [
+        "Natalie Harp’s role around President Donald Trump may look like an odd sideshow: she is described as a “human printer” who follows him and brings him favorable news. But new questions about her past, combined with a recent intervention on the Federal Reserve, have sharpened concerns about the influence she may have inside the White House.",
+        {
+          "type": "h",
+          "text": "Questions about her health claims"
+        },
+        "A New York magazine investigation raised doubts about Harp’s account of having cancer and being helped by a law Trump supported. Harp has reportedly referred to leukemia on some occasions and bone cancer on others. She has also described the bone cancer as both “stage two” and “terminal,” terms that point to very different circumstances. People who worked with her during that period reportedly did not remember her discussing cancer, though she spoke about other health problems after an alleged medical error involving an injection of sterile water.",
+        "There have also been longstanding questions about Harp’s claim that Trump’s “right to try” law saved her life. The drug she said she gained access to through the law had already been approved by the time Trump signed the legislation in 2018. Harp has not publicly addressed these discrepancies and did not comment for the reports. The White House did not respond to a request for comment on Wednesday.",
+        {
+          "type": "h",
+          "text": "An unusual message to the Fed"
+        },
+        "Late Tuesday, reports emerged that Harp had emailed the Federal Reserve’s Board of Governors over the weekend, relaying Trump’s case for lower interest rates. The Fed raised rates by a quarter point on Wednesday. Chair Kevin Warsh described Harp’s message as not “that consequential.”",
+        "The email echoed a Truth Social post Trump made Tuesday evening. He had already made his position on interest rates clear, while the Fed had shown little sign of yielding to his pressure. Even an apparent threat to pursue criminal charges against then-chair Jerome Powell had not changed that dynamic, and some Trump allies had suggested he abandon the fight.",
+        {
+          "type": "h",
+          "text": "A question of access and influence"
+        },
+        "The message’s significance may lie less in its effect on the Fed than in what it suggests about Harp’s place near Trump. The president is known to be receptive to the person who has most recently spoken with him, while Harp’s steady stream of good news may reinforce his preferred view of events. If her personal story was misstated to win his favor, that could have helped her gain access and influence, though the source of any inaccuracies remains unclear.",
+        "Some White House staff have reportedly tried to keep Harp away from Trump’s inner circle. A White House spokesman previously called her one of the president’s most loyal and hardest-working aides. Yet the episode with the Fed has renewed concern among some allies about aides who encourage Trump rather than challenge him. The 2026 midterm elections underscored the political risk of a president not hearing unwelcome truths.",
+        "Podcast host Megyn Kelly, who had earlier criticized a Democratic senator’s remark about Trump traveling with Harp, said the magazine’s findings raised legitimate questions. She argued that if the account was false, that should be established. For now, Harp’s history may attract little scrutiny unless it becomes a scandal—or her closeness to Trump becomes a problem the White House can no longer set aside."
+      ],
+      "image": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-white-house-7fe5d5f2d0a015ff.jpg",
+      "imageThumb": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-white-house-7fe5d5f2d0a015ff-thumb.jpg",
+      "imageWidth": 1280,
+      "imageHeight": 1280,
+      "thumbWidth": 400,
+      "imageAlt": "Natalie Harp - Caricature (55473733505)",
+      "imageCredit": "\"Natalie Harp - Caricature (55473733505)\" by DonkeyHotey is licensed under CC BY-SA 4.0. To view a copy of this license, visit https://creativecommons.org/licenses/by-sa/4.0/.",
+      "live": false
+    },
+    {
       "id": "more-sex-abuse-survivors-sue-groups-for-allegedly-covering-for-cesar-chavez",
       "section": "world",
       "topics": [],
@@ -129543,10 +129591,16 @@
   ],
   "live": [
     {
+      "text": "The White House's Natalie Harp problem",
+      "at": "2026-12-10T05:01:20Z",
+      "story": "the-white-house-s-natalie-harp-problem",
+      "key": true
+    },
+    {
       "text": "More sex abuse survivors sue groups for allegedly covering for César Chavez",
       "at": "2026-12-10T04:20:00Z",
       "story": "more-sex-abuse-survivors-sue-groups-for-allegedly-covering-for-cesar-chavez",
-      "key": true
+      "key": false
     },
     {
       "text": "WHO calls for six-month truce to contain DR Congo Ebola outbreak",
@@ -129577,16 +129631,14 @@
       "at": "2026-12-10T03:23:32Z",
       "story": "midwives-attending-homebirths-win-fight-over-insurance-after-government-backdown",
       "key": false
-    },
-    {
-      "text": "AI agents are now speaking in a secret language",
-      "at": "2026-12-10T03:09:58Z",
-      "story": "ai-agents-are-now-speaking-in-a-secret-language",
-      "key": false
     }
   ],
   "liveQueued": [],
   "ticker": [
+    {
+      "text": "The White House's Natalie Harp problem",
+      "story": "the-white-house-s-natalie-harp-problem"
+    },
     {
       "text": "More sex abuse survivors sue groups for allegedly covering for César Chavez",
       "story": "more-sex-abuse-survivors-sue-groups-for-allegedly-covering-for-cesar-chavez"
@@ -129602,10 +129654,6 @@
     {
       "text": "Bakari Sellers: ‘Spam the President’s desk with one-issue bills’",
       "story": "bakari-sellers-spam-the-presidents-desk-with-one-issue-bills"
-    },
-    {
-      "text": "AI attacks hit at least 17 states’ unemployment systems and 7 take portals offline, AP source says",
-      "story": "ai-attacks-hit-at-least-17-states-unemployment-systems-and-7-take-portals"
     }
   ]
 }
