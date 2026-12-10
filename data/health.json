@@ -1,25 +1,25 @@
 {
-  "checked_at": "2026-12-10T13:05:23Z",
+  "checked_at": "2026-12-10T13:13:02Z",
   "checks": {
     "database": {
       "integrity": "ok",
       "ok": true,
-      "size_bytes": 65003520,
+      "size_bytes": 65024000,
       "tables": 19
     },
     "disk": {
-      "free_mb": 87037.8,
+      "free_mb": 86991.98,
       "ok": true
     },
     "images": {
       "count": 549,
-      "dir_size_mb": 452.556,
+      "dir_size_mb": 452.657,
       "ok": true
     },
     "publishing": {
-      "last_deploy_at": "2026-12-10T11:28:57.513780+00:00",
+      "last_deploy_at": "2026-12-10T13:01:17.688330+00:00",
       "ok": true,
-      "published_total": 2987
+      "published_total": 2990
     },
     "queue": {
       "failed": 1032,
@@ -29,14 +29,14 @@
       "stuck": 0
     },
     "scheduler": {
-      "age_min": 0.01,
-      "last_cycle_at": "2026-12-10T13:05:23Z",
+      "age_min": 0.0,
+      "last_cycle_at": "2026-12-10T13:13:02Z",
       "ok": true
     },
     "sources": {
       "active": 33,
-      "failed": 13,
-      "healthy": 50,
+      "failed": 14,
+      "healthy": 49,
       "never_checked": 1,
       "total": 64
     }
