@@ -13,6 +13,47 @@
   },
   "stories": [
     {
+      "id": "richard-and-mary-engel-on-the-life-and-death-of-their-son-henry",
+      "section": "world",
+      "topics": [],
+      "major": true,
+      "title": "Richard and Mary Engel on the life and death of their son Henry",
+      "dek": "Richard and Mary Engel have spoken about the life and death of their son Henry, who died in 2022 at the age of six.",
+      "author": "usnews7-newsroom",
+      "author_name": "USNews7 Newsroom",
+      "mode": "R",
+      "published": "2026-12-10T22:52:15Z",
+      "readMins": 1,
+      "summary": [
+        "Richard and Mary Engel have spoken about the life and death of their son Henry, who died in 2022 at the age of six.",
+        "The couple described becoming different people through the experience of parenting Henry.",
+        "Mary and Richard spoke with Cooper about the personal changes that came with raising Henry."
+      ],
+      "body": [
+        "Richard and Mary Engel have spoken about the life and death of their son Henry, who died in 2022 at the age of six. Henry was born with Rett syndrome, a neurological condition, and was mainly nonverbal. In a conversation with Anderson Cooper, his parents reflected on how raising him changed them and on what grief has been like since his death.",
+        {
+          "type": "h",
+          "text": "Parenting Henry changed them"
+        },
+        "The couple described becoming different people through the experience of parenting Henry. Their conversation focused on the lasting effect of caring for their son and the way that role shaped their lives. Henry’s Rett syndrome meant he was mainly nonverbal, a fact included as his parents looked back on the years they shared with him.",
+        "Mary and Richard spoke with Cooper about the personal changes that came with raising Henry. Their discussion tied the challenges of parenting to the connection they had with their son, and to how memories of him remain part of their lives after his death.",
+        {
+          "type": "h",
+          "text": "Living with grief"
+        },
+        "The conversation also turned to the grief Richard and Mary have faced since Henry died. They spoke about the experience of losing their six-year-old son and what mourning him has been like. Their reflections were part of a discussion with Cooper about the impact of loss and the ways people continue to live with it.",
+        "Henry’s life and death remain at the center of the couple’s story. His parents’ account brings together their years of parenting a child with Rett syndrome and the grief that followed his death in 2022."
+      ],
+      "image": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-richard-mary-b36486041d84fab7.jpg",
+      "imageThumb": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-richard-mary-b36486041d84fab7-thumb.jpg",
+      "imageWidth": 1200,
+      "imageHeight": 675,
+      "thumbWidth": 400,
+      "imageAlt": "Richard and Mary Engel on the life and death of their son Henry",
+      "imageCredit": null,
+      "live": false
+    },
+    {
       "id": "thomas-markle-meghans-father-pleads-not-guilty-to-child-sexual-abuse-material",
       "section": "world",
       "topics": [],
@@ -5985,9 +6026,11 @@
     {
       "id": "house-intelligence-committee-to-grill-jensen-huang-in-classified-hearing-us",
       "section": "tech",
-      "topics": [],
+      "topics": [
+        "iran-us"
+      ],
       "major": true,
-      "title": "More than a dozen House Republicans sink key procedural vote on defense policy bill – US politics live",
+      "title": "House passes war powers act directing Trump to withdraw US forces from Iran conflict – US politics live",
       "dek": "Nvidia chief executive Jensen Huang is due to face questions at a classified hearing in Washington, where the House intelligence committee will examine how the company protects its technology from foreign espionage.",
       "author": "usnews7-newsroom",
       "author_name": "USNews7 Newsroom",
@@ -6027,7 +6070,7 @@
       "imageWidth": 700,
       "imageHeight": 560,
       "thumbWidth": 400,
-      "imageAlt": "More than a dozen House Republicans sink key procedural vote on defense policy bill – US politics live",
+      "imageAlt": "House passes war powers act directing Trump to withdraw US forces from Iran conflict – US politics live",
       "imageCredit": null,
       "live": false
     },
@@ -53479,7 +53522,7 @@
       "section": "us",
       "topics": [],
       "major": true,
-      "title": "Trump administration urges NYC to accept federal agents to secure subway as city beefs up security after fatal beating",
+      "title": "Mamdani turns down Trump’s offer for federal troops as New York beefs up subway security after fatal beating",
       "dek": "A Brooklyn community is calling for justice after Liang Jie Cai, an immigrant chef, died following a brutal attack on a subway train.",
       "author": "usnews7-newsroom",
       "author_name": "USNews7 Newsroom",
@@ -53519,7 +53562,7 @@
       "imageWidth": 1200,
       "imageHeight": 800,
       "thumbWidth": 400,
-      "imageAlt": "Trump administration urges NYC to accept federal agents to secure subway as city beefs up security after fatal beating",
+      "imageAlt": "Mamdani turns down Trump’s offer for federal troops as New York beefs up subway security after fatal beating",
       "imageCredit": null,
       "live": false
     },
@@ -140511,10 +140554,16 @@
   ],
   "live": [
     {
+      "text": "Richard and Mary Engel on the life and death of their son Henry",
+      "at": "2026-12-10T22:52:15Z",
+      "story": "richard-and-mary-engel-on-the-life-and-death-of-their-son-henry",
+      "key": true
+    },
+    {
       "text": "Thomas Markle, Meghan’s father, pleads not guilty to child sexual abuse material charges",
       "at": "2026-12-10T22:37:09Z",
       "story": "thomas-markle-meghans-father-pleads-not-guilty-to-child-sexual-abuse-material",
-      "key": true
+      "key": false
     },
     {
       "text": "Khelif considered quitting boxing after Olympic gender row",
@@ -140545,16 +140594,14 @@
       "at": "2026-12-10T22:04:32Z",
       "story": "navi-pillay-defends-gaza-genocide-report-as-she-accepts-nobel-peace-prize",
       "key": false
-    },
-    {
-      "text": "USGS Releases Data From Airborne Survey of Central and Western Nevada",
-      "at": "2026-12-10T22:00:00Z",
-      "story": "news-release-usgs-releases-data-from-airborne-survey-of-central-and-western",
-      "key": false
     }
   ],
   "liveQueued": [],
   "ticker": [
+    {
+      "text": "Richard and Mary Engel on the life and death of their son Henry",
+      "story": "richard-and-mary-engel-on-the-life-and-death-of-their-son-henry"
+    },
     {
       "text": "Thomas Markle, Meghan’s father, pleads not guilty to child sexual abuse material charges",
       "story": "thomas-markle-meghans-father-pleads-not-guilty-to-child-sexual-abuse-material"
@@ -140570,10 +140617,6 @@
     {
       "text": "One of the year’s best meteor showers could bring green fireballs. Here’s what to know",
       "story": "one-of-the-years-best-meteor-showers-could-bring-green-fireballs-heres-what-to"
-    },
-    {
-      "text": "Trump urges Supreme Court to halt humanitarian protections for Venezuelans",
-      "story": "trump-urges-supreme-court-to-halt-humanitarian-protections-for-venezuelans"
     }
   ]
 }
