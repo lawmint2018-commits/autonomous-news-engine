@@ -13,6 +13,56 @@
   },
   "stories": [
     {
+      "id": "googles-ai-glasses-are-here-to-challenge-meta-are-they-worth-it",
+      "section": "ai",
+      "topics": [],
+      "major": true,
+      "title": "Google’s AI glasses are here to challenge Meta. Are they worth it?",
+      "dek": "Google’s new smart glasses put its Gemini assistant within earshot—and give it a view of what the wearer sees.",
+      "author": "usnews7-newsroom",
+      "author_name": "USNews7 Newsroom",
+      "mode": "R",
+      "published": "2026-12-10T14:01:20Z",
+      "readMins": 3,
+      "summary": [
+        "Google’s new smart glasses put its Gemini assistant within earshot—and give it a view of what the wearer sees.",
+        "Made with Samsung and eyewear brands Warby Parker and Gentle Monster, Google’s glasses include a camera, microphones and speakers.",
+        "That proved useful while cooking."
+      ],
+      "body": [
+        "Google’s new smart glasses put its Gemini assistant within earshot—and give it a view of what the wearer sees. The glasses can answer questions, play music and take calls without anyone reaching for a phone. But after several days of testing, their promise of hands-free help still ran into familiar limits: smartphones already do much the same, and Meta has a head start.",
+        {
+          "type": "h",
+          "text": "A glimpse of hands-free AI"
+        },
+        "Made with Samsung and eyewear brands Warby Parker and Gentle Monster, Google’s glasses include a camera, microphones and speakers. Gemini responds to voice commands and can use the camera to interpret what’s in front of the wearer.",
+        "That proved useful while cooking. Gemini watched a pan of eggs and suggested when to take them off the heat for a soft scramble. At an arcade, it recognized a game of Skee-Ball from the camera view and offered tips for a better score. Neither task demanded glasses, but the experience hinted at how an AI assistant might help when a phone is inconvenient.",
+        "The appeal is less convincing when a request involves several steps. Gemini couldn’t find a gluten-free pancake recipe and add its ingredients to an Instacart cart, or take a picture and send it to the wearer’s husband. It said those kinds of direct actions in other apps weren’t supported.",
+        {
+          "type": "h",
+          "text": "Where the glasses stumble"
+        },
+        "The voice controls also misfired. When someone nearby spoke to Gemini on another device, the glasses interpreted the conversation as a command. They played Johnny Cash on Spotify and called the wearer’s father. On other occasions, Gemini kept listening after the wearer had finished speaking, requiring a verbal prompt to stop.",
+        "The assistant can, however, carry details from one conversation to another. After being asked about a barbecue restaurant called Pig Beach, Google’s glasses recalled the place the next day and provided its hours. Meta’s glasses did the same. The two products have broadly similar features, so buyers may be choosing as much between their AI assistants and eyewear brands as between the devices themselves.",
+        "Google had an edge in a couple of tests. Its camera assessed the eggs directly, while Meta offered only a cooking-time estimate. Google also understood a request to text someone that the wearer would be home at 6 p.m.; Meta began drafting a message that repeated the instruction instead.",
+        {
+          "type": "h",
+          "text": "The privacy question"
+        },
+        "The glasses’ ability to record discreetly has raised concerns, and some venues—including London pubs and New York courtrooms—have banned smart glasses. Google says faces are obscured when images are used for Gemini requests, captured photos and videos aren’t used to target ads or train AI models, and data stored on the glasses is encrypted.",
+        "A light is designed to show when the camera is recording. In testing, recording continued briefly after the light was covered, then stopped when the glasses detected the obstruction. Google said that could happen if recording began before the light was blocked.",
+        "For now, the glasses offer a glimpse of hands-free AI rather than a dependable replacement for a phone. They can be useful when Gemini understands what the wearer sees, but unsupported tasks, voice errors and privacy concerns temper the appeal. Whether they’re worth it may depend on how much convenience those occasional moments provide—and how comfortable someone feels wearing a camera in public."
+      ],
+      "image": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-google-glasses-94d8db406c33debb.jpg",
+      "imageThumb": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-google-glasses-94d8db406c33debb-thumb.jpg",
+      "imageWidth": 1200,
+      "imageHeight": 900,
+      "thumbWidth": 400,
+      "imageAlt": "Google’s AI glasses are here to challenge Meta. Are they worth it?",
+      "imageCredit": null,
+      "live": false
+    },
+    {
       "id": "us-inflation-remains-stubbornly-high-as-consumer-prices-rise",
       "section": "business",
       "topics": [
@@ -135390,10 +135440,16 @@
   ],
   "live": [
     {
+      "text": "Google’s AI glasses are here to challenge Meta. Are they worth it?",
+      "at": "2026-12-10T14:01:20Z",
+      "story": "googles-ai-glasses-are-here-to-challenge-meta-are-they-worth-it",
+      "key": true
+    },
+    {
       "text": "US inflation remains stubbornly high as consumer prices rise",
       "at": "2026-12-10T13:47:09Z",
       "story": "us-inflation-remains-stubbornly-high-as-consumer-prices-rise",
-      "key": true
+      "key": false
     },
     {
       "text": "Qatar targets expanded budget deficit in 2027 as Iran war hits revenue",
@@ -135424,16 +135480,14 @@
       "at": "2026-12-10T13:14:05Z",
       "story": "places-of-worship-clubs-and-charities-referred-to-prevent-counter-terror-scheme",
       "key": false
-    },
-    {
-      "text": "Ainslie to helm final GB America's Cup challenge",
-      "at": "2026-12-10T13:00:43Z",
-      "story": "ainslie-to-helm-final-gb-america-s-cup-challenge",
-      "key": false
     }
   ],
   "liveQueued": [],
   "ticker": [
+    {
+      "text": "Google’s AI glasses are here to challenge Meta. Are they worth it?",
+      "story": "googles-ai-glasses-are-here-to-challenge-meta-are-they-worth-it"
+    },
     {
       "text": "US inflation remains stubbornly high as consumer prices rise",
       "story": "us-inflation-remains-stubbornly-high-as-consumer-prices-rise"
@@ -135449,10 +135503,6 @@
     {
       "text": "Consumer prices fell in November for first time in five months as gas prices tumbled",
       "story": "consumer-prices-fell-in-november-for-first-time-in-five-months-as-gas-prices"
-    },
-    {
-      "text": "Trump administration suspends funding to California coastal commission amid SpaceX dispute",
-      "story": "trump-administration-suspends-funding-to-california-coastal-commission-amid"
     }
   ]
 }
