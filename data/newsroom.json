@@ -13,11 +13,53 @@
   },
   "stories": [
     {
+      "id": "trump-administration-withdraws-american-bar-associations-authority-to-accredit",
+      "section": "politics",
+      "topics": [],
+      "major": true,
+      "title": "Trump administration withdraws American Bar Association’s authority to accredit law schools",
+      "dek": "The Trump administration has withdrawn the American Bar Association’s authority to accredit law schools, ending a role the federal government had recognized since 1952.",
+      "author": "usnews7-newsroom",
+      "author_name": "USNews7 Newsroom",
+      "mode": "R",
+      "published": "2026-12-10T02:57:22Z",
+      "readMins": 1,
+      "summary": [
+        "The Trump administration has withdrawn the American Bar Association’s authority to accredit law schools, ending a role the federal government had recognized since 1952.",
+        "The Education Department said it identified 26 cases in which the ABA had breached federal regulations.",
+        "Under Secretary of Education Nicholas Kent said the ABA should be held to the same laws it is responsible for enforcing in the legal profession."
+      ],
+      "body": [
+        "The Trump administration has withdrawn the American Bar Association’s authority to accredit law schools, ending a role the federal government had recognized since 1952. The move escalates a dispute between the administration and the association, amid President Donald Trump’s efforts to influence the wider legal community.",
+        {
+          "type": "h",
+          "text": "Federal findings and DEI rules"
+        },
+        "The Education Department said it identified 26 cases in which the ABA had breached federal regulations. It also criticized the association for taking too long to repeal its diversity, equity and inclusion standards.",
+        "Under Secretary of Education Nicholas Kent said the ABA should be held to the same laws it is responsible for enforcing in the legal profession. The department’s decision removes the group’s authority to approve law schools, a process tied to students’ access to federal aid.",
+        {
+          "type": "h",
+          "text": "Students’ aid during transition"
+        },
+        "Carla Pratt, who chairs the ABA’s accreditation council, said the department had given insufficient consideration to law students, particularly veterans. She warned the decision could put students’ plans to pursue legal careers at risk and said the council had a record of maintaining the quality of accredited schools.",
+        "The Education Department said students would remain eligible for federal student aid during an 18-month transition period. Federal accreditation allows students to access federal loans, and the department’s announcement specifies that aid eligibility will continue while the change is carried out.",
+        "The clash follows the ABA’s public support last year for several law firms that faced efforts by the Trump administration to limit their ability to work with the federal government. In response, Justice Department lawyers were barred from attending or speaking at ABA events in their official roles."
+      ],
+      "image": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-trump-administration-27f34a1b3ac29a32.jpg",
+      "imageThumb": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-trump-administration-27f34a1b3ac29a32-thumb.jpg",
+      "imageWidth": 1280,
+      "imageHeight": 1024,
+      "thumbWidth": 400,
+      "imageAlt": "Do Not Let Russian Propaganda Run American Politics-4719 (54344400677)",
+      "imageCredit": "\"Do Not Let Russian Propaganda Run American Politics-4719 (54344400677)\" by Geoff Livingston from DC, USA is licensed under CC BY 2.0. To view a copy of this license, visit https://creativecommons.org/licenses/by/2.0/.",
+      "live": false
+    },
+    {
       "id": "violent-attack-on-a-nail-salon-owner-the-same-day-new-yorkers-marched-for-jacky",
       "section": "politics",
       "topics": [],
       "major": true,
-      "title": "Violent attack on a nail salon owner the same day New Yorkers marched for Jacky Liang is considered a hate crime, mayor says",
+      "title": "Violent attack on a nail salon owner the same day New Yorkers marched for Jacky Liang is a hate crime, mayor says",
       "dek": "A violent attack on a nail salon owner in New York’s Lower East Side is being treated as a hate crime, Mayor Zohran Mamdani said Wednesday.",
       "author": "usnews7-newsroom",
       "author_name": "USNews7 Newsroom",
@@ -57,7 +99,7 @@
       "imageWidth": 1200,
       "imageHeight": 800,
       "thumbWidth": 400,
-      "imageAlt": "Violent attack on a nail salon owner the same day New Yorkers marched for Jacky Liang is considered a hate crime, mayor says",
+      "imageAlt": "Violent attack on a nail salon owner the same day New Yorkers marched for Jacky Liang is a hate crime, mayor says",
       "imageCredit": null,
       "live": false
     },
@@ -128971,10 +129013,16 @@
   ],
   "live": [
     {
-      "text": "Violent attack on a nail salon owner the same day New Yorkers marched for Jacky Liang is considered a hate crime, mayor says",
+      "text": "Trump administration withdraws American Bar Association’s authority to accredit law schools",
+      "at": "2026-12-10T02:57:22Z",
+      "story": "trump-administration-withdraws-american-bar-associations-authority-to-accredit",
+      "key": true
+    },
+    {
+      "text": "Violent attack on a nail salon owner the same day New Yorkers marched for Jacky Liang is a hate crime, mayor says",
       "at": "2026-12-10T02:53:24Z",
       "story": "violent-attack-on-a-nail-salon-owner-the-same-day-new-yorkers-marched-for-jacky",
-      "key": true
+      "key": false
     },
     {
       "text": "Former NYC judge on teen suspect in subway attack facing possible 18-month sentence: ‘I don’t think it is acceptable’",
@@ -129005,18 +129053,16 @@
       "at": "2026-12-10T02:11:31Z",
       "story": "ai-attacks-targeted-at-least-17-us-states-unemployment-systems",
       "key": false
-    },
-    {
-      "text": "Ukraine, US and Europe weigh peace talks with Russia",
-      "at": "2026-12-10T02:05:53Z",
-      "story": "ukraine-us-and-europe-weigh-peace-talks-with-russia",
-      "key": false
     }
   ],
   "liveQueued": [],
   "ticker": [
     {
-      "text": "Violent attack on a nail salon owner the same day New Yorkers marched for Jacky Liang is considered a hate crime, mayor says",
+      "text": "Trump administration withdraws American Bar Association’s authority to accredit law schools",
+      "story": "trump-administration-withdraws-american-bar-associations-authority-to-accredit"
+    },
+    {
+      "text": "Violent attack on a nail salon owner the same day New Yorkers marched for Jacky Liang is a hate crime, mayor says",
       "story": "violent-attack-on-a-nail-salon-owner-the-same-day-new-yorkers-marched-for-jacky"
     },
     {
@@ -129030,10 +129076,6 @@
     {
       "text": "Exclusive: Internal ICE office struggled to keep track of misconduct allegations, federal watchdog report says",
       "story": "exclusive-internal-ice-office-struggled-to-keep-track-of-misconduct-allegations"
-    },
-    {
-      "text": "Nvidia cuts Jensen Huang’s pay to $1, warns of ‘material’ penalties risk",
-      "story": "nvidia-cuts-jensen-huangs-pay-to-1-warns-of-material-penalties-risk"
     }
   ]
 }
