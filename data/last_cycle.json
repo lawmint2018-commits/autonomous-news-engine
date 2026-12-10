@@ -1,32 +1,32 @@
 {
   "discovered": 2,
   "dry_run": false,
-  "duration_s": 211.42,
+  "duration_s": 190.91,
   "errors": {},
   "extracted": 0,
-  "finished_at": "2026-12-10T07:16:42+00:00",
+  "finished_at": "2026-12-10T07:23:05+00:00",
   "health": {
-    "checked_at": "2026-12-10T07:16:42Z",
+    "checked_at": "2026-12-10T07:23:04Z",
     "checks": {
       "database": {
         "integrity": "ok",
         "ok": true,
-        "size_bytes": 63569920,
+        "size_bytes": 63578112,
         "tables": 19
       },
       "disk": {
-        "free_mb": 86635.61,
+        "free_mb": 87056.84,
         "ok": true
       },
       "images": {
         "count": 543,
-        "dir_size_mb": 441.91,
+        "dir_size_mb": 442.021,
         "ok": true
       },
       "publishing": {
         "last_deploy_at": "2026-12-10T06:48:13.140184+00:00",
         "ok": true,
-        "published_total": 2908
+        "published_total": 2909
       },
       "queue": {
         "failed": 1029,
@@ -36,8 +36,8 @@
         "stuck": 0
       },
       "scheduler": {
-        "age_min": 0.0,
-        "last_cycle_at": "2026-12-10T07:16:42Z",
+        "age_min": 0.02,
+        "last_cycle_at": "2026-12-10T07:23:04Z",
         "ok": true
       },
       "sources": {
@@ -55,7 +55,7 @@
   "image_rescued": 0,
   "jobs_failed": 0,
   "migrations_applied": [],
-  "newest_story_latency_s": 1196.9,
+  "newest_story_latency_s": 1363.9,
   "published": 1,
   "refused": 1,
   "retired": 0,
@@ -66,7 +66,7 @@
   "sources_checked": 8,
   "sources_failed": 0,
   "sources_ok": 8,
-  "started_at": "2026-12-10T07:13:10+00:00",
+  "started_at": "2026-12-10T07:19:54+00:00",
   "steps": {
     "image_rescue": {
       "attempted": 2,
@@ -95,7 +95,7 @@
     },
     "publish": {
       "failed": 0,
-      "held_for_rewrite": 96,
+      "held_for_rewrite": 97,
       "published": 1,
       "refused": 1,
       "skipped_no_image": 53,
@@ -121,49 +121,49 @@
         "openverse": 0
       },
       "by_source": {
-        "Al Jazeera": 1,
-        "BBC News": 1
+        "BBC News": 1,
+        "The Guardian World": 1
       },
       "done": 1,
       "duration_s": 150.0,
       "errors": [
-        "6857: github-models: unexpected response shape: OK\r\n | github-models: unexpected response shape: OK\r\n | pollinations-text validation: opening paragraph lacks title key terms (found [], need >= 2 of ['lives', 'like', 'hell', 'gaza', 'children', 'forced']) | pollinations-text: Pollinations text HTTP 402: Free limit reached: 1 reply every 45 seconds per IP. Please wait 1 seconds or [get unlimited replies](https://enter.pollinations.ai/?ref=text), then try again.\n\nIf you're using someone else's app, ask"
+        "6858: github-models: unexpected response shape: OK\r\n | github-models: github-models circuit open (repeated failures this cycle) | pollinations-text validation: too short (9 shipped words, need 200); opening paragraph lacks title key terms (found [], need >= 2 of ['thought', 'going', 'drown', 'factory', 'worker', 'ordeal']); title key terms too rare in body (0 hits) | pollinations-text: Pollinations text HTTP 402: Free limit reached: 1 reply every 45 seconds per IP. Please wait 1 seconds or [get unlimi"
       ],
       "failed": 1,
       "image_pending": 0,
       "job_durations_s": [
-        105.44,
-        138.53
+        106.59,
+        141.54
       ],
-      "max_job_s": 138.53,
+      "max_job_s": 141.54,
       "pace_cap": 3,
-      "pace_capped": 194,
+      "pace_capped": 195,
       "status": "ok"
     },
     "sitegen": {
-      "articles": 2904,
+      "articles": 2905,
       "gate_excluded": [
         "celebrity-backed-protesters-march-to-protect-adelaide-parklands-as-motogp-tree",
         "congressional-bills-h-r-2302-h-r-2400-h-r-5254-h-r-7834-and-h-r-8454-signed",
         "first-lady-melania-trump-brings-hope-and-comfort-to-children-and-their-families",
         "nasa-heliophysics-prize"
       ],
-      "pages": 2981,
+      "pages": 2983,
       "status": "ok"
     }
   },
   "storage": {
     "db_path": "data/ane.db",
-    "db_size_bytes": 63569920,
-    "db_size_mb": 60.625,
-    "disk_free_bytes": 90844037120,
-    "disk_free_mb": 86635.62,
+    "db_size_bytes": 63578112,
+    "db_size_mb": 60.633,
+    "disk_free_bytes": 91285733376,
+    "disk_free_mb": 87056.86,
     "disk_free_warn_mb": 500,
     "disk_total_bytes": 154993672192,
-    "images_count": 6768,
+    "images_count": 6770,
     "images_dir": "/home/runner/work/autonomous-news-engine/autonomous-news-engine/storage/images",
-    "images_size_bytes": 463376583,
-    "images_size_mb": 441.91,
+    "images_size_bytes": 463492526,
+    "images_size_mb": 442.021,
     "ok": true
   },
   "temp_cleaned": {
