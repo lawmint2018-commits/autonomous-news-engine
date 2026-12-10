@@ -13,6 +13,48 @@
   },
   "stories": [
     {
+      "id": "time-magazine-names-anthropic-ceo-dario-amodei-person-of-the-year",
+      "section": "ai",
+      "topics": [],
+      "major": true,
+      "title": "Time magazine names Anthropic CEO Dario Amodei ‘Person of the Year’",
+      "dek": "Time magazine has named Anthropic founder and chief executive Dario Amodei its Person of the Year for 2026, citing his influential role in artificial intelligence.",
+      "author": "usnews7-newsroom",
+      "author_name": "USNews7 Newsroom",
+      "mode": "R",
+      "published": "2026-12-10T17:32:13Z",
+      "readMins": 1,
+      "summary": [
+        "Time magazine has named Anthropic founder and chief executive Dario Amodei its Person of the Year for 2026, citing his influential role in artificial intelligence.",
+        "Jacobs described Amodei as pressing ahead despite uncertainty about how AI will reshape society and concern that its benefits might reach only a small share of people.",
+        "Anthropic runs the Claude chatbot, which is used across fields including warfare, education, science and medicine."
+      ],
+      "body": [
+        "Time magazine has named Anthropic founder and chief executive Dario Amodei its Person of the Year for 2026, citing his influential role in artificial intelligence. The magazine’s editor-in-chief, Sam Jacobs, said Amodei had helped shape the technology’s development while drawing attention to both its potential and its dangers.",
+        {
+          "type": "h",
+          "text": "Amodei and the AI race"
+        },
+        "Jacobs described Amodei as pressing ahead despite uncertainty about how AI will reshape society and concern that its benefits might reach only a small share of people. Amodei has argued that developers have a duty to act carefully and explain what is happening so the public can make its own choices.",
+        "Anthropic runs the Claude chatbot, which is used across fields including warfare, education, science and medicine. The company has said its work has solved well-known mathematical problems and uncovered weaknesses in important internet encryption systems. It recently went public, opening with a reported valuation of $1.5 trillion.",
+        {
+          "type": "h",
+          "text": "Safety and scrutiny"
+        },
+        "Time portrayed Amodei as a hesitant public voice on AI’s future, pointing to his emphasis on safety and calls for government regulation. He has worked as a researcher at Baidou, Google Brain and OpenAI before leading Anthropic.",
+        "His position has drawn scrutiny: like other technology executives, Amodei has warned that advanced AI could threaten humanity while continuing to develop more capable systems. Public concern about the industry has also grown. Opposition to data centers became a defining issue in the midterm elections, helping elevate politicians, mostly Democrats, who promised to slow AI development and regulate the sector.",
+        "Time has awarded its Person of the Year title every year since 1927. Recent recipients include Volodymyr Zelenskyy, Taylor Swift and Donald Trump, who has received the honor twice."
+      ],
+      "image": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-time-magazine-a555092936385ee7.jpg",
+      "imageThumb": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-time-magazine-a555092936385ee7-thumb.jpg",
+      "imageWidth": 700,
+      "imageHeight": 560,
+      "thumbWidth": 400,
+      "imageAlt": "Time magazine names Anthropic CEO Dario Amodei ‘Person of the Year’",
+      "imageCredit": null,
+      "live": false
+    },
+    {
       "id": "afds-ulrich-siegmund-joins-germanys-16-state-leaders-at-meeting-led-by-merz",
       "section": "politics",
       "topics": [],
@@ -137708,10 +137750,16 @@
   ],
   "live": [
     {
+      "text": "Time magazine names Anthropic CEO Dario Amodei ‘Person of the Year’",
+      "at": "2026-12-10T17:32:13Z",
+      "story": "time-magazine-names-anthropic-ceo-dario-amodei-person-of-the-year",
+      "key": true
+    },
+    {
       "text": "AfD’s Ulrich Siegmund joins Germany’s 16 state leaders at meeting led by Merz",
       "at": "2026-12-10T17:22:57Z",
       "story": "afds-ulrich-siegmund-joins-germanys-16-state-leaders-at-meeting-led-by-merz",
-      "key": true
+      "key": false
     },
     {
       "text": "Trump asks White House lawyers to review presidential pardon industry",
@@ -137742,16 +137790,14 @@
       "at": "2026-12-10T16:46:44Z",
       "story": "how-much-crime-is-there-on-the-new-york-city-subway",
       "key": false
-    },
-    {
-      "text": "Global Perspectives: In Doha – the Highlights from CNN’s Inaugural Middle East Event",
-      "at": "2026-12-10T16:42:02Z",
-      "story": "global-perspectives-in-doha-the-highlights-from-cnns-inaugural-middle-east-event",
-      "key": false
     }
   ],
   "liveQueued": [],
   "ticker": [
+    {
+      "text": "Time magazine names Anthropic CEO Dario Amodei ‘Person of the Year’",
+      "story": "time-magazine-names-anthropic-ceo-dario-amodei-person-of-the-year"
+    },
     {
       "text": "AfD’s Ulrich Siegmund joins Germany’s 16 state leaders at meeting led by Merz",
       "story": "afds-ulrich-siegmund-joins-germanys-16-state-leaders-at-meeting-led-by-merz"
@@ -137767,10 +137813,6 @@
     {
       "text": "A close pair of supermassive black holes could collide to form a cosmic giant",
       "story": "a-close-pair-of-supermassive-black-holes-could-collide-to-form-a-cosmic-giant"
-    },
-    {
-      "text": "Trump says Eisenkot will ‘be excellent’ shortly before Israeli govt vote",
-      "story": "trump-says-eisenkot-will-be-excellent-shortly-before-israeli-govt-vote"
     }
   ]
 }
