@@ -13,11 +13,58 @@
   },
   "stories": [
     {
+      "id": "zoe-kleinman-the-passport-hacker-was-on-our-side-we-might-not-be-so-lucky-next",
+      "section": "tech",
+      "topics": [],
+      "major": true,
+      "title": "Zoe Kleinman: The passport hacker was on our side - we might not be so lucky next time",
+      "dek": "Zoe Kleinman knows from experience how much can hinge on a passport.",
+      "author": "usnews7-newsroom",
+      "author_name": "USNews7 Newsroom",
+      "mode": "R",
+      "published": "2026-12-11T16:21:44Z",
+      "readMins": 3,
+      "summary": [
+        "Zoe Kleinman knows from experience how much can hinge on a passport.",
+        "Months after the theft, a garage in the United States contacted Kleinman: someone had bought a car there using her name.",
+        "The episode showed how much harm a passport can cause in the wrong hands."
+      ],
+      "body": [
+        "Zoe Kleinman knows from experience how much can hinge on a passport. After hers was stolen during a holiday in Florida, she had to contact the British embassy and pay for a temporary document to get home to the UK. Years later, a hacker who exposed weaknesses in immigration systems was on the public’s side. Next time, Kleinman warns, we may not be so lucky.",
+        {
+          "type": "h",
+          "text": "A document with lasting consequences"
+        },
+        "Months after the theft, a garage in the United States contacted Kleinman: someone had bought a car there using her name. The person responsible was never identified. She spent a long time wondering whether they might use her identity again, and cannot know for certain that they did not.",
+        "The episode showed how much harm a passport can cause in the wrong hands. Kleinman’s stolen document was physical; when she travels, she also scans it at borders, leaving her unsure how many digital copies may be held in the systems she encounters.",
+        "That concern grew when security researcher Eaton Zveare said he had accessed images of 830,000 passports through immigration systems in Sri Lanka, Ghana, Zambia, Nigeria, Fiji and Ethiopia. He reported the weaknesses to the relevant authorities, who fixed them before he published his findings. Nigeria said there was “no real cause for alarm”.",
+        {
+          "type": "h",
+          "text": "Old flaws, new risks"
+        },
+        "Zveare is an “ethical hacker”, a term for someone who reveals security weaknesses so they can be addressed before criminals exploit them. He was not always working in that role: he was convicted of hacking into Electronic Arts in 2016.",
+        "His investigation did not rely on artificial intelligence. Zveare said he used traditional methods to find vulnerabilities, including ones that gave him the ability to accept or reject visa applications. He acknowledged that AI could have sped up the work.",
+        "Cybersecurity experts have warned that AI may make it easier to uncover flaws in systems, putting pressure on companies and governments to strengthen their defences. But this breach, like other recent cases, did not require AI. Rapid7 vice-president Rik Ferguson said that concealing a control for approving visas is not the same as preventing unauthorised approval.",
+        "Who bears the risk?",
+        "Zveare’s blog included examples of passports belonging to prominent people, among them the Duke and Duchess of Sussex, Angelina Jolie, Boris Johnson and Sam Altman. Their inclusion drew attention to his findings, but Ferguson questioned whether publishing such examples was the best approach. He said the exposure showed what could happen, while stressing that the privacy of well-known travellers deserved no more protection than anyone else’s.",
+        "Zveare said he wanted to draw attention to risks affecting everyone, and the images were partly obscured. Most of the named figures have not commented. OpenAI said Altman had since obtained a new passport and that there was no indication the exposed document had been misused.",
+        "Cyberattacks and technology disruptions are growing, Kleinman writes, while public services often rely on ageing, patchwork systems and have limited budgets. A term now circulating is “patchpocalypse”: bugs and weaknesses being found faster than organisations can safely fix them. For Kleinman, the passport breach is another sign that the defences protecting sensitive information may be more fragile than they appear."
+      ],
+      "image": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-kleinman-passport-8be5e3d8179e67ca.jpg",
+      "imageThumb": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-kleinman-passport-8be5e3d8179e67ca-thumb.jpg",
+      "imageWidth": 1024,
+      "imageHeight": 575,
+      "thumbWidth": 400,
+      "imageAlt": "Zoe Kleinman: The passport hacker was on our side - we might not be so lucky next time",
+      "imageCredit": null,
+      "live": false
+    },
+    {
       "id": "power-plants-for-elon-musks-giant-datacenter-in-tennessee-produce-plume-of-air",
       "section": "ai",
       "topics": [],
       "major": true,
-      "title": "Power plants for Elon Musk’s giant datacenter in Tennessee produce plume of air pollution visible from space",
+      "title": "Elon Musk’s Tennessee datacenter producing plume of air pollution detectable from space",
       "dek": "Satellite tracking detected pollution from gas turbines supplying power to Elon Musk’s giant AI datacenter in Tennessee, researchers report.",
       "author": "usnews7-newsroom",
       "author_name": "USNews7 Newsroom",
@@ -50,7 +97,7 @@
       "imageWidth": 700,
       "imageHeight": 560,
       "thumbWidth": 400,
-      "imageAlt": "Power plants for Elon Musk’s giant datacenter in Tennessee produce plume of air pollution visible from space",
+      "imageAlt": "Elon Musk’s Tennessee datacenter producing plume of air pollution detectable from space",
       "imageCredit": null,
       "live": false
     },
@@ -150705,10 +150752,16 @@
   ],
   "live": [
     {
-      "text": "Power plants for Elon Musk’s giant datacenter in Tennessee produce plume of air pollution visible from space",
+      "text": "Zoe Kleinman: The passport hacker was on our side - we might not be so lucky next time",
+      "at": "2026-12-11T16:21:44Z",
+      "story": "zoe-kleinman-the-passport-hacker-was-on-our-side-we-might-not-be-so-lucky-next",
+      "key": true
+    },
+    {
+      "text": "Elon Musk’s Tennessee datacenter producing plume of air pollution detectable from space",
       "at": "2026-12-11T16:07:57Z",
       "story": "power-plants-for-elon-musks-giant-datacenter-in-tennessee-produce-plume-of-air",
-      "key": true
+      "key": false
     },
     {
       "text": "Bird that has fathered up to 70 chicks becomes oldest tit on record in UK",
@@ -150739,18 +150792,16 @@
       "at": "2026-12-11T15:11:21Z",
       "story": "children-allowed-to-keep-gold-jewellery-worth-28-000-found-in-german-woods",
       "key": false
-    },
-    {
-      "text": "DR Congo Ebola cases top 13,000 as insecurity plagues affected areas",
-      "at": "2026-12-11T15:02:33Z",
-      "story": "dr-congo-ebola-cases-top-13-000-as-insecurity-plagues-affected-areas",
-      "key": false
     }
   ],
   "liveQueued": [],
   "ticker": [
     {
-      "text": "Power plants for Elon Musk’s giant datacenter in Tennessee produce plume of air pollution visible from space",
+      "text": "Zoe Kleinman: The passport hacker was on our side - we might not be so lucky next time",
+      "story": "zoe-kleinman-the-passport-hacker-was-on-our-side-we-might-not-be-so-lucky-next"
+    },
+    {
+      "text": "Elon Musk’s Tennessee datacenter producing plume of air pollution detectable from space",
       "story": "power-plants-for-elon-musks-giant-datacenter-in-tennessee-produce-plume-of-air"
     },
     {
@@ -150764,10 +150815,6 @@
     {
       "text": "Indonesia picks agriculture minister Amran Sulaiman as new vice president",
       "story": "indonesia-picks-agriculture-minister-amran-sulaiman-as-new-vice-president"
-    },
-    {
-      "text": "Price of supermarket Christmas dinner slashed to £1 as chains accused of ‘race to bottom’",
-      "story": "price-of-supermarket-christmas-dinner-slashed-to-1-as-chains-accused-of-race-to"
     }
   ]
 }
