@@ -13,6 +13,51 @@
   },
   "stories": [
     {
+      "id": "israel-launches-deadly-attacks-in-gaza-west-bank-as-eisenkot-takes-power",
+      "section": "world",
+      "topics": [
+        "israel-gaza"
+      ],
+      "major": true,
+      "title": "Israel launches deadly attacks in Gaza, West Bank, as Eisenkot takes power",
+      "dek": "Israeli forces launched deadly attacks in Gaza and the occupied West Bank during the first hours of Gadi Eisenkot’s new government, killing at least four people, the Palestinian Ministry of Health said.",
+      "author": "usnews7-newsroom",
+      "author_name": "USNews7 Newsroom",
+      "mode": "R",
+      "published": "2026-12-11T13:24:53Z",
+      "readMins": 2,
+      "summary": [
+        "Israeli forces launched deadly attacks in Gaza and the occupied West Bank during the first hours of Gadi Eisenkot’s new government, killing at least four people, the Palestinian Ministry of Health said.",
+        "Munir Rami Qadah, 22, was shot dead near Ramallah, the ministry said.",
+        "Israeli forces also demolished in Hebron the home of a Palestinian man who carried out a car-ramming attack in Bethlehem, Wafa reported."
+      ],
+      "body": [
+        "Israeli forces launched deadly attacks in Gaza and the occupied West Bank during the first hours of Gadi Eisenkot’s new government, killing at least four people, the Palestinian Ministry of Health said. The violence has raised doubts that Israel’s change of leadership will quickly alter conditions for Palestinians in either territory.",
+        {
+          "type": "h",
+          "text": "West Bank violence"
+        },
+        "Munir Rami Qadah, 22, was shot dead near Ramallah, the ministry said. Palestinian news agency Wafa reported that Israeli troops entered his in-laws’ home. Qadah had signed his marriage contract only hours before he was killed.",
+        "Israeli forces also demolished in Hebron the home of a Palestinian man who carried out a car-ramming attack in Bethlehem, Wafa reported. Armed settlers from a newly established outpost attacked Palestinian civilians in two locations south and east of Hebron.",
+        {
+          "type": "h",
+          "text": "Strikes reported across Gaza"
+        },
+        "In Gaza, an air raid struck a tent southeast of Gaza City, killing two people. A drone attack in the city’s old quarter seriously wounded at least one person, while an attack on a tent sheltering displaced people in Khan Younis wounded five, an emergency services source said. Another drone strike in Khan Younis caused casualties.",
+        "Reporting from Gaza City, Nour Khaled said artillery fire, demolitions and gunfire continued in areas under Israeli control. From Deir el-Balah, correspondent Ashraf Abu Amra said there had been no noticeable change in aid deliveries. He reported that people there viewed the outgoing Netanyahu government and Eisenkot’s administration as similar.",
+        "Mustafa Barghouti, secretary-general of the Palestinian National Initiative, said Eisenkot’s programme was about managing the occupation rather than ending it. He questioned why, as he put it, 19 settler attacks had been allowed in the first 24 hours and why Qadah had been killed. Barghouti also said Eisenkot’s pledge to carry out US President Donald Trump’s plan for Gaza would have no value if Israeli bombardment continued.",
+        "The killing near Ramallah came a day after the Knesset approved Eisenkot’s government in a confidence vote, with 58 votes in favour and 50 against."
+      ],
+      "image": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-israel-launches-11634d308727f88a.jpg",
+      "imageThumb": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-israel-launches-11634d308727f88a-thumb.jpg",
+      "imageWidth": 1280,
+      "imageHeight": 960,
+      "thumbWidth": 400,
+      "imageAlt": "Israel launches deadly attacks in Gaza, West Bank, as Eisenkot takes power",
+      "imageCredit": null,
+      "live": false
+    },
+    {
       "id": "oil-price-falls-to-lowest-since-august-on-us-iran-war-peace-hopes",
       "section": "tech",
       "topics": [
@@ -148900,10 +148945,16 @@
   ],
   "live": [
     {
+      "text": "Israel launches deadly attacks in Gaza, West Bank, as Eisenkot takes power",
+      "at": "2026-12-11T13:24:53Z",
+      "story": "israel-launches-deadly-attacks-in-gaza-west-bank-as-eisenkot-takes-power",
+      "key": true
+    },
+    {
       "text": "Oil price falls to lowest since August on US-Iran war peace hopes",
       "at": "2026-12-11T13:18:58Z",
       "story": "oil-price-falls-to-lowest-since-august-on-us-iran-war-peace-hopes",
-      "key": true
+      "key": false
     },
     {
       "text": "Being hunted by zombies in central London",
@@ -148934,16 +148985,14 @@
       "at": "2026-12-11T12:58:21Z",
       "story": "fighting-escalates-in-yemen-as-houthi-restrictions-on-besieged-taiz-tighten",
       "key": false
-    },
-    {
-      "text": "Israel did not commit genocide alone: Complicity demands consequences",
-      "at": "2026-12-11T12:53:23Z",
-      "story": "israel-did-not-commit-genocide-alone-complicity-demands-consequences",
-      "key": false
     }
   ],
   "liveQueued": [],
   "ticker": [
+    {
+      "text": "Israel launches deadly attacks in Gaza, West Bank, as Eisenkot takes power",
+      "story": "israel-launches-deadly-attacks-in-gaza-west-bank-as-eisenkot-takes-power"
+    },
     {
       "text": "Oil price falls to lowest since August on US-Iran war peace hopes",
       "story": "oil-price-falls-to-lowest-since-august-on-us-iran-war-peace-hopes"
@@ -148959,10 +149008,6 @@
     {
       "text": "Two young US runners’ shock deaths were blamed on ‘rhabdo’ – some physicians say ‘it’s very unlikely’",
       "story": "two-young-us-runners-shock-deaths-were-blamed-on-rhabdo-some-physicians-say-its"
-    },
-    {
-      "text": "Fly Ball Results",
-      "story": "fly-ball-results"
     }
   ]
 }
