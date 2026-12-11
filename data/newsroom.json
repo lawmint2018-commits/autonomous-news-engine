@@ -13,6 +13,48 @@
   },
   "stories": [
     {
+      "id": "at-least-1-person-killed-in-shooting-at-milwaukee-islamic-center",
+      "section": "world",
+      "topics": [],
+      "major": true,
+      "title": "At least 1 person killed in shooting at Milwaukee Islamic center",
+      "dek": "At least one person was killed in a shooting at the Milwaukee Islamic center on the city’s north side, while the gunman was taken into custody in critical condition, officials said.",
+      "author": "usnews7-newsroom",
+      "author_name": "USNews7 Newsroom",
+      "mode": "R",
+      "published": "2026-12-11T22:02:45Z",
+      "readMins": 1,
+      "summary": [
+        "At least one person was killed in a shooting at the Milwaukee Islamic center on the city’s north side, while the gunman was taken into custody in critical condition, officials said.",
+        "A witness told local station WISN that they believed they saw the attacker on the ground wearing a bulletproof vest after the gunfire.",
+        "The gunman, a 19-year-old man, was wearing a symbol associated with white supremacy during the attack, a law enforcement official said."
+      ],
+      "body": [
+        "At least one person was killed in a shooting at the Milwaukee Islamic center on the city’s north side, while the gunman was taken into custody in critical condition, officials said. The shooting happened as worshipers were finishing afternoon prayer.",
+        {
+          "type": "h",
+          "text": "What happened at the center"
+        },
+        "A witness told local station WISN that they believed they saw the attacker on the ground wearing a bulletproof vest after the gunfire. A second person, identified as a security guard, was also down, the station reported. The mayor’s office said there appeared to be multiple victims.",
+        "The gunman, a 19-year-old man, was wearing a symbol associated with white supremacy during the attack, a law enforcement official said. Officials initially believed the gunman had died, but later learned he was alive and seriously injured. He remained in critical condition and was in custody.",
+        {
+          "type": "h",
+          "text": "Mosque security stepped up"
+        },
+        "The Islamic Society of Milwaukee said it was coordinating with local law enforcement and security teams to increase protections at mosques in the area as a precaution. The Council on American-Islamic Relations said it was monitoring the situation.",
+        "Wisconsin’s governor and governor-elect said they were closely following developments. Gov.-elect David Crowley expressed support for the community and thanked first responders for their rapid response.",
+        "The shooting comes after other deadly attacks at places of worship in Wisconsin. In 2012, six people were killed and four injured in a shooting at the Sikh Temple of Wisconsin in Oak Creek. In 2024, a shooting at Abundant Life Christian School in Madison left two people dead and six wounded."
+      ],
+      "image": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-least-person-3100d1faec90e588.jpg",
+      "imageThumb": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-least-person-3100d1faec90e588-thumb.jpg",
+      "imageWidth": 1280,
+      "imageHeight": 933,
+      "thumbWidth": 400,
+      "imageAlt": "Poland-01459 - Płaszów Monument (31771058922)",
+      "imageCredit": "\"Poland-01459 - Płaszów Monument (31771058922)\" by Dennis Jarvis from Halifax, Canada is licensed under CC BY-SA 2.0. To view a copy of this license, visit https://creativecommons.org/licenses/by-sa/2.0/.",
+      "live": false
+    },
+    {
       "id": "outside-modi-rally-in-canada-sikh-protesters-demand-accountability",
       "section": "world",
       "topics": [],
@@ -154484,10 +154526,16 @@
   ],
   "live": [
     {
+      "text": "At least 1 person killed in shooting at Milwaukee Islamic center",
+      "at": "2026-12-11T22:02:45Z",
+      "story": "at-least-1-person-killed-in-shooting-at-milwaukee-islamic-center",
+      "key": true
+    },
+    {
       "text": "Outside Modi rally in Canada, Sikh protesters demand accountability",
       "at": "2026-12-11T21:57:05Z",
       "story": "outside-modi-rally-in-canada-sikh-protesters-demand-accountability",
-      "key": true
+      "key": false
     },
     {
       "text": "Jensen Huang was unsure if he had security clearance. How is that possible?",
@@ -154518,16 +154566,14 @@
       "at": "2026-12-11T21:17:05Z",
       "story": "maryland-declares-state-of-emergency-as-cyber-attacks-affect-government",
       "key": false
-    },
-    {
-      "text": "Supreme Court to decide if Trump’s top prosecutors can serve without Senate confirmation",
-      "at": "2026-12-11T21:06:49Z",
-      "story": "supreme-court-to-decide-if-trumps-top-prosecutors-can-serve-without-senate",
-      "key": false
     }
   ],
   "liveQueued": [],
   "ticker": [
+    {
+      "text": "At least 1 person killed in shooting at Milwaukee Islamic center",
+      "story": "at-least-1-person-killed-in-shooting-at-milwaukee-islamic-center"
+    },
     {
       "text": "Outside Modi rally in Canada, Sikh protesters demand accountability",
       "story": "outside-modi-rally-in-canada-sikh-protesters-demand-accountability"
@@ -154543,10 +154589,6 @@
     {
       "text": "Ukraine and Russia signal support for Trump-backed Christmas and New Year ceasefires",
       "story": "ukraine-and-russia-signal-support-for-trump-backed-christmas-and-new-year"
-    },
-    {
-      "text": "Putin and Zelenskyy support proposal for Russia-Ukraine holiday ceasefire",
-      "story": "putin-and-zelenskyy-support-proposal-for-russia-ukraine-holiday-ceasefire"
     }
   ]
 }
