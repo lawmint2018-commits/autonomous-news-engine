@@ -1,19 +1,19 @@
 {
-  "checked_at": "2026-12-11T06:49:54Z",
+  "checked_at": "2026-12-11T06:58:14Z",
   "checks": {
     "database": {
       "integrity": "ok",
       "ok": true,
-      "size_bytes": 69820416,
+      "size_bytes": 69836800,
       "tables": 19
     },
     "disk": {
-      "free_mb": 86939.2,
+      "free_mb": 86896.43,
       "ok": true
     },
     "images": {
       "count": 586,
-      "dir_size_mb": 484.788,
+      "dir_size_mb": 484.845,
       "ok": true
     },
     "publishing": {
@@ -29,8 +29,8 @@
       "stuck": 0
     },
     "scheduler": {
-      "age_min": 0.01,
-      "last_cycle_at": "2026-12-11T06:49:54Z",
+      "age_min": 0.0,
+      "last_cycle_at": "2026-12-11T06:58:14Z",
       "ok": true
     },
     "sources": {
