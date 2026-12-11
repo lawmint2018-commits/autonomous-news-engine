@@ -1,32 +1,32 @@
 {
   "discovered": 0,
   "dry_run": false,
-  "duration_s": 165.094,
+  "duration_s": 158.815,
   "errors": {},
   "extracted": 0,
-  "finished_at": "2026-12-11T09:31:50+00:00",
+  "finished_at": "2026-12-11T09:38:48+00:00",
   "health": {
-    "checked_at": "2026-12-11T09:31:50Z",
+    "checked_at": "2026-12-11T09:38:48Z",
     "checks": {
       "database": {
         "integrity": "ok",
         "ok": true,
-        "size_bytes": 70193152,
+        "size_bytes": 70209536,
         "tables": 19
       },
       "disk": {
-        "free_mb": 86877.33,
+        "free_mb": 86873.17,
         "ok": true
       },
       "images": {
         "count": 586,
-        "dir_size_mb": 490.396,
+        "dir_size_mb": 491.282,
         "ok": true
       },
       "publishing": {
         "last_deploy_at": "2026-12-11T08:18:09.815276+00:00",
         "ok": true,
-        "published_total": 3237
+        "published_total": 3238
       },
       "queue": {
         "failed": 1097,
@@ -37,7 +37,7 @@
       },
       "scheduler": {
         "age_min": 0.0,
-        "last_cycle_at": "2026-12-11T09:31:50Z",
+        "last_cycle_at": "2026-12-11T09:38:48Z",
         "ok": true
       },
       "sources": {
@@ -55,8 +55,8 @@
   "image_rescued": 0,
   "jobs_failed": 0,
   "migrations_applied": [],
-  "newest_story_latency_s": 1119.2,
-  "published": 2,
+  "newest_story_latency_s": 1537.2,
+  "published": 1,
   "refused": 1,
   "retired": 0,
   "retired_extracted": 0,
@@ -66,7 +66,7 @@
   "sources_checked": 8,
   "sources_failed": 0,
   "sources_ok": 8,
-  "started_at": "2026-12-11T09:29:05+00:00",
+  "started_at": "2026-12-11T09:36:09+00:00",
   "steps": {
     "image_rescue": {
       "attempted": 2,
@@ -95,8 +95,8 @@
     },
     "publish": {
       "failed": 0,
-      "held_for_rewrite": 91,
-      "published": 2,
+      "held_for_rewrite": 90,
+      "published": 1,
       "refused": 1,
       "skipped_no_image": 53,
       "status": "ok"
@@ -117,54 +117,54 @@
       "attempted": 3,
       "by_kind": {
         "commons": 0,
-        "feed": 2,
-        "openverse": 0
+        "feed": 1,
+        "openverse": 1
       },
       "by_source": {
-        "BBC World": 2,
-        "The Guardian World": 1
+        "BBC World": 1,
+        "CNN Top Stories": 2
       },
       "done": 2,
-      "duration_s": 109.98,
+      "duration_s": 103.99,
       "errors": [
         "7473: source text too short (85 words)"
       ],
       "failed": 1,
       "image_pending": 0,
       "job_durations_s": [
-        0.79,
-        17.77,
-        109.91
+        2.54,
+        17.22,
+        103.92
       ],
-      "max_job_s": 109.91,
+      "max_job_s": 103.92,
       "pace_cap": 3,
-      "pace_capped": 294,
+      "pace_capped": 292,
       "status": "ok"
     },
     "sitegen": {
-      "articles": 3233,
+      "articles": 3234,
       "gate_excluded": [
         "celebrity-backed-protesters-march-to-protect-adelaide-parklands-as-motogp-tree",
         "congressional-bills-h-r-2302-h-r-2400-h-r-5254-h-r-7834-and-h-r-8454-signed",
         "first-lady-melania-trump-brings-hope-and-comfort-to-children-and-their-families",
         "nasa-heliophysics-prize"
       ],
-      "pages": 3319,
+      "pages": 3320,
       "status": "ok"
     }
   },
   "storage": {
     "db_path": "data/ane.db",
-    "db_size_bytes": 70193152,
-    "db_size_mb": 66.941,
-    "disk_free_bytes": 91097513984,
-    "disk_free_mb": 86877.36,
+    "db_size_bytes": 70209536,
+    "db_size_mb": 66.957,
+    "disk_free_bytes": 91093139456,
+    "disk_free_mb": 86873.19,
     "disk_free_warn_mb": 500,
     "disk_total_bytes": 154993672192,
-    "images_count": 7532,
+    "images_count": 7536,
     "images_dir": "/home/runner/work/autonomous-news-engine/autonomous-news-engine/storage/images",
-    "images_size_bytes": 514217768,
-    "images_size_mb": 490.396,
+    "images_size_bytes": 515146470,
+    "images_size_mb": 491.282,
     "ok": true
   },
   "temp_cleaned": {
