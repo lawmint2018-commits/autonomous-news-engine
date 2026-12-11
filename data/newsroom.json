@@ -13,6 +13,55 @@
   },
   "stories": [
     {
+      "id": "putin-and-zelenskyy-support-proposal-for-russia-ukraine-holiday-ceasefire",
+      "section": "politics",
+      "topics": [
+        "ukraine-russia"
+      ],
+      "major": true,
+      "title": "Putin and Zelenskyy support proposal for Russia-Ukraine holiday ceasefire",
+      "dek": "Vladimir Putin and Volodymyr Zelenskyy have both expressed support for a proposal for temporary Russia-Ukraine ceasefires during the holiday period, following separate phone calls with US President Donald Trump.",
+      "author": "usnews7-newsroom",
+      "author_name": "USNews7 Newsroom",
+      "mode": "R",
+      "published": "2026-12-11T21:26:44Z",
+      "readMins": 2,
+      "summary": [
+        "Vladimir Putin and Volodymyr Zelenskyy have both expressed support for a proposal for temporary Russia-Ukraine ceasefires during the holiday period, following separate phone calls with US President Donald Trump.",
+        "Trump said Putin had agreed to pauses in fighting from December 31 to January 2 and January 6 to 8, with each beginning just after midnight.",
+        "After speaking with Putin, Trump called Zelenskyy, who said Ukraine supported a Christmas and New Year ceasefire."
+      ],
+      "body": [
+        {
+          "type": "h",
+          "text": "Putin and Zelenskyy back holiday ceasefire proposal"
+        },
+        "Vladimir Putin and Volodymyr Zelenskyy have both expressed support for a proposal for temporary Russia-Ukraine ceasefires during the holiday period, following separate phone calls with US President Donald Trump.",
+        "Trump said Putin had agreed to pauses in fighting from December 31 to January 2 and January 6 to 8, with each beginning just after midnight. He also said December 24-26 had been proposed and was still under consideration by both sides. Moscow later confirmed the agreement.",
+        {
+          "type": "h",
+          "text": "Dates under discussion"
+        },
+        "After speaking with Putin, Trump called Zelenskyy, who said Ukraine supported a Christmas and New Year ceasefire. In a post on X, he listed all three proposed periods: December 24-26, December 31-January 2 and January 6-8.",
+        "Zelenskyy said the pauses could offer a chance to halt the fighting and negotiate a lasting peace, rather than resume combat once the truce ended. Putin aide Yuri Ushakov said Putin had initiated the ceasefire proposal and also raised a prisoner exchange during the 45-minute call with Trump.",
+        "The announcements came after a day of deadly attacks in Ukraine. A car bomb killed four people in Kyiv, believed to be senior military officials, while Russian drone strikes on two buses in Zaporizhzhia killed at least 25 people.",
+        {
+          "type": "h",
+          "text": "Prisoner swap and journalist"
+        },
+        "Trump said arrangements had been completed for a Russia-Ukraine prisoner exchange stemming from negotiations in Abu Dhabi in November. He said the swap would return 3,404 people—1,702 from each country—to their families. Ushakov said the exchange was tentatively expected to take place on December 15-16.",
+        "Putin also said Trump had agreed to release Mikhail Akinchenko, a Russian journalist arrested by the US Department of Homeland Security this month. Putin thanked Trump for the commitment. The department said Akinchenko entered the United States in August 2022 and worked for a Russian television station sanctioned by Washington; it said his employment violated the International Emergency Economic Powers Act."
+      ],
+      "image": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-putin-zelenskyy-7db1676186f01ae0.jpg",
+      "imageThumb": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-putin-zelenskyy-7db1676186f01ae0-thumb.jpg",
+      "imageWidth": 1200,
+      "imageHeight": 675,
+      "thumbWidth": 400,
+      "imageAlt": "Putin and Zelenskyy support proposal for Russia-Ukraine holiday ceasefire",
+      "imageCredit": null,
+      "live": false
+    },
+    {
       "id": "maryland-declares-state-of-emergency-as-cyber-attacks-affect-government",
       "section": "tech",
       "topics": [],
@@ -2541,7 +2590,7 @@
       "section": "world",
       "topics": [],
       "major": true,
-      "title": "Can and cannot: how to banish botulism when preserving food",
+      "title": "The horrors of ‘rebel canning’ and how to preserve food safely",
       "dek": "An exploded jar of canned omelette may make a spectacular mess, but unsafe preserving can carry a far graver risk: botulism.",
       "author": "usnews7-newsroom",
       "author_name": "USNews7 Newsroom",
@@ -2581,7 +2630,7 @@
       "imageWidth": 700,
       "imageHeight": 560,
       "thumbWidth": 400,
-      "imageAlt": "Can and cannot: how to banish botulism when preserving food",
+      "imageAlt": "The horrors of ‘rebel canning’ and how to preserve food safely",
       "imageCredit": null,
       "live": false
     },
@@ -154257,10 +154306,16 @@
   ],
   "live": [
     {
+      "text": "Putin and Zelenskyy support proposal for Russia-Ukraine holiday ceasefire",
+      "at": "2026-12-11T21:26:44Z",
+      "story": "putin-and-zelenskyy-support-proposal-for-russia-ukraine-holiday-ceasefire",
+      "key": true
+    },
+    {
       "text": "Maryland declares state of emergency as cyber-attacks affect government websites across US",
       "at": "2026-12-11T21:17:05Z",
       "story": "maryland-declares-state-of-emergency-as-cyber-attacks-affect-government",
-      "key": true
+      "key": false
     },
     {
       "text": "Supreme Court to decide if Trump’s top prosecutors can serve without Senate confirmation",
@@ -154291,16 +154346,14 @@
       "at": "2026-12-11T20:33:38Z",
       "story": "filmmaker-james-cameron-shines-a-light-on-the-deepest-parts-of-the-ocean",
       "key": false
-    },
-    {
-      "text": "Police respond to shooting at the Milwaukee Islamic Da’wa Center",
-      "at": "2026-12-11T20:31:14Z",
-      "story": "police-respond-to-shooting-at-the-milwaukee-islamic-dawa-center",
-      "key": false
     }
   ],
   "liveQueued": [],
   "ticker": [
+    {
+      "text": "Putin and Zelenskyy support proposal for Russia-Ukraine holiday ceasefire",
+      "story": "putin-and-zelenskyy-support-proposal-for-russia-ukraine-holiday-ceasefire"
+    },
     {
       "text": "Maryland declares state of emergency as cyber-attacks affect government websites across US",
       "story": "maryland-declares-state-of-emergency-as-cyber-attacks-affect-government"
@@ -154316,10 +154369,6 @@
     {
       "text": "Trump embraces new Israeli leadership after growing tired of Netanyahu",
       "story": "trump-embraces-new-israeli-leadership-after-growing-tired-of-netanyahu"
-    },
-    {
-      "text": "Netflix wins US broadcasting rights for men’s World Cup as Fox loses deal",
-      "story": "netflix-wins-us-broadcasting-rights-for-mens-world-cup-as-fox-loses-deal"
     }
   ]
 }
