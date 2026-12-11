@@ -13,6 +13,43 @@
   },
   "stories": [
     {
+      "id": "guardians-anna-isaac-named-british-journalist-of-the-year",
+      "section": "world",
+      "topics": [],
+      "major": true,
+      "title": "Guardian’s Anna Isaac named British journalist of the year",
+      "dek": "Financial investigations editor, Anna Isaac, has been named British journalist of the year at the British Journalism Awards, where the paper shared the distinction of winning the most awards.",
+      "author": "usnews7-newsroom",
+      "author_name": "USNews7 Newsroom",
+      "mode": "R",
+      "published": "2026-12-11T11:13:00Z",
+      "readMins": 1,
+      "summary": [
+        "Financial investigations editor, Anna Isaac, has been named British journalist of the year at the British Journalism Awards, where the paper shared the distinction of winning the most awards.",
+        "The judges praised Isaac’s year-long examination of political funding, saying it had far-reaching consequences for the UK.",
+        "Isaac also shared the investigation of the year award with the Sunday Times’s Insights team."
+      ],
+      "body": [
+        "Financial investigations editor, Anna Isaac, has been named British journalist of the year at the British Journalism Awards, where the paper shared the distinction of winning the most awards. Judges recognised her work examining Reform UK’s finances and her reporting that Nigel Farage had secretly received a £5m gift from cryptocurrency billionaire Christopher Harborne.",
+        {
+          "type": "h",
+          "text": "A year-long investigation"
+        },
+        "The judges praised Isaac’s year-long examination of political funding, saying it had far-reaching consequences for the UK. The work involved months of reporting amid several ongoing legal threats, they said, and exposed uncomfortable truths about a politician seeking to become prime minister.",
+        "Isaac also shared the investigation of the year award with the Sunday Times’s Insights team. She was highly commended in the scoop of the year category, which went to the Times’s Martyn Ziegler for reporting on Fifa president Gianni Infantino’s plan to sell stakes in the World Cup.",
+        "Five awards for. The newspaper won in five categories. Its political editor, Pippa Crerar, received the politics journalism award. Among the work recognised was her Saturday read about a Labour plot to remove Keir Starmer. Judges commended her blend of investigative reporting and political journalism in the public interest.",
+        "Sirin Kale and Lucy Osborne won awards in the health and life sciences journalism and features categories for their reporting on freebirth. Judges described the work as compelling and said it had a major effect on social media, public discussion and the medical world."
+      ],
+      "image": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-guardian-anna-b0e0c22774b22bf3.jpg",
+      "imageThumb": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-guardian-anna-b0e0c22774b22bf3-thumb.jpg",
+      "imageWidth": 700,
+      "imageHeight": 560,
+      "thumbWidth": 400,
+      "imageAlt": "Guardian’s Anna Isaac named British journalist of the year",
+      "imageCredit": null,
+      "live": false
+    },
+    {
       "id": "family-of-jacky-jie-cai-liang-urge-people-outraged-after-chefs-brutal-killing",
       "section": "us",
       "topics": [],
@@ -240,7 +277,7 @@
         "ukraine-russia"
       ],
       "major": true,
-      "title": "Russian strikes kill six, target key infrastructure across Ukraine",
+      "title": "Russian strikes kill at least 15, target key infrastructure across Ukraine",
       "dek": "Russian strikes killed six people overnight and hit key infrastructure across Ukraine, including bridges and power facilities, Ukrainian officials said Friday.",
       "author": "usnews7-newsroom",
       "author_name": "USNews7 Newsroom",
@@ -4311,7 +4348,7 @@
       "section": "ai",
       "topics": [],
       "major": true,
-      "title": "Huang says Nvidia will overhaul chip sales model amid smuggling concerns",
+      "title": "Huang testimony angers US lawmakers despite vow to overhaul Nvidia's chip sales",
       "dek": "Jensen Huang told US lawmakers that Nvidia plans to change how it supplies AI systems abroad, keeping ownership of the equipment and tracking its use.",
       "author": "usnews7-newsroom",
       "author_name": "USNews7 Newsroom",
@@ -4352,7 +4389,7 @@
       "imageWidth": 1024,
       "imageHeight": 575,
       "thumbWidth": 400,
-      "imageAlt": "Huang says Nvidia will overhaul chip sales model amid smuggling concerns",
+      "imageAlt": "Huang testimony angers US lawmakers despite vow to overhaul Nvidia's chip sales",
       "imageCredit": null,
       "live": false
     },
@@ -147164,10 +147201,16 @@
   ],
   "live": [
     {
+      "text": "Guardian’s Anna Isaac named British journalist of the year",
+      "at": "2026-12-11T11:13:00Z",
+      "story": "guardians-anna-isaac-named-british-journalist-of-the-year",
+      "key": true
+    },
+    {
       "text": "Family of Jacky Jie Cai Liang urge people outraged after chef’s brutal killing to come together",
       "at": "2026-12-11T11:00:04Z",
       "story": "family-of-jacky-jie-cai-liang-urge-people-outraged-after-chefs-brutal-killing",
-      "key": true
+      "key": false
     },
     {
       "text": "AI is about to bestow income inequality we’ve never seen before",
@@ -147194,20 +147237,18 @@
       "key": false
     },
     {
-      "text": "Russian strikes kill six, target key infrastructure across Ukraine",
+      "text": "Russian strikes kill at least 15, target key infrastructure across Ukraine",
       "at": "2026-12-11T10:26:24Z",
       "story": "russian-strikes-kill-six-target-key-infrastructure-across-ukraine",
-      "key": false
-    },
-    {
-      "text": "Turning water pledges into action",
-      "at": "2026-12-11T10:22:37Z",
-      "story": "turning-water-pledges-into-action",
       "key": false
     }
   ],
   "liveQueued": [],
   "ticker": [
+    {
+      "text": "Guardian’s Anna Isaac named British journalist of the year",
+      "story": "guardians-anna-isaac-named-british-journalist-of-the-year"
+    },
     {
       "text": "Family of Jacky Jie Cai Liang urge people outraged after chef’s brutal killing to come together",
       "story": "family-of-jacky-jie-cai-liang-urge-people-outraged-after-chefs-brutal-killing"
@@ -147223,10 +147264,6 @@
     {
       "text": "Senate races to pass funding bill ahead of government shutdown deadline – US politics live",
       "story": "senate-races-to-pass-funding-bill-ahead-of-government-shutdown-deadline-us"
-    },
-    {
-      "text": "Punch the monkey, who won hearts for bonding with cuddly toy, dies in Japan",
-      "story": "punch-the-monkey-who-won-hearts-for-bonding-with-cuddly-toy-dies-in-japan"
     }
   ]
 }
