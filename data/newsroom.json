@@ -13,6 +13,48 @@
   },
   "stories": [
     {
+      "id": "thousands-of-migrant-children-were-detained-in-europe-some-alone",
+      "section": "world",
+      "topics": [],
+      "major": true,
+      "title": "Thousands of migrant children were detained in Europe, some alone",
+      "dek": "Thousands of migrant children were detained in Europe, some alone.",
+      "author": "usnews7-newsroom",
+      "author_name": "USNews7 Newsroom",
+      "mode": "R",
+      "published": "2026-12-11T06:33:16Z",
+      "readMins": 2,
+      "summary": [
+        "Thousands of migrant children were detained in Europe, some alone.",
+        "The figures cover a five-year period before the EU Pact on Migration and Asylum took effect in June 2026.",
+        "France, Bulgaria and Greece recorded the highest numbers of detained minors."
+      ],
+      "body": [
+        "Thousands of migrant children were detained in Europe, some alone. At least 23,076 minors were held in immigration detention across the EU and the UK from 2021 to 2025, an investigation found. Some 3,559 were unaccompanied; the rest were detained with a parent or guardian. Rights advocates have raised concerns about the scale of the practice.",
+        "The figures cover a five-year period before the EU Pact on Migration and Asylum took effect in June 2026. The agreement requires member states to conduct asylum procedures at their borders. Rights groups and lawmakers fear it could lead to more children being held.",
+        {
+          "type": "h",
+          "text": "Where detention was reported"
+        },
+        "France, Bulgaria and Greece recorded the highest numbers of detained minors. More than 10,000 children were held in French overseas territories, mostly in Mayotte, while mainland France detained 277. Bulgaria held 4,792 children with their parents. Greece reported the highest number of unaccompanied children, at 2,204, followed by Bulgaria, with 956. Bulgarian border police held children for up to 24 hours after arrival.",
+        "The total may be higher because some countries did not provide figures, supplied incomplete records or withheld counts below five. Some also do not distinguish asylum seekers from other groups. Italy’s data covered minors suspected of crimes rather than those detained for immigration reasons: it recorded 2,649 foreign minors in prison between 2021 and 2025, including 1,086 who were unaccompanied.",
+        {
+          "type": "h",
+          "text": "Calls for restraint"
+        },
+        "EU rules say children should be detained only as a last resort. A European Commission spokesperson said detention should generally not be used for minors, though it may be considered when less restrictive options cannot work. The spokesperson said border asylum procedures do not automatically require detention, but did not address the investigation’s findings.",
+        "Human Rights Watch and Save the Children representatives warned that detention risks becoming a routine part of migration policy. Research cited by the European Parliamentary Research Service links detention with harm to the mental health of parents and children, including anxiety, depression, post-traumatic stress, sleep problems and nightmares. A 2019 UN study concluded that detention can damage children’s health and development, even when brief or accompanied by a parent."
+      ],
+      "image": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-thousands-migrant-f8afba7e5f0380a3.jpg",
+      "imageThumb": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-thousands-migrant-f8afba7e5f0380a3-thumb.jpg",
+      "imageWidth": 1280,
+      "imageHeight": 960,
+      "thumbWidth": 400,
+      "imageAlt": "Thousands of migrant children were detained in Europe, some alone",
+      "imageCredit": null,
+      "live": false
+    },
+    {
       "id": "escaped-killer-tiger-becomes-indias-latest-internet-sensation",
       "section": "world",
       "topics": [],
@@ -1529,7 +1571,7 @@
       "section": "tech",
       "topics": [],
       "major": true,
-      "title": "Royals and ex-PMs' passports appear to have been accessed in data breach",
+      "title": "UK investigates breach appearing to expose royals and ex-PMs' passports",
       "dek": "The government says it is investigating a possible breach after a security researcher published images that appear to show passports belonging to royals and former prime ministers.",
       "author": "usnews7-newsroom",
       "author_name": "USNews7 Newsroom",
@@ -1566,7 +1608,7 @@
       "imageWidth": 1024,
       "imageHeight": 576,
       "thumbWidth": 400,
-      "imageAlt": "Royals and ex-PMs' passports appear to have been accessed in data breach",
+      "imageAlt": "UK investigates breach appearing to expose royals and ex-PMs' passports",
       "imageCredit": null,
       "live": false
     },
@@ -144475,10 +144517,16 @@
   ],
   "live": [
     {
+      "text": "Thousands of migrant children were detained in Europe, some alone",
+      "at": "2026-12-11T06:33:16Z",
+      "story": "thousands-of-migrant-children-were-detained-in-europe-some-alone",
+      "key": true
+    },
+    {
       "text": "Escaped killer tiger becomes India’s latest internet sensation",
       "at": "2026-12-11T06:30:27Z",
       "story": "escaped-killer-tiger-becomes-indias-latest-internet-sensation",
-      "key": true
+      "key": false
     },
     {
       "text": "Colombian president says 20 Farc dissidents killed in airstrike on camp",
@@ -144509,16 +144557,14 @@
       "at": "2026-12-11T06:00:48Z",
       "story": "they-moved-the-goalposts-how-uk-earned-settlement-changes-are-putting-lives-on",
       "key": false
-    },
-    {
-      "text": "'We've been hijacked' - parishioners' anger over vicar's speech at Tommy Robinson event",
-      "at": "2026-12-11T06:00:48Z",
-      "story": "we-ve-been-hijacked-parishioners-anger-over-vicar-s-speech-at-tommy-robinson",
-      "key": false
     }
   ],
   "liveQueued": [],
   "ticker": [
+    {
+      "text": "Thousands of migrant children were detained in Europe, some alone",
+      "story": "thousands-of-migrant-children-were-detained-in-europe-some-alone"
+    },
     {
       "text": "Escaped killer tiger becomes India’s latest internet sensation",
       "story": "escaped-killer-tiger-becomes-indias-latest-internet-sensation"
@@ -144534,10 +144580,6 @@
     {
       "text": "Scientists try to solve mystery of skeletons unearthed at Tower of London",
       "story": "scientists-try-to-solve-mystery-of-skeletons-unearthed-at-tower-of-london"
-    },
-    {
-      "text": "Older people who heat homes with solid fuel see lung function decline faster, says study",
-      "story": "older-people-who-heat-homes-with-solid-fuel-see-lung-function-decline-faster"
     }
   ]
 }
