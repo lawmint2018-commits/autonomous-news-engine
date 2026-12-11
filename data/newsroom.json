@@ -13,6 +13,87 @@
   },
   "stories": [
     {
+      "id": "is-a-white-christmas-forecast-for-the-uk-this-year",
+      "section": "world",
+      "topics": [],
+      "major": true,
+      "title": "Is a white Christmas forecast for the UK this year?",
+      "dek": "Two weeks before Christmas Day, some forecast models are offering an early glimpse of the weather the UK might get.",
+      "author": "usnews7-newsroom",
+      "author_name": "USNews7 Newsroom",
+      "mode": "R",
+      "published": "2026-12-11T01:06:13Z",
+      "readMins": 2,
+      "summary": [
+        "Two weeks before Christmas Day, some forecast models are offering an early glimpse of the weather the UK might get.",
+        "What counts as a white Christmas?",
+        "The Met Office defines a white Christmas as snow being recorded at any official weather station during Christmas Day."
+      ],
+      "body": [
+        "Two weeks before Christmas Day, some forecast models are offering an early glimpse of the weather the UK might get. They show the possibility of snow in parts of the country on 25 December, but it is far too soon to say whether this year will bring a white Christmas.",
+        "What counts as a white Christmas?",
+        "The Met Office defines a white Christmas as snow being recorded at any official weather station during Christmas Day. That does not require snow to settle or create a thick blanket on the ground: even a brief snowfall recorded at a station would meet the definition.",
+        "Snow is more likely when very cold air moves in from Scandinavia, the Arctic or Siberia. Higher ground can also see snow through winter, and Scotland’s ski resorts often receive plenty. The UK’s surrounding waters help keep the country’s winter climate relatively mild, making snowfall difficult to predict.",
+        {
+          "type": "h",
+          "text": "Two models, two possible outcomes"
+        },
+        "At this range, the American GFS and the European Centre for Medium Range Weather Forecast (ECMWF) are the two computer models extending their outlooks to Christmas Day. But forecasts become less reliable further ahead, and the models currently disagree.",
+        "The GFS points to cold Arctic air arriving from the north-west alongside low pressure. That setup could bring wintry showers, including snow at lower elevations, and would make an official white Christmas likely. The ECMWF instead indicates milder south-westerly winds and low pressure moving in from the Atlantic, bringing wet and windy conditions to many areas.",
+        "That milder pattern could still produce a short-lived spell of snow on the highest ground in Wales and northern England. If it were recorded at a weather station, it would count under the Met Office definition.",
+        "Snow has been recorded on Christmas Day in 41 of the past 65 years, though that figure does not mean there was widespread snow cover. With the models offering different scenarios and the forecast still two weeks away, the Christmas weather remains uncertain."
+      ],
+      "image": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-white-christmas-b0fdeebef56e2acb.jpg",
+      "imageThumb": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-white-christmas-b0fdeebef56e2acb-thumb.jpg",
+      "imageWidth": 1024,
+      "imageHeight": 575,
+      "thumbWidth": 400,
+      "imageAlt": "Is a white Christmas forecast for the UK this year?",
+      "imageCredit": null,
+      "live": false
+    },
+    {
+      "id": "raimondo-fires-back-at-lutnick-over-china-ai-chip-sales-americans-are-less-safe",
+      "section": "ai",
+      "topics": [],
+      "major": true,
+      "title": "Raimondo fires back at Lutnick over China AI chip sales: ‘Americans are less safe’",
+      "dek": "Former Commerce Secretary Gina Raimondo has challenged current Commerce Secretary Howard Lutnick over allowing China to obtain advanced Nvidia chips.",
+      "author": "usnews7-newsroom",
+      "author_name": "USNews7 Newsroom",
+      "mode": "R",
+      "published": "2026-12-11T01:01:49Z",
+      "readMins": 1,
+      "summary": [
+        "Former Commerce Secretary Gina Raimondo has challenged current Commerce Secretary Howard Lutnick over allowing China to obtain advanced Nvidia chips.",
+        "Speaking on Erin Burnett OutFront, Raimondo questioned why the United States would permit China to access technology that could be turned against the country.",
+        "The disagreement puts Raimondo at odds with Lutnick over the policy governing sales of Nvidia’s advanced chips to China."
+      ],
+      "body": [
+        "Former Commerce Secretary Gina Raimondo has challenged current Commerce Secretary Howard Lutnick over allowing China to obtain advanced Nvidia chips. Raimondo said easing export controls could weaken US national security, warning that Americans would be less safe if China could use US technology against them.",
+        {
+          "type": "h",
+          "text": "The export-control dispute"
+        },
+        "Speaking on Erin Burnett OutFront, Raimondo questioned why the United States would permit China to access technology that could be turned against the country. Her comments focused on the risks of rolling back restrictions on advanced artificial-intelligence chips.",
+        "The disagreement puts Raimondo at odds with Lutnick over the policy governing sales of Nvidia’s advanced chips to China. The source identifies Lutnick as the current Commerce secretary and Raimondo as his predecessor, but gives no further details of their exchange or of the administration’s reasoning for allowing the sales.",
+        {
+          "type": "h",
+          "text": "Raimondo’s warning"
+        },
+        "Raimondo’s central concern was national security: she argued that China’s access to the technology could pose a threat to the United States. Her question about allowing the technology to be used “against ourselves” captured her objection to loosening the controls.",
+        "The debate concerns whether sales of advanced chips should be permitted despite the security risks Raimondo raised. She framed the issue as a danger to Americans, while directly criticizing Lutnick’s position on China’s access to the chips."
+      ],
+      "image": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-raimondo-fires-a4212310f1bf46f6.jpg",
+      "imageThumb": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-raimondo-fires-a4212310f1bf46f6-thumb.jpg",
+      "imageWidth": 1200,
+      "imageHeight": 675,
+      "thumbWidth": 400,
+      "imageAlt": "Raimondo fires back at Lutnick over China AI chip sales: ‘Americans are less safe’",
+      "imageCredit": null,
+      "live": false
+    },
+    {
       "id": "the-papers-titan-of-tv-and-passports-of-royals-and-ex-pms-hacked",
       "section": "world",
       "topics": [],
@@ -141824,10 +141905,22 @@
   ],
   "live": [
     {
+      "text": "Is a white Christmas forecast for the UK this year?",
+      "at": "2026-12-11T01:06:13Z",
+      "story": "is-a-white-christmas-forecast-for-the-uk-this-year",
+      "key": true
+    },
+    {
+      "text": "Raimondo fires back at Lutnick over China AI chip sales: ‘Americans are less safe’",
+      "at": "2026-12-11T01:01:49Z",
+      "story": "raimondo-fires-back-at-lutnick-over-china-ai-chip-sales-americans-are-less-safe",
+      "key": false
+    },
+    {
       "text": "The Papers: 'Titan of TV' and 'Passports of Royals and ex-PMs hacked'",
       "at": "2026-12-11T00:57:41Z",
       "story": "the-papers-titan-of-tv-and-passports-of-royals-and-ex-pms-hacked",
-      "key": true
+      "key": false
     },
     {
       "text": "World reacts as Gadi Eisenkot prepares to lead Israel",
@@ -141852,22 +141945,18 @@
       "at": "2026-12-11T00:25:27Z",
       "story": "after-15-years-in-prison-pierre-rushing-walked-free-after-a-judge-dismissed-his",
       "key": false
-    },
-    {
-      "text": "Professional footballers face 'double the risk' of motor neurone disease",
-      "at": "2026-12-11T00:18:04Z",
-      "story": "professional-footballers-face-double-the-risk-of-motor-neurone-disease",
-      "key": false
-    },
-    {
-      "text": "Business owners worry new hemp ban is ‘extinction level event’ for their industry",
-      "at": "2026-12-11T00:14:50Z",
-      "story": "business-owners-worry-new-hemp-ban-is-extinction-level-event-for-their-industry",
-      "key": false
     }
   ],
   "liveQueued": [],
   "ticker": [
+    {
+      "text": "Is a white Christmas forecast for the UK this year?",
+      "story": "is-a-white-christmas-forecast-for-the-uk-this-year"
+    },
+    {
+      "text": "Raimondo fires back at Lutnick over China AI chip sales: ‘Americans are less safe’",
+      "story": "raimondo-fires-back-at-lutnick-over-china-ai-chip-sales-americans-are-less-safe"
+    },
     {
       "text": "The Papers: 'Titan of TV' and 'Passports of Royals and ex-PMs hacked'",
       "story": "the-papers-titan-of-tv-and-passports-of-royals-and-ex-pms-hacked"
@@ -141879,14 +141968,6 @@
     {
       "text": "From Zen monks to lattes: How the world became obsessed with black sesame",
       "story": "from-zen-monks-to-lattes-how-the-world-became-obsessed-with-black-sesame"
-    },
-    {
-      "text": "Netanyahu is out of power. He’s already planning a comeback",
-      "story": "netanyahu-is-out-of-power-hes-already-planning-a-comeback"
-    },
-    {
-      "text": "After 15 years in prison, Pierre Rushing walked free after a judge dismissed his murder case",
-      "story": "after-15-years-in-prison-pierre-rushing-walked-free-after-a-judge-dismissed-his"
     }
   ]
 }
