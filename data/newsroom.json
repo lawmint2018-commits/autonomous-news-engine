@@ -13,6 +13,52 @@
   },
   "stories": [
     {
+      "id": "government-investigating-breach-appearing-to-expose-royals-and-ex-pms-passports",
+      "section": "tech",
+      "topics": [],
+      "major": true,
+      "title": "Government investigating breach appearing to expose royals and ex-PMs' passports",
+      "dek": "The government says it is investigating a possible breach after a security researcher published images that appear to show passports belonging to royals and former prime ministers.",
+      "author": "usnews7-newsroom",
+      "author_name": "USNews7 Newsroom",
+      "mode": "R",
+      "published": "2026-12-11T03:02:59Z",
+      "readMins": 2,
+      "summary": [
+        "The government says it is investigating a possible breach after a security researcher published images that appear to show passports belonging to royals and former prime ministers.",
+        "In a blog post, researcher Eaton Zveare said he had exploited weaknesses in immigration systems in Nigeria, Ethiopia, Ghana, Zambia, Fiji and Sri Lanka.",
+        "Zveare said he obtained the passports of prominent Britons through Nigeria’s immigration system."
+      ],
+      "body": [
+        {
+          "type": "h",
+          "text": "Government investigating a potential passport breach"
+        },
+        "The government says it is investigating a possible breach after a security researcher published images that appear to show passports belonging to royals and former prime ministers. The redacted documents include ones purportedly belonging to the Duke and Duchess of Sussex, the Duke of Edinburgh, Sir Tony Blair and Boris Johnson. Their authenticity has not been independently verified.",
+        "In a blog post, researcher Eaton Zveare said he had exploited weaknesses in immigration systems in Nigeria, Ethiopia, Ghana, Zambia, Fiji and Sri Lanka. He said the flaws gave him access to information about millions of people, including passport details and visa applications, and had since been fixed.",
+        {
+          "type": "h",
+          "text": "How the records were accessed"
+        },
+        "Zveare said he obtained the passports of prominent Britons through Nigeria’s immigration system. He posted redacted images on his blog before giving a talk at the Black Hat Europe security conference in London on Thursday. He said he had reported problems in Nigeria’s system to US authorities last year, who then informed Nigerian officials.",
+        "The researcher claimed he accessed 830,000 international passports and more than 400,000 visa applications through the Nigerian system. He said the records included those of Scandinavian royals, UK national security adviser Jonathan Powell and Indian Prime Minister Narendra Modi. His post also featured documents said to belong to French President Emmanuel Macron, OpenAI founder Sam Altman, Microsoft founder Bill Gates and actor Angelina Jolie.",
+        {
+          "type": "h",
+          "text": "Government response"
+        },
+        "Zveare said the six systems had similar weaknesses, despite being built by different people. OpenAI confirmed that Altman had been affected and said he had replaced his passport, Wired reported. The broadcaster said it had contacted OpenAI, the Sussexes and India’s Ministry of External Affairs for comment.",
+        "A UK government spokesperson said officials were urgently investigating a potential breach of British nationals’ data held in international databases. The spokesperson declined to comment further while the inquiry continues."
+      ],
+      "image": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-government-investigating-bc951d5b9b1c8897.jpg",
+      "imageThumb": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-government-investigating-bc951d5b9b1c8897-thumb.jpg",
+      "imageWidth": 1024,
+      "imageHeight": 576,
+      "thumbWidth": 400,
+      "imageAlt": "Government investigating breach appearing to expose royals and ex-PMs' passports",
+      "imageCredit": null,
+      "live": false
+    },
+    {
       "id": "nba-star-dwyane-wades-eldest-son-charged-with-attempted-murder-and-animal",
       "section": "sports",
       "topics": [],
@@ -55769,7 +55815,7 @@
       "section": "us",
       "topics": [],
       "major": true,
-      "title": "Mamdani turns down Trump’s offer for federal troops as New York beefs up subway security after fatal beating",
+      "title": "Mamdani rejects Trump’s offer for federal help as New York beefs up subway security after fatal beating",
       "dek": "A Brooklyn community is calling for justice after Liang Jie Cai, an immigrant chef, died following a brutal attack on a subway train.",
       "author": "usnews7-newsroom",
       "author_name": "USNews7 Newsroom",
@@ -55809,7 +55855,7 @@
       "imageWidth": 1200,
       "imageHeight": 800,
       "thumbWidth": 400,
-      "imageAlt": "Mamdani turns down Trump’s offer for federal troops as New York beefs up subway security after fatal beating",
+      "imageAlt": "Mamdani rejects Trump’s offer for federal help as New York beefs up subway security after fatal beating",
       "imageCredit": null,
       "live": false
     },
@@ -142801,10 +142847,16 @@
   ],
   "live": [
     {
+      "text": "Government investigating breach appearing to expose royals and ex-PMs' passports",
+      "at": "2026-12-11T03:02:59Z",
+      "story": "government-investigating-breach-appearing-to-expose-royals-and-ex-pms-passports",
+      "key": true
+    },
+    {
       "text": "NBA star Dwyane Wade’s eldest son charged with attempted murder and animal cruelty",
       "at": "2026-12-11T02:44:46Z",
       "story": "nba-star-dwyane-wades-eldest-son-charged-with-attempted-murder-and-animal",
-      "key": true
+      "key": false
     },
     {
       "text": "Huang says Nvidia will overhaul chip sales model amid smuggling concerns",
@@ -142835,16 +142887,14 @@
       "at": "2026-12-11T02:10:40Z",
       "story": "netanyahu-ousted-as-israels-prime-minister",
       "key": false
-    },
-    {
-      "text": "US, South Korea agree to resume nuclear submarine and fuel talks",
-      "at": "2026-12-11T02:04:58Z",
-      "story": "us-south-korea-agree-to-resume-nuclear-submarine-and-fuel-talks",
-      "key": false
     }
   ],
   "liveQueued": [],
   "ticker": [
+    {
+      "text": "Government investigating breach appearing to expose royals and ex-PMs' passports",
+      "story": "government-investigating-breach-appearing-to-expose-royals-and-ex-pms-passports"
+    },
     {
       "text": "NBA star Dwyane Wade’s eldest son charged with attempted murder and animal cruelty",
       "story": "nba-star-dwyane-wades-eldest-son-charged-with-attempted-murder-and-animal"
@@ -142860,10 +142910,6 @@
     {
       "text": "Salman Rushdi attacker gets 10 more years for aiding Hezbollah",
       "story": "salman-rushdi-attacker-gets-10-more-years-for-aiding-hezbollah"
-    },
-    {
-      "text": "CFMEU witness denies feeling intimidated by Mick Gatto’s presence at Big Build inquiry",
-      "story": "cfmeu-witness-denies-feeling-intimidated-by-mick-gattos-presence-at-big-build"
     }
   ]
 }
