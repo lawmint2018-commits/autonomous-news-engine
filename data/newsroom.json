@@ -13,6 +13,53 @@
   },
   "stories": [
     {
+      "id": "netanyahu-ousted-as-israels-prime-minister",
+      "section": "politics",
+      "topics": [],
+      "major": true,
+      "title": "Netanyahu ousted as Israel’s prime minister",
+      "dek": "Benjamin Netanyahu has been ousted as Israel’s prime minister, and Gadi Eisenkot has taken power.",
+      "author": "usnews7-newsroom",
+      "author_name": "USNews7 Newsroom",
+      "mode": "R",
+      "published": "2026-12-11T02:10:40Z",
+      "readMins": 1,
+      "summary": [
+        "Benjamin Netanyahu has been ousted as Israel’s prime minister, and Gadi Eisenkot has taken power.",
+        "Global Affairs Analyst Brett McGurk described the development as a possible inflection point in the Middle East.",
+        "The comment offered a cautiously hopeful assessment of the change, without specifying what consequences might follow for Israel or the wider region."
+      ],
+      "body": [
+        "Benjamin Netanyahu has been ousted as Israel’s prime minister, and Gadi Eisenkot has taken power. The change in leadership marks a political turning point for Israel, though no further details about the transition were provided.",
+        {
+          "type": "h",
+          "text": "A potential shift"
+        },
+        "Global Affairs Analyst Brett McGurk described the development as a possible inflection point in the Middle East. Speaking with Anderson, he said such moments in the region often lead in a negative direction, but this one could prove positive.",
+        "The comment offered a cautiously hopeful assessment of the change, without specifying what consequences might follow for Israel or the wider region.",
+        {
+          "type": "h",
+          "text": "Eisenkot takes power"
+        },
+        "Eisenkot’s assumption of power follows Netanyahu’s removal from the prime minister’s office. The report did not provide details about how the ousting happened or what role Netanyahu may have after leaving office.",
+        "Nor did it outline the new prime minister’s immediate plans, the circumstances surrounding the change, or how the transition will affect the Israeli government.",
+        {
+          "type": "h",
+          "text": "A regional inflection point"
+        },
+        "McGurk’s remarks focused on the potential significance of the leadership change beyond Israel. He said the Middle East periodically reaches turning points, and suggested that this one might be a rare moment with a positive direction.",
+        "The assessment was framed as a possibility rather than a prediction. The report provided no further explanation of what might make the change beneficial or what developments could come next."
+      ],
+      "image": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-netanyahu-ousted-fa450b89abd15e9b.jpg",
+      "imageThumb": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-netanyahu-ousted-fa450b89abd15e9b-thumb.jpg",
+      "imageWidth": 1200,
+      "imageHeight": 675,
+      "thumbWidth": 400,
+      "imageAlt": "Netanyahu ousted as Israel’s prime minister",
+      "imageCredit": null,
+      "live": false
+    },
+    {
       "id": "revealed-woolworths-cyber-attack-far-greater-than-reported-with-cctv-and-hot",
       "section": "tech",
       "topics": [],
@@ -142483,10 +142530,16 @@
   ],
   "live": [
     {
+      "text": "Netanyahu ousted as Israel’s prime minister",
+      "at": "2026-12-11T02:10:40Z",
+      "story": "netanyahu-ousted-as-israels-prime-minister",
+      "key": true
+    },
+    {
       "text": "Revealed: Woolworths cyber-attack far greater than reported, with CCTV and hot chicken checks hit",
       "at": "2026-12-11T01:56:36Z",
       "story": "revealed-woolworths-cyber-attack-far-greater-than-reported-with-cctv-and-hot",
-      "key": true
+      "key": false
     },
     {
       "text": "Chris Mason: Five big moments for PM before Christmas break",
@@ -142517,16 +142570,14 @@
       "at": "2026-12-11T01:21:52Z",
       "story": "i-was-in-excruciating-pain-for-years-but-doctors-asked-if-it-was-all-in-my-head",
       "key": false
-    },
-    {
-      "text": "Uzbekistan’s Javokhir Sindarov beats India’s Gukesh to win chess world championship",
-      "at": "2026-12-11T01:17:52Z",
-      "story": "uzbekistans-javokhir-sindarov-beats-indias-gukesh-to-win-chess-world",
-      "key": false
     }
   ],
   "liveQueued": [],
   "ticker": [
+    {
+      "text": "Netanyahu ousted as Israel’s prime minister",
+      "story": "netanyahu-ousted-as-israels-prime-minister"
+    },
     {
       "text": "Revealed: Woolworths cyber-attack far greater than reported, with CCTV and hot chicken checks hit",
       "story": "revealed-woolworths-cyber-attack-far-greater-than-reported-with-cctv-and-hot"
@@ -142542,10 +142593,6 @@
     {
       "text": "Nvidia’s Huang announces new safeguards to prevent chip transfers to China",
       "story": "nvidias-huang-announces-new-safeguards-to-prevent-chip-transfers-to-china"
-    },
-    {
-      "text": "More than £9bn lost to Covid fraud still to be recovered, MPs warn",
-      "story": "more-than-9bn-lost-to-covid-fraud-still-to-be-recovered-mps-warn"
     }
   ]
 }
