@@ -13,6 +13,49 @@
   },
   "stories": [
     {
+      "id": "nvidias-huang-announces-new-safeguards-to-prevent-chip-transfers-to-china",
+      "section": "politics",
+      "topics": [],
+      "major": true,
+      "title": "Nvidia’s Huang announces new safeguards to prevent chip transfers to China",
+      "dek": "Nvidia chief executive Jensen Huang announces new safeguards designed to prevent restricted AI chip transfers to China, saying the company will change how it supplies advanced computing systems to cloud customers.",
+      "author": "usnews7-newsroom",
+      "author_name": "USNews7 Newsroom",
+      "mode": "R",
+      "published": "2026-12-11T01:34:40Z",
+      "readMins": 2,
+      "summary": [
+        "Nvidia chief executive Jensen Huang announces new safeguards designed to prevent restricted AI chip transfers to China, saying the company will change how it supplies advanced computing systems to cloud customers.",
+        "Under the proposed framework, Nvidia would provide complete computer systems and retain ownership throughout their useful life.",
+        "Cloud providers would have to identify their end users and secure any required US government licences before allowing them access."
+      ],
+      "body": [
+        "Nvidia chief executive Jensen Huang announces new safeguards designed to prevent restricted AI chip transfers to China, saying the company will change how it supplies advanced computing systems to cloud customers. His pledge came during a closed-door House Intelligence Committee hearing examining suspected chip diversion and questions surrounding Alice Huang, a former executive at Singapore-based Megaspeed International.",
+        {
+          "type": "h",
+          "text": "Safeguards put Nvidia in control"
+        },
+        "Under the proposed framework, Nvidia would provide complete computer systems and retain ownership throughout their useful life. The company would track where each system is located and who uses it, conduct physical inspections from time to time, and use technology to check the identity and location of its graphics processing units.",
+        "Cloud providers would have to identify their end users and secure any required US government licences before allowing them access. Nvidia also plans to share information with US authorities to help identify unauthorised use. Huang said the approach would prevent cloud providers from reselling systems they do not own, addressing concerns raised by the Megaspeed case.",
+        "The company said the measures would begin immediately for its latest Vera Rubin systems supplied to regional cloud providers, in coordination with US authorities. Huang said Nvidia follows export-control laws and has cooperated with the Justice Department, but argued that compliance by itself was not enough to stop diversion.",
+        {
+          "type": "h",
+          "text": "Lawmakers remain unconvinced"
+        },
+        "Several members of the committee questioned whether Nvidia’s past practices were adequate. Democrat Jim Himes called the affair a serious counterintelligence failure and said lawmakers still did not know exactly who Alice Huang was. Huang said his personal relationship with her and his use of personal devices during a visit to China were mistakes, and said he was sorry.",
+        "Republican Dan Crenshaw said Huang’s apparent lack of awareness of national-security risks had left him more concerned, while Democrat Jason Crow said the testimony raised further questions about the government’s response. Republican Pat Fallon said Huang should not lead Nvidia. Huang left the hearing without speaking to reporters.",
+        "The Commerce Department opened an inquiry into possible chip diversion by Megaspeed in 2024, and Nvidia later put the company on its no-sell list. The Justice Department is conducting a criminal investigation. An indictment unsealed in New York alleges that a Chinese electronics executive and others conspired to send servers containing Nvidia AI chips to China. Megaspeed has denied that the executive was its employee or had authority to act for it, and said it would cooperate with US officials. The indictment does not mention Alice Huang or accuse her of wrongdoing; China has rejected the spying allegation."
+      ],
+      "image": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-nvidia-huang-ba0429df615f8e39.jpg",
+      "imageThumb": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-nvidia-huang-ba0429df615f8e39-thumb.jpg",
+      "imageWidth": 1200,
+      "imageHeight": 630,
+      "thumbWidth": 400,
+      "imageAlt": "Nvidia’s Huang announces new safeguards to prevent chip transfers to China",
+      "imageCredit": null,
+      "live": false
+    },
+    {
       "id": "more-than-9bn-lost-to-covid-fraud-still-to-be-recovered-mps-warn",
       "section": "world",
       "topics": [],
@@ -142306,10 +142349,16 @@
   ],
   "live": [
     {
+      "text": "Nvidia’s Huang announces new safeguards to prevent chip transfers to China",
+      "at": "2026-12-11T01:34:40Z",
+      "story": "nvidias-huang-announces-new-safeguards-to-prevent-chip-transfers-to-china",
+      "key": true
+    },
+    {
       "text": "More than £9bn lost to Covid fraud still to be recovered, MPs warn",
       "at": "2026-12-11T01:34:21Z",
       "story": "more-than-9bn-lost-to-covid-fraud-still-to-be-recovered-mps-warn",
-      "key": true
+      "key": false
     },
     {
       "text": "I was in excruciating pain for years but doctors asked if it was all in my head",
@@ -142340,16 +142389,14 @@
       "at": "2026-12-11T01:01:49Z",
       "story": "raimondo-fires-back-at-lutnick-over-china-ai-chip-sales-americans-are-less-safe",
       "key": false
-    },
-    {
-      "text": "The Papers: 'Titan of TV' and 'Passports of Royals and ex-PMs hacked'",
-      "at": "2026-12-11T00:57:41Z",
-      "story": "the-papers-titan-of-tv-and-passports-of-royals-and-ex-pms-hacked",
-      "key": false
     }
   ],
   "liveQueued": [],
   "ticker": [
+    {
+      "text": "Nvidia’s Huang announces new safeguards to prevent chip transfers to China",
+      "story": "nvidias-huang-announces-new-safeguards-to-prevent-chip-transfers-to-china"
+    },
     {
       "text": "More than £9bn lost to Covid fraud still to be recovered, MPs warn",
       "story": "more-than-9bn-lost-to-covid-fraud-still-to-be-recovered-mps-warn"
@@ -142365,10 +142412,6 @@
     {
       "text": "Is a white Christmas forecast for the UK this year?",
       "story": "is-a-white-christmas-forecast-for-the-uk-this-year"
-    },
-    {
-      "text": "Worst A&Es for corridor care revealed - is your local hospital one of them?",
-      "story": "worst-a-es-for-corridor-care-revealed-is-your-local-hospital-one-of-them"
     }
   ]
 }
