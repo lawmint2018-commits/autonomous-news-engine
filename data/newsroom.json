@@ -13,6 +13,48 @@
   },
   "stories": [
     {
+      "id": "labour-party-systems-offline-over-weekend-after-data-hack",
+      "section": "politics",
+      "topics": [],
+      "major": true,
+      "title": "Labour Party systems offline over weekend after data hack",
+      "dek": "A cyber attack on Labour’s internal systems may have exposed members’ personal information, leaving some party tools offline over the weekend while investigations continue.",
+      "author": "usnews7-newsroom",
+      "author_name": "USNews7 Newsroom",
+      "mode": "R",
+      "published": "2026-12-11T18:21:16Z",
+      "readMins": 1,
+      "summary": [
+        "A cyber attack on Labour’s internal systems may have exposed members’ personal information, leaving some party tools offline over the weekend while investigations continue.",
+        "Labour said it had quickly contained the incident and was investigating its effects.",
+        "The affected tools include Labour One, Contact Creator, Labour Hub, Doorstep, Organise, Insight, Polling Day Dash and Scan."
+      ],
+      "body": [
+        "A cyber attack on Labour’s internal systems may have exposed members’ personal information, leaving some party tools offline over the weekend while investigations continue. The extent of any data breach has not yet been established.",
+        {
+          "type": "h",
+          "text": "Systems remain offline"
+        },
+        "Labour said it had quickly contained the incident and was investigating its effects. A message to members said several tools would remain unavailable until the party was satisfied they were secure. It did not give a date for restoring access, despite campaigning taking place over the weekend, and said members would receive another update next week.",
+        "The affected tools include Labour One, Contact Creator, Labour Hub, Doorstep, Organise, Insight, Polling Day Dash and Scan. Labour said it had paused some systems during the investigation and was following its cyber resilience plan.",
+        {
+          "type": "h",
+          "text": "Breach report submitted"
+        },
+        "The Information Commissioner’s Office confirmed it had received a formal report from Labour and was assessing the information provided. The regulator said people concerned about their personal information could find advice and support on its website.",
+        "Labour has also reported the incident to the National Cyber Security Centre, which continues to provide support. The party said it would contact anyone directly if its investigation found their personal information had been affected, in line with its data protection obligations.",
+        "The incident comes just over a week after a cyber attack on the Department for Work and Pensions took the Universal Credit platform offline for six days."
+      ],
+      "image": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-labour-party-36b8448f125c6925.jpg",
+      "imageThumb": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-labour-party-36b8448f125c6925-thumb.jpg",
+      "imageWidth": 1024,
+      "imageHeight": 575,
+      "thumbWidth": 400,
+      "imageAlt": "Labour Party systems offline over weekend after data hack",
+      "imageCredit": null,
+      "live": false
+    },
+    {
       "id": "police-hunt-man-after-alleged-attempted-abduction-of-girl-3-in-south-london",
       "section": "world",
       "topics": [],
@@ -2201,7 +2243,7 @@
       "section": "sports",
       "topics": [],
       "major": true,
-      "title": "Women’s World Cup 2027 draw: England handed Denmark test; USA face Ireland and Sweden – live",
+      "title": "Women’s World Cup 2027 draw: England handed Denmark test; USA face Ireland and Sweden – as it happened",
       "dek": "The draw for the 2027 Women’s World Cup is taking place in Rio de Janeiro, setting the groups for the next edition of the tournament.",
       "author": "usnews7-newsroom",
       "author_name": "USNews7 Newsroom",
@@ -2235,7 +2277,7 @@
       "imageWidth": 700,
       "imageHeight": 560,
       "thumbWidth": 400,
-      "imageAlt": "Women’s World Cup 2027 draw: England handed Denmark test; USA face Ireland and Sweden – live",
+      "imageAlt": "Women’s World Cup 2027 draw: England handed Denmark test; USA face Ireland and Sweden – as it happened",
       "imageCredit": null,
       "live": false
     },
@@ -3508,7 +3550,7 @@
       "section": "sports",
       "topics": [],
       "major": true,
-      "title": "FIFA Women’s World Cup 2027 draw LIVE: Ceremony begins in Brazil",
+      "title": "FIFA Women’s World Cup 2027 draw LIVE: Brazil face New Zealand in opener",
       "dek": "The FIFA Women’s World Cup 2027 draw is the focus of live coverage as teams prepare to learn their routes through the tournament in Brazil.",
       "author": "usnews7-newsroom",
       "author_name": "USNews7 Newsroom",
@@ -5486,7 +5528,7 @@
       "section": "world",
       "topics": [],
       "major": true,
-      "title": "Trump administration says it’s shutting down 14 organ procurement organizations that didn’t meet standards",
+      "title": "Trump administration says it’s shutting down at least 10 organ procurement organizations that didn’t meet standards",
       "dek": "The Trump administration says it is moving to shut down 14 organ procurement organizations that failed to meet minimum performance standards.",
       "author": "usnews7-newsroom",
       "author_name": "USNews7 Newsroom",
@@ -5520,7 +5562,7 @@
       "imageWidth": 1200,
       "imageHeight": 800,
       "thumbWidth": 400,
-      "imageAlt": "Trump administration says it’s shutting down 14 organ procurement organizations that didn’t meet standards",
+      "imageAlt": "Trump administration says it’s shutting down at least 10 organ procurement organizations that didn’t meet standards",
       "imageCredit": null,
       "live": false
     },
@@ -152865,10 +152907,16 @@
   ],
   "live": [
     {
+      "text": "Labour Party systems offline over weekend after data hack",
+      "at": "2026-12-11T18:21:16Z",
+      "story": "labour-party-systems-offline-over-weekend-after-data-hack",
+      "key": true
+    },
+    {
       "text": "Police hunt man after alleged attempted abduction of three-year-old girl in south London",
       "at": "2026-12-11T18:12:48Z",
       "story": "police-hunt-man-after-alleged-attempted-abduction-of-girl-3-in-south-london",
-      "key": true
+      "key": false
     },
     {
       "text": "No decision has been made on BBC funding yet, says Burnham",
@@ -152899,16 +152947,14 @@
       "at": "2026-12-11T17:38:04Z",
       "story": "duckett-relishing-fresh-start-post-bazball",
       "key": false
-    },
-    {
-      "text": "Elon Musk building 64ft wall around datacenter campus after noise complaints – reports",
-      "at": "2026-12-11T17:36:25Z",
-      "story": "elon-musk-building-64ft-wall-around-datacenter-campus-after-noise-complaints",
-      "key": false
     }
   ],
   "liveQueued": [],
   "ticker": [
+    {
+      "text": "Labour Party systems offline over weekend after data hack",
+      "story": "labour-party-systems-offline-over-weekend-after-data-hack"
+    },
     {
       "text": "Police hunt man after alleged attempted abduction of three-year-old girl in south London",
       "story": "police-hunt-man-after-alleged-attempted-abduction-of-girl-3-in-south-london"
@@ -152924,10 +152970,6 @@
     {
       "text": "US Senate advances short-term funding bill to avert government shutdown",
       "story": "us-senate-advances-short-term-funding-bill-to-avert-government-shutdown"
-    },
-    {
-      "text": "Federal ban on hemp-derived products throws THC edibles and beverage industry into turmoil",
-      "story": "federal-ban-on-hemp-derived-products-throws-thc-edibles-and-beverage-industry"
     }
   ]
 }
