@@ -13,6 +13,48 @@
   },
   "stories": [
     {
+      "id": "heatwave-warnings-issued-across-every-part-of-australia-as-hot-weather",
+      "section": "world",
+      "topics": [],
+      "major": true,
+      "title": "Heatwave warnings issued across every part of Australia as hot weather intensifies across the weekend",
+      "dek": "Heatwave warnings have been issued across every mainland state and territory in Australia as hot weather intensifies over the weekend.",
+      "author": "usnews7-newsroom",
+      "author_name": "USNews7 Newsroom",
+      "mode": "R",
+      "published": "2026-12-12T05:41:26Z",
+      "readMins": 2,
+      "summary": [
+        "Heatwave warnings have been issued across every mainland state and territory in Australia as hot weather intensifies over the weekend.",
+        "Urandangi, a stop on a stock route near the Northern Territory border, recorded 44.5C on Friday, the highest reading of the day.",
+        "On Saturday, Queensland’s fire department warned people to steer clear of smoke from fires near Camooweal and Helenvale."
+      ],
+      "body": [
+        "Heatwave warnings have been issued across every mainland state and territory in Australia as hot weather intensifies over the weekend. Tasmania is the exception to the extreme heat alerts, though it is dealing with bushfire danger. Temperatures across much of the mainland are expected to rise well into the 30s, with some areas facing readings above 40C.",
+        {
+          "type": "h",
+          "text": "Queensland faces extreme heat"
+        },
+        "Urandangi, a stop on a stock route near the Northern Territory border, recorded 44.5C on Friday, the highest reading of the day. Extreme heatwave conditions are forecast for several other Queensland towns, including Brisbane, Ipswich, Goondiwindi, Weipa, Birdsville and Beaudesert. Maximums across the state could reach the low 40s as the heat builds.",
+        "On Saturday, Queensland’s fire department warned people to steer clear of smoke from fires near Camooweal and Helenvale. The heat is also affecting New South Wales, where an extreme alert covers the mid north coast and severe conditions are expected over broad areas. Sydney’s west and north, Gosford, Newcastle, Armidale, Grafton and Lismore are among the places likely to be hardest hit. NSW temperatures may climb into the high 30s and mid 40s on Sunday, then ease by late next week. High fire danger was forecast across a large area from the northern slopes to the Victorian border as crews worked to contain bushfires.",
+        {
+          "type": "h",
+          "text": "Hot weather spreads south and west"
+        },
+        "Around Canberra, Belconnen, Tuggeranong, Woden Valley and Gungahlin, temperatures are expected to reach the high 30s. Severe heat is also forecast for northeastern Victoria and East Gippsland, including Corryong, Mallacoota and Omeo, before temperatures ease. In South Australia, the heat is expected to move from the west towards the east, with places including Coober Pedy, Oodnadatta, Roxby Downs and Marree facing highs from the upper 30s to mid 40s. Parts of Western Australia’s southern interior, including the Great Victoria Desert, could reach the low 40s.",
+        "The Northern Territory may see temperatures in the mid 40s, alongside thunderstorms that could bring dry lightning. With little rain expected from the storms and dry conditions on the ground, new fires could start. Some areas of Victoria and South Australia may begin to cool from Sunday, while relief along NSW’s east coast is not expected until Monday night. Thunderstorms may accompany the change, but inland temperatures are set to stay in the high 30s until the middle of next week.",
+        "Tasmania avoided the weekend’s extreme heat warnings but still faces bushfires, particularly on the east coast near Triabunna. People in the area have been advised to keep track of conditions as a fire moving towards it may be difficult to control."
+      ],
+      "image": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-heatwave-warnings-c288f911ac36cf80.jpg",
+      "imageThumb": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-heatwave-warnings-c288f911ac36cf80-thumb.jpg",
+      "imageWidth": 700,
+      "imageHeight": 560,
+      "thumbWidth": 400,
+      "imageAlt": "Heatwave warnings issued across every part of Australia as hot weather intensifies across the weekend",
+      "imageCredit": null,
+      "live": false
+    },
+    {
       "id": "why-you-cant-say-no-to-a-cup-of-tea-with-a-spy-in-china",
       "section": "tech",
       "topics": [],
@@ -156576,10 +156618,16 @@
   ],
   "live": [
     {
+      "text": "Heatwave warnings issued across every part of Australia as hot weather intensifies across the weekend",
+      "at": "2026-12-12T05:41:26Z",
+      "story": "heatwave-warnings-issued-across-every-part-of-australia-as-hot-weather",
+      "key": true
+    },
+    {
       "text": "Why you can’t say no to a ‘cup of tea’ with a spy in China",
       "at": "2026-12-12T05:01:21Z",
       "story": "why-you-cant-say-no-to-a-cup-of-tea-with-a-spy-in-china",
-      "key": true
+      "key": false
     },
     {
       "text": "A rare glimpse of daily life in Russian-occupied Oleshky: starvation, drones and bodies in the street",
@@ -156610,16 +156658,14 @@
       "at": "2026-12-12T03:50:48Z",
       "story": "anthony-joshua-beats-tyson-fury-on-points-as-heavyweight-grudge-match-falls-flat",
       "key": false
-    },
-    {
-      "text": "Anthony Joshua defeats Tyson Fury by decision in a heavyweight boxing fight",
-      "at": "2026-12-12T03:37:10Z",
-      "story": "anthony-joshua-defeats-tyson-fury-by-decision-in-a-heavyweight-boxing-fight",
-      "key": false
     }
   ],
   "liveQueued": [],
   "ticker": [
+    {
+      "text": "Heatwave warnings issued across every part of Australia as hot weather intensifies across the weekend",
+      "story": "heatwave-warnings-issued-across-every-part-of-australia-as-hot-weather"
+    },
     {
       "text": "Why you can’t say no to a ‘cup of tea’ with a spy in China",
       "story": "why-you-cant-say-no-to-a-cup-of-tea-with-a-spy-in-china"
@@ -156635,10 +156681,6 @@
     {
       "text": "Why Israel’s closure of UNRWA schools continues despite UN demands",
       "story": "why-israels-closure-of-unrwa-schools-continues-despite-un-demands"
-    },
-    {
-      "text": "US agents search Shen Yun headquarters in New York",
-      "story": "us-agents-search-shen-yun-headquarters-in-new-york"
     }
   ]
 }
