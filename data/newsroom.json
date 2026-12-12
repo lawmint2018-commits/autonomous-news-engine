@@ -13,6 +13,48 @@
   },
   "stories": [
     {
+      "id": "ryanair-confirms-data-breach-affecting-500-000-customers",
+      "section": "tech",
+      "topics": [],
+      "major": true,
+      "title": "Ryanair confirms data breach affecting 500,000 customers",
+      "dek": "Ryanair says personal information belonging to about 500,000 customers was exposed through a cyber incident involving payment provider Apexx.",
+      "author": "usnews7-newsroom",
+      "author_name": "USNews7 Newsroom",
+      "mode": "R",
+      "published": "2026-12-12T02:05:27Z",
+      "readMins": 1,
+      "summary": [
+        "Ryanair says personal information belonging to about 500,000 customers was exposed through a cyber incident involving payment provider Apexx.",
+        "The Irish carrier said it is working with Apexx to establish what happened and assess the impact.",
+        "Apexx, a London-based company, also serves Virgin Atlantic, Jet2, ASOS and TUI."
+      ],
+      "body": [
+        "Ryanair says personal information belonging to about 500,000 customers was exposed through a cyber incident involving payment provider Apexx. The airline said payment details were not compromised.",
+        "The Irish carrier said it is working with Apexx to establish what happened and assess the impact. Ryanair is contacting affected customers and taking steps to protect their bookings from unauthorised changes. It has also stopped Apexx from handling its payments until the issue is fully resolved.",
+        {
+          "type": "h",
+          "text": "Response and scope"
+        },
+        "Apexx, a London-based company, also serves Virgin Atlantic, Jet2, ASOS and TUI. It did not immediately respond to a request for comment.",
+        "Ryanair’s disclosure comes amid a series of reported cyber incidents involving companies and public institutions. UK sales platform Gumtree said some information had been copied, including contact details and account passwords stored in a protected format. It said financial and payment information was not involved and urged users to change their passwords as a precaution.",
+        {
+          "type": "h",
+          "text": "Other recent incidents"
+        },
+        "Wizz Air said an unauthorised party had accessed email addresses associated with customer accounts. The airline said it acted quickly to secure its system.",
+        "Nestle also confirmed that hackers had accessed some of its data, including information about staff and customers. In Australia, cyberattacks over the previous two weeks targeted at least 20 businesses and two government departments, exposing personal data belonging to tens of millions of people."
+      ],
+      "image": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-ryanair-confirms-0bb8a51cb86541e0.jpg",
+      "imageThumb": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-ryanair-confirms-0bb8a51cb86541e0-thumb.jpg",
+      "imageWidth": 1280,
+      "imageHeight": 960,
+      "thumbWidth": 400,
+      "imageAlt": "Ryanair confirms data breach affecting 500,000 customers",
+      "imageCredit": null,
+      "live": false
+    },
+    {
       "id": "the-papers-slippery-burnham-at-54-events-and-princesses-return",
       "section": "world",
       "topics": [],
@@ -155977,10 +156019,16 @@
   ],
   "live": [
     {
+      "text": "Ryanair confirms data breach affecting 500,000 customers",
+      "at": "2026-12-12T02:05:27Z",
+      "story": "ryanair-confirms-data-breach-affecting-500-000-customers",
+      "key": true
+    },
+    {
       "text": "The Papers: 'Slippery Burnham at 54 events' and 'Princesses return'",
       "at": "2026-12-12T02:03:57Z",
       "story": "the-papers-slippery-burnham-at-54-events-and-princesses-return",
-      "key": true
+      "key": false
     },
     {
       "text": "I tried to lower my biological age by 10 years in 10 weeks - here's how",
@@ -156011,16 +156059,14 @@
       "at": "2026-12-12T01:38:16Z",
       "story": "behind-the-scenes-with-kaitlan-collins-trump-administration-raises-national",
       "key": false
-    },
-    {
-      "text": "Ministers urged to 'get a grip' on wellness industry",
-      "at": "2026-12-12T01:24:32Z",
-      "story": "ministers-urged-to-get-a-grip-on-wellness-industry",
-      "key": false
     }
   ],
   "liveQueued": [],
   "ticker": [
+    {
+      "text": "Ryanair confirms data breach affecting 500,000 customers",
+      "story": "ryanair-confirms-data-breach-affecting-500-000-customers"
+    },
     {
       "text": "The Papers: 'Slippery Burnham at 54 events' and 'Princesses return'",
       "story": "the-papers-slippery-burnham-at-54-events-and-princesses-return"
@@ -156036,10 +156082,6 @@
     {
       "text": "Robert Singleton, civil rights activist and Freedom Rider, dies aged 90",
       "story": "robert-singleton-civil-rights-activist-and-freedom-rider-dies-aged-90"
-    },
-    {
-      "text": "Harry, Meghan, Altman: What we know about the global passport data exposure",
-      "story": "harry-meghan-altman-what-we-know-about-the-global-passport-data-exposure"
     }
   ]
 }
