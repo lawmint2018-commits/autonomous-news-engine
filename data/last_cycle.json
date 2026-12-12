@@ -1,32 +1,32 @@
 {
   "discovered": 0,
   "dry_run": false,
-  "duration_s": 183.379,
+  "duration_s": 73.75,
   "errors": {},
   "extracted": 0,
-  "finished_at": "2026-12-12T20:01:17+00:00",
+  "finished_at": "2026-12-12T20:07:15+00:00",
   "health": {
-    "checked_at": "2026-12-12T20:01:17Z",
+    "checked_at": "2026-12-12T20:07:15Z",
     "checks": {
       "database": {
         "integrity": "ok",
         "ok": true,
-        "size_bytes": 84373504,
+        "size_bytes": 84385792,
         "tables": 19
       },
       "disk": {
-        "free_mb": 86653.16,
+        "free_mb": 90175.06,
         "ok": true
       },
       "images": {
         "count": 626,
-        "dir_size_mb": 550.468,
+        "dir_size_mb": 550.506,
         "ok": true
       },
       "publishing": {
         "last_deploy_at": "2026-12-12T19:21:31.072720+00:00",
         "ok": true,
-        "published_total": 3608
+        "published_total": 3609
       },
       "queue": {
         "failed": 1183,
@@ -36,8 +36,8 @@
         "stuck": 0
       },
       "scheduler": {
-        "age_min": 0.0,
-        "last_cycle_at": "2026-12-12T20:01:17Z",
+        "age_min": 0.01,
+        "last_cycle_at": "2026-12-12T20:07:15Z",
         "ok": true
       },
       "sources": {
@@ -55,18 +55,18 @@
   "image_rescued": 0,
   "jobs_failed": 0,
   "migrations_applied": [],
-  "newest_story_latency_s": 1588.0,
-  "published": 2,
+  "newest_story_latency_s": 1946.5,
+  "published": 1,
   "refused": 1,
   "retired": 0,
   "retired_extracted": 0,
   "retired_old": 0,
   "rewritten": 0,
-  "rewritten_fresh": 2,
-  "sources_checked": 33,
-  "sources_failed": 1,
-  "sources_ok": 32,
-  "started_at": "2026-12-12T19:58:13+00:00",
+  "rewritten_fresh": 1,
+  "sources_checked": 8,
+  "sources_failed": 0,
+  "sources_ok": 8,
+  "started_at": "2026-12-12T20:06:01+00:00",
   "steps": {
     "image_rescue": {
       "attempted": 2,
@@ -88,15 +88,15 @@
     "monitor": {
       "discovered": 0,
       "jobs_enqueued": 0,
-      "sources_checked": 33,
-      "sources_failed": 1,
-      "sources_ok": 32,
+      "sources_checked": 8,
+      "sources_failed": 0,
+      "sources_ok": 8,
       "status": "ok"
     },
     "publish": {
       "failed": 0,
-      "held_for_rewrite": 99,
-      "published": 2,
+      "held_for_rewrite": 98,
+      "published": 1,
       "refused": 1,
       "skipped_no_image": 53,
       "status": "ok"
@@ -117,33 +117,33 @@
       "attempted": 3,
       "by_kind": {
         "commons": 0,
-        "feed": 2,
+        "feed": 1,
         "openverse": 0
       },
       "by_source": {
-        "Al Jazeera": 1,
-        "BBC News": 1,
-        "The Guardian US": 1
+        "Al Jazeera": 2,
+        "BBC News": 1
       },
-      "done": 2,
-      "duration_s": 103.64,
+      "done": 1,
+      "duration_s": 20.53,
       "errors": [
-        "8278: source text too short (59 words)"
+        "8275: source text too short (125 words)",
+        "8274: source text too short (170 words)"
       ],
-      "failed": 1,
+      "failed": 2,
       "image_pending": 0,
       "job_durations_s": [
-        0.83,
-        13.44,
-        103.47
+        0.45,
+        14.11,
+        20.44
       ],
-      "max_job_s": 103.47,
+      "max_job_s": 20.44,
       "pace_cap": 3,
-      "pace_capped": 407,
+      "pace_capped": 405,
       "status": "ok"
     },
     "sitegen": {
-      "articles": 3603,
+      "articles": 3604,
       "gate_excluded": [
         "americas-game-president-trump-saved-the-date-for-the-rivalry-that-stands-above",
         "celebrity-backed-protesters-march-to-protect-adelaide-parklands-as-motogp-tree",
@@ -151,22 +151,22 @@
         "first-lady-melania-trump-brings-hope-and-comfort-to-children-and-their-families",
         "nasa-heliophysics-prize"
       ],
-      "pages": 3695,
+      "pages": 3696,
       "status": "ok"
     }
   },
   "storage": {
     "db_path": "data/ane.db",
-    "db_size_bytes": 84373504,
-    "db_size_mb": 80.465,
-    "disk_free_bytes": 90862440448,
-    "disk_free_mb": 86653.18,
+    "db_size_bytes": 84385792,
+    "db_size_mb": 80.477,
+    "disk_free_bytes": 94555418624,
+    "disk_free_mb": 90175.07,
     "disk_free_warn_mb": 500,
     "disk_total_bytes": 154993672192,
-    "images_count": 8398,
+    "images_count": 8400,
     "images_dir": "/home/runner/work/autonomous-news-engine/autonomous-news-engine/storage/images",
-    "images_size_bytes": 577207858,
-    "images_size_mb": 550.468,
+    "images_size_bytes": 577247764,
+    "images_size_mb": 550.506,
     "ok": true
   },
   "temp_cleaned": {
