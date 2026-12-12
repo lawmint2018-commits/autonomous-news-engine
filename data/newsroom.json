@@ -13,6 +13,48 @@
   },
   "stories": [
     {
+      "id": "rare-baby-rhino-makes-first-public-appearance",
+      "section": "world",
+      "topics": [],
+      "major": true,
+      "title": "Rare baby rhino makes first public appearance",
+      "dek": "A rare baby rhino has made his first public appearance at Chester Zoo, venturing into a larger enclosure after spending his early weeks bonding with his mother.",
+      "author": "usnews7-newsroom",
+      "author_name": "USNews7 Newsroom",
+      "mode": "R",
+      "published": "2026-12-12T14:07:29Z",
+      "readMins": 1,
+      "summary": [
+        "A rare baby rhino has made his first public appearance at Chester Zoo, venturing into a larger enclosure after spending his early weeks bonding with his mother.",
+        "Zoo keepers say the calf is becoming bolder and describe him as big and active.",
+        "The calf was born after a 15-month pregnancy and is Asha’s fourth."
+      ],
+      "body": [
+        "A rare baby rhino has made his first public appearance at Chester Zoo, venturing into a larger enclosure after spending his early weeks bonding with his mother. The greater one-horned rhino was born in November and is now exploring the space with Asha, who is 19.",
+        {
+          "type": "h",
+          "text": "A confident young arrival"
+        },
+        "Zoo keepers say the calf is becoming bolder and describe him as big and active. His skin has the deep folds that give the species an armour-like look, and a small bump marks where his horn will grow.",
+        "The calf was born after a 15-month pregnancy and is Asha’s fourth. She has reared three other calves, and zoo staff say she has bonded well with her newest offspring. Asha is allowing him to investigate his surroundings while guiding him as he learns the behaviours of a rhino.",
+        {
+          "type": "h",
+          "text": "A name and a conservation role"
+        },
+        "The zoo has opened a campaign offering one member of the public the chance to help choose the young rhino’s name. He had spent several weeks getting used to the outdoors in a quiet area before moving to the larger paddock.",
+        "He will begin sampling solid food soon, but will continue to depend on his mother’s milk for the first 18 months of his life. His father, Beni, died earlier this year after a sudden, short illness.",
+        "The calf is part of a Europe-wide breeding programme intended to help safeguard the species. The International Union for Conservation of Nature classifies greater one-horned rhinos as vulnerable to extinction. The zoo says around 4,000 remain in the wild, where poaching, disease and habitat loss threaten them. They are native to India and Nepal, living in forests, wetlands and grasslands."
+      ],
+      "image": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-rare-baby-f13323dc2d383281.jpg",
+      "imageThumb": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-rare-baby-f13323dc2d383281-thumb.jpg",
+      "imageWidth": 1024,
+      "imageHeight": 575,
+      "thumbWidth": 400,
+      "imageAlt": "Rare baby rhino makes first public appearance",
+      "imageCredit": null,
+      "live": false
+    },
+    {
       "id": "parents-want-answers-over-death-of-baby-sent-home-from-hospital-twice",
       "section": "health",
       "topics": [],
@@ -160850,10 +160892,16 @@
   ],
   "live": [
     {
+      "text": "Rare baby rhino makes first public appearance",
+      "at": "2026-12-12T14:07:29Z",
+      "story": "rare-baby-rhino-makes-first-public-appearance",
+      "key": true
+    },
+    {
       "text": "Parents want answers over death of baby sent home from hospital twice",
       "at": "2026-12-12T14:05:00Z",
       "story": "parents-want-answers-over-death-of-baby-sent-home-from-hospital-twice",
-      "key": true
+      "key": false
     },
     {
       "text": "Which Democrats might run for president in 2028?",
@@ -160884,16 +160932,14 @@
       "at": "2026-12-12T13:42:38Z",
       "story": "sense-of-betrayal-for-some-sikhs-as-canada-seeks-to-improve-india-ties",
       "key": false
-    },
-    {
-      "text": "Airlines say data from over half a million customers has been compromised",
-      "at": "2026-12-12T13:38:40Z",
-      "story": "airlines-say-data-from-over-half-a-million-customers-has-been-compromised",
-      "key": false
     }
   ],
   "liveQueued": [],
   "ticker": [
+    {
+      "text": "Rare baby rhino makes first public appearance",
+      "story": "rare-baby-rhino-makes-first-public-appearance"
+    },
     {
       "text": "Parents want answers over death of baby sent home from hospital twice",
       "story": "parents-want-answers-over-death-of-baby-sent-home-from-hospital-twice"
@@ -160909,10 +160955,6 @@
     {
       "text": "Man arrested on suspicion of trying to kidnap three-year-old girl in south London",
       "story": "man-arrested-on-suspicion-of-trying-to-kidnap-three-year-old-girl-in-south"
-    },
-    {
-      "text": "UK downplays China’s suggestions of new military ties: What that means",
-      "story": "uk-downplays-chinas-suggestions-of-new-military-ties-what-that-means"
     }
   ]
 }
