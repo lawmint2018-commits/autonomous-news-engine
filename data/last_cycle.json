@@ -1,30 +1,30 @@
 {
-  "discovered": 0,
+  "discovered": 1,
   "dry_run": false,
-  "duration_s": 115.696,
+  "duration_s": 101.032,
   "errors": {},
   "extracted": 0,
-  "finished_at": "2026-12-12T15:48:03+00:00",
+  "finished_at": "2026-12-12T15:53:44+00:00",
   "health": {
-    "checked_at": "2026-12-12T15:48:03Z",
+    "checked_at": "2026-12-12T15:53:44Z",
     "checks": {
       "database": {
         "integrity": "ok",
         "ok": true,
-        "size_bytes": 83775488,
+        "size_bytes": 83779584,
         "tables": 19
       },
       "disk": {
-        "free_mb": 86649.27,
+        "free_mb": 86645.99,
         "ok": true
       },
       "images": {
         "count": 624,
-        "dir_size_mb": 543.84,
+        "dir_size_mb": 544.218,
         "ok": true
       },
       "publishing": {
-        "last_deploy_at": "2026-12-12T14:08:01.159174+00:00",
+        "last_deploy_at": "2026-12-12T15:44:53.803717+00:00",
         "ok": true,
         "published_total": 3573
       },
@@ -37,7 +37,7 @@
       },
       "scheduler": {
         "age_min": 0.0,
-        "last_cycle_at": "2026-12-12T15:48:03Z",
+        "last_cycle_at": "2026-12-12T15:53:44Z",
         "ok": true
       },
       "sources": {
@@ -55,7 +55,7 @@
   "image_rescued": 0,
   "jobs_failed": 0,
   "migrations_applied": [],
-  "newest_story_latency_s": 1278.1,
+  "newest_story_latency_s": 1619.0,
   "published": 0,
   "refused": 1,
   "retired": 0,
@@ -66,7 +66,7 @@
   "sources_checked": 8,
   "sources_failed": 0,
   "sources_ok": 8,
-  "started_at": "2026-12-12T15:46:07+00:00",
+  "started_at": "2026-12-12T15:52:03+00:00",
   "steps": {
     "image_rescue": {
       "attempted": 2,
@@ -86,7 +86,7 @@
       "status": "ok"
     },
     "monitor": {
-      "discovered": 0,
+      "discovered": 1,
       "jobs_enqueued": 0,
       "sources_checked": 8,
       "sources_failed": 0,
@@ -95,7 +95,7 @@
     },
     "publish": {
       "failed": 0,
-      "held_for_rewrite": 99,
+      "held_for_rewrite": 100,
       "published": 0,
       "refused": 1,
       "skipped_no_image": 53,
@@ -117,28 +117,27 @@
       "attempted": 3,
       "by_kind": {
         "commons": 0,
-        "feed": 1,
-        "openverse": 0
+        "feed": 0,
+        "openverse": 1
       },
       "by_source": {
-        "Al Jazeera": 1,
-        "The Guardian US": 1,
-        "The Guardian World": 1
+        "BBC News": 1,
+        "The Guardian US": 2
       },
       "done": 1,
-      "duration_s": 51.88,
+      "duration_s": 51.62,
       "errors": [
-        "8208: source text too short (63 words)",
-        "8171: github-models: unexpected response shape: OK\r\n | github-models: unexpected response shape: OK\r\n | pollinations-text: Pollinations text HTTP 503: {'status': 503, 'success': False, 'error': {'code': 'SERVICE_UNAVAILABLE', 'message': 'The Classic API is at its limit right now. Retry after 10s, or get full access to every model with a Pollinations"
+        "8209: source text too short (42 words)",
+        "8158: github-models: unexpected response shape: OK\r\n | github-models: unexpected response shape: OK\r\n | pollinations-text: Pollinations text HTTP 503: {'status': 503, 'success': False, 'error': {'code': 'SERVICE_UNAVAILABLE', 'message': 'The Classic API is at its limit right now. Retry after 10s, or get full access to every model with a Pollinations"
       ],
       "failed": 2,
       "image_pending": 0,
       "job_durations_s": [
-        0.66,
-        20.12,
-        51.75
+        7.71,
+        16.42,
+        51.55
       ],
-      "max_job_s": 51.75,
+      "max_job_s": 51.55,
       "pace_cap": 3,
       "pace_capped": 397,
       "status": "ok"
@@ -158,16 +157,16 @@
   },
   "storage": {
     "db_path": "data/ane.db",
-    "db_size_bytes": 83775488,
-    "db_size_mb": 79.895,
-    "disk_free_bytes": 90858356736,
-    "disk_free_mb": 86649.28,
+    "db_size_bytes": 83779584,
+    "db_size_mb": 79.898,
+    "disk_free_bytes": 90854924288,
+    "disk_free_mb": 86646.01,
     "disk_free_warn_mb": 500,
     "disk_total_bytes": 154993672192,
-    "images_count": 8304,
+    "images_count": 8306,
     "images_dir": "/home/runner/work/autonomous-news-engine/autonomous-news-engine/storage/images",
-    "images_size_bytes": 570257439,
-    "images_size_mb": 543.84,
+    "images_size_bytes": 570653939,
+    "images_size_mb": 544.218,
     "ok": true
   },
   "temp_cleaned": {
