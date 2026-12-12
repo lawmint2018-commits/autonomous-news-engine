@@ -1,26 +1,26 @@
 {
-  "discovered": 3,
+  "discovered": 0,
   "dry_run": false,
-  "duration_s": 245.879,
+  "duration_s": 197.934,
   "errors": {},
   "extracted": 0,
-  "finished_at": "2026-12-12T06:51:06+00:00",
+  "finished_at": "2026-12-12T06:58:13+00:00",
   "health": {
-    "checked_at": "2026-12-12T06:51:05Z",
+    "checked_at": "2026-12-12T06:58:13Z",
     "checks": {
       "database": {
         "integrity": "ok",
         "ok": true,
-        "size_bytes": 82448384,
+        "size_bytes": 82468864,
         "tables": 19
       },
       "disk": {
-        "free_mb": 86731.66,
+        "free_mb": 86731.13,
         "ok": true
       },
       "images": {
         "count": 622,
-        "dir_size_mb": 528.497,
+        "dir_size_mb": 528.566,
         "ok": true
       },
       "publishing": {
@@ -36,8 +36,8 @@
         "stuck": 0
       },
       "scheduler": {
-        "age_min": 0.01,
-        "last_cycle_at": "2026-12-12T06:51:05Z",
+        "age_min": 0.0,
+        "last_cycle_at": "2026-12-12T06:58:13Z",
         "ok": true
       },
       "sources": {
@@ -55,18 +55,18 @@
   "image_rescued": 0,
   "jobs_failed": 0,
   "migrations_applied": [],
-  "newest_story_latency_s": 1775.8,
-  "published": 1,
+  "newest_story_latency_s": 2203.2,
+  "published": 0,
   "refused": 2,
   "retired": 0,
   "retired_extracted": 0,
   "retired_old": 0,
   "rewritten": 0,
-  "rewritten_fresh": 2,
-  "sources_checked": 33,
-  "sources_failed": 2,
-  "sources_ok": 31,
-  "started_at": "2026-12-12T06:47:00+00:00",
+  "rewritten_fresh": 1,
+  "sources_checked": 8,
+  "sources_failed": 0,
+  "sources_ok": 8,
+  "started_at": "2026-12-12T06:54:55+00:00",
   "steps": {
     "image_rescue": {
       "attempted": 2,
@@ -86,17 +86,17 @@
       "status": "ok"
     },
     "monitor": {
-      "discovered": 3,
+      "discovered": 0,
       "jobs_enqueued": 0,
-      "sources_checked": 33,
-      "sources_failed": 2,
-      "sources_ok": 31,
+      "sources_checked": 8,
+      "sources_failed": 0,
+      "sources_ok": 8,
       "status": "ok"
     },
     "publish": {
       "failed": 0,
       "held_for_rewrite": 92,
-      "published": 1,
+      "published": 0,
       "refused": 2,
       "skipped_no_image": 53,
       "status": "ok"
@@ -117,28 +117,27 @@
       "attempted": 3,
       "by_kind": {
         "commons": 0,
-        "feed": 2,
+        "feed": 1,
         "openverse": 0
       },
       "by_source": {
-        "BBC News": 1,
-        "CNN Top Stories": 2
+        "CNN Top Stories": 1,
+        "The Guardian US": 1
       },
-      "done": 2,
-      "duration_s": 142.09,
+      "done": 1,
+      "duration_s": 150.0,
       "errors": [
         "8055: github-models: unexpected response shape: OK\r\n | github-models: github-models circuit open (repeated failures this cycle) | pollinations-text: Pollinations text HTTP 402: Free limit reached: 1 reply every 45 seconds per IP. Please wait 1 seconds or [get unlimited replies](https://enter.pollinations.ai/?ref=text), then try again.\n\nIf you're using someone else's app, ask | pollinations-text: Pollinations text HTTP 402: Free limit reached: 1 reply every 45 seconds per IP. Please wait 1 seconds or ["
       ],
       "failed": 1,
       "image_pending": 0,
       "job_durations_s": [
-        19.12,
-        107.18,
-        142.0
+        14.34,
+        138.74
       ],
-      "max_job_s": 142.0,
+      "max_job_s": 138.74,
       "pace_cap": 3,
-      "pace_capped": 364,
+      "pace_capped": 362,
       "status": "ok"
     },
     "sitegen": {
@@ -156,16 +155,16 @@
   },
   "storage": {
     "db_path": "data/ane.db",
-    "db_size_bytes": 82448384,
-    "db_size_mb": 78.629,
-    "disk_free_bytes": 90944761856,
-    "disk_free_mb": 86731.68,
+    "db_size_bytes": 82468864,
+    "db_size_mb": 78.648,
+    "disk_free_bytes": 90944200704,
+    "disk_free_mb": 86731.15,
     "disk_free_warn_mb": 500,
     "disk_total_bytes": 154993672192,
-    "images_count": 8092,
+    "images_count": 8094,
     "images_dir": "/home/runner/work/autonomous-news-engine/autonomous-news-engine/storage/images",
-    "images_size_bytes": 554169724,
-    "images_size_mb": 528.497,
+    "images_size_bytes": 554241202,
+    "images_size_mb": 528.566,
     "ok": true
   },
   "temp_cleaned": {
