@@ -13,6 +13,51 @@
   },
   "stories": [
     {
+      "id": "world-leaders-arrive-in-miami-for-g20-summit-hosted-by-an-embattled-trump",
+      "section": "us",
+      "topics": [
+        "iran-us"
+      ],
+      "major": true,
+      "title": "World leaders arrive in Miami for G20 summit hosted by an embattled Trump",
+      "dek": "World leaders are arriving in Florida for a G20 summit hosted by Donald Trump, as trade tensions and political disputes cast a shadow over the gathering.",
+      "author": "usnews7-newsroom",
+      "author_name": "USNews7 Newsroom",
+      "mode": "R",
+      "published": "2026-12-12T21:48:48Z",
+      "readMins": 2,
+      "summary": [
+        "World leaders are arriving in Florida for a G20 summit hosted by Donald Trump, as trade tensions and political disputes cast a shadow over the gathering.",
+        "Trump is set to welcome China’s Xi Jinping, France’s Emmanuel Macron, Germany’s Friedrich Merz, India’s Narendra Modi and the UK’s Andy Burnham, along with other leaders from Europe, Asia, Africa and Latin America.",
+        "Russian President Vladimir Putin, who was invited, will not attend."
+      ],
+      "body": [
+        "World leaders are arriving in Florida for a G20 summit hosted by Donald Trump, as trade tensions and political disputes cast a shadow over the gathering. Preparatory talks began Friday, with leaders and senior officials from about 35 countries expected before Monday’s opening at Trump National Doral Miami.",
+        {
+          "type": "h",
+          "text": "Summit agenda and guests"
+        },
+        "Trump is set to welcome China’s Xi Jinping, France’s Emmanuel Macron, Germany’s Friedrich Merz, India’s Narendra Modi and the UK’s Andy Burnham, along with other leaders from Europe, Asia, Africa and Latin America. The agenda includes trade, tariffs, artificial intelligence, and the wars in Iran and Ukraine.",
+        "Russian President Vladimir Putin, who was invited, will not attend. South Africa was also excluded by Trump amid a widening dispute that includes US claims of discrimination against white Afrikaners. Saudi Crown Prince Mohammed bin Salman is another expected absentee, as Houthi attacks on Saudi Arabia have intensified.",
+        "Monday’s sessions at Doral are scheduled to focus on economic growth and deregulation. Leaders are then expected to travel to Trump’s Mar-a-Lago club for dinner. The following day, Trump is due to chair discussions on energy and innovation. Some delegations will stay at Doral, while others have chosen accommodation elsewhere.",
+        {
+          "type": "h",
+          "text": "Trade deals and tensions"
+        },
+        "A White House official said Trump plans bilateral talks with Turkish President Recep Tayyip Erdoğan and a dinner with Xi. He is also expected to sign a trade agreement with Vietnam and take part in a ceremony for a US-backed transit corridor in the South Caucasus involving Armenia, Azerbaijan, Uzbekistan and Kazakhstan. Officials say time for one-on-one talks will be limited, with brief conversations on the sidelines instead.",
+        "Few major trade agreements are anticipated. US officials said no deal with China is expected, and none with Mexico or Canada is planned. Still, the wars are likely to feature in discussions, with some G20 members expected to caution Trump against renewed strikes or sustained economic pressure on Iran.",
+        "Before leaving for Florida on Saturday, Trump spoke with Ukraine’s Volodymyr Zelenskyy about a proposed holiday ceasefire that Trump said he had negotiated with Putin. Zelenskyy had asked to attend the summit, but Trump told him the gathering concerned the economy and AI rather than the war. Asked why Putin would not attend, White House officials said they had not been told."
+      ],
+      "image": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-world-leaders-d38b929bd3c8d51d.jpg",
+      "imageThumb": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-world-leaders-d38b929bd3c8d51d-thumb.jpg",
+      "imageWidth": 1280,
+      "imageHeight": 1920,
+      "thumbWidth": 400,
+      "imageAlt": "110522-5310-jikatu (5752065421)",
+      "imageCredit": "\"110522-5310-jikatu (5752065421)\" by Jimmy Baikovicius from Montevideo, Uruguay is licensed under CC BY-SA 2.0. To view a copy of this license, visit https://creativecommons.org/licenses/by-sa/2.0/.",
+      "live": false
+    },
+    {
       "id": "milwaukee-muslim-leaders-speak-out-after-shooting-faiths-are-in-danger",
       "section": "world",
       "topics": [],
@@ -163690,10 +163735,16 @@
   ],
   "live": [
     {
+      "text": "World leaders arrive in Miami for G20 summit hosted by an embattled Trump",
+      "at": "2026-12-12T21:48:48Z",
+      "story": "world-leaders-arrive-in-miami-for-g20-summit-hosted-by-an-embattled-trump",
+      "key": true
+    },
+    {
       "text": "Milwaukee Muslim leaders speak out after shooting: ‘Faiths are in danger’",
       "at": "2026-12-12T21:41:21Z",
       "story": "milwaukee-muslim-leaders-speak-out-after-shooting-faiths-are-in-danger",
-      "key": true
+      "key": false
     },
     {
       "text": "Drama, chaos and uncertainty - a game to sum up Man City's season",
@@ -163724,16 +163775,14 @@
       "at": "2026-12-12T20:28:26Z",
       "story": "mourning-jacky-liang-asian-new-yorkers-grapple-with-what-justice-means",
       "key": false
-    },
-    {
-      "text": "Manchester City and Chelsea share 6-goals as Haaland misses late sitter",
-      "at": "2026-12-12T20:23:25Z",
-      "story": "manchester-city-and-chelsea-share-6-goals-as-haaland-misses-late-sitter",
-      "key": false
     }
   ],
   "liveQueued": [],
   "ticker": [
+    {
+      "text": "World leaders arrive in Miami for G20 summit hosted by an embattled Trump",
+      "story": "world-leaders-arrive-in-miami-for-g20-summit-hosted-by-an-embattled-trump"
+    },
     {
       "text": "Milwaukee Muslim leaders speak out after shooting: ‘Faiths are in danger’",
       "story": "milwaukee-muslim-leaders-speak-out-after-shooting-faiths-are-in-danger"
@@ -163749,10 +163798,6 @@
     {
       "text": "Italian police fire water cannon as clashes erupt at Rome protest",
       "story": "italian-police-fire-water-cannon-as-clashes-erupt-at-rome-protest"
-    },
-    {
-      "text": "‘It is not getting better’: Poverty rises again in Milei’s Argentina",
-      "story": "it-is-not-getting-better-poverty-rises-again-in-mileis-argentina"
     }
   ]
 }
