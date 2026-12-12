@@ -13,6 +13,48 @@
   },
   "stories": [
     {
+      "id": "catalan-separatist-puigdemont-returns-to-spain-after-nine-years-of-exile",
+      "section": "politics",
+      "topics": [],
+      "major": true,
+      "title": "Catalan separatist Puigdemont returns to Spain after nine years of exile",
+      "dek": "Catalan separatist Carles Puigdemont has returned to Spain after nine years in exile, arriving in Barcelona on Saturday from Brussels with dozens of supporters.",
+      "author": "usnews7-newsroom",
+      "author_name": "USNews7 Newsroom",
+      "mode": "R",
+      "published": "2026-12-12T11:40:51Z",
+      "readMins": 2,
+      "summary": [
+        "Catalan separatist Carles Puigdemont has returned to Spain after nine years in exile, arriving in Barcelona on Saturday from Brussels with dozens of supporters.",
+        "Puigdemont’s return was cleared after Spain’s Supreme Court ruled in late November that an amnesty law applied to him, shelving the remaining criminal case.",
+        "The political landscape has since shifted."
+      ],
+      "body": [
+        "Catalan separatist Carles Puigdemont has returned to Spain after nine years in exile, arriving in Barcelona on Saturday from Brussels with dozens of supporters. He left the country in 2017 after leading a failed independence bid and fleeing arrest. He was expected to attend a ceremony at the regional parliament.",
+        {
+          "type": "h",
+          "text": "The return after the amnesty ruling"
+        },
+        "Puigdemont’s return was cleared after Spain’s Supreme Court ruled in late November that an amnesty law applied to him, shelving the remaining criminal case. His party, Junts, helped secure a second term for Prime Minister Pedro Sanchez’s left-wing coalition in 2023 in exchange for the amnesty.",
+        "The political landscape has since shifted. The conservative People’s Party and far-right Vox won a parliamentary majority in November’s snap election and are negotiating to form a government. Both oppose Catalan independence and have pledged to repeal the amnesty, though a PP spokesperson said last week that any repeal would be largely symbolic.",
+        {
+          "type": "h",
+          "text": "A new independence push"
+        },
+        "Puigdemont has said he will set out plans for a renewed independence campaign on December 17. He has also called for a “government of national confrontation” in Catalonia and urged the outgoing Socialists to support a PP-only administration in Madrid to keep Vox out of power.",
+        "He left Spain after organising a referendum that Spanish courts ruled illegal. The vote set off one of the country’s worst political crises in decades and heightened tensions between Madrid and Catalonia, a northeastern region with its own language and culture.",
+        "Puigdemont was expected to travel later on Saturday to his hometown of Amer, where independence flags and banners backing him had been put up. Mayor Maria Rosa Vila Juanhuix said she expected him to be a “driving force” for the movement. Support for independence has fallen to 43 percent from about 50 percent at its 2017 peak, a survey published in October found. Pro-independence parties no longer govern Catalonia, although leftist ERC backs the regional Socialist government led by Salvador Illa."
+      ],
+      "image": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-catalan-separatist-3ce3fb2f32f147e8.jpg",
+      "imageThumb": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-catalan-separatist-3ce3fb2f32f147e8-thumb.jpg",
+      "imageWidth": 1280,
+      "imageHeight": 960,
+      "thumbWidth": 400,
+      "imageAlt": "Catalan separatist Puigdemont returns to Spain after nine years of exile",
+      "imageCredit": null,
+      "live": false
+    },
+    {
       "id": "fia-rejects-mclaren-bid-to-overturn-norris-penalty",
       "section": "sports",
       "topics": [],
@@ -614,7 +656,7 @@
         "israel-gaza"
       ],
       "major": true,
-      "title": "Pregnant woman and husband among five killed in Israeli attacks on Gaza",
+      "title": "Pregnant woman and husband among six killed in Israeli attacks on Gaza",
       "dek": "Israeli attacks across Gaza have killed at least five Palestinians since dawn on Saturday, including a pregnant woman and her husband.",
       "author": "usnews7-newsroom",
       "author_name": "USNews7 Newsroom",
@@ -159412,10 +159454,16 @@
   ],
   "live": [
     {
+      "text": "Catalan separatist Puigdemont returns to Spain after nine years of exile",
+      "at": "2026-12-12T11:40:51Z",
+      "story": "catalan-separatist-puigdemont-returns-to-spain-after-nine-years-of-exile",
+      "key": true
+    },
+    {
       "text": "FIA rejects McLaren bid to overturn Norris penalty",
       "at": "2026-12-12T11:27:56Z",
       "story": "fia-rejects-mclaren-bid-to-overturn-norris-penalty",
-      "key": true
+      "key": false
     },
     {
       "text": "‘They’re not fascists’: Some welcome AfD win in Germany, amid disdain",
@@ -159446,16 +159494,14 @@
       "at": "2026-12-12T11:00:37Z",
       "story": "90bn-of-water-firms-debts-could-be-reclassified-as-uk-governments",
       "key": false
-    },
-    {
-      "text": "The far right: older people in Spain and Germany find echoes of the past impossible to ignore",
-      "at": "2026-12-12T11:00:36Z",
-      "story": "the-far-right-older-people-in-spain-and-germany-find-echoes-of-the-past",
-      "key": false
     }
   ],
   "liveQueued": [],
   "ticker": [
+    {
+      "text": "Catalan separatist Puigdemont returns to Spain after nine years of exile",
+      "story": "catalan-separatist-puigdemont-returns-to-spain-after-nine-years-of-exile"
+    },
     {
       "text": "FIA rejects McLaren bid to overturn Norris penalty",
       "story": "fia-rejects-mclaren-bid-to-overturn-norris-penalty"
@@ -159471,10 +159517,6 @@
     {
       "text": "Mourners pay tribute to Punch the lonely monkey in Japan",
       "story": "mourners-pay-tribute-to-punch-the-lonely-monkey-in-japan"
-    },
-    {
-      "text": "My adventures in fat-washed booze: ‘It’s the best martini I’ve had – and I don’t like martinis’",
-      "story": "my-adventures-in-fat-washed-booze-its-the-best-martini-ive-had-and-i-dont-like"
     }
   ]
 }
