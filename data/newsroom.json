@@ -13,6 +13,50 @@
   },
   "stories": [
     {
+      "id": "social-security-administration-cuts-off-some-computer-connections-from-states",
+      "section": "business",
+      "topics": [],
+      "major": true,
+      "title": "Social Security Administration cuts off some computer connections from states amid cyberattacks",
+      "dek": "The Social Security Administration cuts computer connections with state unemployment systems",
+      "author": "usnews7-newsroom",
+      "author_name": "USNews7 Newsroom",
+      "mode": "R",
+      "published": "2026-12-12T23:06:28Z",
+      "readMins": 2,
+      "summary": [
+        "The Social Security Administration cuts computer connections with state unemployment systems",
+        "The Social Security Administration has temporarily cut computer connections with state unemployment insurance programs as cyberattacks hit government systems.",
+        "The loss of access could complicate benefit applications, particularly for people filing new claims."
+      ],
+      "body": [
+        "The Social Security Administration cuts computer connections with state unemployment systems",
+        "The Social Security Administration has temporarily cut computer connections with state unemployment insurance programs as cyberattacks hit government systems. The move is intended to prevent an attack on a state system from spreading into the federal agency’s data holdings, which include information on people with Social Security numbers and the nation’s main database of deaths.",
+        {
+          "type": "h",
+          "text": "Possible effects on unemployment claims"
+        },
+        "The loss of access could complicate benefit applications, particularly for people filing new claims. The impact will vary depending on how each state uses federal information and whether it can find another way to verify applicants. States had not described their plans by Saturday.",
+        "Michele Evermore, a former Labor Department official and now a senior policy fellow at the National Employment Law Project, said new claims are more likely to be affected than ongoing payments. She cited a recent average of about 192,000 new claims each week and nearly 1.7 million continuing claims nationwide. Some states may be able to verify new applicants through other methods, she said, but a longer outage could affect more people.",
+        "The agency said it is exploring ways to reconnect state systems that have not been affected or have been confirmed secure. It did not answer questions about how soon access might resume or what the suspension means for benefits. A group representing state workforce agencies and more than 20 states also did not respond to requests for comment on Saturday.",
+        {
+          "type": "h",
+          "text": "Cyberattacks spread across states"
+        },
+        "Since Dec. 4, cyberattacks have affected multiple state government systems. Experts believe attackers may have used artificial intelligence tools to move more quickly and strike in more places. More than a dozen states have reported that at least one computer portal was recently affected, though experts think the total may be higher. Federal authorities have opened a criminal investigation.",
+        "State services beyond unemployment programs have also been hit, including some payment operations and health insurance exchanges. On Friday, President Donald Trump ordered a federal cybersecurity review and told his administration to require certain security measures from states seeking some grants. Maryland Gov. Wes Moore declared a state of emergency and said National Guard cybersecurity specialists would be mobilized.",
+        "By Saturday afternoon, unemployment systems were still offline in at least Kansas, Maryland, Missouri and Texas. New Jersey and Wisconsin were among the states whose systems had returned to service."
+      ],
+      "image": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-social-security-8a8c9e2b4c69ca32.jpg",
+      "imageThumb": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-social-security-8a8c9e2b4c69ca32-thumb.jpg",
+      "imageWidth": 1200,
+      "imageHeight": 800,
+      "thumbWidth": 400,
+      "imageAlt": "Social Security Administration cuts off some computer connections from states amid cyberattacks",
+      "imageCredit": null,
+      "live": false
+    },
+    {
       "id": "tens-of-thousands-rally-against-far-right-afd-across-germany",
       "section": "politics",
       "topics": [],
@@ -164002,10 +164046,16 @@
   ],
   "live": [
     {
+      "text": "Social Security Administration cuts off some computer connections from states amid cyberattacks",
+      "at": "2026-12-12T23:06:28Z",
+      "story": "social-security-administration-cuts-off-some-computer-connections-from-states",
+      "key": true
+    },
+    {
       "text": "Tens of thousands rally against far-right AfD across Germany",
       "at": "2026-12-12T22:55:58Z",
       "story": "tens-of-thousands-rally-against-far-right-afd-across-germany",
-      "key": true
+      "key": false
     },
     {
       "text": "Burnham pledges youth clubs, libraries and green spaces for deprived English towns",
@@ -164036,16 +164086,14 @@
       "at": "2026-12-12T21:30:00Z",
       "story": "veterans-meet-employers-and-va-under-one-roof-at-houston-hiring-fair",
       "key": false
-    },
-    {
-      "text": "Drama, chaos and uncertainty - a game to sum up Man City's season",
-      "at": "2026-12-12T21:19:01Z",
-      "story": "drama-chaos-and-uncertainty-a-game-to-sum-up-man-city-s-season",
-      "key": false
     }
   ],
   "liveQueued": [],
   "ticker": [
+    {
+      "text": "Social Security Administration cuts off some computer connections from states amid cyberattacks",
+      "story": "social-security-administration-cuts-off-some-computer-connections-from-states"
+    },
     {
       "text": "Tens of thousands rally against far-right AfD across Germany",
       "story": "tens-of-thousands-rally-against-far-right-afd-across-germany"
@@ -164061,10 +164109,6 @@
     {
       "text": "World leaders arrive in Miami for G20 summit hosted by an embattled Trump",
       "story": "world-leaders-arrive-in-miami-for-g20-summit-hosted-by-an-embattled-trump"
-    },
-    {
-      "text": "Milwaukee Muslim leaders speak out after shooting: ‘Faiths are in danger’",
-      "story": "milwaukee-muslim-leaders-speak-out-after-shooting-faiths-are-in-danger"
     }
   ]
 }
