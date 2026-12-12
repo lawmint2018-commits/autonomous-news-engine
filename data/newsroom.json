@@ -13,6 +13,48 @@
   },
   "stories": [
     {
+      "id": "catalan-separatist-leader-returns-to-spain-after-nine-years-in-exile",
+      "section": "world",
+      "topics": [],
+      "major": true,
+      "title": "Catalan separatist leader returns to Spain after nine years in exile",
+      "dek": "Carles Puigdemont, the Catalan separatist leader who headed the failed bid for independence in 2017, has returned to Spain after nine years in exile.",
+      "author": "usnews7-newsroom",
+      "author_name": "USNews7 Newsroom",
+      "mode": "R",
+      "published": "2026-12-12T14:52:36Z",
+      "readMins": 1,
+      "summary": [
+        "Carles Puigdemont, the Catalan separatist leader who headed the failed bid for independence in 2017, has returned to Spain after nine years in exile.",
+        "Puigdemont fled to Belgium in 2017 to avoid arrest on charges of rebellion and aggravated misuse of public funds.",
+        "Speaking on a plane to Barcelona, Puigdemont described his return as the end of a long journey."
+      ],
+      "body": [
+        "Carles Puigdemont, the Catalan separatist leader who headed the failed bid for independence in 2017, has returned to Spain after nine years in exile. He renewed his call for an independent Catalonia after arriving on Saturday, where thousands of supporters greeted him with independence flags and chants of “Puigdemont our president!”",
+        {
+          "type": "h",
+          "text": "A return after exile"
+        },
+        "Puigdemont fled to Belgium in 2017 to avoid arrest on charges of rebellion and aggravated misuse of public funds. A Spanish Supreme Court ruling in November cleared the criminal case against him under an amnesty law.",
+        "Speaking on a plane to Barcelona, Puigdemont described his return as the end of a long journey. He said he would keep fighting for Catalonia’s freedom and independence, as well as for democracy and fundamental rights.",
+        {
+          "type": "h",
+          "text": "The independence movement"
+        },
+        "Catalonia has its own cultural and linguistic identity and is an autonomous community within Spain. It is also one of the country’s strongest economic regions, contributing nearly 20% of Spain’s GDP. The independence movement dates back to the mid-19th century and gained fresh momentum in 2010.",
+        "The movement reached its peak in 2017, when Catalonia’s parliament declared independence unilaterally. The move was followed by a police crackdown. Since then, support for independence has declined, and pro-independence parties no longer govern the region.",
+        "Puigdemont has pledged to launch a new independence campaign next week, calling for a “government of national confrontation” in Catalonia. Spain is now governed by the conservative People’s Party and far-right Vox, both opponents of Catalan independence. He is expected to visit his hometown of Amer, where its mayor, Maria Rosa Vila Juanhuix, said she expected him to become a driving force for the movement."
+      ],
+      "image": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-catalan-separatist-efbd0451658e77c4.jpg",
+      "imageThumb": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-catalan-separatist-efbd0451658e77c4-thumb.jpg",
+      "imageWidth": 700,
+      "imageHeight": 560,
+      "thumbWidth": 400,
+      "imageAlt": "Catalan separatist leader returns to Spain after nine years in exile",
+      "imageCredit": null,
+      "live": false
+    },
+    {
       "id": "iraq-denies-it-is-seeking-to-buy-russian-s-400-air-defences",
       "section": "politics",
       "topics": [],
@@ -832,7 +874,7 @@
       "section": "politics",
       "topics": [],
       "major": true,
-      "title": "Belgian prime minister to resubmit resignation to king",
+      "title": "Belgian government collapses as king accepts prime minister’s resignation",
       "dek": "Belgium’s prime minister, Bart De Wever, is set to resubmit his resignation to King Philippe after talks over next year’s budget collapsed again.",
       "author": "usnews7-newsroom",
       "author_name": "USNews7 Newsroom",
@@ -865,7 +907,7 @@
       "imageWidth": 1280,
       "imageHeight": 960,
       "thumbWidth": 400,
-      "imageAlt": "Belgian prime minister to resubmit resignation to king",
+      "imageAlt": "Belgian government collapses as king accepts prime minister’s resignation",
       "imageCredit": null,
       "live": false
     },
@@ -7857,7 +7899,7 @@
       "section": "politics",
       "topics": [],
       "major": true,
-      "title": "Andy Burnham had 54 meetings with Manchester City officials, records show",
+      "title": "Andy Burnham attended 54 events linked to Manchester City, records show",
       "dek": "Andy Burnham held 54 meetings with Manchester City officials during his eight years as Greater Manchester mayor, newly released records show.",
       "author": "usnews7-newsroom",
       "author_name": "USNews7 Newsroom",
@@ -161052,10 +161094,16 @@
   ],
   "live": [
     {
+      "text": "Catalan separatist leader returns to Spain after nine years in exile",
+      "at": "2026-12-12T14:52:36Z",
+      "story": "catalan-separatist-leader-returns-to-spain-after-nine-years-in-exile",
+      "key": true
+    },
+    {
       "text": "Iraq denies it is seeking to buy Russian S-400 air defences",
       "at": "2026-12-12T14:39:43Z",
       "story": "iraq-denies-it-is-seeking-to-buy-russian-s-400-air-defences",
-      "key": true
+      "key": false
     },
     {
       "text": "Incoming Los Angeles mayor appoints all-women leadership team",
@@ -161086,16 +161134,14 @@
       "at": "2026-12-12T14:00:36Z",
       "story": "which-democrats-might-run-for-president-in-2028",
       "key": false
-    },
-    {
-      "text": "Hollywood Minute: ‘Fallout’-inspired game to benefit cats in need",
-      "at": "2026-12-12T14:00:21Z",
-      "story": "hollywood-minute-fallout-inspired-game-to-benefit-cats-in-need",
-      "key": false
     }
   ],
   "liveQueued": [],
   "ticker": [
+    {
+      "text": "Catalan separatist leader returns to Spain after nine years in exile",
+      "story": "catalan-separatist-leader-returns-to-spain-after-nine-years-in-exile"
+    },
     {
       "text": "Iraq denies it is seeking to buy Russian S-400 air defences",
       "story": "iraq-denies-it-is-seeking-to-buy-russian-s-400-air-defences"
@@ -161111,10 +161157,6 @@
     {
       "text": "Energy Secretary Keeps Northwest Coal Electric Generating Unit Online",
       "story": "energy-secretary-keeps-northwest-coal-electric-generating-unit-online"
-    },
-    {
-      "text": "Parents want answers over death of baby sent home from hospital twice",
-      "story": "parents-want-answers-over-death-of-baby-sent-home-from-hospital-twice"
     }
   ]
 }
