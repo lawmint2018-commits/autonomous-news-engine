@@ -13,6 +13,48 @@
   },
   "stories": [
     {
+      "id": "us-agents-search-shen-yun-headquarters-in-new-york",
+      "section": "us",
+      "topics": [],
+      "major": true,
+      "title": "US agents search Shen Yun headquarters in New York",
+      "dek": "Federal officers searched the Shen Yun compound in upstate New York on Wednesday, the lawyer for the dance group said.",
+      "author": "usnews7-newsroom",
+      "author_name": "USNews7 Newsroom",
+      "mode": "R",
+      "published": "2026-12-12T04:25:13Z",
+      "readMins": 2,
+      "summary": [
+        "Federal officers searched the Shen Yun compound in upstate New York on Wednesday, the lawyer for the dance group said.",
+        "John Lauro, who represents Shen Yun and Falun Gong founder Li Hongzhi, said Homeland Security officers went to Dragon Springs.",
+        "At least one subpoena sought records about the use of underage workers at Falun Gong events, the newspaper reported, citing people who had been shown parts of the document."
+      ],
+      "body": [
+        "Federal officers searched the Shen Yun compound in upstate New York on Wednesday, the lawyer for the dance group said. Shen Yun, which is closely linked to the Falun Gong spiritual movement, has its headquarters at the Dragon Springs site. No charges have been reported.",
+        {
+          "type": "h",
+          "text": "The inquiry and the search"
+        },
+        "John Lauro, who represents Shen Yun and Falun Gong founder Li Hongzhi, said Homeland Security officers went to Dragon Springs. The Department of Homeland Security’s investigative division and the US Attorney’s Office for the Southern District of New York did not respond to requests for comment.",
+        "At least one subpoena sought records about the use of underage workers at Falun Gong events, the newspaper reported, citing people who had been shown parts of the document. Lauro described the search as unprecedented and said Shen Yun would comply with lawful requests. The group said plaintiffs in a lawsuit had privately presented their account to New York prosecutors.",
+        {
+          "type": "h",
+          "text": "Claims and responses"
+        },
+        "An attorney for four plaintiffs, Times Wang, said the federal investigation began before a lawsuit was filed in 2024. Former dancer Chang Chun-Ko sued that year, alleging young performers faced abuse, long hours and low pay. The suit also accused Shen Yun of making hundreds of millions of dollars through forced labour and trafficking. Shen Yun has denied wrongdoing.",
+        "In April, New York State’s Labor Department fined the group $4,000 over record-keeping violations involving child performers. The department did not decide whether Shen Yun had violated labour laws. An analysis of tax filings found the group reported $290 million in assets in 2024, an increase of $130 million from 2020. The Times also reported that Falun Gong associations received tens of millions of dollars in federal pandemic-relief funds.",
+        "Lauro said that armed officers’ presence had traumatized Falun Gong practitioners who sought refuge from the Chinese Communist Party’s crackdown on the movement. Falun Gong followers also operate The Epoch Times newspaper. Its former chief financial officer, Bill Guan, pleaded guilty in July to a conspiracy charge connected to a $67 million money-laundering scheme."
+      ],
+      "image": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-agents-search-2c772e3d6cd105f6.jpg",
+      "imageThumb": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-agents-search-2c772e3d6cd105f6-thumb.jpg",
+      "imageWidth": 1280,
+      "imageHeight": 960,
+      "thumbWidth": 400,
+      "imageAlt": "US agents search Shen Yun headquarters in New York",
+      "imageCredit": null,
+      "live": false
+    },
+    {
       "id": "anthony-joshua-beats-tyson-fury-on-points-as-heavyweight-grudge-match-falls-flat",
       "section": "sports",
       "topics": [],
@@ -156344,10 +156386,16 @@
   ],
   "live": [
     {
+      "text": "US agents search Shen Yun headquarters in New York",
+      "at": "2026-12-12T04:25:13Z",
+      "story": "us-agents-search-shen-yun-headquarters-in-new-york",
+      "key": true
+    },
+    {
       "text": "Anthony Joshua beats Tyson Fury on points as heavyweight grudge match falls flat",
       "at": "2026-12-12T03:50:48Z",
       "story": "anthony-joshua-beats-tyson-fury-on-points-as-heavyweight-grudge-match-falls-flat",
-      "key": true
+      "key": false
     },
     {
       "text": "Anthony Joshua defeats Tyson Fury by decision in a heavyweight boxing fight",
@@ -156378,16 +156426,14 @@
       "at": "2026-12-12T02:05:27Z",
       "story": "ryanair-confirms-data-breach-affecting-500-000-customers",
       "key": false
-    },
-    {
-      "text": "The Papers: 'Slippery Burnham at 54 events' and 'Princesses return'",
-      "at": "2026-12-12T02:03:57Z",
-      "story": "the-papers-slippery-burnham-at-54-events-and-princesses-return",
-      "key": false
     }
   ],
   "liveQueued": [],
   "ticker": [
+    {
+      "text": "US agents search Shen Yun headquarters in New York",
+      "story": "us-agents-search-shen-yun-headquarters-in-new-york"
+    },
     {
       "text": "Anthony Joshua beats Tyson Fury on points as heavyweight grudge match falls flat",
       "story": "anthony-joshua-beats-tyson-fury-on-points-as-heavyweight-grudge-match-falls-flat"
@@ -156403,10 +156449,6 @@
     {
       "text": "Retracing NYC subway attack victim’s final day",
       "story": "retracing-nyc-subway-attack-victims-final-day"
-    },
-    {
-      "text": "Appeals court rejects Hegseth’s attempt to punish Sen. Kelly over illegal orders video",
-      "story": "appeals-court-rejects-hegseths-attempt-to-punish-sen-kelly-over-illegal-orders"
     }
   ]
 }
