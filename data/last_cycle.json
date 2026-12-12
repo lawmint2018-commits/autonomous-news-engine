@@ -1,21 +1,21 @@
 {
   "discovered": 3,
   "dry_run": false,
-  "duration_s": 215.953,
+  "duration_s": 196.399,
   "errors": {},
   "extracted": 0,
-  "finished_at": "2026-12-12T16:07:22+00:00",
+  "finished_at": "2026-12-12T16:14:57+00:00",
   "health": {
-    "checked_at": "2026-12-12T16:07:21Z",
+    "checked_at": "2026-12-12T16:14:57Z",
     "checks": {
       "database": {
         "integrity": "ok",
         "ok": true,
-        "size_bytes": 83791872,
+        "size_bytes": 83808256,
         "tables": 19
       },
       "disk": {
-        "free_mb": 86677.86,
+        "free_mb": 86674.47,
         "ok": true
       },
       "images": {
@@ -36,8 +36,8 @@
         "stuck": 0
       },
       "scheduler": {
-        "age_min": 0.02,
-        "last_cycle_at": "2026-12-12T16:07:21Z",
+        "age_min": 0.01,
+        "last_cycle_at": "2026-12-12T16:14:57Z",
         "ok": true
       },
       "sources": {
@@ -55,18 +55,18 @@
   "image_rescued": 0,
   "jobs_failed": 0,
   "migrations_applied": [],
-  "newest_story_latency_s": 1891.9,
-  "published": 1,
+  "newest_story_latency_s": 2347.5,
+  "published": 0,
   "refused": 1,
   "retired": 0,
   "retired_extracted": 0,
   "retired_old": 0,
   "rewritten": 0,
-  "rewritten_fresh": 1,
-  "sources_checked": 33,
-  "sources_failed": 1,
-  "sources_ok": 32,
-  "started_at": "2026-12-12T16:03:46+00:00",
+  "rewritten_fresh": 0,
+  "sources_checked": 8,
+  "sources_failed": 0,
+  "sources_ok": 8,
+  "started_at": "2026-12-12T16:11:41+00:00",
   "steps": {
     "image_rescue": {
       "attempted": 2,
@@ -88,15 +88,15 @@
     "monitor": {
       "discovered": 3,
       "jobs_enqueued": 0,
-      "sources_checked": 33,
-      "sources_failed": 1,
-      "sources_ok": 32,
+      "sources_checked": 8,
+      "sources_failed": 0,
+      "sources_ok": 8,
       "status": "ok"
     },
     "publish": {
       "failed": 0,
-      "held_for_rewrite": 101,
-      "published": 1,
+      "held_for_rewrite": 104,
+      "published": 0,
       "refused": 1,
       "skipped_no_image": 53,
       "status": "ok"
@@ -117,29 +117,30 @@
       "attempted": 3,
       "by_kind": {
         "commons": 0,
-        "feed": 1,
+        "feed": 0,
         "openverse": 0
       },
       "by_source": {
-        "BBC World": 1,
-        "CNN Top Stories": 2
+        "BBC News": 2,
+        "CNN Top Stories": 1
       },
-      "done": 1,
-      "duration_s": 139.07,
+      "done": 0,
+      "duration_s": 142.58,
       "errors": [
-        "8212: github-models: unexpected response shape: OK\r\n | github-models: github-models circuit open (repeated failures this cycle) | pollinations-text: Pollinations text HTTP 503: {'status': 503, 'success': False, 'error': {'code': 'SERVICE_UNAVAILABLE', 'message': 'The Classic API is at its limit right now. Retry after 10s, or get full access to every model with a Pollinations",
-        "8211: github-models: unexpected response shape: OK\r\n | github-models: github-models circuit open (repeated failures this cycle) | pollinations-text validation: too short (102 shipped words, need 200); opening paragraph lacks title key terms (found ['serbia'], need >= 2 of ['details', 'deadly', 'blast', 'serbia']) | pollinations-text: Pollinations text HTTP 402: Free limit reached: 1 reply every 45 seconds per IP. Please wait 1 seconds or [get unlimited replies](https://enter.pollinations.ai/?ref=text)"
+        "8213: github-models: unexpected response shape: OK\r\n | github-models: github-models circuit open (repeated failures this cycle) | pollinations-text: Pollinations text HTTP 503: {'status': 503, 'success': False, 'error': {'code': 'SERVICE_UNAVAILABLE', 'message': 'The Classic API is at its limit right now. Retry after 10s, or get full access to every model with a Pollinations",
+        "8215: github-models: unexpected response shape: OK\r\n | github-models: unexpected response shape: OK\r\n | pollinations-text validation: too short (175 shipped words, need 200) | pollinations-text validation: too short (196 shipped words, need 200)",
+        "8214: github-models: unexpected response shape: OK\r\n | github-models: unexpected response shape: OK\r\n | pollinations-text: Pollinations text HTTP 503: {'status': 503, 'success': False, 'error': {'code': 'SERVICE_UNAVAILABLE', 'message': 'The Classic API is at its limit right now. Retry after 10s, or get full access to every model with a Pollinations"
       ],
-      "failed": 2,
+      "failed": 3,
       "image_pending": 0,
       "job_durations_s": [
-        15.05,
-        48.87,
-        138.95
+        52.48,
+        103.96,
+        142.49
       ],
-      "max_job_s": 138.95,
+      "max_job_s": 142.49,
       "pace_cap": 3,
-      "pace_capped": 399,
+      "pace_capped": 401,
       "status": "ok"
     },
     "sitegen": {
@@ -157,10 +158,10 @@
   },
   "storage": {
     "db_path": "data/ane.db",
-    "db_size_bytes": 83791872,
-    "db_size_mb": 79.91,
-    "disk_free_bytes": 90888335360,
-    "disk_free_mb": 86677.87,
+    "db_size_bytes": 83808256,
+    "db_size_mb": 79.926,
+    "disk_free_bytes": 90884784128,
+    "disk_free_mb": 86674.48,
     "disk_free_warn_mb": 500,
     "disk_total_bytes": 154993672192,
     "images_count": 8308,
