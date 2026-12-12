@@ -13,6 +13,48 @@
   },
   "stories": [
     {
+      "id": "temperatures-could-reach-17c-as-exceptionally-mild-weather-heads-for-the-uk",
+      "section": "world",
+      "topics": [],
+      "major": true,
+      "title": "Temperatures could reach 17C as exceptionally mild weather heads for the UK",
+      "dek": "The UK is set for a sharp change from a frosty start to the weekend to exceptionally mild weather early next week, with temperatures potentially reaching 17C in some places.",
+      "author": "usnews7-newsroom",
+      "author_name": "USNews7 Newsroom",
+      "mode": "R",
+      "published": "2026-12-12T01:03:27Z",
+      "readMins": 2,
+      "summary": [
+        "The UK is set for a sharp change from a frosty start to the weekend to exceptionally mild weather early next week, with temperatures potentially reaching 17C in some places.",
+        "Saturday morning will be coldest across central and eastern England, where temperatures could fall to between -4C and -6C.",
+        "Rain is forecast in most areas by Saturday evening, with the heaviest conditions in western Scotland and north-west England."
+      ],
+      "body": [
+        "The UK is set for a sharp change from a frosty start to the weekend to exceptionally mild weather early next week, with temperatures potentially reaching 17C in some places. Cold health alerts across northern England are due to remain in force until Sunday morning, as milder air gradually spreads across the country.",
+        {
+          "type": "h",
+          "text": "A frosty start, then rain"
+        },
+        "Saturday morning will be coldest across central and eastern England, where temperatures could fall to between -4C and -6C. Northern Ireland and western parts of England and Wales will be much milder, with readings around 4C to 8C. That warmer air is expected to move east during the day, bringing afternoon highs of 7C to 13C across much of the UK.",
+        "Rain is forecast in most areas by Saturday evening, with the heaviest conditions in western Scotland and north-west England. South-east England is expected to see less widespread and lighter rain. The day will become less cold as the weekend progresses.",
+        {
+          "type": "h",
+          "text": "A notably mild start to the week"
+        },
+        "By Sunday, Atlantic air should have spread across the UK, bringing a frost-free morning. Any early rain in the east is expected to clear, leaving a mostly dry but cloudy day. Rain and stronger winds will approach north-west Scotland, with gales possible by evening. Highs are forecast to be around 7C to 11C, close to the mid-December average.",
+        "The air arriving on Monday will come from the direction of North Africa and the Azores, pushing temperatures well above seasonal levels. Many areas could reach 11C to 14C, while a local foehn effect may lift readings to 17C. This happens when air loses moisture as it rises over mountains, then warms as it descends.",
+        "Parts of north-east Wales, eastern Northern Ireland, north-east Scotland and north-east England may see the highest readings. The UK’s December record of 18.7C, set in Achfary, Sutherland, in 2019, is not expected to be broken. Northern Ireland’s 16.7C record, set in 1948, could be challenged, along with some local December station records. Milder conditions are expected to continue through the rest of the week, with further rain at times, particularly in northern and western areas."
+      ],
+      "image": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-temperatures-reach-e943b1090000d006.jpg",
+      "imageThumb": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-temperatures-reach-e943b1090000d006-thumb.jpg",
+      "imageWidth": 1024,
+      "imageHeight": 575,
+      "thumbWidth": 400,
+      "imageAlt": "Temperatures could reach 17C as exceptionally mild weather heads for the UK",
+      "imageCredit": null,
+      "live": false
+    },
+    {
       "id": "outdated-no-water-advice-for-surgery-patients-scrapped-by-nhs",
       "section": "health",
       "topics": [],
@@ -8232,11 +8274,9 @@
     {
       "id": "senate-races-to-pass-funding-bill-ahead-of-government-shutdown-deadline-us",
       "section": "politics",
-      "topics": [
-        "ukraine-russia"
-      ],
+      "topics": [],
       "major": true,
-      "title": "Senate advances short-term funding bill to avert shutdown; Trump and Putin discuss Ukraine ceasefire – US politics live",
+      "title": "Mark Kelly says he is considering presidential run and his wife, Gabby Giffords, ‘gets a say in this’ – US politics live",
       "dek": "The Senate races to pass a funding bill ahead of a government shutdown deadline, with lawmakers preparing to consider a House-approved measure as federal money is set to run out on Friday.",
       "author": "usnews7-newsroom",
       "author_name": "USNews7 Newsroom",
@@ -8269,7 +8309,7 @@
       "imageWidth": 700,
       "imageHeight": 560,
       "thumbWidth": 400,
-      "imageAlt": "Senate advances short-term funding bill to avert shutdown; Trump and Putin discuss Ukraine ceasefire – US politics live",
+      "imageAlt": "Mark Kelly says he is considering presidential run and his wife, Gabby Giffords, ‘gets a say in this’ – US politics live",
       "imageCredit": null,
       "live": false
     },
@@ -155433,10 +155473,16 @@
   ],
   "live": [
     {
+      "text": "Temperatures could reach 17C as exceptionally mild weather heads for the UK",
+      "at": "2026-12-12T01:03:27Z",
+      "story": "temperatures-could-reach-17c-as-exceptionally-mild-weather-heads-for-the-uk",
+      "key": true
+    },
+    {
       "text": "Outdated 'no water' advice for surgery patients scrapped by NHS",
       "at": "2026-12-12T00:11:39Z",
       "story": "outdated-no-water-advice-for-surgery-patients-scrapped-by-nhs",
-      "key": true
+      "key": false
     },
     {
       "text": "NBC’s 100th anniversary special omits ‘The Apprentice,’ the hit that made Trump a TV star",
@@ -155467,16 +155513,14 @@
       "at": "2026-12-11T23:53:09Z",
       "story": "one-person-killed-in-targeted-attack-on-muslim-community-at-milwaukee-mosque",
       "key": false
-    },
-    {
-      "text": "Tyson Fury v Anthony Joshua: heavyweight boxing updates – live",
-      "at": "2026-12-11T23:31:01Z",
-      "story": "tyson-fury-v-anthony-joshua-heavyweight-boxing-updates-live",
-      "key": false
     }
   ],
   "liveQueued": [],
   "ticker": [
+    {
+      "text": "Temperatures could reach 17C as exceptionally mild weather heads for the UK",
+      "story": "temperatures-could-reach-17c-as-exceptionally-mild-weather-heads-for-the-uk"
+    },
     {
       "text": "Outdated 'no water' advice for surgery patients scrapped by NHS",
       "story": "outdated-no-water-advice-for-surgery-patients-scrapped-by-nhs"
@@ -155492,10 +155536,6 @@
     {
       "text": "Somali military helicopter crash kills 13",
       "story": "somali-military-helicopter-crash-kills-13"
-    },
-    {
-      "text": "Iran war live: Houthi missiles target Riyadh as Yemen fighting escalates",
-      "story": "iran-war-live-houthi-missiles-target-riyadh-as-yemen-fighting-escalates"
     }
   ]
 }
