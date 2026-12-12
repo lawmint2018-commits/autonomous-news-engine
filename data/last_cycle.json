@@ -1,43 +1,43 @@
 {
   "discovered": 3,
   "dry_run": false,
-  "duration_s": 199.672,
+  "duration_s": 207.894,
   "errors": {},
   "extracted": 0,
-  "finished_at": "2026-12-12T00:17:12+00:00",
+  "finished_at": "2026-12-12T00:24:43+00:00",
   "health": {
-    "checked_at": "2026-12-12T00:17:11Z",
+    "checked_at": "2026-12-12T00:24:43Z",
     "checks": {
       "database": {
         "integrity": "ok",
         "ok": true,
-        "size_bytes": 81866752,
+        "size_bytes": 81879040,
         "tables": 19
       },
       "disk": {
-        "free_mb": 86787.64,
+        "free_mb": 86778.8,
         "ok": true
       },
       "images": {
         "count": 621,
-        "dir_size_mb": 520.31,
+        "dir_size_mb": 520.593,
         "ok": true
       },
       "publishing": {
         "last_deploy_at": "2026-12-11T22:56:04.904691+00:00",
         "ok": true,
-        "published_total": 3440
+        "published_total": 3442
       },
       "queue": {
-        "failed": 1156,
+        "failed": 1158,
         "ok": true,
         "pending": 0,
         "processing": 0,
         "stuck": 0
       },
       "scheduler": {
-        "age_min": 0.01,
-        "last_cycle_at": "2026-12-12T00:17:11Z",
+        "age_min": 0.0,
+        "last_cycle_at": "2026-12-12T00:24:43Z",
         "ok": true
       },
       "sources": {
@@ -53,9 +53,9 @@
   },
   "health_path": "data/health.json",
   "image_rescued": 0,
-  "jobs_failed": 0,
+  "jobs_failed": 2,
   "migrations_applied": [],
-  "newest_story_latency_s": 332.7,
+  "newest_story_latency_s": 784.0,
   "published": 2,
   "refused": 1,
   "retired": 0,
@@ -63,10 +63,10 @@
   "retired_old": 0,
   "rewritten": 0,
   "rewritten_fresh": 2,
-  "sources_checked": 8,
-  "sources_failed": 0,
-  "sources_ok": 8,
-  "started_at": "2026-12-12T00:13:52+00:00",
+  "sources_checked": 33,
+  "sources_failed": 1,
+  "sources_ok": 32,
+  "started_at": "2026-12-12T00:21:15+00:00",
   "steps": {
     "image_rescue": {
       "attempted": 2,
@@ -79,23 +79,23 @@
       "status": "ok"
     },
     "jobs": {
-      "claimed": 0,
+      "claimed": 2,
       "completed": 0,
-      "failed": 0,
+      "failed": 2,
       "recovered": 0,
       "status": "ok"
     },
     "monitor": {
       "discovered": 3,
-      "jobs_enqueued": 0,
-      "sources_checked": 8,
-      "sources_failed": 0,
-      "sources_ok": 8,
+      "jobs_enqueued": 2,
+      "sources_checked": 33,
+      "sources_failed": 1,
+      "sources_ok": 32,
       "status": "ok"
     },
     "publish": {
       "failed": 0,
-      "held_for_rewrite": 96,
+      "held_for_rewrite": 95,
       "published": 2,
       "refused": 1,
       "skipped_no_image": 55,
@@ -121,28 +121,29 @@
         "openverse": 0
       },
       "by_source": {
-        "BBC News": 2,
-        "CNN Top Stories": 1
+        "Al Jazeera": 1,
+        "CNN Top Stories": 1,
+        "The Guardian World": 1
       },
       "done": 2,
-      "duration_s": 141.95,
+      "duration_s": 109.84,
       "errors": [
-        "7993: github-models: unexpected response shape: OK\r\n | github-models: github-models circuit open (repeated failures this cycle) | pollinations-text: Pollinations text HTTP 402: Free limit reached: 1 reply every 45 seconds per IP. Please wait 1 seconds or [get unlimited replies](https://enter.pollinations.ai/?ref=text), then try again.\n\nIf you're using someone else's app, ask | pollinations-text: Pollinations text HTTP 402: Free limit reached: 1 reply every 45 seconds per IP. Please wait 1 seconds or ["
+        "7990: source text too short (68 words)"
       ],
       "failed": 1,
       "image_pending": 0,
       "job_durations_s": [
-        17.62,
-        107.7,
-        141.86
+        10.44,
+        17.53,
+        109.77
       ],
-      "max_job_s": 141.86,
+      "max_job_s": 109.77,
       "pace_cap": 3,
-      "pace_capped": 380,
+      "pace_capped": 379,
       "status": "ok"
     },
     "sitegen": {
-      "articles": 3435,
+      "articles": 3437,
       "gate_excluded": [
         "americas-game-president-trump-saved-the-date-for-the-rivalry-that-stands-above",
         "celebrity-backed-protesters-march-to-protect-adelaide-parklands-as-motogp-tree",
@@ -150,22 +151,22 @@
         "first-lady-melania-trump-brings-hope-and-comfort-to-children-and-their-families",
         "nasa-heliophysics-prize"
       ],
-      "pages": 3524,
+      "pages": 3526,
       "status": "ok"
     }
   },
   "storage": {
     "db_path": "data/ane.db",
-    "db_size_bytes": 81866752,
-    "db_size_mb": 78.074,
-    "disk_free_bytes": 91003453440,
-    "disk_free_mb": 86787.66,
+    "db_size_bytes": 81879040,
+    "db_size_mb": 78.086,
+    "disk_free_bytes": 90994192384,
+    "disk_free_mb": 86778.82,
     "disk_free_warn_mb": 500,
     "disk_total_bytes": 154993672192,
-    "images_count": 7968,
+    "images_count": 7972,
     "images_dir": "/home/runner/work/autonomous-news-engine/autonomous-news-engine/storage/images",
-    "images_size_bytes": 545584446,
-    "images_size_mb": 520.31,
+    "images_size_bytes": 545881103,
+    "images_size_mb": 520.593,
     "ok": true
   },
   "temp_cleaned": {
