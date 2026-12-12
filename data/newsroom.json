@@ -13,6 +13,46 @@
   },
   "stories": [
     {
+      "id": "retracing-nyc-subway-attack-victims-final-day",
+      "section": "world",
+      "topics": [],
+      "major": true,
+      "title": "Retracing NYC subway attack victim’s final day",
+      "dek": "Liang Jie Cai was heading home from a shift at a Brooklyn Chinese restaurant when he was attacked aboard the New York City subway.",
+      "author": "usnews7-newsroom",
+      "author_name": "USNews7 Newsroom",
+      "mode": "R",
+      "published": "2026-12-12T02:36:55Z",
+      "readMins": 1,
+      "summary": [
+        "Liang Jie Cai was heading home from a shift at a Brooklyn Chinese restaurant when he was attacked aboard the New York City subway.",
+        "Cai’s work shift at the restaurant preceded the subway ride.",
+        "The account describes the incident as an attack on the subway and says Cai died."
+      ],
+      "body": [
+        "Liang Jie Cai was heading home from a shift at a Brooklyn Chinese restaurant when he was attacked aboard the New York City subway. Retracing the victim’s final day means following the limited details provided about his trip: he had finished work and was making his way home when the fatal attack took place. Three teenagers are facing charges in connection with his death.",
+        {
+          "type": "h",
+          "text": "The journey home"
+        },
+        "Cai’s work shift at the restaurant preceded the subway ride. The available account identifies him as a restaurant worker in Brooklyn and says he was travelling home when the assault occurred. It does not give further details about the route, the time of the attack or what happened during the hours before he left work.",
+        "The account describes the incident as an attack on the subway and says Cai died. Three teens have been charged in connection with the death. No further information is provided about the charges or the teenagers’ alleged roles.",
+        {
+          "type": "h",
+          "text": "What is known about the final day"
+        },
+        "The report reconstructs Cai’s last day around those central facts: a shift at a Chinese restaurant in Brooklyn, a subway trip home and the attack that ended in his death. It offers no additional details about his personal life or the circumstances of the assault. The case has drawn attention to the violence he encountered on the way back from work, while the charges against the three teens remain connected to the investigation into his death."
+      ],
+      "image": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-retracing-subway-29ca2d61e4032373.jpg",
+      "imageThumb": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-retracing-subway-29ca2d61e4032373-thumb.jpg",
+      "imageWidth": 1200,
+      "imageHeight": 675,
+      "thumbWidth": 400,
+      "imageAlt": "Retracing NYC subway attack victim’s final day",
+      "imageCredit": null,
+      "live": false
+    },
+    {
       "id": "appeals-court-rejects-hegseths-attempt-to-punish-sen-kelly-over-illegal-orders",
       "section": "us",
       "topics": [],
@@ -900,7 +940,7 @@
       "section": "sports",
       "topics": [],
       "major": true,
-      "title": "Tyson Fury v Anthony Joshua: heavyweight boxing updates – live",
+      "title": "Anthony Joshua defeats Tyson Fury by majority decision in heavyweight grudge match – live reaction",
       "dek": "Tyson Fury and Anthony Joshua are set to meet in Cardiff, bringing a long-running heavyweight boxing rivalry into the ring at last.",
       "author": "usnews7-newsroom",
       "author_name": "USNews7 Newsroom",
@@ -933,7 +973,7 @@
       "imageWidth": 700,
       "imageHeight": 560,
       "thumbWidth": 400,
-      "imageAlt": "Tyson Fury v Anthony Joshua: heavyweight boxing updates – live",
+      "imageAlt": "Anthony Joshua defeats Tyson Fury by majority decision in heavyweight grudge match – live reaction",
       "imageCredit": null,
       "live": false
     },
@@ -156060,10 +156100,16 @@
   ],
   "live": [
     {
+      "text": "Retracing NYC subway attack victim’s final day",
+      "at": "2026-12-12T02:36:55Z",
+      "story": "retracing-nyc-subway-attack-victims-final-day",
+      "key": true
+    },
+    {
       "text": "Appeals court rejects Hegseth’s attempt to punish Sen. Kelly over illegal orders video",
       "at": "2026-12-12T02:26:54Z",
       "story": "appeals-court-rejects-hegseths-attempt-to-punish-sen-kelly-over-illegal-orders",
-      "key": true
+      "key": false
     },
     {
       "text": "Ryanair confirms data breach affecting 500,000 customers",
@@ -156094,16 +156140,14 @@
       "at": "2026-12-12T01:43:43Z",
       "story": "robert-singleton-civil-rights-activist-and-freedom-rider-dies-aged-90",
       "key": false
-    },
-    {
-      "text": "Harry, Meghan, Altman: What we know about the global passport data exposure",
-      "at": "2026-12-12T01:41:48Z",
-      "story": "harry-meghan-altman-what-we-know-about-the-global-passport-data-exposure",
-      "key": false
     }
   ],
   "liveQueued": [],
   "ticker": [
+    {
+      "text": "Retracing NYC subway attack victim’s final day",
+      "story": "retracing-nyc-subway-attack-victims-final-day"
+    },
     {
       "text": "Appeals court rejects Hegseth’s attempt to punish Sen. Kelly over illegal orders video",
       "story": "appeals-court-rejects-hegseths-attempt-to-punish-sen-kelly-over-illegal-orders"
@@ -156119,10 +156163,6 @@
     {
       "text": "I tried to lower my biological age by 10 years in 10 weeks - here's how",
       "story": "i-tried-to-lower-my-biological-age-by-10-years-in-10-weeks-here-s-how"
-    },
-    {
-      "text": "US Senate passes short-term measure to avoid government shutdown",
-      "story": "us-senate-passes-short-term-measure-to-avoid-government-shutdown"
     }
   ]
 }
