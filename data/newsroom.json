@@ -13,6 +13,48 @@
   },
   "stories": [
     {
+      "id": "hundreds-injured-as-huge-blast-at-serbian-explosives-factory-tears-through",
+      "section": "world",
+      "topics": [],
+      "major": true,
+      "title": "Hundreds injured as huge blast at Serbian explosives factory tears through homes and buildings – live",
+      "dek": "Hundreds were injured when a huge blast ripped through a Serbian explosives factory before dawn, damaging buildings in the nearby town of Barić.",
+      "author": "usnews7-newsroom",
+      "author_name": "USNews7 Newsroom",
+      "mode": "R",
+      "published": "2026-12-12T08:43:56Z",
+      "readMins": 1,
+      "summary": [
+        "Hundreds were injured when a huge blast ripped through a Serbian explosives factory before dawn, damaging buildings in the nearby town of Barić.",
+        "The explosion struck at about 3.30am local time at the Prva Iskra factory, around 15 miles south-west of Belgrade.",
+        "Serbia’s health ministry said more than 600 people had received treatment at hospitals in Belgrade, including 60 children."
+      ],
+      "body": [
+        "Hundreds were injured when a huge blast ripped through a Serbian explosives factory before dawn, damaging buildings in the nearby town of Barić. Authorities confirmed there had been deaths but had not announced an official toll.",
+        "The explosion struck at about 3.30am local time at the Prva Iskra factory, around 15 miles south-west of Belgrade. It was heard several miles away and tore through the site, damaging parts of a town with about 6,000 residents.",
+        {
+          "type": "h",
+          "text": "Injuries and deaths"
+        },
+        "Serbia’s health ministry said more than 600 people had received treatment at hospitals in Belgrade, including 60 children. Luka Čaušić, who leads the Interior Ministry’s emergency sector, put the number of injured at 700. He said a firefighter was among those killed, but gave no total death count.",
+        "The entire town was ordered evacuated as officials feared further explosions and the fire spreading to other parts of the factory, where additional explosives were stored.",
+        {
+          "type": "h",
+          "text": "What caused the blast"
+        },
+        "Factory general manager Stanoje Biocanin told Serbian public broadcaster RTS that the first detonation appeared to have happened in an area holding a large amount of explosives, setting off a chain reaction.",
+        "A resident described the force of the blast to RTS, saying windows had been blown out and people had rushed into the streets."
+      ],
+      "image": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-hundreds-injured-a9412e00524b02c4.jpg",
+      "imageThumb": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-hundreds-injured-a9412e00524b02c4-thumb.jpg",
+      "imageWidth": 700,
+      "imageHeight": 560,
+      "thumbWidth": 400,
+      "imageAlt": "Hundreds injured as huge blast at Serbian explosives factory tears through homes and buildings – live",
+      "imageCredit": null,
+      "live": false
+    },
+    {
       "id": "a-last-gasp-before-the-ai-banking-apocalypse-our-architecture-critic-on-jp",
       "section": "ai",
       "topics": [],
@@ -157939,10 +157981,16 @@
   ],
   "live": [
     {
+      "text": "Hundreds injured as huge blast at Serbian explosives factory tears through homes and buildings – live",
+      "at": "2026-12-12T08:43:56Z",
+      "story": "hundreds-injured-as-huge-blast-at-serbian-explosives-factory-tears-through",
+      "key": true
+    },
+    {
       "text": "‘A last gasp before the AI banking apocalypse’: our architecture critic on JP Morgan’s plan to erect the biggest pyramid on Earth",
       "at": "2026-12-12T08:00:28Z",
       "story": "a-last-gasp-before-the-ai-banking-apocalypse-our-architecture-critic-on-jp",
-      "key": true
+      "key": false
     },
     {
       "text": "Maresca faces Chelsea reunion after bitter separation",
@@ -157973,16 +158021,14 @@
       "at": "2026-12-12T07:45:14Z",
       "story": "huge-blast-at-serbian-explosives-factory-injures-hundreds-and-rips-through",
       "key": false
-    },
-    {
-      "text": "Javokhir Sindarov is the world chess champion. Now bring on Magnus Carlsen | Bryan Armen Graham",
-      "at": "2026-12-12T07:30:28Z",
-      "story": "javokhir-sindarov-is-the-world-chess-champion-now-bring-on-magnus-carlsen-bryan",
-      "key": false
     }
   ],
   "liveQueued": [],
   "ticker": [
+    {
+      "text": "Hundreds injured as huge blast at Serbian explosives factory tears through homes and buildings – live",
+      "story": "hundreds-injured-as-huge-blast-at-serbian-explosives-factory-tears-through"
+    },
     {
       "text": "‘A last gasp before the AI banking apocalypse’: our architecture critic on JP Morgan’s plan to erect the biggest pyramid on Earth",
       "story": "a-last-gasp-before-the-ai-banking-apocalypse-our-architecture-critic-on-jp"
@@ -157998,10 +158044,6 @@
     {
       "text": "Federal prosecutors ask for life sentence for Luigi Mangione in Manhattan court",
       "story": "federal-prosecutors-ask-for-life-sentence-for-luigi-mangione-in-manhattan-court"
-    },
-    {
-      "text": "US Senate passes bill to avert government shutdown, sending it to Trump",
-      "story": "us-senate-passes-bill-to-avert-government-shutdown-sending-it-to-trump"
     }
   ]
 }
