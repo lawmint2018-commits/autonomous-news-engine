@@ -13,6 +13,48 @@
   },
   "stories": [
     {
+      "id": "us-lawmakers-give-trump-greater-control-over-copyright-office",
+      "section": "politics",
+      "topics": [],
+      "major": true,
+      "title": "US lawmakers give Trump greater control over copyright office",
+      "dek": "US lawmakers have moved to give Trump greater control over copyright policy by adding a provision to a funding bill that lets him appoint the head of the Copyright Office.",
+      "author": "usnews7-newsroom",
+      "author_name": "USNews7 Newsroom",
+      "mode": "R",
+      "published": "2026-12-12T16:04:26Z",
+      "readMins": 2,
+      "summary": [
+        "US lawmakers have moved to give Trump greater control over copyright policy by adding a provision to a funding bill that lets him appoint the head of the Copyright Office.",
+        "The Republican-led Senate included the measure in a temporary funding package, which passed on Friday with support from both parties and was intended to prevent a partial government shutdown.",
+        "The Trump administration had sought to remove Perlmutter."
+      ],
+      "body": [
+        "US lawmakers have moved to give Trump greater control over copyright policy by adding a provision to a funding bill that lets him appoint the head of the Copyright Office. The change could affect how the government approaches disputes between AI companies and creators over the use of copyrighted work.",
+        "The Republican-led Senate included the measure in a temporary funding package, which passed on Friday with support from both parties and was intended to prevent a partial government shutdown. The provision would allow Trump to replace Copyright Office director Shira Perlmutter, whose office has questioned whether some uses of copyrighted material to train AI systems are legal.",
+        {
+          "type": "h",
+          "text": "A dispute over the office"
+        },
+        "The Trump administration had sought to remove Perlmutter. In May 2025, her office issued a report saying some training of generative AI models on copyrighted works might not qualify as fair use. Trump attempted to fire her after the report was released, but the Supreme Court blocked the move earlier this year, allowing her to stay in the post.",
+        "Trump has argued that requiring AI companies to pay for copyrighted material could weaken the US technology sector’s ability to compete. He has also said creators should not expect compensation when their work is used to develop AI. In September, the administration backed OpenAI in a copyright case brought and other news organisations, arguing in a court filing that training large language models on copyrighted material should not count as infringement.",
+        {
+          "type": "h",
+          "text": "The change’s possible impact"
+        },
+        "The dispute has widened as writers, journalists, artists and publishers challenge the use of their work without permission or payment. Last year, a federal judge found that Anthropic’s use of books to train AI amounted to fair use. A year later, major publishers sued Google, alleging it had used copyrighted books to train its Gemini models.",
+        "The Copyright Office cannot issue binding legal decisions, but its assessments may shape how judges consider complex copyright questions. A shift in its leadership could influence current and future cases as courts decide whether using creative work to train AI is fair use."
+      ],
+      "image": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-lawmakers-give-00623e32fb873ee3.jpg",
+      "imageThumb": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-lawmakers-give-00623e32fb873ee3-thumb.jpg",
+      "imageWidth": 1280,
+      "imageHeight": 960,
+      "thumbWidth": 400,
+      "imageAlt": "US lawmakers give Trump greater control over copyright office",
+      "imageCredit": null,
+      "live": false
+    },
+    {
       "id": "serbia-explosion-survivor-describes-waking-to-screams-as-blasts-rocked-homes",
       "section": "world",
       "topics": [],
@@ -161373,10 +161415,16 @@
   ],
   "live": [
     {
+      "text": "US lawmakers give Trump greater control over copyright office",
+      "at": "2026-12-12T16:04:26Z",
+      "story": "us-lawmakers-give-trump-greater-control-over-copyright-office",
+      "key": true
+    },
+    {
       "text": "Serbia explosion survivor describes waking to screams as blasts rocked homes",
       "at": "2026-12-12T15:35:50Z",
       "story": "serbia-explosion-survivor-describes-waking-to-screams-as-blasts-rocked-homes",
-      "key": true
+      "key": false
     },
     {
       "text": "Details emerge of deadly Milwaukee mosque shooting – and heroic response of security guards",
@@ -161407,16 +161455,14 @@
       "at": "2026-12-12T15:00:37Z",
       "story": "death-valley-gleams-as-an-ancient-lake-reappears-after-record-rainfall",
       "key": false
-    },
-    {
-      "text": "Catalan separatist leader returns to Spain after nine years in exile",
-      "at": "2026-12-12T14:52:36Z",
-      "story": "catalan-separatist-leader-returns-to-spain-after-nine-years-in-exile",
-      "key": false
     }
   ],
   "liveQueued": [],
   "ticker": [
+    {
+      "text": "US lawmakers give Trump greater control over copyright office",
+      "story": "us-lawmakers-give-trump-greater-control-over-copyright-office"
+    },
     {
       "text": "Serbia explosion survivor describes waking to screams as blasts rocked homes",
       "story": "serbia-explosion-survivor-describes-waking-to-screams-as-blasts-rocked-homes"
@@ -161432,10 +161478,6 @@
     {
       "text": "Nick Robinson: Burnham's big plan for Britain has been a lifetime in the making",
       "story": "nick-robinson-burnham-s-big-plan-for-britain-has-been-a-lifetime-in-the-making"
-    },
-    {
-      "text": "‘A referendum on the cruelty of our politics’: victorious trans state lawmakers take office",
-      "story": "a-referendum-on-the-cruelty-of-our-politics-victorious-trans-state-lawmakers"
     }
   ]
 }
