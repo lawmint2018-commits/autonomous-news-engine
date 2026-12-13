@@ -1,12 +1,12 @@
 {
-  "discovered": 1,
+  "discovered": 2,
   "dry_run": false,
-  "duration_s": 68.752,
+  "duration_s": 179.777,
   "errors": {},
   "extracted": 0,
-  "finished_at": "2026-12-13T05:50:26+00:00",
+  "finished_at": "2026-12-13T05:59:03+00:00",
   "health": {
-    "checked_at": "2026-12-13T05:50:26Z",
+    "checked_at": "2026-12-13T05:59:03Z",
     "checks": {
       "database": {
         "integrity": "ok",
@@ -15,18 +15,18 @@
         "tables": 19
       },
       "disk": {
-        "free_mb": 86584.35,
+        "free_mb": 86583.68,
         "ok": true
       },
       "images": {
         "count": 627,
-        "dir_size_mb": 563.755,
+        "dir_size_mb": 563.997,
         "ok": true
       },
       "publishing": {
         "last_deploy_at": "2026-12-13T05:31:26.333770+00:00",
         "ok": true,
-        "published_total": 3671
+        "published_total": 3673
       },
       "queue": {
         "failed": 1183,
@@ -37,7 +37,7 @@
       },
       "scheduler": {
         "age_min": 0.0,
-        "last_cycle_at": "2026-12-13T05:50:26Z",
+        "last_cycle_at": "2026-12-13T05:59:03Z",
         "ok": true
       },
       "sources": {
@@ -55,18 +55,18 @@
   "image_rescued": 0,
   "jobs_failed": 0,
   "migrations_applied": [],
-  "newest_story_latency_s": 600.3,
-  "published": 0,
+  "newest_story_latency_s": 481.2,
+  "published": 2,
   "refused": 1,
   "retired": 0,
   "retired_extracted": 0,
   "retired_old": 0,
   "rewritten": 0,
-  "rewritten_fresh": 0,
+  "rewritten_fresh": 2,
   "sources_checked": 8,
   "sources_failed": 0,
   "sources_ok": 8,
-  "started_at": "2026-12-13T05:49:17+00:00",
+  "started_at": "2026-12-13T05:56:03+00:00",
   "steps": {
     "image_rescue": {
       "attempted": 2,
@@ -86,7 +86,7 @@
       "status": "ok"
     },
     "monitor": {
-      "discovered": 1,
+      "discovered": 2,
       "jobs_enqueued": 0,
       "sources_checked": 8,
       "sources_failed": 0,
@@ -96,7 +96,7 @@
     "publish": {
       "failed": 0,
       "held_for_rewrite": 90,
-      "published": 0,
+      "published": 2,
       "refused": 1,
       "skipped_no_image": 53,
       "status": "ok"
@@ -117,33 +117,32 @@
       "attempted": 3,
       "by_kind": {
         "commons": 0,
-        "feed": 0,
+        "feed": 2,
         "openverse": 0
       },
       "by_source": {
-        "Al Jazeera": 3
+        "Al Jazeera": 2,
+        "CNN Top Stories": 1
       },
-      "done": 0,
-      "duration_s": 20.59,
+      "done": 2,
+      "duration_s": 103.82,
       "errors": [
-        "8094: source text too short (61 words)",
-        "8355: source text too short (63 words)",
-        "8095: source text too short (153 words)"
+        "8355: source text too short (63 words)"
       ],
-      "failed": 3,
+      "failed": 1,
       "image_pending": 0,
       "job_durations_s": [
-        0.42,
-        20.41,
-        20.52
+        2.16,
+        15.22,
+        103.68
       ],
-      "max_job_s": 20.52,
+      "max_job_s": 103.68,
       "pace_cap": 3,
       "pace_capped": 337,
       "status": "ok"
     },
     "sitegen": {
-      "articles": 3666,
+      "articles": 3668,
       "gate_excluded": [
         "americas-game-president-trump-saved-the-date-for-the-rivalry-that-stands-above",
         "celebrity-backed-protesters-march-to-protect-adelaide-parklands-as-motogp-tree",
@@ -151,7 +150,7 @@
         "first-lady-melania-trump-brings-hope-and-comfort-to-children-and-their-families",
         "nasa-heliophysics-prize"
       ],
-      "pages": 3759,
+      "pages": 3761,
       "status": "ok"
     }
   },
@@ -159,14 +158,14 @@
     "db_path": "data/ane.db",
     "db_size_bytes": 85274624,
     "db_size_mb": 81.324,
-    "disk_free_bytes": 90790313984,
-    "disk_free_mb": 86584.39,
+    "disk_free_bytes": 90789588992,
+    "disk_free_mb": 86583.7,
     "disk_free_warn_mb": 500,
     "disk_total_bytes": 154993672192,
-    "images_count": 8600,
+    "images_count": 8604,
     "images_dir": "/home/runner/work/autonomous-news-engine/autonomous-news-engine/storage/images",
-    "images_size_bytes": 591139768,
-    "images_size_mb": 563.755,
+    "images_size_bytes": 591393644,
+    "images_size_mb": 563.997,
     "ok": true
   },
   "temp_cleaned": {
