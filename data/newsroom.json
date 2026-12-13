@@ -13,6 +13,53 @@
   },
   "stories": [
     {
+      "id": "canada-s-former-prime-minister-paul-martin-dies-aged-88",
+      "section": "politics",
+      "topics": [],
+      "major": true,
+      "title": "Canada's former Prime Minister Paul Martin dies aged 88",
+      "dek": "Paul Martin, Canada’s 21st prime minister, has died at 88, his family announced.",
+      "author": "usnews7-newsroom",
+      "author_name": "USNews7 Newsroom",
+      "mode": "R",
+      "published": "2026-12-13T23:00:50Z",
+      "readMins": 2,
+      "summary": [
+        "Paul Martin, Canada’s 21st prime minister, has died at 88, his family announced.",
+        "Martin’s three sons said they had been with their father and their mother, Sheila, as they said goodbye.",
+        "Prime Minister Mark Carney praised Martin’s public service, saying his efforts helped strengthen the country’s finances."
+      ],
+      "body": [
+        "Paul Martin, Canada’s 21st prime minister, has died at 88, his family announced. He led the country from 2003 to 2006 and was known for his work on federal budgets, Indigenous issues and the legalisation of same-sex marriage. His family did not give a cause of death.",
+        {
+          "type": "h",
+          "text": "Family and public service"
+        },
+        "Martin’s three sons said they had been with their father and their mother, Sheila, as they said goodbye. The couple had been married for 61 years. His sons described him as energetic, curious and generous, and said his devotion to Canada was matched only by his love for his family and grandchildren.",
+        "Prime Minister Mark Carney praised Martin’s public service, saying his efforts helped strengthen the country’s finances. As finance minister, Martin eliminated the federal deficit and delivered five consecutive budget surpluses, paid down national debt and helped secure the Canada Pension Plan. He also signed a 10-year, $41 billion health agreement with provinces and territories, advanced national childcare agreements and gave municipalities a permanent share of federal fuel-tax revenues.",
+        {
+          "type": "h",
+          "text": "A career in politics"
+        },
+        "Born in Windsor, Ontario, in 1938, Martin was the son of longtime parliamentarian and cabinet minister Paul Martin Sr. He studied philosophy, history and law, qualified as a lawyer but did not practise. He later worked in business, serving as an executive at Power Corporation of Canada and leading Canada Steamship Lines.",
+        "Voters in Montreal’s LaSalle-Émard elected Martin to the House of Commons in 1988. After helping Liberal Prime Minister Jean Chrétien win a decisive election in 1993, Martin became finance minister. He later fell out with Chrétien after launching a bid to lead the party and was dismissed from cabinet in 2002.",
+        "Martin became Liberal leader after Chrétien stepped down, winning nearly 94 per cent of the leadership vote. The party formed a minority government after the 2004 election, but a corruption scandal over a federal programme promoting the government in Quebec weakened its standing. Conservative Stephen Harper replaced Martin as prime minister in February 2006. Martin stayed on as an MP until 2008.",
+        {
+          "type": "h",
+          "text": "Legacy and family"
+        },
+        "Carney also credited Martin with bringing forward the Civil Marriage Act, which extended marriage rights to same-sex couples. Martin’s family said he leaves a life marked by lasting achievements. He is survived by Sheila, his sons Paul, Jamie and David, and his grandchildren."
+      ],
+      "image": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-canada-former-fc786f2caedf5c3c.jpg",
+      "imageThumb": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-canada-former-fc786f2caedf5c3c-thumb.jpg",
+      "imageWidth": 1280,
+      "imageHeight": 1328,
+      "thumbWidth": 400,
+      "imageAlt": "File:Stephen Harper by Remy Steinegger.jpg",
+      "imageCredit": "\"File:Stephen Harper by Remy Steinegger.jpg\" by World Economic Forum - Remy Steinegger is licensed under CC BY-SA 2.0. To view a copy of this license, visit https://creativecommons.org/licenses/by-sa/2.0/.",
+      "live": false
+    },
+    {
       "id": "england-s-fitzpatrick-and-woad-win-grant-thornton-invitational",
       "section": "world",
       "topics": [],
@@ -7312,7 +7359,7 @@
       "section": "world",
       "topics": [],
       "major": true,
-      "title": "‘Finally, a real parmi’: the 12-year adventure that took Australian around the world without flying",
+      "title": "‘Finally, a real parmi’: the 12-year adventure that took an Australian around the world without flying",
       "dek": "Tyral Dalitz is nearing the end of a 12-year adventure around the world without taking a flight.",
       "author": "usnews7-newsroom",
       "author_name": "USNews7 Newsroom",
@@ -7345,7 +7392,7 @@
       "imageWidth": 700,
       "imageHeight": 560,
       "thumbWidth": 400,
-      "imageAlt": "‘Finally, a real parmi’: the 12-year adventure that took Australian around the world without flying",
+      "imageAlt": "‘Finally, a real parmi’: the 12-year adventure that took an Australian around the world without flying",
       "imageCredit": null,
       "live": false
     },
@@ -173049,10 +173096,16 @@
   ],
   "live": [
     {
+      "text": "Canada's former Prime Minister Paul Martin dies aged 88",
+      "at": "2026-12-13T23:00:50Z",
+      "story": "canada-s-former-prime-minister-paul-martin-dies-aged-88",
+      "key": true
+    },
+    {
       "text": "England's Fitzpatrick and Woad win Grant Thornton Invitational",
       "at": "2026-12-13T22:33:12Z",
       "story": "england-s-fitzpatrick-and-woad-win-grant-thornton-invitational",
-      "key": true
+      "key": false
     },
     {
       "text": "Burnham rules out Scottish-style model for English social care system",
@@ -173083,16 +173136,14 @@
       "at": "2026-12-13T21:53:13Z",
       "story": "dnc-chooses-philadelphia-for-2028-convention",
       "key": false
-    },
-    {
-      "text": "NFL roundup: Bengals overcome sloppy Chiefs; furious Clark restrained by Lions teammates",
-      "at": "2026-12-13T21:45:54Z",
-      "story": "nfl-roundup-bengals-overcome-sloppy-chiefs-furious-clark-restrained-by-lions",
-      "key": false
     }
   ],
   "liveQueued": [],
   "ticker": [
+    {
+      "text": "Canada's former Prime Minister Paul Martin dies aged 88",
+      "story": "canada-s-former-prime-minister-paul-martin-dies-aged-88"
+    },
     {
       "text": "England's Fitzpatrick and Woad win Grant Thornton Invitational",
       "story": "england-s-fitzpatrick-and-woad-win-grant-thornton-invitational"
@@ -173108,10 +173159,6 @@
     {
       "text": "Democratic socialist Nithya Raman to be sworn in as Los Angeles mayor",
       "story": "democratic-socialist-nithya-raman-to-be-sworn-in-as-los-angeles-mayor"
-    },
-    {
-      "text": "Andy Burnham rules out possibility of Netflix ‘top-up’ tax to fund BBC",
-      "story": "andy-burnham-rules-out-possibility-of-netflix-top-up-tax-to-fund-bbc"
     }
   ]
 }
