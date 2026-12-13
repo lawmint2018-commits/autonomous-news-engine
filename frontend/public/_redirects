@@ -21,6 +21,10 @@
 # be "gone" is left without a rule, so it serves the
 # real 404 page (filed for removal in Search Console).
 
+# www -> apex (SEO audit 2026-12-13: www served a full
+# duplicate of the site with 200; one canonical host only)
+https://www.usnews7.com/* https://usnews7.com/:splat 301
+
 # SPA hash routes
 /world /world/ 301
 /us /us/ 301

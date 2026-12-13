@@ -1320,8 +1320,8 @@ def _description_sentences(body_text: str | None) -> list[str]:
 def _seo_description(article: dict, story: dict,
                      seen: dict | None = None) -> str:
     """Meta / OG / JSON-LD description (SEO spec §1–2): the stored
-    ``seo_description`` when present, truncated to 160 chars at a
-    word boundary when longer; else the shipped body text (160).
+    ``seo_description`` when present, truncated to 155 chars at a
+    word boundary when longer; else the shipped body text (155).
     Empty only when there is no body at all (the gate prevents
     that for a shipped article).
 
@@ -1368,18 +1368,18 @@ def _seo_description(article: dict, story: dict,
     candidates: list[str] = []
     seo = _usable(article.get("seo_description"))
     if seo:
-        candidates.append(excerpt_of(seo, 160))
+        candidates.append(excerpt_of(seo, 155))
     for start in range(len(sentences)):
-        candidates.append(excerpt_of(" ".join(sentences[start:]), 160))
+        candidates.append(excerpt_of(" ".join(sentences[start:]), 155))
     if section_label:
         for start in range(len(sentences)):
             candidates.append(excerpt_of(
                 " ".join(sentences[start:])
-                + f" — {section_label} news", 160))
+                + f" — {section_label} news", 155))
     if title:
         candidates.append(excerpt_of(
-            title + ". " + " ".join(sentences), 160))
-        candidates.append(excerpt_of(title + f" — {slug}", 160))
+            title + ". " + " ".join(sentences), 155))
+        candidates.append(excerpt_of(title + f" — {slug}", 155))
     if not candidates:
         return ""
     for cand in candidates:
@@ -2457,6 +2457,13 @@ def _render_static_page(*, path: str, page_title: str,
             f"<meta property=\"og:url\" content=\"{esc(canonical)}\">",
             "<meta property=\"og:site_name\" "
             f"content=\"{esc(brand)}\">",
+            "<meta property=\"og:image\" "
+            f"content=\"{site_url.rstrip('/')}/og-image.png\">",
+            "<meta name=\"twitter:card\" "
+            "content=\"summary_large_image\">",
+            f"<meta name=\"twitter:title\" content=\"{esc(page_title)}\"><meta name=\"twitter:description\" "
+            f"content=\"{esc(description)}\"><meta name=\"twitter:image\" "
+            f"content=\"{site_url.rstrip('/')}/og-image.png\">",
             f"<style>{_CHROME_CSS}</style>",
             _json_ld_script({
                 "@context": "https://schema.org",
@@ -2596,7 +2603,7 @@ _STATIC_PAGES: tuple = (
        ),
       ),
      ),
-    ("newsroom", "Newsroom — USNews7",
+    ("newsroom", "USNews7 Newsroom — How Stories Are Made and Checked",
      "The USNews7 newsroom — the desk that writes every story on "
      "this site, and how it works.",
      "Newsroom",
@@ -2667,7 +2674,7 @@ _STATIC_PAGES: tuple = (
        ),
       ),
      ),
-    ("contact", "Contact — USNews7",
+    ("contact", "Contact USNews7 — Questions, Tips and Corrections",
      "Contact USNews7 — how to reach the newsroom.",
      "Contact",
      "USNews7 is owned and edited by Nadeem Tanwari. "
@@ -2727,7 +2734,7 @@ _STATIC_PAGES: tuple = (
        ),
       ),
      ),
-    ("corrections", "Corrections — USNews7",
+    ("corrections", "Corrections Policy — How USNews7 Fixes Mistakes",
      "Corrections — how USNews7 fixes its mistakes, and the log "
      "of every correction made.",
      "Corrections",
@@ -2784,7 +2791,7 @@ _STATIC_PAGES: tuple = (
        ),
       ),
      ),
-    ("privacy", "Privacy — USNews7",
+    ("privacy", "Privacy Policy — What USNews7 Collects and Why",
      "Privacy — what USNews7 collects from its readers (nothing "
      "it asks for) and how to reach the newsroom.",
      "Privacy",
@@ -4658,6 +4665,7 @@ def _render_section_page(*, kind: str, page_slug: str, label: str,
         description = f"{description} Page {page}."
         canonical = f"{site_url.rstrip('/')}{path}"
         h1_label = f"{label} — Page {page}"
+    description = excerpt_of(description, 155)
     image_abs = f"{site_url.rstrip('/')}/og-image.png"
 
     head = ["<!DOCTYPE html>", "<html lang=\"en\">", "<head>",
@@ -4678,7 +4686,7 @@ def _render_section_page(*, kind: str, page_slug: str, label: str,
             f"content=\"{esc(brand)}\">",
             "<meta property=\"og:image\" "
             f"content=\"{esc(image_abs)}\">",
-            "<meta name=\"twitter:card\" content=\"summary\">",
+            "<meta name=\"twitter:card\" content=\"summary_large_image\">",
             f"<meta name=\"twitter:title\" content=\"{esc(page_title)}\">",
             "<meta name=\"twitter:description\" "
             f"content=\"{esc(description)}\">",
@@ -4910,6 +4918,8 @@ def _render_homepage(*, stories: list[dict], site_url: str,
         page_title = f"{page_title} — Page {page}"
         description = f"{description} Page {page}."
     image_abs = f"{site_url.rstrip('/')}/og-image.png"
+    lead_img = (_absolute_url(site_url, stories[0].get("image"))
+                if stories else None)
 
     head = ["<!DOCTYPE html>", "<html lang=\"en\">", "<head>",
             "<meta charset=\"utf-8\">",
@@ -4939,6 +4949,9 @@ def _render_homepage(*, stories: list[dict], site_url: str,
             f"content=\"{esc(image_abs)}\">",
             f"<link rel=\"icon\" href=\"{_FAVICON_HREF}\">",
             f"<style>{_CHROME_CSS}</style>"]
+    if lead_img:
+        head.insert(-1, "<link rel=\"preload\" as=\"image\" "
+                    f"href=\"{esc(lead_img)}\" fetchpriority=\"high\">")
     if spa_tags:
         head.append(spa_tags)
     head.append(GA4_TAG)
@@ -4948,7 +4961,7 @@ def _render_homepage(*, stories: list[dict], site_url: str,
             _static_masthead("home"),
             "<main class=\"section-main\">",
             "<div class=\"home-head\">",
-            "<h1>Latest news</h1>",
+            f"<h1>Latest news{'' if page == 1 else f' — Page {page}'}</h1>",
             "<p class=\"blurb\">News from around the world, "
             "as it happens.</p>"]
     count = len(stories)
@@ -5204,6 +5217,10 @@ def render_redirects_text(*, category_targets: dict,
         "# _redirects has no 410 status: a purged URL that should",
         "# be \"gone\" is left without a rule, so it serves the",
         "# real 404 page (filed for removal in Search Console).",
+        "",
+        "# www -> apex (SEO audit 2026-12-13: www served a full",
+        "# duplicate of the site with 200; one canonical host only)",
+        "https://www.usnews7.com/* https://usnews7.com/:splat 301",
         "",
         "# SPA hash routes",
     ]
