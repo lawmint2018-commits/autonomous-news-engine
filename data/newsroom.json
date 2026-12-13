@@ -13,6 +13,49 @@
   },
   "stories": [
     {
+      "id": "egypt-releases-two-of-six-detained-matsadaash-journalists",
+      "section": "world",
+      "topics": [],
+      "major": true,
+      "title": "Egypt releases two of six detained Matsadaash journalists",
+      "dek": "Egypt has released two of the six Matsadaash journalists detained in a case involving terrorism-related charges.",
+      "author": "usnews7-newsroom",
+      "author_name": "USNews7 Newsroom",
+      "mode": "R",
+      "published": "2026-12-13T19:45:27Z",
+      "readMins": 2,
+      "summary": [
+        "Egypt has released two of the six Matsadaash journalists detained in a case involving terrorism-related charges.",
+        "The two men released on Sunday were Mohamed Mahmoud, the investigative website’s social media manager, and Omar Helal, who had joined the platform only weeks before his arrest.",
+        "The six journalists made up the entire Matsadaash newsroom."
+      ],
+      "body": [
+        "Egypt has released two of the six Matsadaash journalists detained in a case involving terrorism-related charges. The Badr Criminal Court also postponed the group’s trial until December 27, while all six face charges that could carry life sentences.",
+        "The two men released on Sunday were Mohamed Mahmoud, the investigative website’s social media manager, and Omar Helal, who had joined the platform only weeks before his arrest. The court set bail at 50,000 Egyptian pounds for each man and barred both from travelling.",
+        {
+          "type": "h",
+          "text": "Trial delayed"
+        },
+        "The six journalists made up the entire Matsadaash newsroom. They were arrested during raids in September and accused of working with a terrorist group, helping fund one by providing information and spreading false news. They have denied the allegations in court, their lawyers said.",
+        "The charges also include alleged links to the Muslim Brotherhood, which has been banned since Abdel Fattah el-Sisi took power in 2013. The Arab Center for the Independence of the Judiciary and the Legal Profession said each of the three charges could carry a maximum sentence of life imprisonment. It represents journalist Mohamed Ashraf Abu Emaira.",
+        {
+          "type": "h",
+          "text": "Rights concerns"
+        },
+        "Hossam Bahgat, whose Egyptian Initiative for Personal Rights is defending the journalists, said the trial had been put off until December 27. Sunday’s hearing was the first time the journalists and their lawyers were told the charges, although the group had been questioned several times on similar allegations during the previous two months in detention.",
+        "The case has drawn calls for the journalists’ release from governments, UN experts and civil society groups, alongside warnings about pressure on press freedom in Egypt. On Saturday, UN special rapporteur Leopoldo Maldonado and a colleague said they were deeply concerned by the terrorism charges.",
+        "Maldonado said Matsadaash’s name means “do not believe” and described the journalists’ work as helping the public access the truth. He also said they had been detained after a brief disappearance during which they were allegedly questioned under ill-treatment."
+      ],
+      "image": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-egypt-releases-7820ef63c9efe200.jpg",
+      "imageThumb": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-egypt-releases-7820ef63c9efe200-thumb.jpg",
+      "imageWidth": 1280,
+      "imageHeight": 960,
+      "thumbWidth": 400,
+      "imageAlt": "Egypt releases two of six detained Matsadaash journalists",
+      "imageCredit": null,
+      "live": false
+    },
+    {
       "id": "resilient-rangers-end-trophy-famine-now-they-hope-feast-will-follow",
       "section": "world",
       "topics": [],
@@ -647,10 +690,10 @@
     },
     {
       "id": "bondi-anniversary-latest-updates-surf-lifesavers-gather-on-beach-as-australia",
-      "section": "politics",
+      "section": "world",
       "topics": [],
       "major": true,
-      "title": "Bondi anniversary latest updates: Surf lifesaving club president says ‘no one died alone that night’ as flags lowered around Bondi",
+      "title": "Bondi anniversary latest updates: hundreds of surf lifesavers gather on beach to commemorate attack; PM remembers ‘everyone who should still be here, but is not’",
       "dek": "On the Bondi anniversary, surf lifesavers are gathering at the beach to remember those killed in the attack a year ago.",
       "author": "usnews7-newsroom",
       "author_name": "USNews7 Newsroom",
@@ -680,7 +723,7 @@
       "imageWidth": 700,
       "imageHeight": 560,
       "thumbWidth": 400,
-      "imageAlt": "Bondi anniversary latest updates: Surf lifesaving club president says ‘no one died alone that night’ as flags lowered around Bondi",
+      "imageAlt": "Bondi anniversary latest updates: hundreds of surf lifesavers gather on beach to commemorate attack; PM remembers ‘everyone who should still be here, but is not’",
       "imageCredit": null,
       "live": false
     },
@@ -172011,10 +172054,16 @@
   ],
   "live": [
     {
+      "text": "Egypt releases two of six detained Matsadaash journalists",
+      "at": "2026-12-13T19:45:27Z",
+      "story": "egypt-releases-two-of-six-detained-matsadaash-journalists",
+      "key": true
+    },
+    {
       "text": "Resilient Rangers end trophy famine - now they hope feast will follow",
       "at": "2026-12-13T19:35:00Z",
       "story": "resilient-rangers-end-trophy-famine-now-they-hope-feast-will-follow",
-      "key": true
+      "key": false
     },
     {
       "text": "Rebranding Israel: The myth of ‘moderate’ Eisenkot",
@@ -172045,16 +172094,14 @@
       "at": "2026-12-13T19:02:25Z",
       "story": "kane-wins-bbc-sports-personality-of-the-year-2026",
       "key": false
-    },
-    {
-      "text": "Israeli prime minister Eisenkot expected to meet with Trump at Mar-a-Lago next week",
-      "at": "2026-12-13T18:56:46Z",
-      "story": "israeli-prime-minister-eisenkot-expected-to-meet-with-trump-at-mar-a-lago-next",
-      "key": false
     }
   ],
   "liveQueued": [],
   "ticker": [
+    {
+      "text": "Egypt releases two of six detained Matsadaash journalists",
+      "story": "egypt-releases-two-of-six-detained-matsadaash-journalists"
+    },
     {
       "text": "Resilient Rangers end trophy famine - now they hope feast will follow",
       "story": "resilient-rangers-end-trophy-famine-now-they-hope-feast-will-follow"
@@ -172070,10 +172117,6 @@
     {
       "text": "Woman killed by off-duty US border patrol officer was a paraeducator and mother",
       "story": "woman-killed-by-off-duty-us-border-patrol-officer-was-a-paraeducator-and-mother"
-    },
-    {
-      "text": "A year on from Bondi shooting, a divided Australia looks for hope",
-      "story": "a-year-on-from-bondi-shooting-a-divided-australia-looks-for-hope"
     }
   ]
 }
