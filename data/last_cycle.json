@@ -1,12 +1,12 @@
 {
   "discovered": 1,
   "dry_run": false,
-  "duration_s": 75.229,
+  "duration_s": 102.483,
   "errors": {},
   "extracted": 0,
-  "finished_at": "2026-12-13T01:34:13+00:00",
+  "finished_at": "2026-12-13T01:40:32+00:00",
   "health": {
-    "checked_at": "2026-12-13T01:34:12Z",
+    "checked_at": "2026-12-13T01:40:31Z",
     "checks": {
       "database": {
         "integrity": "ok",
@@ -15,7 +15,7 @@
         "tables": 19
       },
       "disk": {
-        "free_mb": 90123.8,
+        "free_mb": 90093.9,
         "ok": true
       },
       "images": {
@@ -37,7 +37,7 @@
       },
       "scheduler": {
         "age_min": 0.01,
-        "last_cycle_at": "2026-12-13T01:34:12Z",
+        "last_cycle_at": "2026-12-13T01:40:31Z",
         "ok": true
       },
       "sources": {
@@ -55,18 +55,18 @@
   "image_rescued": 0,
   "jobs_failed": 0,
   "migrations_applied": [],
-  "newest_story_latency_s": 1542.8,
+  "newest_story_latency_s": 1921.8,
   "published": 0,
   "refused": 1,
   "retired": 0,
   "retired_extracted": 0,
   "retired_old": 0,
   "rewritten": 0,
-  "rewritten_fresh": 1,
+  "rewritten_fresh": 0,
   "sources_checked": 8,
   "sources_failed": 0,
   "sources_ok": 8,
-  "started_at": "2026-12-13T01:32:57+00:00",
+  "started_at": "2026-12-13T01:38:49+00:00",
   "steps": {
     "image_rescue": {
       "attempted": 2,
@@ -95,7 +95,7 @@
     },
     "publish": {
       "failed": 0,
-      "held_for_rewrite": 95,
+      "held_for_rewrite": 96,
       "published": 0,
       "refused": 1,
       "skipped_no_image": 53,
@@ -117,28 +117,29 @@
       "attempted": 3,
       "by_kind": {
         "commons": 0,
-        "feed": 1,
+        "feed": 0,
         "openverse": 0
       },
       "by_source": {
         "Al Jazeera": 1,
-        "BBC World": 1,
-        "CNN Top Stories": 1
+        "BBC News": 1,
+        "BBC World": 1
       },
-      "done": 1,
-      "duration_s": 21.89,
+      "done": 0,
+      "duration_s": 48.98,
       "errors": [
         "8325: source text too short (60 words)",
-        "6294: source text too short (94 words)"
+        "6293: source text too short (77 words)",
+        "8326: github-models: unexpected response shape: OK\r\n | github-models: unexpected response shape: OK\r\n | pollinations-text validation: opening paragraph lacks title key terms (found ['christmas'], need >= 2 of ['keep', 'parcels', 'safe', 'thieves', 'ahead', 'christmas']) | pollinations-text: Pollinations text HTTP 503: {'status': 503, 'success': False, 'error': {'code': 'SERVICE_UNAVAILABLE', 'message': 'The Classic API is at its limit right now. Retry after 10s, or get full access to every model with "
       ],
-      "failed": 2,
+      "failed": 3,
       "image_pending": 0,
       "job_durations_s": [
-        0.47,
-        16.75,
-        21.81
+        0.37,
+        20.51,
+        48.9
       ],
-      "max_job_s": 21.81,
+      "max_job_s": 48.9,
       "pace_cap": 3,
       "pace_capped": 387,
       "status": "ok"
@@ -160,8 +161,8 @@
     "db_path": "data/ane.db",
     "db_size_bytes": 84934656,
     "db_size_mb": 81.0,
-    "disk_free_bytes": 94501679104,
-    "disk_free_mb": 90123.82,
+    "disk_free_bytes": 94470320128,
+    "disk_free_mb": 90093.92,
     "disk_free_warn_mb": 500,
     "disk_total_bytes": 154993672192,
     "images_count": 8530,
