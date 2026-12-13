@@ -47,7 +47,7 @@ export function Img({ s, sizes, eager, className }: { s: LStory; sizes: string; 
   const src = imgSrc(s)
   if (!src) return null
   return (
-    <img className={className} {...src} sizes={sizes} alt={s.imageAlt}
+    <img className={className} {...src} sizes={sizes} alt={s.imageAlt} width={s.imageWidth} height={s.imageHeight}
       loading={eager ? 'eager' : 'lazy'} fetchPriority={eager ? 'high' : undefined} decoding="async" />
   )
 }

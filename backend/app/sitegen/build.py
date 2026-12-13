@@ -336,7 +336,7 @@ def _is_homepage_story(entry: dict) -> bool:
     return bool(set(entry.get("topics") or []) & WAR_TOPIC_IDS)
 
 #: Related-story links on one static article page (Phase 30, E5).
-RELATED_MAX_LINKS = 5
+RELATED_MAX_LINKS = 8
 
 
 def esc(value: object) -> str:
@@ -936,6 +936,10 @@ def _absolute_url(site_url: str, url: str | None) -> str | None:
     there is no URL."""
     if not url:
         return None
+    if url.startswith("http://usnews7.com/") or url == "http://usnews7.com":
+        return "https://usnews7.com" + url[len("http://usnews7.com"):]
+    if url.startswith("http://www.usnews7.com/") or url == "http://www.usnews7.com":
+        return "https://usnews7.com" + url[len("http://www.usnews7.com"):]
     if url.startswith(("http://", "https://")):
         return url
     return f"{site_url.rstrip('/')}/{url.lstrip('/')}"
@@ -1042,7 +1046,7 @@ def _body_links(article: dict, story: dict, site_url: str,
                if rel.get("slug") != article.get("slug")]
     # Three article links normally; a fourth when the rotation
     # filled more (RELATED_MAX_LINKS is 5, cards render three).
-    targets = related[:4] if len(related) >= 4 else related[:3]
+    targets = related[:6] if len(related) >= 6 else related[:3] if len(related) < 4 else related[:4]
     # Phase 8 (A6.13): a "Further coverage" / "More on this
     # story" link carries the FULL title. The ANCHOR-MIX rotation
     # (exact / partial / short) cut these anchors to 2–8 words,
@@ -2448,6 +2452,8 @@ def _render_static_page(*, path: str, page_title: str,
             f"<title>{esc(page_title)}</title>",
             f"<meta name=\"description\" content=\"{esc(description)}\">",
             f"<link rel=\"canonical\" href=\"{esc(canonical)}\">",
+            f"<link rel=\"alternate\" hreflang=\"en\" href=\"{esc(canonical)}\">",
+            f"<link rel=\"alternate\" hreflang=\"x-default\" href=\"{esc(canonical)}\">",
             "<meta name=\"robots\" content=\"index, follow, "
             "max-image-preview:large\">",
             "<meta property=\"og:type\" content=\"website\">",
@@ -3173,6 +3179,8 @@ def _render_article_page(article: dict, story: dict, *,
         head.append(
             f"<meta name=\"description\" content=\"{esc(description)}\">")
     head.append(f"<link rel=\"canonical\" href=\"{esc(canonical)}\">")
+    head.append(f"<link rel=\"alternate\" hreflang=\"en\" href=\"{esc(canonical)}\">")
+    head.append(f"<link rel=\"alternate\" hreflang=\"x-default\" href=\"{esc(canonical)}\">")
     head.append("<meta name=\"robots\" content=\"index, follow, "
                 "max-image-preview:large\">")
     # Open Graph (article).
@@ -4675,6 +4683,8 @@ def _render_section_page(*, kind: str, page_slug: str, label: str,
             f"<title>{esc(page_title)}</title>",
             f"<meta name=\"description\" content=\"{esc(description)}\">",
             f"<link rel=\"canonical\" href=\"{esc(canonical)}\">",
+            f"<link rel=\"alternate\" hreflang=\"en\" href=\"{esc(canonical)}\">",
+            f"<link rel=\"alternate\" hreflang=\"x-default\" href=\"{esc(canonical)}\">",
             "<meta name=\"robots\" content=\"index, follow, "
             "max-image-preview:large\">",
             "<meta property=\"og:type\" content=\"website\">",
@@ -4822,7 +4832,7 @@ def _spa_tags(vite_dist: str | Path | None) -> str:
 #: the red 7 tab icon instead of falling back to a missing
 #: ``/favicon.ico``.
 _FAVICON_HREF = (
-    "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' "
+    "data:image/svg+xml,%3Csvg xmlns='https://www.w3.org/2000/svg' "
     "viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='11' "
     "fill='%23E0182D'/%3E%3Cpath d='M9.5 9.2H30.8V14.1L20.6 31.2H14.3L24.3 "
     "14.6H9.5Z' fill='%23fff'/%3E%3Crect x='17' y='19.6' width='15' "
@@ -4930,6 +4940,8 @@ def _render_homepage(*, stories: list[dict], site_url: str,
             f"<title>{esc(page_title)}</title>",
             f"<meta name=\"description\" content=\"{esc(description)}\">",
             f"<link rel=\"canonical\" href=\"{esc(canonical)}\">",
+            f"<link rel=\"alternate\" hreflang=\"en\" href=\"{esc(canonical)}\">",
+            f"<link rel=\"alternate\" hreflang=\"x-default\" href=\"{esc(canonical)}\">",
             "<meta name=\"robots\" content=\"index, follow, "
             "max-image-preview:large\">",
             "<meta property=\"og:type\" content=\"website\">",
@@ -6005,9 +6017,15 @@ def build_site(db_path: str | Path, out_dir: str | Path,
            _render_llms_txt(site_url=site_url, brand=brand,
                             articles=articles))
 
+    _ai_bots = ("GPTBot", "ChatGPT-User", "OAI-SearchBot", "ClaudeBot",
+                "anthropic-ai", "Claude-Web", "PerplexityBot",
+                "Perplexity-User", "Google-Extended", "CCBot",
+                "Applebot-Extended", "Meta-ExternalAgent",
+                "Amazonbot", "cohere-ai")
     _write(out_dir / "robots.txt",
-           "User-agent: *\nAllow: /\n"
-           f"Sitemap: {site_url}/sitemap.xml\n"
+           "User-agent: *\nAllow: /\n\n"
+           + "".join(f"User-agent: {b}\nAllow: /\n\n" for b in _ai_bots)
+           + f"Sitemap: {site_url}/sitemap.xml\n"
            f"Sitemap: {site_url}/news-sitemap.xml\n")
 
     # 404.html — a real "page not found" page in the site's shared

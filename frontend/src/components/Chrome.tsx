@@ -320,7 +320,7 @@ export function Footer() {
         <div className="foot-brand">
           <a href={to.home} aria-label={t('frontPage')}><Logo /></a>
           <p className="foot-tag">{t('tagline')}</p>
-          <p className="foot-note">{t('footerNote')} Contact: <a href="mailto:lawmint2018@gmail.com">lawmint2018@gmail.com</a></p>
+          <p className="foot-note">{t('footerNote')} Contact: <span dangerouslySetInnerHTML={{ __html: '<!--email_off--><a href="mailto:lawmint2018@gmail.com">lawmint2018@gmail.com</a><!--/email_off-->' }} /></p>
         </div>
         <div>
           <h2>{t('sectionsNav')}</h2>

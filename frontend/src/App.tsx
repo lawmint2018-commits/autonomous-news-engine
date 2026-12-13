@@ -44,6 +44,14 @@ export default function App() {
     }
   }, [hash])
 
+  // GA4 SPA page_view on hash-route change (initial load counted by gtag config).
+  const gaFirst = useRef(true)
+  useEffect(() => {
+    if (gaFirst.current) { gaFirst.current = false; return }
+    const g = (window as unknown as { gtag?: (...a: unknown[]) => void }).gtag
+    g?.('event', 'page_view', { page_path: location.pathname + location.hash, page_title: document.title })
+  }, [hash])
+
   // "/" or Ctrl/Cmd+K opens search from anywhere.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {

@@ -132,6 +132,9 @@ def is_event_relevant(photo: CommonsPhoto, keywords: list[str],
         return len(hits) >= 1
     # No usable date: demand stronger caption evidence.
     return len(hits) >= 2
+
+
+def _api_get(params: dict, timeout_s: float = 20.0):
     import json
     query = urllib.parse.urlencode({**params, "format": "json"})
     req = urllib.request.Request(
