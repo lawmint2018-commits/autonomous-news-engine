@@ -13,6 +13,48 @@
   },
   "stories": [
     {
+      "id": "my-plan-will-reverse-austerity-and-levy-fears",
+      "section": "world",
+      "topics": [],
+      "major": true,
+      "title": "'My plan will reverse austerity' and 'Levy fears'",
+      "dek": "Andy Burnham’s proposed plan to reverse austerity features prominently on the Sunday Mirror’s front page, while other papers focus on fears over a possible new levy to fund.",
+      "author": "usnews7-newsroom",
+      "author_name": "USNews7 Newsroom",
+      "mode": "R",
+      "published": "2026-12-13T02:14:33Z",
+      "readMins": 1,
+      "summary": [
+        "Andy Burnham’s proposed plan to reverse austerity features prominently on the Sunday Mirror’s front page, while other papers focus on fears over a possible new levy to fund.",
+        "The Sunday Mirror previews parts of the prime minister’s 10-year plan for Britain, due to be published next week, in an article billed as an exclusive with Burnham.",
+        "The Sunday Telegraph reports that more than a million people could be exempt from a new household fee."
+      ],
+      "body": [
+        "Andy Burnham’s proposed plan to reverse austerity features prominently on the Sunday Mirror’s front page, while other papers focus on fears over a possible new levy to fund.",
+        "The Sunday Mirror previews parts of the prime minister’s 10-year plan for Britain, due to be published next week, in an article billed as an exclusive with Burnham. The Sunday People also highlights the plan, pairing it with coverage of Saturday night’s boxing and Burnham’s promise to restore hope after years of austerity.",
+        {
+          "type": "h",
+          "text": "Funding proposals draw concern"
+        },
+        "The Sunday Telegraph reports that more than a million people could be exempt from a new household fee. Citing analysis from the Conservatives, it says benefit claimants, asylum seekers and students may not have to pay. The government is preparing to announce its preferred approach to funding in a white paper next week.",
+        "The Sunday Express focuses on fears about charging households that do not watch. Its front page also features EastEnders actor Lacey Turner, who has pulled out of Strictly Come Dancing after an injury.",
+        {
+          "type": "h",
+          "text": "Other stories lead the papers"
+        },
+        "The Sun on Sunday covers what it describes as Eamonn Holmes’s emotional final phone call with his girlfriend, Katie Alexander, a week before his death. The Mail on Sunday gives prominence to the prime minister’s links to Manchester City, alongside a separate report quoting the late Virginia Giuffre about Andrew Mountbatten-Windsor. He has consistently denied wrongdoing.",
+        "The Daily Star says pubs can be saved by people filling them to watch and play darts. The newspaper asks whether this is the last chance to control artificial intelligence, while the Sunday Times reports on leaked files it says reveal a Russian effort to push UK troops out of Africa. The Observer features Evgeny Lebedev, describing him as having been frozen out of the British establishment."
+      ],
+      "image": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-plan-reverse-06f834ff75d01a82.jpg",
+      "imageThumb": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-plan-reverse-06f834ff75d01a82-thumb.jpg",
+      "imageWidth": 1024,
+      "imageHeight": 576,
+      "thumbWidth": 400,
+      "imageAlt": "'My plan will reverse austerity' and 'Levy fears'",
+      "imageCredit": null,
+      "live": false
+    },
+    {
       "id": "how-to-keep-your-parcels-safe-from-thieves-ahead-of-christmas",
       "section": "world",
       "topics": [],
@@ -3800,7 +3842,7 @@
       "section": "world",
       "topics": [],
       "major": true,
-      "title": "Rare baby rhino makes first public appearance",
+      "title": "The Papers: Rare baby rhino makes first public appearance",
       "dek": "A rare baby rhino has made his first public appearance at Chester Zoo, venturing into a larger enclosure after spending his early weeks bonding with his mother.",
       "author": "usnews7-newsroom",
       "author_name": "USNews7 Newsroom",
@@ -3833,7 +3875,7 @@
       "imageWidth": 1024,
       "imageHeight": 575,
       "thumbWidth": 400,
-      "imageAlt": "Rare baby rhino makes first public appearance",
+      "imageAlt": "The Papers: Rare baby rhino makes first public appearance",
       "imageCredit": null,
       "live": false
     },
@@ -20058,7 +20100,7 @@
       "section": "world",
       "topics": [],
       "major": true,
-      "title": "Escaped killer tiger becomes India’s latest internet sensation",
+      "title": "Escaped killer tiger, India’s latest internet sensation, captured after days on the run",
       "dek": "The escaped killer tiger that became India’s latest internet sensation is still being hunted near Chennai, after a search involving hundreds of officials stretched into its sixth day.",
       "author": "usnews7-newsroom",
       "author_name": "USNews7 Newsroom",
@@ -20091,7 +20133,7 @@
       "imageWidth": 1200,
       "imageHeight": 800,
       "thumbWidth": 400,
-      "imageAlt": "Escaped killer tiger becomes India’s latest internet sensation",
+      "imageAlt": "Escaped killer tiger, India’s latest internet sensation, captured after days on the run",
       "imageCredit": null,
       "live": false
     },
@@ -164843,10 +164885,16 @@
   ],
   "live": [
     {
+      "text": "'My plan will reverse austerity' and 'Levy fears'",
+      "at": "2026-12-13T02:14:33Z",
+      "story": "my-plan-will-reverse-austerity-and-levy-fears",
+      "key": true
+    },
+    {
       "text": "How to keep your parcels safe from thieves ahead of Christmas",
       "at": "2026-12-13T01:30:35Z",
       "story": "how-to-keep-your-parcels-safe-from-thieves-ahead-of-christmas",
-      "key": true
+      "key": false
     },
     {
       "text": "Back-to-back Australia-wide heatwaves prompt warnings of ‘dangerous and life-threatening’ conditions",
@@ -164877,16 +164925,14 @@
       "at": "2026-12-13T00:32:42Z",
       "story": "vance-declares-era-of-globalism-is-over-ahead-of-g20-summit",
       "key": false
-    },
-    {
-      "text": "Israelis hold rival rallies for and against Eisenkot’s new government",
-      "at": "2026-12-13T00:28:53Z",
-      "story": "israelis-hold-rival-rallies-for-and-against-eisenkots-new-government",
-      "key": false
     }
   ],
   "liveQueued": [],
   "ticker": [
+    {
+      "text": "'My plan will reverse austerity' and 'Levy fears'",
+      "story": "my-plan-will-reverse-austerity-and-levy-fears"
+    },
     {
       "text": "How to keep your parcels safe from thieves ahead of Christmas",
       "story": "how-to-keep-your-parcels-safe-from-thieves-ahead-of-christmas"
@@ -164902,10 +164948,6 @@
     {
       "text": "Jeremiah Smith awarded 2026 Heisman Trophy after record-breaking season for Ohio State",
       "story": "jeremiah-smith-awarded-2026-heisman-trophy-after-record-breaking-season-for"
-    },
-    {
-      "text": "It was never my intention to be patriarchal': Karan Johar on Kabhi Khushi Kabhie Gham at 25",
-      "story": "it-was-never-my-intention-to-be-patriarchal-karan-johar-on-kabhi-khushi-kabhie"
     }
   ]
 }
