@@ -1,21 +1,21 @@
 {
-  "discovered": 0,
+  "discovered": 1,
   "dry_run": false,
-  "duration_s": 206.434,
+  "duration_s": 217.306,
   "errors": {},
   "extracted": 0,
-  "finished_at": "2026-12-13T10:18:56+00:00",
+  "finished_at": "2026-12-13T10:28:20+00:00",
   "health": {
-    "checked_at": "2026-12-13T10:18:55Z",
+    "checked_at": "2026-12-13T10:28:20Z",
     "checks": {
       "database": {
         "integrity": "ok",
         "ok": true,
-        "size_bytes": 85811200,
+        "size_bytes": 85815296,
         "tables": 19
       },
       "disk": {
-        "free_mb": 86586.67,
+        "free_mb": 86587.32,
         "ok": true
       },
       "images": {
@@ -36,8 +36,8 @@
         "stuck": 0
       },
       "scheduler": {
-        "age_min": 0.01,
-        "last_cycle_at": "2026-12-13T10:18:55Z",
+        "age_min": 0.0,
+        "last_cycle_at": "2026-12-13T10:28:20Z",
         "ok": true
       },
       "sources": {
@@ -55,7 +55,7 @@
   "image_rescued": 0,
   "jobs_failed": 0,
   "migrations_applied": [],
-  "newest_story_latency_s": 1113.5,
+  "newest_story_latency_s": 1678.0,
   "published": 0,
   "refused": 1,
   "retired": 0,
@@ -63,10 +63,10 @@
   "retired_old": 0,
   "rewritten": 0,
   "rewritten_fresh": 0,
-  "sources_checked": 33,
-  "sources_failed": 1,
-  "sources_ok": 32,
-  "started_at": "2026-12-13T10:15:29+00:00",
+  "sources_checked": 8,
+  "sources_failed": 0,
+  "sources_ok": 8,
+  "started_at": "2026-12-13T10:24:43+00:00",
   "steps": {
     "image_rescue": {
       "attempted": 2,
@@ -86,16 +86,16 @@
       "status": "ok"
     },
     "monitor": {
-      "discovered": 0,
+      "discovered": 1,
       "jobs_enqueued": 0,
-      "sources_checked": 33,
-      "sources_failed": 1,
-      "sources_ok": 32,
+      "sources_checked": 8,
+      "sources_failed": 0,
+      "sources_ok": 8,
       "status": "ok"
     },
     "publish": {
       "failed": 0,
-      "held_for_rewrite": 91,
+      "held_for_rewrite": 92,
       "published": 0,
       "refused": 1,
       "skipped_no_image": 57,
@@ -125,22 +125,22 @@
         "CNN Top Stories": 2
       },
       "done": 0,
-      "duration_s": 140.03,
+      "duration_s": 145.12,
       "errors": [
-        "7984: source text too short (74 words)",
-        "8407: github-models: unexpected response shape: OK\r\n | github-models: unexpected response shape: OK\r\n | pollinations-text validation: opening paragraph lacks title key terms (found ['cotton'], need >= 2 of ['cotton', 'breaks', 'trump', 'vance', 'issues', 'mulls']) | pollinations-text: Pollinations text HTTP 402: Free limit reached: 1 reply every 45 seconds per IP. Please wait 1 seconds or [get unlimited replies](https://enter.pollinations.ai/?ref=text), then try again.\n\nIf you're using someone else's ",
-        "7983: github-models: unexpected response shape: OK\r\n | github-models: github-models circuit open (repeated failures this cycle) | pollinations-text validation: too short (47 shipped words, need 200); opening paragraph lacks title key terms (found [], need >= 2 of ['muslim', 'american', 'congressman', 'community', 'deeply', 'concerned']); title key terms too rare in body (0 hits) | pollinations-text: Pollinations text HTTP 402: Free limit reached: 1 reply every 45 seconds per IP. Please wait 1 seconds "
+        "8410: source text too short (51 words)",
+        "8407: github-models: unexpected response shape: OK\r\n | github-models: unexpected response shape: OK\r\n | pollinations-text validation: opening paragraph lacks title key terms (found ['cotton'], need >= 2 of ['cotton', 'breaks', 'trump', 'vance', 'issues', 'mulls']) | pollinations-text validation: opening paragraph lacks title key terms (found [], need >= 2 of ['cotton', 'breaks', 'trump', 'vance', 'issues', 'mulls'])",
+        "7982: github-models: unexpected response shape: OK\r\n | github-models: github-models circuit open (repeated failures this cycle) | pollinations-text: Pollinations text HTTP 402: Free limit reached: 1 reply every 45 seconds per IP. Please wait 1 seconds or [get unlimited replies](https://enter.pollinations.ai/?ref=text), then try again.\n\nIf you're using someone else's app, ask | pollinations-text validation: too short (189 shipped words, need 200); opening paragraph lacks title key terms (found [], need"
       ],
       "failed": 3,
       "image_pending": 0,
       "job_durations_s": [
-        7.82,
-        49.95,
-        139.95
+        6.5,
+        58.08,
+        144.99
       ],
-      "max_job_s": 139.95,
+      "max_job_s": 144.99,
       "pace_cap": 3,
-      "pace_capped": 310,
+      "pace_capped": 309,
       "status": "ok"
     },
     "sitegen": {
@@ -158,10 +158,10 @@
   },
   "storage": {
     "db_path": "data/ane.db",
-    "db_size_bytes": 85811200,
-    "db_size_mb": 81.836,
-    "disk_free_bytes": 90792726528,
-    "disk_free_mb": 86586.69,
+    "db_size_bytes": 85815296,
+    "db_size_mb": 81.84,
+    "disk_free_bytes": 90793402368,
+    "disk_free_mb": 86587.34,
     "disk_free_warn_mb": 500,
     "disk_total_bytes": 154993672192,
     "images_count": 8692,
