@@ -13,6 +13,47 @@
   },
   "stories": [
     {
+      "id": "pelosi-the-time-has-come-to-say-goodbye-to-congress",
+      "section": "politics",
+      "topics": [],
+      "major": true,
+      "title": "Pelosi: ‘The time has come to say goodbye’ to Congress",
+      "dek": "Nancy Pelosi has said the time has come for her to say goodbye to Congress, reflecting on a long political career in an interview with Dana Bash.",
+      "author": "usnews7-newsroom",
+      "author_name": "USNews7 Newsroom",
+      "mode": "R",
+      "published": "2026-12-13T16:39:57Z",
+      "readMins": 1,
+      "summary": [
+        "Nancy Pelosi has said the time has come for her to say goodbye to Congress, reflecting on a long political career in an interview with Dana Bash.",
+        "Pelosi’s comments came as Democrats prepare to lead the House.",
+        "Her departure signals the end of a prominent congressional career, though the interview’s focus extended beyond her own next steps to the challenges and opportunities facing the party."
+      ],
+      "body": [
+        "Nancy Pelosi has said the time has come for her to say goodbye to Congress, reflecting on a long political career in an interview with Dana Bash. The former House speaker also discussed her legacy and the future facing Democrats, President Trump and women in politics.",
+        {
+          "type": "h",
+          "text": "A farewell to Congress"
+        },
+        "Pelosi’s comments came as Democrats prepare to lead the House. Her conversation covered what lies ahead for the new Democratic-led chamber, alongside questions about Trump and the place of women in political life. The interview also looked back at Pelosi’s work and the mark she leaves after decades in politics.",
+        "Her departure signals the end of a prominent congressional career, though the interview’s focus extended beyond her own next steps to the challenges and opportunities facing the party. The discussion connected her experience in leadership with the changing landscape in Washington.",
+        {
+          "type": "h",
+          "text": "Looking ahead"
+        },
+        "The exchange with Bash brought together reflection on Pelosi’s time in public office and a look toward the political future. Topics included how Democrats may approach their new role in the House, what Trump’s presidency means for the political picture, and the prospects for women in politics.",
+        "Pelosi’s farewell marks a transition for Congress and for Democrats as they take charge of the House. Her remarks framed that change through both her own legacy and the questions now facing the party."
+      ],
+      "image": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-pelosi-time-c459ad9e513e847a.jpg",
+      "imageThumb": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-pelosi-time-c459ad9e513e847a-thumb.jpg",
+      "imageWidth": 1200,
+      "imageHeight": 675,
+      "thumbWidth": 400,
+      "imageAlt": "Pelosi: ‘The time has come to say goodbye’ to Congress",
+      "imageCredit": null,
+      "live": false
+    },
+    {
       "id": "arsenal-end-winless-run-to-take-charge-at-the-top-of-premier-league",
       "section": "sports",
       "topics": [],
@@ -9101,7 +9142,7 @@
       "section": "world",
       "topics": [],
       "major": true,
-      "title": "‘As if an atomic bomb had hit’: What we know about the blasts that destroyed a Serbian explosives factory",
+      "title": "What to know as Serbia investigates deadly blasts that destroyed an explosives factory",
       "dek": "At least 11 people have died and more than 1,600 have been injured after blasts tore through a Serbian explosives factory near Belgrade.",
       "author": "usnews7-newsroom",
       "author_name": "USNews7 Newsroom",
@@ -9138,7 +9179,7 @@
       "imageWidth": 1200,
       "imageHeight": 800,
       "thumbWidth": 400,
-      "imageAlt": "‘As if an atomic bomb had hit’: What we know about the blasts that destroyed a Serbian explosives factory",
+      "imageAlt": "What to know as Serbia investigates deadly blasts that destroyed an explosives factory",
       "imageCredit": null,
       "live": false
     },
@@ -170643,10 +170684,16 @@
   ],
   "live": [
     {
+      "text": "Pelosi: ‘The time has come to say goodbye’ to Congress",
+      "at": "2026-12-13T16:39:57Z",
+      "story": "pelosi-the-time-has-come-to-say-goodbye-to-congress",
+      "key": true
+    },
+    {
       "text": "Arsenal end winless run to take charge at the top of Premier League",
       "at": "2026-12-13T16:17:44Z",
       "story": "arsenal-end-winless-run-to-take-charge-at-the-top-of-premier-league",
-      "key": true
+      "key": false
     },
     {
       "text": "Israeli forces kill Palestinian girl as deadly attacks continue in Gaza",
@@ -170677,16 +170724,14 @@
       "at": "2026-12-13T15:35:31Z",
       "story": "eisenkot-takes-over-as-autopilot-strikes-hit-gazas-shrinking-kill-zone",
       "key": false
-    },
-    {
-      "text": "Stop UK democracy becoming ‘arms race between billionaires’, NGOs tell Burnham",
-      "at": "2026-12-13T15:25:28Z",
-      "story": "stop-uk-democracy-becoming-arms-race-between-billionaires-ngos-tell-burnham",
-      "key": false
     }
   ],
   "liveQueued": [],
   "ticker": [
+    {
+      "text": "Pelosi: ‘The time has come to say goodbye’ to Congress",
+      "story": "pelosi-the-time-has-come-to-say-goodbye-to-congress"
+    },
     {
       "text": "Arsenal end winless run to take charge at the top of Premier League",
       "story": "arsenal-end-winless-run-to-take-charge-at-the-top-of-premier-league"
@@ -170702,10 +170747,6 @@
     {
       "text": "Houthi strikes have ruined Saudi Arabia’s grand plans, and put its very future in jeopardy | Nesrine Malik",
       "story": "houthi-strikes-have-ruined-saudi-arabias-grand-plans-and-put-its-very-future-in"
-    },
-    {
-      "text": "Iran’s authorities defiant as US eyes squeezed Chinese oil exports",
-      "story": "irans-authorities-defiant-as-us-eyes-squeezed-chinese-oil-exports"
     }
   ]
 }
