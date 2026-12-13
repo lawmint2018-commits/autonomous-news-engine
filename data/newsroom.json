@@ -13,6 +13,48 @@
   },
   "stories": [
     {
+      "id": "six-colombian-soldiers-killed-in-attack-near-venezuelan-border",
+      "section": "politics",
+      "topics": [],
+      "major": true,
+      "title": "Six Colombian soldiers killed in attack near Venezuelan border",
+      "dek": "Six Colombian soldiers were killed and four others wounded in an explosive drone attack near the Venezuelan border, the army said.",
+      "author": "usnews7-newsroom",
+      "author_name": "USNews7 Newsroom",
+      "mode": "R",
+      "published": "2026-12-13T16:00:03Z",
+      "readMins": 1,
+      "summary": [
+        "Six Colombian soldiers were killed and four others wounded in an explosive drone attack near the Venezuelan border, the army said.",
+        "The wounded soldiers were taken for medical care.",
+        "President Abelardo de la Espriella condemned the deaths and vowed to track down those responsible."
+      ],
+      "body": [
+        "Six Colombian soldiers were killed and four others wounded in an explosive drone attack near the Venezuelan border, the army said. The troops were carrying out operations to protect residents in Ábrego, in the northeastern department of Norte de Santander.",
+        "The wounded soldiers were taken for medical care. The army did not say who carried out the attack.",
+        {
+          "type": "h",
+          "text": "Response to the attack"
+        },
+        "President Abelardo de la Espriella condemned the deaths and vowed to track down those responsible. In a post on X, he warned the attackers that authorities would pursue them across the country.",
+        "The attack comes days after De la Espriella said an explosive drone had targeted his helicopter. That incident, on Wednesday, killed two civilians. Four people have been arrested in connection with the attack in the southwestern city of Pasto, which Colombian authorities have blamed on the dissident Jacobo Arenas group. The group’s former FARC rebels reject a 2016 peace deal that called for them to disarm.",
+        {
+          "type": "h",
+          "text": "Violence in the region"
+        },
+        "Also on Wednesday, an attack in El Tarra, another town in Norte de Santander’s coca-growing Catatumbo region, left three people dead and 12 injured, local authorities said. Fighting began there last January between Frente 33, a FARC dissident group, and the National Liberation Army.",
+        "De la Espriella took office earlier this year promising a military crackdown on armed groups, departing from his predecessor Gustavo Petro’s “total peace” approach, which sought negotiations and full implementation of the 2016 agreement. Since De la Espriella took power, violence has escalated: government figures cited show armed-group attacks have doubled to nearly two per day, while drone attacks have risen by 140 percent."
+      ],
+      "image": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-colombian-soldiers-cfa710d006d22737.jpg",
+      "imageThumb": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-colombian-soldiers-cfa710d006d22737-thumb.jpg",
+      "imageWidth": 1200,
+      "imageHeight": 630,
+      "thumbWidth": 400,
+      "imageAlt": "Six Colombian soldiers killed in attack near Venezuelan border",
+      "imageCredit": null,
+      "live": false
+    },
+    {
       "id": "houthi-strikes-have-ruined-saudi-arabias-grand-plans-and-put-its-very-future-in",
       "section": "world",
       "topics": [
@@ -2817,7 +2859,7 @@
       "section": "world",
       "topics": [],
       "major": true,
-      "title": "Death toll rises to 13 as Serbia seeks causes of deadly blast at explosives factory – latest updates",
+      "title": "Death toll rises to 13 as Serbia seeks causes of deadly blast at explosives factory – as it happened",
       "dek": "Residents in Barič are inspecting homes and clearing debris after a blast at an explosives factory killed at least 11 people and injured more than 1,700.",
       "author": "usnews7-newsroom",
       "author_name": "USNews7 Newsroom",
@@ -2850,7 +2892,7 @@
       "imageWidth": 700,
       "imageHeight": 560,
       "thumbWidth": 400,
-      "imageAlt": "Death toll rises to 13 as Serbia seeks causes of deadly blast at explosives factory – latest updates",
+      "imageAlt": "Death toll rises to 13 as Serbia seeks causes of deadly blast at explosives factory – as it happened",
       "imageCredit": null,
       "live": false
     },
@@ -170515,10 +170557,16 @@
   ],
   "live": [
     {
+      "text": "Six Colombian soldiers killed in attack near Venezuelan border",
+      "at": "2026-12-13T16:00:03Z",
+      "story": "six-colombian-soldiers-killed-in-attack-near-venezuelan-border",
+      "key": true
+    },
+    {
       "text": "Houthi strikes have ruined Saudi Arabia’s grand plans, and put its very future in jeopardy | Nesrine Malik",
       "at": "2026-12-13T15:47:18Z",
       "story": "houthi-strikes-have-ruined-saudi-arabias-grand-plans-and-put-its-very-future-in",
-      "key": true
+      "key": false
     },
     {
       "text": "Iran’s authorities defiant as US eyes squeezed Chinese oil exports",
@@ -170549,16 +170597,14 @@
       "at": "2026-12-13T15:14:21Z",
       "story": "bbc-chief-signals-he-does-not-support-household-levy-through-council-tax",
       "key": false
-    },
-    {
-      "text": "Anti-Semitic banners and shouts of ‘Mussolini’ mar Lazio vs Roma derby",
-      "at": "2026-12-13T15:06:06Z",
-      "story": "anti-semitic-banners-and-shouts-of-mussolini-mar-lazio-vs-roma-derby",
-      "key": false
     }
   ],
   "liveQueued": [],
   "ticker": [
+    {
+      "text": "Six Colombian soldiers killed in attack near Venezuelan border",
+      "story": "six-colombian-soldiers-killed-in-attack-near-venezuelan-border"
+    },
     {
       "text": "Houthi strikes have ruined Saudi Arabia’s grand plans, and put its very future in jeopardy | Nesrine Malik",
       "story": "houthi-strikes-have-ruined-saudi-arabias-grand-plans-and-put-its-very-future-in"
@@ -170574,10 +170620,6 @@
     {
       "text": "Stop UK democracy becoming ‘arms race between billionaires’, NGOs tell Burnham",
       "story": "stop-uk-democracy-becoming-arms-race-between-billionaires-ngos-tell-burnham"
-    },
-    {
-      "text": "Israel’s new foreign minister promises dramatic changes in first remarks",
-      "story": "israels-new-foreign-minister-promises-dramatic-changes-in-first-remarks"
     }
   ]
 }
