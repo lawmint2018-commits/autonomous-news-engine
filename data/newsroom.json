@@ -13,6 +13,49 @@
   },
   "stories": [
     {
+      "id": "download-with-care-fake-mobile-apps-can-cost-you-dear",
+      "section": "tech",
+      "topics": [],
+      "major": true,
+      "title": "Download with care: fake mobile apps can cost you dear",
+      "dek": "A child asked to download a game on a parent’s mobile phone — but the fake app looked so convincing that it nearly cost them $49.99.",
+      "author": "usnews7-newsroom",
+      "author_name": "USNews7 Newsroom",
+      "mode": "R",
+      "published": "2026-12-13T07:00:01Z",
+      "readMins": 2,
+      "summary": [
+        "A child asked to download a game on a parent’s mobile phone — but the fake app looked so convincing that it nearly cost them $49.99.",
+        "The app appeared to be Roblox and was downloaded from the Google Play Store.",
+        "McAfee, a cybersecurity company, said scammers released as many as 25 fake apps a day over several weeks earlier this year."
+      ],
+      "body": [
+        "A child asked to download a game on a parent’s mobile phone — but the fake app looked so convincing that it nearly cost them $49.99. The incident is one example of how fraudulent apps can lead people to hand over payment details while believing they are using a familiar service.",
+        {
+          "type": "h",
+          "text": "How the fake apps work"
+        },
+        "The app appeared to be Roblox and was downloaded from the Google Play Store. But instead of opening the game, it led to an online gambling site. The fake app was among 1,900 created as part of a criminal campaign to obtain people’s bank details.",
+        "McAfee, a cybersecurity company, said scammers released as many as 25 fake apps a day over several weeks earlier this year. Nearly one in five targeted children, and the apps were downloaded on 500,000 devices worldwide. In the UK, more than 10,500 devices were affected, mainly by bogus streaming and sports apps.",
+        "The apps copied well-known brands including Roblox, PayPal, Netflix, Xbox Game Pass and iMessage. McAfee found 37 that posed as games for young players, including Minecraft, Fall Guys, Brawl Stars, Clash of Clans and Deltarune. Some imitated GTA VI, which had not yet been released. Fake financial apps included ones claiming to be from Zelle, PayPal, Apple Pay and Binance. Zelle has no standalone app, and Apple Pay is not available on Android.",
+        "Once opened, the malicious apps displayed full-screen gaming adverts. Tapping an advert could lead to a page asking for card details to start a “free” trial, followed by monthly charges. McAfee researcher Oliver Devane said people might think they needed to sign up before reaching the app they wanted.",
+        {
+          "type": "h",
+          "text": "How to download with care"
+        },
+        "Google said it had suspended all the apps identified by McAfee. Users can report a suspicious app through its detail page in the Play Store. For a banking app, start at the bank’s website and follow its link to the store. Android users should also be wary of apps offering Apple services such as Apple Pay, Siri or iMessage.",
+        "If you or a child have entered payment details on one of these sites, contact your bank and report the incident to Report Fraud."
+      ],
+      "image": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-download-care-b641e614153a48fb.jpg",
+      "imageThumb": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-download-care-b641e614153a48fb-thumb.jpg",
+      "imageWidth": 700,
+      "imageHeight": 560,
+      "thumbWidth": 400,
+      "imageAlt": "Download with care: fake mobile apps can cost you dear",
+      "imageCredit": null,
+      "live": false
+    },
+    {
       "id": "i-feel-such-despair-public-sector-pensions-stopped-without-warning-amid-admin",
       "section": "politics",
       "topics": [],
@@ -166391,10 +166434,16 @@
   ],
   "live": [
     {
+      "text": "Download with care: fake mobile apps can cost you dear",
+      "at": "2026-12-13T07:00:01Z",
+      "story": "download-with-care-fake-mobile-apps-can-cost-you-dear",
+      "key": true
+    },
+    {
       "text": "‘I feel such despair’: public sector pensions stopped without warning amid admin chaos",
       "at": "2026-12-13T07:00:00Z",
       "story": "i-feel-such-despair-public-sector-pensions-stopped-without-warning-amid-admin",
-      "key": true
+      "key": false
     },
     {
       "text": "What the Houthis really want",
@@ -166425,16 +166474,14 @@
       "at": "2026-12-13T06:00:05Z",
       "story": "the-four-key-items-in-andy-burnhams-bulging-in-tray",
       "key": false
-    },
-    {
-      "text": "‘I shielded her with my love in the midst of terror’: a horrifying eight minutes at Bondi beach changed Australia for ever",
-      "at": "2026-12-13T06:00:03Z",
-      "story": "i-shielded-her-with-my-love-in-the-midst-of-terror-a-horrifying-eight-minutes",
-      "key": false
     }
   ],
   "liveQueued": [],
   "ticker": [
+    {
+      "text": "Download with care: fake mobile apps can cost you dear",
+      "story": "download-with-care-fake-mobile-apps-can-cost-you-dear"
+    },
     {
       "text": "‘I feel such despair’: public sector pensions stopped without warning amid admin chaos",
       "story": "i-feel-such-despair-public-sector-pensions-stopped-without-warning-amid-admin"
@@ -166450,10 +166497,6 @@
     {
       "text": "Palace warning over Andrew bankers' North Korea links",
       "story": "palace-warning-over-andrew-bankers-north-korea-links"
-    },
-    {
-      "text": "Saying the quiet bit out loud: AfD’s blood-and-soil outbursts have not inhibited its rise to power",
-      "story": "saying-the-quiet-bit-out-loud-afds-blood-and-soil-outbursts-have-not-inhibited"
     }
   ]
 }
