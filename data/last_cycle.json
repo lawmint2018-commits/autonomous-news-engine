@@ -1,12 +1,12 @@
 {
   "discovered": 0,
   "dry_run": false,
-  "duration_s": 69.329,
+  "duration_s": 107.371,
   "errors": {},
   "extracted": 0,
-  "finished_at": "2026-12-13T06:56:30+00:00",
+  "finished_at": "2026-12-13T07:03:13+00:00",
   "health": {
-    "checked_at": "2026-12-13T06:56:30Z",
+    "checked_at": "2026-12-13T07:03:12Z",
     "checks": {
       "database": {
         "integrity": "ok",
@@ -15,7 +15,7 @@
         "tables": 19
       },
       "disk": {
-        "free_mb": 86600.0,
+        "free_mb": 86634.59,
         "ok": true
       },
       "images": {
@@ -37,7 +37,7 @@
       },
       "scheduler": {
         "age_min": 0.01,
-        "last_cycle_at": "2026-12-13T06:56:30Z",
+        "last_cycle_at": "2026-12-13T07:03:12Z",
         "ok": true
       },
       "sources": {
@@ -55,7 +55,7 @@
   "image_rescued": 0,
   "jobs_failed": 0,
   "migrations_applied": [],
-  "newest_story_latency_s": 1689.7,
+  "newest_story_latency_s": 2091.7,
   "published": 0,
   "refused": 1,
   "retired": 0,
@@ -66,7 +66,7 @@
   "sources_checked": 8,
   "sources_failed": 0,
   "sources_ok": 8,
-  "started_at": "2026-12-13T06:55:21+00:00",
+  "started_at": "2026-12-13T07:01:25+00:00",
   "steps": {
     "image_rescue": {
       "attempted": 2,
@@ -122,23 +122,23 @@
       },
       "by_source": {
         "Al Jazeera": 2,
-        "BBC World": 1
+        "The Guardian World": 1
       },
       "done": 0,
-      "duration_s": 20.57,
+      "duration_s": 48.98,
       "errors": [
+        "8372: source text too short (57 words)",
         "8370: source text too short (47 words)",
-        "8367: source text too short (73 words)",
-        "8368: source text too short (82 words)"
+        "8360: github-models: unexpected response shape: OK\r\n | github-models: unexpected response shape: OK\r\n | pollinations-text validation: opening paragraph lacks title key terms (found [], need >= 2 of ['europe', 'create', 'rival', 'elon', 'musk', 'starlink']) | pollinations-text validation: opening paragraph lacks title key terms (found [], need >= 2 of ['europe', 'create', 'rival', 'elon', 'musk', 'starlink'])"
       ],
       "failed": 3,
       "image_pending": 0,
       "job_durations_s": [
-        0.35,
-        20.3,
-        20.51
+        0.56,
+        20.53,
+        48.9
       ],
-      "max_job_s": 20.51,
+      "max_job_s": 48.9,
       "pace_cap": 3,
       "pace_capped": 338,
       "status": "ok"
@@ -160,8 +160,8 @@
     "db_path": "data/ane.db",
     "db_size_bytes": 85450752,
     "db_size_mb": 81.492,
-    "disk_free_bytes": 90806702080,
-    "disk_free_mb": 86600.02,
+    "disk_free_bytes": 90842963968,
+    "disk_free_mb": 86634.6,
     "disk_free_warn_mb": 500,
     "disk_total_bytes": 154993672192,
     "images_count": 8626,
