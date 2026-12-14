@@ -1,30 +1,30 @@
 {
-  "discovered": 2,
+  "discovered": 0,
   "dry_run": false,
-  "duration_s": 198.171,
+  "duration_s": 205.792,
   "errors": {},
   "extracted": 0,
-  "finished_at": "2026-12-13T23:43:50+00:00",
+  "finished_at": "2026-12-14T00:01:38+00:00",
   "health": {
-    "checked_at": "2026-12-13T23:43:50Z",
+    "checked_at": "2026-12-14T00:01:37Z",
     "checks": {
       "database": {
         "integrity": "ok",
         "ok": true,
-        "size_bytes": 87453696,
+        "size_bytes": 87461888,
         "tables": 19
       },
       "disk": {
-        "free_mb": 86494.7,
+        "free_mb": 86543.25,
         "ok": true
       },
       "images": {
-        "count": 635,
-        "dir_size_mb": 588.619,
+        "count": 636,
+        "dir_size_mb": 589.132,
         "ok": true
       },
       "publishing": {
-        "last_deploy_at": "2026-12-13T23:34:09.149578+00:00",
+        "last_deploy_at": "2026-12-13T23:49:25.860671+00:00",
         "ok": true,
         "published_total": 3835
       },
@@ -36,14 +36,14 @@
         "stuck": 0
       },
       "scheduler": {
-        "age_min": 0.01,
-        "last_cycle_at": "2026-12-13T23:43:50Z",
+        "age_min": 0.02,
+        "last_cycle_at": "2026-12-14T00:01:37Z",
         "ok": true
       },
       "sources": {
         "active": 33,
-        "failed": 13,
-        "healthy": 50,
+        "failed": 14,
+        "healthy": 49,
         "never_checked": 1,
         "total": 64
       }
@@ -52,30 +52,29 @@
     "status": "degraded"
   },
   "health_path": "data/health.json",
-  "image_rescued": 0,
+  "image_rescued": 1,
   "jobs_failed": 0,
   "migrations_applied": [],
-  "newest_story_latency_s": 579.3,
-  "published": 1,
+  "newest_story_latency_s": 1646.9,
+  "published": 0,
   "refused": 1,
   "retired": 0,
   "retired_extracted": 0,
   "retired_old": 0,
   "rewritten": 0,
-  "rewritten_fresh": 1,
-  "sources_checked": 8,
-  "sources_failed": 0,
-  "sources_ok": 8,
-  "started_at": "2026-12-13T23:40:32+00:00",
+  "rewritten_fresh": 0,
+  "sources_checked": 33,
+  "sources_failed": 2,
+  "sources_ok": 31,
+  "started_at": "2026-12-13T23:58:12+00:00",
   "steps": {
     "image_rescue": {
       "attempted": 2,
       "errors": [
-        "article 1655: no image available (no Commons/Openverse real photo, no feed image)",
-        "article 1657: no image available (no Commons/Openverse real photo, no feed image)"
+        "article 1655: no image available (no Commons/Openverse real photo, no feed image)"
       ],
-      "failed": 2,
-      "rescued": 0,
+      "failed": 1,
+      "rescued": 1,
       "status": "ok"
     },
     "jobs": {
@@ -86,17 +85,17 @@
       "status": "ok"
     },
     "monitor": {
-      "discovered": 2,
+      "discovered": 0,
       "jobs_enqueued": 0,
-      "sources_checked": 8,
-      "sources_failed": 0,
-      "sources_ok": 8,
+      "sources_checked": 33,
+      "sources_failed": 2,
+      "sources_ok": 31,
       "status": "ok"
     },
     "publish": {
       "failed": 0,
-      "held_for_rewrite": 94,
-      "published": 1,
+      "held_for_rewrite": 93,
+      "published": 0,
       "refused": 1,
       "skipped_no_image": 53,
       "status": "ok"
@@ -117,27 +116,28 @@
       "attempted": 3,
       "by_kind": {
         "commons": 0,
-        "feed": 1,
+        "feed": 0,
         "openverse": 0
       },
       "by_source": {
-        "BBC Technology": 1,
-        "The Guardian World": 1
+        "Al Jazeera": 1,
+        "BBC News": 1
       },
-      "done": 1,
+      "done": 0,
       "duration_s": 150.0,
       "errors": [
-        "8602: github-models: unexpected response shape: OK\r\n | github-models: unexpected response shape: OK\r\n | pollinations-text validation: too short (193 shipped words, need 200) | pollinations-text: Pollinations text HTTP 402: Free limit reached: 1 reply every 45 seconds per IP. Please wait 1 seconds or [get unlimited replies](https://enter.pollinations.ai/?ref=text), then try again.\n\nIf you're using someone else's app, ask"
+        "8572: source text too short (64 words)",
+        "8571: github-models: unexpected response shape: OK\r\n | github-models: unexpected response shape: OK\r\n | pollinations-text validation: too short (162 shipped words, need 200) | pollinations-text validation: too short (168 shipped words, need 200)"
       ],
-      "failed": 1,
+      "failed": 2,
       "image_pending": 0,
       "job_durations_s": [
-        105.76,
-        138.55
+        0.55,
+        51.88
       ],
-      "max_job_s": 138.55,
+      "max_job_s": 51.88,
       "pace_cap": 3,
-      "pace_capped": 346,
+      "pace_capped": 344,
       "status": "ok"
     },
     "sitegen": {
@@ -155,16 +155,16 @@
   },
   "storage": {
     "db_path": "data/ane.db",
-    "db_size_bytes": 87453696,
-    "db_size_mb": 83.402,
-    "disk_free_bytes": 90696286208,
-    "disk_free_mb": 86494.72,
+    "db_size_bytes": 87461888,
+    "db_size_mb": 83.41,
+    "disk_free_bytes": 90747203584,
+    "disk_free_mb": 86543.28,
     "disk_free_warn_mb": 500,
     "disk_total_bytes": 154993672192,
-    "images_count": 8976,
+    "images_count": 8980,
     "images_dir": "/home/runner/work/autonomous-news-engine/autonomous-news-engine/storage/images",
-    "images_size_bytes": 617211408,
-    "images_size_mb": 588.619,
+    "images_size_bytes": 617749713,
+    "images_size_mb": 589.132,
     "ok": true
   },
   "temp_cleaned": {
