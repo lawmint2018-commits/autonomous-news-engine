@@ -13,6 +13,48 @@
   },
   "stories": [
     {
+      "id": "anthropic-boss-says-we-don-t-know-how-ai-models-work",
+      "section": "ai",
+      "topics": [],
+      "major": true,
+      "title": "Anthropic boss says 'we don't know how' AI models work",
+      "dek": "Anthropic boss Dario Amodei says the company and other technology firms do not know exactly how AI models work.",
+      "author": "usnews7-newsroom",
+      "author_name": "USNews7 Newsroom",
+      "mode": "R",
+      "published": "2026-12-14T04:45:19Z",
+      "readMins": 2,
+      "summary": [
+        "Anthropic boss Dario Amodei says the company and other technology firms do not know exactly how AI models work.",
+        "Amodei’s comments came as worries about AI’s potential dangers grow.",
+        "He also disputed a risk estimate made by Anthropic researcher Evan Hubinger, who said in September that rapid advances in AI meant there was more than a 10% chance it could kill everyone within the next decade."
+      ],
+      "body": [
+        "Anthropic boss Dario Amodei says the company and other technology firms do not know exactly how AI models work. He compared their development to growing a plant: large amounts of data go in, and the systems learn in a self-organising way, rather than being designed step by step.",
+        {
+          "type": "h",
+          "text": "How AI models learn"
+        },
+        "Amodei’s comments came as worries about AI’s potential dangers grow. Those concerns include the possibility that the technology could undermine online encryption, enable more damaging cyber-attacks or pose an existential threat to humanity.",
+        "He also disputed a risk estimate made by Anthropic researcher Evan Hubinger, who said in September that rapid advances in AI meant there was more than a 10% chance it could kill everyone within the next decade. Amodei said he believed the likelihood was much lower, while adding that he did not think probabilities were the right way to frame the issue.",
+        {
+          "type": "h",
+          "text": "Risks and recent warnings"
+        },
+        "Amodei was among technology executives who met Australian Prime Minister Anthony Albanese on the sidelines of the G20 summit in Florida on Sunday. The meeting followed a wave of cyber-attacks against major Australian companies. Albanese told reporters that people must remain in control of the technology and described AI as one of the challenges facing the world.",
+        "Anthropic raised its assessment last week of catastrophic risks from automated AI research, changing its rating from “low” to “uncertain”. It also said the risk of AI systems causing catastrophic harm by acting against human intentions had risen since an assessment in August, though it remains classified as low.",
+        "Amodei was named Time magazine’s 2026 Person of the Year last week. In November, Anthropic became one of the world’s most valuable public companies after its shares began trading. The share price has fluctuated sharply but remains more than 40% above its initial public offering level, giving the company a market value of almost $1.6tn."
+      ],
+      "image": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-anthropic-boss-924e523aea06d3c9.jpg",
+      "imageThumb": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-anthropic-boss-924e523aea06d3c9-thumb.jpg",
+      "imageWidth": 1024,
+      "imageHeight": 576,
+      "thumbWidth": 400,
+      "imageAlt": "Anthropic boss says 'we don't know how' AI models work",
+      "imageCredit": null,
+      "live": false
+    },
+    {
       "id": "an-insult-traditional-owners-not-told-about-plan-to-rename-kgari-to-fraser",
       "section": "politics",
       "topics": [],
@@ -175155,10 +175197,16 @@
   ],
   "live": [
     {
+      "text": "Anthropic boss says 'we don't know how' AI models work",
+      "at": "2026-12-14T04:45:19Z",
+      "story": "anthropic-boss-says-we-don-t-know-how-ai-models-work",
+      "key": true
+    },
+    {
       "text": "‘An insult’: traditional owners not told about plan to rename K’gari to ‘Fraser Island (K’gari)’",
       "at": "2026-12-14T04:27:28Z",
       "story": "an-insult-traditional-owners-not-told-about-plan-to-rename-kgari-to-fraser",
-      "key": true
+      "key": false
     },
     {
       "text": "Woman, 32, allegedly linked to Islamic State granted bail in Sydney",
@@ -175189,16 +175237,14 @@
       "at": "2026-12-14T03:02:15Z",
       "story": "earthquake-in-northwest-china-kills-at-least-39",
       "key": false
-    },
-    {
-      "text": "‘Grave allegations’ about Mick Gatto’s role on Big Build projects to be probed at inquiry",
-      "at": "2026-12-14T03:01:50Z",
-      "story": "grave-allegations-about-mick-gattos-role-on-big-build-projects-to-be-probed-at",
-      "key": false
     }
   ],
   "liveQueued": [],
   "ticker": [
+    {
+      "text": "Anthropic boss says 'we don't know how' AI models work",
+      "story": "anthropic-boss-says-we-don-t-know-how-ai-models-work"
+    },
     {
       "text": "‘An insult’: traditional owners not told about plan to rename K’gari to ‘Fraser Island (K’gari)’",
       "story": "an-insult-traditional-owners-not-told-about-plan-to-rename-kgari-to-fraser"
@@ -175214,10 +175260,6 @@
     {
       "text": "BP agrees $3.6bn deal to exit North Sea after 60 years",
       "story": "bp-agrees-3-6bn-deal-to-exit-north-sea-after-60-years"
-    },
-    {
-      "text": "Australia’s Albanese calls for human oversight as AI cyberattacks escalate",
-      "story": "australias-albanese-calls-for-human-oversight-as-ai-cyberattacks-escalate"
     }
   ]
 }
