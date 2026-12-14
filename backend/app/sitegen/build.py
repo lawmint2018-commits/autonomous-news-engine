@@ -1458,6 +1458,11 @@ def _article_json_ld(article: dict, story: dict, site_url: str,
         "author": author_ld,
         "publisher": _publisher_json_ld(site_url, brand),
         "inLanguage": "en",
+        "@id": canonical,
+        "url": canonical,
+        "isAccessibleForFree": True,
+        "speakable": {"@type": "SpeakableSpecification",
+                      "cssSelector": ["h1", ".dek", ".summary"]},
     }
     if description is None:
         description = _seo_description(article, story)
@@ -1482,6 +1487,22 @@ def _article_json_ld(article: dict, story: dict, site_url: str,
                  if t.get("name")]
     if tag_names:
         data["keywords"] = ", ".join(tag_names)
+        data["mentions"] = [{"@type": "Thing", "name": t}
+                            for t in tag_names[:10]]
+    about = []
+    if section:
+        about.append({"@type": "Thing", "name":
+                      SECTION_INFO.get(section, (section, ""))[0],
+                      "url": f"{site_url.rstrip('/')}/{section}/"})
+    for topic_id in (story.get("topics") or []):
+        mapped = _TOPIC_BY_ID.get(topic_id)
+        if mapped:
+            about.append({"@type": "Thing", "name": mapped[1],
+                          "url": f"{site_url.rstrip('/')}/topic/{mapped[0]}/"})
+    if about:
+        data["about"] = about
+    if image_abs:
+        data["thumbnailUrl"] = image_abs
     body_text = clean_text(_story_body_text(story))
     if body_text:
         data["articleBody"] = body_text
@@ -1585,6 +1606,11 @@ def _publisher_json_ld(site_url: str, brand: str) -> dict:
     person = {"@type": "Person", "name": SITE_OWNER_NAME,
               "jobTitle": "Owner and editor"}
     return {"@type": "Organization", "name": brand,
+            "alternateName": "US News 7",
+            "slogan": "News from around the world, as it happens.",
+            "sameAs": ["https://x.com/USnews7official"],
+            "knowsAbout": [label for label, _ in SECTION_INFO.values()]
+            + [label for _, label, _ in TOPIC_PAGES.values()],
             "url": site_url,
             "founder": person,
             "employee": person,
@@ -1628,6 +1654,7 @@ def _hub_json_ld(*, kind: str, page_slug: str, label: str,
                      "url": base + "/"},
         "publisher": _publisher_json_ld(site_url, brand),
         "inLanguage": "en",
+        "about": {"@type": "Thing", "name": label, "url": base + path},
     }
     return "\n".join([
         _json_ld_script(page),
@@ -1648,6 +1675,7 @@ def _website_json_ld(*, site_url: str, brand: str,
         "@context": "https://schema.org",
         "@type": "WebSite",
         "name": brand,
+        "alternateName": "US News 7",
         "description": description,
         "url": f"{site_url.rstrip('/')}/",
         "publisher": _publisher_json_ld(site_url, brand),
@@ -2423,6 +2451,7 @@ def _static_footer() -> str:
             "<a href=\"/newsroom/\">Newsroom</a>"
             "<a href=\"/contact/\">Contact</a>"
             "<a href=\"/corrections/\">Corrections</a>"
+            "<a href=\"/editorial-policy/\">Editorial policy</a>"
             "<a href=\"/privacy/\">Privacy</a></nav>"
             "</div>"
             "<div class=\"footer-giant\" aria-hidden=\"true\">"
@@ -2812,6 +2841,30 @@ _STATIC_PAGES: tuple = (
        ),
       ),
      ),
+    ("editorial-policy", "Editorial Policy — USNews7 Standards",
+     "Editorial policy — accuracy, independence, labelling and "
+     "corrections standards at USNews7.",
+     "Editorial Policy",
+     "USNews7 publishes full stories in its own words, checked "
+     "before they publish. This page states the standards every "
+     "story is held to.",
+     (("Accuracy",
+       ("Facts come only from the reporting a story is based on. "
+        "No invented quotes, statistics, names or dates. A story "
+        "must carry its full body and a real photograph, or it "
+        "does not publish.",),),
+      ("Independence and labelling",
+       ("News, opinion and analysis are labelled as what they "
+        "are. Opinion pieces carry their author's name. The site "
+        "takes no side in the conflicts it covers.",),),
+      ("Corrections",
+       ("Mistakes are corrected openly. See the corrections page "
+        "for how to report an error and the log of corrections.",),),
+      ("Ownership",
+       ("Owner and editor: Nadeem Tanwari. Contact the newsroom "
+        "through the contact page.",),),
+      ),
+     ),
     ("privacy", "Privacy Policy — What USNews7 Collects and Why",
      "Privacy — what USNews7 collects from its readers (nothing "
      "it asks for) and how to reach the newsroom.",
@@ -2888,6 +2941,8 @@ def _render_llms_txt(*, site_url: str, brand: str,
              "newsroom.",
              f"- [Corrections]({base}/corrections/): how mistakes "
              "are fixed, and the log of every correction.",
+             f"- [Editorial policy]({base}/editorial-policy/): "
+             "standards for accuracy, independence and labelling.",
              f"- [Privacy]({base}/privacy/): what the site collects "
              "from its readers.",
              "",
@@ -5457,6 +5512,13 @@ def _protect_bare_emails(html: str) -> str:
 def _write(path: Path, content: str) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     if path.suffix == ".html":
+        if "</head>" in content and "feed.xml" not in content:
+            content = content.replace(
+                "</head>",
+                '<link rel="alternate" type="application/rss+xml" '
+                'title="USNews7 RSS" href="/feed.xml">'
+                '<link rel="alternate" type="text/plain" '
+                'title="USNews7 llms.txt" href="/llms.txt">\n</head>', 1)
         content = _protect_bare_emails(content)
     path.write_text(content, encoding="utf-8")
 
@@ -6186,7 +6248,9 @@ def build_site(db_path: str | Path, out_dir: str | Path,
                 "anthropic-ai", "Claude-Web", "PerplexityBot",
                 "Perplexity-User", "Google-Extended", "CCBot",
                 "Applebot-Extended", "Meta-ExternalAgent",
-                "Amazonbot", "cohere-ai")
+                "Meta-ExternalFetcher", "Amazonbot", "cohere-ai",
+                "Applebot", "DuckAssistBot", "YouBot", "AI2Bot",
+                "Diffbot", "Timpibot", "Webzio-Extended")
     _write(out_dir / "robots.txt",
            "User-agent: *\nAllow: /\n\n"
            + "".join(f"User-agent: {b}\nAllow: /\n\n" for b in _ai_bots)
