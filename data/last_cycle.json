@@ -1,32 +1,32 @@
 {
-  "discovered": 0,
+  "discovered": 3,
   "dry_run": false,
-  "duration_s": 228.367,
+  "duration_s": 179.037,
   "errors": {},
   "extracted": 0,
-  "finished_at": "2026-12-14T09:15:51+00:00",
+  "finished_at": "2026-12-14T09:23:45+00:00",
   "health": {
-    "checked_at": "2026-12-14T09:15:50Z",
+    "checked_at": "2026-12-14T09:23:45Z",
     "checks": {
       "database": {
         "integrity": "ok",
         "ok": true,
-        "size_bytes": 88535040,
+        "size_bytes": 88543232,
         "tables": 19
       },
       "disk": {
-        "free_mb": 86543.99,
+        "free_mb": 86518.36,
         "ok": true
       },
       "images": {
         "count": 641,
-        "dir_size_mb": 602.608,
+        "dir_size_mb": 602.977,
         "ok": true
       },
       "publishing": {
         "last_deploy_at": "2026-12-14T08:19:46.094134+00:00",
         "ok": true,
-        "published_total": 3929
+        "published_total": 3932
       },
       "queue": {
         "failed": 1192,
@@ -37,7 +37,7 @@
       },
       "scheduler": {
         "age_min": 0.01,
-        "last_cycle_at": "2026-12-14T09:15:50Z",
+        "last_cycle_at": "2026-12-14T09:23:45Z",
         "ok": true
       },
       "sources": {
@@ -55,18 +55,18 @@
   "image_rescued": 0,
   "jobs_failed": 0,
   "migrations_applied": [],
-  "newest_story_latency_s": 1495.7,
-  "published": 2,
+  "newest_story_latency_s": 794.5,
+  "published": 3,
   "refused": 1,
   "retired": 0,
   "retired_extracted": 0,
   "retired_old": 0,
   "rewritten": 0,
-  "rewritten_fresh": 1,
-  "sources_checked": 8,
-  "sources_failed": 0,
-  "sources_ok": 8,
-  "started_at": "2026-12-14T09:12:02+00:00",
+  "rewritten_fresh": 2,
+  "sources_checked": 33,
+  "sources_failed": 1,
+  "sources_ok": 32,
+  "started_at": "2026-12-14T09:20:46+00:00",
   "steps": {
     "image_rescue": {
       "attempted": 2,
@@ -86,17 +86,17 @@
       "status": "ok"
     },
     "monitor": {
-      "discovered": 0,
+      "discovered": 3,
       "jobs_enqueued": 0,
-      "sources_checked": 8,
-      "sources_failed": 0,
-      "sources_ok": 8,
+      "sources_checked": 33,
+      "sources_failed": 1,
+      "sources_ok": 32,
       "status": "ok"
     },
     "publish": {
       "failed": 0,
       "held_for_rewrite": 98,
-      "published": 2,
+      "published": 3,
       "refused": 1,
       "skipped_no_image": 52,
       "status": "ok"
@@ -117,31 +117,32 @@
       "attempted": 3,
       "by_kind": {
         "commons": 0,
-        "feed": 1,
+        "feed": 2,
         "openverse": 0
       },
       "by_source": {
-        "BBC News": 1,
-        "CNN Top Stories": 1
+        "Al Jazeera": 2,
+        "The Guardian World": 1
       },
-      "done": 1,
-      "duration_s": 150.0,
+      "done": 2,
+      "duration_s": 107.38,
       "errors": [
-        "8721: github-models: unexpected response shape: OK\r\n | github-models: unexpected response shape: OK\r\n | pollinations-text validation: opening paragraph lacks title key terms (found ['2026'], need >= 2 of ['poop', 'lettuce', 'white', 'house', 'cage', 'fights']) | pollinations-text: Pollinations text HTTP 402: Free limit reached: 1 reply every 45 seconds per IP. Please wait 1 seconds or [get unlimited replies](https://enter.pollinations.ai/?ref=text), then try again.\n\nIf you're using someone else's app,"
+        "8727: source text too short (50 words)"
       ],
       "failed": 1,
       "image_pending": 0,
       "job_durations_s": [
-        104.28,
-        140.13
+        0.51,
+        17.75,
+        107.31
       ],
-      "max_job_s": 140.13,
+      "max_job_s": 107.31,
       "pace_cap": 3,
-      "pace_capped": 327,
+      "pace_capped": 328,
       "status": "ok"
     },
     "sitegen": {
-      "articles": 3924,
+      "articles": 3927,
       "gate_excluded": [
         "americas-game-president-trump-saved-the-date-for-the-rivalry-that-stands-above",
         "celebrity-backed-protesters-march-to-protect-adelaide-parklands-as-motogp-tree",
@@ -149,22 +150,22 @@
         "first-lady-melania-trump-brings-hope-and-comfort-to-children-and-their-families",
         "nasa-heliophysics-prize"
       ],
-      "pages": 4022,
+      "pages": 4025,
       "status": "ok"
     }
   },
   "storage": {
     "db_path": "data/ane.db",
-    "db_size_bytes": 88535040,
-    "db_size_mb": 84.434,
-    "disk_free_bytes": 90747965440,
-    "disk_free_mb": 86544.0,
+    "db_size_bytes": 88543232,
+    "db_size_mb": 84.441,
+    "disk_free_bytes": 90721095680,
+    "disk_free_mb": 86518.38,
     "disk_free_warn_mb": 500,
     "disk_total_bytes": 154993672192,
-    "images_count": 9170,
+    "images_count": 9174,
     "images_dir": "/home/runner/work/autonomous-news-engine/autonomous-news-engine/storage/images",
-    "images_size_bytes": 631880556,
-    "images_size_mb": 602.608,
+    "images_size_bytes": 632267575,
+    "images_size_mb": 602.977,
     "ok": true
   },
   "temp_cleaned": {
