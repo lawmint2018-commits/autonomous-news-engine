@@ -1568,18 +1568,19 @@ def _article_breadcrumbs(article: dict, story: dict,
 def _publisher_json_ld(site_url: str, brand: str) -> dict:
     """The shared publisher block for JSON-LD: organisation,
     true-mark logo, named owner/editor and contact email."""
+    # No plain email in JSON-LD: Cloudflare obfuscation rewrites
+    # bare addresses in served HTML into /cdn-cgi/l/email-protection
+    # links (Semrush broken-link). Visible contact link stays
+    # email_off-wrapped in footer/trust pages.
     person = {"@type": "Person", "name": SITE_OWNER_NAME,
-              "email": SITE_CONTACT_EMAIL,
               "jobTitle": "Owner and editor"}
     return {"@type": "Organization", "name": brand,
             "url": site_url,
-            "email": SITE_CONTACT_EMAIL,
             "founder": person,
             "employee": person,
             "contactPoint": {
                 "@type": "ContactPoint",
                 "contactType": "editorial",
-                "email": SITE_CONTACT_EMAIL,
                 "url": f"{site_url.rstrip('/')}/contact/",
             },
             "logo": {"@type": "ImageObject",
@@ -2282,6 +2283,12 @@ _CHROME_CSS = (
     ".pagination .page-current{background:#e0182d;border-color:#e0182d;color:#fff;}"
 )
 
+# Externalised (2026-12-14 Semrush low text/HTML 1039): inline
+# chrome CSS on every page crushed text/HTML ratio. One cached
+# stylesheet; 404 keeps inline (self-contained pin).
+_CHROME_CSS_NAME = f"chrome-{zlib.crc32(_CHROME_CSS.encode()):08x}.css"
+_CHROME_CSS_LINK = f'<link rel="stylesheet" href="/assets/{_CHROME_CSS_NAME}">'
+
 
 def _mark_svg(css_class: str) -> str:
     """The red 7 tile (same mark as the SPA logo / favicon), inlined
@@ -2452,8 +2459,6 @@ def _render_static_page(*, path: str, page_title: str,
             f"<title>{esc(page_title)}</title>",
             f"<meta name=\"description\" content=\"{esc(description)}\">",
             f"<link rel=\"canonical\" href=\"{esc(canonical)}\">",
-            f"<link rel=\"alternate\" hreflang=\"en\" href=\"{esc(canonical)}\">",
-            f"<link rel=\"alternate\" hreflang=\"x-default\" href=\"{esc(canonical)}\">",
             "<meta name=\"robots\" content=\"index, follow, "
             "max-image-preview:large\">",
             "<meta property=\"og:type\" content=\"website\">",
@@ -2470,7 +2475,7 @@ def _render_static_page(*, path: str, page_title: str,
             f"<meta name=\"twitter:title\" content=\"{esc(page_title)}\"><meta name=\"twitter:description\" "
             f"content=\"{esc(description)}\"><meta name=\"twitter:image\" "
             f"content=\"{site_url.rstrip('/')}/og-image.png\">",
-            f"<style>{_CHROME_CSS}</style>",
+            _CHROME_CSS_LINK,
             _json_ld_script({
                 "@context": "https://schema.org",
                 "@type": "WebPage",
@@ -3179,8 +3184,6 @@ def _render_article_page(article: dict, story: dict, *,
         head.append(
             f"<meta name=\"description\" content=\"{esc(description)}\">")
     head.append(f"<link rel=\"canonical\" href=\"{esc(canonical)}\">")
-    head.append(f"<link rel=\"alternate\" hreflang=\"en\" href=\"{esc(canonical)}\">")
-    head.append(f"<link rel=\"alternate\" hreflang=\"x-default\" href=\"{esc(canonical)}\">")
     head.append("<meta name=\"robots\" content=\"index, follow, "
                 "max-image-preview:large\">")
     # Open Graph (article).
@@ -3228,7 +3231,7 @@ def _render_article_page(article: dict, story: dict, *,
     if image_abs:
         head.append("<meta name=\"twitter:image\" "
                     f"content=\"{esc(image_abs)}\">")
-    head.append(f"<style>{_CHROME_CSS}</style>")
+    head.append(_CHROME_CSS_LINK)
     head.append(_article_json_ld(article, story, site_url, brand,
                                  image_abs, description=description))
     # Owner order 2026-12-07: no automatically generated
@@ -4683,8 +4686,6 @@ def _render_section_page(*, kind: str, page_slug: str, label: str,
             f"<title>{esc(page_title)}</title>",
             f"<meta name=\"description\" content=\"{esc(description)}\">",
             f"<link rel=\"canonical\" href=\"{esc(canonical)}\">",
-            f"<link rel=\"alternate\" hreflang=\"en\" href=\"{esc(canonical)}\">",
-            f"<link rel=\"alternate\" hreflang=\"x-default\" href=\"{esc(canonical)}\">",
             "<meta name=\"robots\" content=\"index, follow, "
             "max-image-preview:large\">",
             "<meta property=\"og:type\" content=\"website\">",
@@ -4702,7 +4703,7 @@ def _render_section_page(*, kind: str, page_slug: str, label: str,
             f"content=\"{esc(description)}\">",
             "<meta name=\"twitter:image\" "
             f"content=\"{esc(image_abs)}\">",
-            f"<style>{_CHROME_CSS}</style>",
+            _CHROME_CSS_LINK,
             GA4_TAG,
             "</head>"]
 
@@ -4940,8 +4941,6 @@ def _render_homepage(*, stories: list[dict], site_url: str,
             f"<title>{esc(page_title)}</title>",
             f"<meta name=\"description\" content=\"{esc(description)}\">",
             f"<link rel=\"canonical\" href=\"{esc(canonical)}\">",
-            f"<link rel=\"alternate\" hreflang=\"en\" href=\"{esc(canonical)}\">",
-            f"<link rel=\"alternate\" hreflang=\"x-default\" href=\"{esc(canonical)}\">",
             "<meta name=\"robots\" content=\"index, follow, "
             "max-image-preview:large\">",
             "<meta property=\"og:type\" content=\"website\">",
@@ -4960,7 +4959,7 @@ def _render_homepage(*, stories: list[dict], site_url: str,
             "<meta name=\"twitter:image\" "
             f"content=\"{esc(image_abs)}\">",
             f"<link rel=\"icon\" href=\"{_FAVICON_HREF}\">",
-            f"<style>{_CHROME_CSS}</style>"]
+            _CHROME_CSS_LINK]
     if lead_img:
         head.insert(-1, "<link rel=\"preload\" as=\"image\" "
                     f"href=\"{esc(lead_img)}\" fetchpriority=\"high\">")
@@ -5441,6 +5440,7 @@ def build_site(db_path: str | Path, out_dir: str | Path,
     # @font-face rules in _CHROME_CSS resolve on every static
     # page. A missing file is skipped, never fatal — the page
     # still renders in its fallback stack.
+    _write(out_dir / "assets" / _CHROME_CSS_NAME, _CHROME_CSS)
     fonts_dir = out_dir / "fonts"
     for font_name in _FONT_FILES:
         font_src = (PROJECT_ROOT / "frontend" / "src" / "assets"

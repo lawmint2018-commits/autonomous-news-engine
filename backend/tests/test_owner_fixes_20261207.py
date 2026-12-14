@@ -72,7 +72,7 @@ def test_news_byline_is_newsroom_not_source_journalist():
     news = [b for b in blocks if b.get("@type") == "NewsArticle"][0]
     assert news["author"]["name"] == "USNews7 Newsroom"
     assert news["publisher"]["founder"]["name"] == "Nadeem Tanwari"
-    assert news["publisher"]["email"] == "lawmint2018@gmail.com"
+    assert "email" not in news["publisher"]  # CF obfuscation guard
 
 
 def test_opinion_byline_exception_is_nadeem():
@@ -84,11 +84,13 @@ def test_opinion_byline_exception_is_nadeem():
 
 def test_publisher_schema_owner_editor_email():
     publisher = _publisher_json_ld("https://usnews7.com", "USNews7")
-    assert publisher["email"] == "lawmint2018@gmail.com"
+    # Plain email removed from JSON-LD: CF obfuscation rewrites it
+    # to /cdn-cgi/l/email-protection (Semrush broken link).
+    assert "email" not in publisher
     assert publisher["founder"]["name"] == "Nadeem Tanwari"
     assert publisher["employee"]["jobTitle"] == "Owner and editor"
-    assert publisher["contactPoint"]["email"] == (
-        "lawmint2018@gmail.com")
+    assert "email" not in publisher["contactPoint"]
+    assert publisher["contactPoint"]["url"].endswith("/contact/")
 
 
 def test_trust_pages_name_owner_editor_and_email():

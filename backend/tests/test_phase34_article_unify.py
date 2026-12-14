@@ -79,6 +79,9 @@ def _world_fixture(tmp_path):
 
 
 def _style_block(page):
+    if "/assets/chrome-" in page:  # externalised 2026-12-14
+        from backend.app.sitegen.build import _CHROME_CSS
+        return _CHROME_CSS
     match = re.search(r"<style>(.*?)</style>", page, re.DOTALL)
     assert match, "page has no <style> block"
     return match.group(1)

@@ -23,6 +23,8 @@ SITE_URL = "https://usnews7.com"
 
 
 def _style(page: str) -> str:
+    if "/assets/chrome-" in page:  # externalised 2026-12-14
+        return _CHROME_CSS
     match = re.search(r"<style>(.*?)</style>", page, re.S)
     assert match, "page has no inline <style> block"
     return match.group(1)
