@@ -1,21 +1,21 @@
 {
   "discovered": 0,
   "dry_run": false,
-  "duration_s": 87.893,
+  "duration_s": 82.45,
   "errors": {},
   "extracted": 0,
-  "finished_at": "2026-12-14T00:15:31+00:00",
+  "finished_at": "2026-12-14T00:22:11+00:00",
   "health": {
-    "checked_at": "2026-12-14T00:15:31Z",
+    "checked_at": "2026-12-14T00:22:11Z",
     "checks": {
       "database": {
         "integrity": "ok",
         "ok": true,
-        "size_bytes": 87482368,
+        "size_bytes": 87490560,
         "tables": 19
       },
       "disk": {
-        "free_mb": 86511.07,
+        "free_mb": 86491.98,
         "ok": true
       },
       "images": {
@@ -26,7 +26,7 @@
       "publishing": {
         "last_deploy_at": "2026-12-13T23:49:25.860671+00:00",
         "ok": true,
-        "published_total": 3839
+        "published_total": 3841
       },
       "queue": {
         "failed": 1186,
@@ -37,7 +37,7 @@
       },
       "scheduler": {
         "age_min": 0.0,
-        "last_cycle_at": "2026-12-14T00:15:31Z",
+        "last_cycle_at": "2026-12-14T00:22:11Z",
         "ok": true
       },
       "sources": {
@@ -52,29 +52,30 @@
     "status": "degraded"
   },
   "health_path": "data/health.json",
-  "image_rescued": 1,
+  "image_rescued": 0,
   "jobs_failed": 0,
   "migrations_applied": [],
-  "newest_story_latency_s": 1206.9,
-  "published": 1,
+  "newest_story_latency_s": 1606.9,
+  "published": 2,
   "refused": 1,
   "retired": 0,
   "retired_extracted": 0,
   "retired_old": 0,
   "rewritten": 0,
-  "rewritten_fresh": 1,
-  "sources_checked": 33,
-  "sources_failed": 1,
-  "sources_ok": 32,
-  "started_at": "2026-12-14T00:14:03+00:00",
+  "rewritten_fresh": 0,
+  "sources_checked": 8,
+  "sources_failed": 0,
+  "sources_ok": 8,
+  "started_at": "2026-12-14T00:20:48+00:00",
   "steps": {
     "image_rescue": {
       "attempted": 2,
       "errors": [
-        "article 1655: no image available (no Commons/Openverse real photo, no feed image)"
+        "article 1655: no image available (no Commons/Openverse real photo, no feed image)",
+        "article 1660: no image available (no Commons/Openverse real photo, no feed image)"
       ],
-      "failed": 1,
-      "rescued": 1,
+      "failed": 2,
+      "rescued": 0,
       "status": "ok"
     },
     "jobs": {
@@ -87,17 +88,17 @@
     "monitor": {
       "discovered": 0,
       "jobs_enqueued": 0,
-      "sources_checked": 33,
-      "sources_failed": 1,
-      "sources_ok": 32,
+      "sources_checked": 8,
+      "sources_failed": 0,
+      "sources_ok": 8,
       "status": "ok"
     },
     "publish": {
       "failed": 0,
-      "held_for_rewrite": 93,
-      "published": 1,
+      "held_for_rewrite": 91,
+      "published": 2,
       "refused": 1,
-      "skipped_no_image": 52,
+      "skipped_no_image": 51,
       "status": "ok"
     },
     "retire": {
@@ -116,33 +117,33 @@
       "attempted": 3,
       "by_kind": {
         "commons": 0,
-        "feed": 1,
+        "feed": 0,
         "openverse": 0
       },
       "by_source": {
-        "Al Jazeera": 2,
-        "BBC News": 1
+        "Al Jazeera": 3
       },
-      "done": 1,
-      "duration_s": 20.69,
+      "done": 0,
+      "duration_s": 20.68,
       "errors": [
-        "8567: source text too short (183 words)",
+        "8544: source text too short (58 words)",
+        "8549: source text too short (70 words)",
         "8604: source text too short (67 words)"
       ],
-      "failed": 2,
+      "failed": 3,
       "image_pending": 0,
       "job_durations_s": [
-        0.63,
-        15.62,
-        20.61
+        0.83,
+        20.44,
+        20.59
       ],
-      "max_job_s": 20.61,
+      "max_job_s": 20.59,
       "pace_cap": 3,
-      "pace_capped": 341,
+      "pace_capped": 339,
       "status": "ok"
     },
     "sitegen": {
-      "articles": 3834,
+      "articles": 3836,
       "gate_excluded": [
         "americas-game-president-trump-saved-the-date-for-the-rivalry-that-stands-above",
         "celebrity-backed-protesters-march-to-protect-adelaide-parklands-as-motogp-tree",
@@ -150,16 +151,16 @@
         "first-lady-melania-trump-brings-hope-and-comfort-to-children-and-their-families",
         "nasa-heliophysics-prize"
       ],
-      "pages": 3931,
+      "pages": 3933,
       "status": "ok"
     }
   },
   "storage": {
     "db_path": "data/ane.db",
-    "db_size_bytes": 87482368,
-    "db_size_mb": 83.43,
-    "disk_free_bytes": 90713444352,
-    "disk_free_mb": 86511.08,
+    "db_size_bytes": 87490560,
+    "db_size_mb": 83.438,
+    "disk_free_bytes": 90693439488,
+    "disk_free_mb": 86492.0,
     "disk_free_warn_mb": 500,
     "disk_total_bytes": 154993672192,
     "images_count": 8990,
