@@ -48,3 +48,14 @@ def test_404_keeps_inline_css_and_wrapped_email():
     html = _render_not_found(site_url="https://usnews7.com", brand="USNews7")
     assert "<style>" in html and "hreflang" not in html
     assert "<!--email_off-->" in html
+
+
+def test_hub_keyword_meta_intro_anchors():
+    from backend.app.sitegen.build import _render_section_page
+    h = _render_section_page(
+        kind="topic", page_slug="iran-israel", label="Iran vs Israel",
+        blurb="x", stories=[], site_url="https://usnews7.com",
+        brand="USNews7")
+    assert "Iran war news" in h and "hub-intro" in h
+    assert 'href="/topic/iran-vs-america/"' in h
+    assert "preconnect" in h and "hreflang" not in h

@@ -267,6 +267,12 @@ def _lang_select_html(compact: bool = False) -> str:
 #: reflect the current language on a translated page (that would
 #: need a script).
 
+#: CWV: story photos are served from GitHub raw / Wikimedia;
+#: preconnecting saves DNS+TLS time on the LCP image.
+IMAGE_PRECONNECT = (
+    '<link rel="preconnect" href="https://raw.githubusercontent.com" crossorigin>'
+    '<link rel="preconnect" href="https://upload.wikimedia.org" crossorigin>')
+
 #: Static topic-page URL slug -> (classifier topic id, display
 #: label, blurb), mirroring ``frontend/src/data/sections.js``
 #: TOPICS. The URL slug is the LABEL slugified
@@ -2475,7 +2481,7 @@ def _render_static_page(*, path: str, page_title: str,
             f"<meta name=\"twitter:title\" content=\"{esc(page_title)}\"><meta name=\"twitter:description\" "
             f"content=\"{esc(description)}\"><meta name=\"twitter:image\" "
             f"content=\"{site_url.rstrip('/')}/og-image.png\">",
-            _CHROME_CSS_LINK,
+            _CHROME_CSS_LINK, IMAGE_PRECONNECT,
             _json_ld_script({
                 "@context": "https://schema.org",
                 "@type": "WebPage",
@@ -3232,6 +3238,7 @@ def _render_article_page(article: dict, story: dict, *,
         head.append("<meta name=\"twitter:image\" "
                     f"content=\"{esc(image_abs)}\">")
     head.append(_CHROME_CSS_LINK)
+    head.append(IMAGE_PRECONNECT)
     head.append(_article_json_ld(article, story, site_url, brand,
                                  image_abs, description=description))
     # Owner order 2026-12-07: no automatically generated
@@ -3752,6 +3759,8 @@ def _responsive_img(*, src: str, alt: str, width=None, height=None,
     parts.append(f" alt=\"{esc(alt)}\"")
     if loading:
         parts.append(f" loading=\"{loading}\"")
+        if loading == "lazy":
+            parts.append(' decoding="async"')
     if fetchpriority:
         parts.append(f" fetchpriority=\"{fetchpriority}\"")
     parts.append(">")
@@ -3924,6 +3933,77 @@ HUB_TITLE_HEADS: dict[tuple[str, str], str] = {
         "Yemen vs Houthis — Conflict, Strikes and Aid News",
     ("topic", "syria-vs-rebels"):
         "Syria vs Rebels — Civil War News and Aftermath",
+}
+
+
+#: Keyword-led hub meta/intro (Semrush Keyword Magic US 2026-12-14:
+#: iran war news 27.1K KD29, iran news today 12.1K KD25,
+#: russia ukraine news 22.2K KD29, houthi news KD30). Hub pages
+#: only — article titles verbatim by owner law. Natural language,
+#: no stuffing; intro states what the hub collects.
+HUB_SEO: dict[tuple[str, str], tuple[str, str, tuple[tuple[str, str], ...]]] = {
+    ("topic", "iran-israel"): (
+        "Iran war news and Iran news today: the latest on the Iran-"
+        "Israel conflict, strikes, diplomacy and security, updated "
+        "as stories publish on USNews7.",
+        "This page collects our Iran war news in one place — the "
+        "confrontation between Iran and Israel, the diplomacy "
+        "around it and what it means for the region. New Iran "
+        "news is added here as it publishes, newest first.",
+        (("Iran vs America news", "/topic/iran-vs-america/"),
+         ("Israel vs Gaza war news", "/topic/israel-vs-gaza/"),
+         ("World news today", "/world/"))),
+    ("topic", "iran-vs-america"): (
+        "Iran news today: tensions, talks and sanctions between "
+        "Iran and the United States, with the latest Iran war news "
+        "and diplomacy on USNews7.",
+        "Iran news today, collected in one place: the standoff "
+        "between Tehran and Washington, sanctions, talks and the "
+        "risk of escalation. Stories are added as they publish.",
+        (("Iran vs Israel war news", "/topic/iran-israel/"),
+         ("World news today", "/world/"),
+         ("Politics news today", "/politics/"))),
+    ("topic", "ukraine-vs-russia"): (
+        "Russia Ukraine news: the latest Ukraine war news — "
+        "strikes, front lines, sanctions and diplomacy — updated "
+        "as stories publish on USNews7.",
+        "This page collects Russia Ukraine news in one place: "
+        "the fighting, strikes on cities, support for Ukraine "
+        "and the diplomacy around the war. New Ukraine war news "
+        "is added here as it publishes, newest first.",
+        (("Iran vs Israel war news", "/topic/iran-israel/"),
+         ("World news today", "/world/"),
+         ("Politics news today", "/politics/"))),
+    ("topic", "yemen-vs-houthis"): (
+        "Houthi news and Yemen war news: Houthi strikes, Red Sea "
+        "shipping, fighting in Yemen and the humanitarian cost, "
+        "updated on USNews7.",
+        "Houthi news collected in one place: attacks linked to "
+        "Yemen's Houthis, the war inside Yemen and the cost to "
+        "civilians. Stories are added as they publish.",
+        (("Israel vs Gaza war news", "/topic/israel-vs-gaza/"),
+         ("Iran vs America news", "/topic/iran-vs-america/"),
+         ("World news today", "/world/"))),
+    ("section", "ai"): (
+        "AI news today: artificial intelligence models, chips, "
+        "companies and policy — what changed and why it matters, "
+        "updated daily on USNews7.",
+        "AI news today in one place: new models, the companies "
+        "building them, the chips they run on and the rules "
+        "being written around them.",
+        (("Tech news today", "/tech/"),
+         ("Business news today", "/business/"),
+         ("Science news today", "/science/"))),
+    ("section", "world"): (
+        "World news today: breaking global stories, wars, "
+        "diplomacy and disasters from around the world, updated "
+        "as news happens on USNews7.",
+        "World news today, collected in one place — wars, "
+        "diplomacy, disasters and the stories shaping countries "
+        "on every continent, newest first.",
+        (("Ukraine vs Russia war news", "/topic/ukraine-vs-russia/"),
+         ("Iran vs Israel war news", "/topic/iran-israel/"),
+         ("U.S. news today", "/us/"))),
 }
 
 
@@ -4662,7 +4742,9 @@ def _render_section_page(*, kind: str, page_slug: str, label: str,
     page_title = _hub_title(kind=kind, page_slug=page_slug,
                             label=label, brand=brand)
     canonical = f"{site_url.rstrip('/')}{path}"
-    description = f"{blurb} Latest {label} news from {brand}."
+    hub_seo = HUB_SEO.get((kind, page_slug)) if page == 1 else None
+    description = (hub_seo[0] if hub_seo
+                   else f"{blurb} Latest {label} news from {brand}.")
     # Hub pagination (GRAPE #5, site-links): page 2+ is its own
     # URL with its own canonical, and its title/description carry
     # the page number so paginated hubs never share a title or
@@ -4703,7 +4785,7 @@ def _render_section_page(*, kind: str, page_slug: str, label: str,
             f"content=\"{esc(description)}\">",
             "<meta name=\"twitter:image\" "
             f"content=\"{esc(image_abs)}\">",
-            _CHROME_CSS_LINK,
+            _CHROME_CSS_LINK, IMAGE_PRECONNECT,
             GA4_TAG,
             "</head>"]
 
@@ -4724,6 +4806,12 @@ def _render_section_page(*, kind: str, page_slug: str, label: str,
               if kind == "topic" else []),
             f"<h1>{esc(h1_label)}</h1>",
             f"<p class=\"blurb\">{esc(blurb)}</p>"]
+    if hub_seo:
+        related = " · ".join(
+            f'<a href="{esc(u)}">{esc(t)}</a>' for t, u in hub_seo[2])
+        body.append(f'<p class="hub-intro">{esc(hub_seo[1])}</p>'
+                    f'<p class="hub-related">Related coverage: '
+                    f'{related}</p>')
     count = len(stories)
     body.append("</div>")
     # Design/layout L-01: the news comes first. The lead story
@@ -4959,7 +5047,7 @@ def _render_homepage(*, stories: list[dict], site_url: str,
             "<meta name=\"twitter:image\" "
             f"content=\"{esc(image_abs)}\">",
             f"<link rel=\"icon\" href=\"{_FAVICON_HREF}\">",
-            _CHROME_CSS_LINK]
+            _CHROME_CSS_LINK, IMAGE_PRECONNECT]
     if lead_img:
         head.insert(-1, "<link rel=\"preload\" as=\"image\" "
                     f"href=\"{esc(lead_img)}\" fetchpriority=\"high\">")
