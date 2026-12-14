@@ -1502,7 +1502,11 @@ def _json_ld_script(data: dict) -> str:
     sequences are escaped as ``<\\/`` so the JSON can never break
     out of its ``<script>`` block."""
     dumped = json.dumps(data, ensure_ascii=False)
-    safe = dumped.replace("</", "<\\/")
+    # Escape @ so Cloudflare obfuscation cannot rewrite emails
+    # inside articleBody into email-protection anchors and break
+    # the JSON (Semrush structured-data error, 2026-12-14).
+    # \u0040 is valid JSON and parses back to @.
+    safe = dumped.replace("</", "<\\/").replace("@", "\\u0040")
     return f"<script type=\"application/ld+json\">\n{safe}\n</script>"
 
 
@@ -5379,8 +5383,42 @@ def _rehost_story_images(newsroom: dict, copied: dict) -> int:
 # Build
 # ---------------------------------------------------------------------------
 
+_EMAIL_RE = re.compile(
+    r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
+_PROTECTED_BLOCK_RE = re.compile(
+    r"(<!--email_off-->.*?<!--/email_off-->"
+    r"|<script\b.*?</script>|<style\b.*?</style>)",
+    re.S | re.I)
+
+
+def _protect_bare_emails(html: str) -> str:
+    """Wrap bare email addresses in text nodes with email_off.
+
+    Source articles (NASA/USGS/FBI releases) carry contact emails
+    in the body; Cloudflare obfuscation rewrites each into a
+    /cdn-cgi/l/email-protection link that crawlers report as a
+    broken internal link (Semrush 2026-12-14: exactly the 12
+    pages with body emails). Tags/attributes and script/style
+    blocks are left alone; JSON-LD emails are \\u0040-escaped in
+    _json_ld_script instead."""
+    out = []
+    for chunk in _PROTECTED_BLOCK_RE.split(html):
+        if not chunk or _PROTECTED_BLOCK_RE.fullmatch(chunk):
+            out.append(chunk)
+            continue
+        parts = re.split(r"(<[^>]*>)", chunk)
+        for i, part in enumerate(parts):
+            if i % 2 == 0 and "@" in part:
+                parts[i] = _EMAIL_RE.sub(
+                    r"<!--email_off-->\g<0><!--/email_off-->", part)
+        out.append("".join(parts))
+    return "".join(out)
+
+
 def _write(path: Path, content: str) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
+    if path.suffix == ".html":
+        content = _protect_bare_emails(content)
     path.write_text(content, encoding="utf-8")
 
 
@@ -6114,7 +6152,8 @@ def build_site(db_path: str | Path, out_dir: str | Path,
            "User-agent: *\nAllow: /\n\n"
            + "".join(f"User-agent: {b}\nAllow: /\n\n" for b in _ai_bots)
            + f"Sitemap: {site_url}/sitemap.xml\n"
-           f"Sitemap: {site_url}/news-sitemap.xml\n")
+           f"Sitemap: {site_url}/news-sitemap.xml\n"
+           f"# llms.txt: {site_url}/llms.txt\n")
 
     # 404.html — a real "page not found" page in the site's shared
     # chrome (masthead, nav, footer — design audit 2026-12-03,

@@ -4,7 +4,8 @@ import json
 import re
 
 from backend.app.sitegen.build import (
-    _CHROME_CSS_LINK, _publisher_json_ld, _render_not_found,
+    _CHROME_CSS_LINK, _json_ld_script, _protect_bare_emails,
+    _publisher_json_ld, _render_not_found,
     _render_static_page, _STATIC_PAGES)
 
 
@@ -59,3 +60,19 @@ def test_hub_keyword_meta_intro_anchors():
     assert "Iran war news" in h and "hub-intro" in h
     assert 'href="/topic/iran-vs-america/"' in h
     assert "preconnect" in h and "hreflang" not in h
+
+def test_bare_body_emails_email_off_wrapped():
+    html = ("<p>Contact camille.m.gallo@nasa.gov or "
+            "<a href=\"mailto:lawmint2018@gmail.com\">us</a></p>"
+            "<script>{\"a\":\"x@y.gov\"}</script>")
+    out = _protect_bare_emails(html)
+    assert "<!--email_off-->camille.m.gallo@nasa.gov<!--/email_off-->" in out
+    assert out.count("email_off") == 2  # open+close, script untouched
+
+
+def test_json_ld_email_escaped_and_valid():
+    s = _json_ld_script({"@type": "NewsArticle",
+                         "articleBody": "mail a@b.gov now"})
+    assert "a@b.gov" not in s and "\\u0040" in s
+    data = json.loads(s.split("\n")[1])
+    assert data["articleBody"] == "mail a@b.gov now"
