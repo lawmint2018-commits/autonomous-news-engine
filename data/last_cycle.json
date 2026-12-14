@@ -1,21 +1,21 @@
 {
-  "discovered": 5,
+  "discovered": 0,
   "dry_run": false,
-  "duration_s": 278.038,
+  "duration_s": 89.02,
   "errors": {},
   "extracted": 0,
-  "finished_at": "2026-12-14T03:31:56+00:00",
+  "finished_at": "2026-12-14T03:58:09+00:00",
   "health": {
-    "checked_at": "2026-12-14T03:31:56Z",
+    "checked_at": "2026-12-14T03:58:08Z",
     "checks": {
       "database": {
         "integrity": "ok",
         "ok": true,
-        "size_bytes": 87781376,
+        "size_bytes": 87830528,
         "tables": 19
       },
       "disk": {
-        "free_mb": 86604.88,
+        "free_mb": 86627.54,
         "ok": true
       },
       "images": {
@@ -24,9 +24,9 @@
         "ok": true
       },
       "publishing": {
-        "last_deploy_at": "2026-12-14T03:07:00.928420+00:00",
+        "last_deploy_at": "2026-12-14T03:42:23.937816+00:00",
         "ok": true,
-        "published_total": 3869
+        "published_total": 3873
       },
       "queue": {
         "failed": 1191,
@@ -37,7 +37,7 @@
       },
       "scheduler": {
         "age_min": 0.01,
-        "last_cycle_at": "2026-12-14T03:31:56Z",
+        "last_cycle_at": "2026-12-14T03:58:08Z",
         "ok": true
       },
       "sources": {
@@ -53,10 +53,10 @@
   },
   "health_path": "data/health.json",
   "image_rescued": 0,
-  "jobs_failed": 5,
+  "jobs_failed": 0,
   "migrations_applied": [],
-  "newest_story_latency_s": 1806.2,
-  "published": 0,
+  "newest_story_latency_s": 1182.3,
+  "published": 1,
   "refused": 1,
   "retired": 0,
   "retired_extracted": 0,
@@ -66,7 +66,7 @@
   "sources_checked": 33,
   "sources_failed": 1,
   "sources_ok": 32,
-  "started_at": "2026-12-14T03:27:18+00:00",
+  "started_at": "2026-12-14T03:56:40+00:00",
   "steps": {
     "image_rescue": {
       "attempted": 2,
@@ -79,15 +79,15 @@
       "status": "ok"
     },
     "jobs": {
-      "claimed": 5,
+      "claimed": 0,
       "completed": 0,
-      "failed": 5,
+      "failed": 0,
       "recovered": 0,
       "status": "ok"
     },
     "monitor": {
-      "discovered": 5,
-      "jobs_enqueued": 5,
+      "discovered": 0,
+      "jobs_enqueued": 0,
       "sources_checked": 33,
       "sources_failed": 1,
       "sources_ok": 32,
@@ -95,8 +95,8 @@
     },
     "publish": {
       "failed": 0,
-      "held_for_rewrite": 96,
-      "published": 0,
+      "held_for_rewrite": 95,
+      "published": 1,
       "refused": 1,
       "skipped_no_image": 51,
       "status": "ok"
@@ -121,28 +121,31 @@
         "openverse": 0
       },
       "by_source": {
+        "Al Jazeera": 1,
         "BBC World": 1,
-        "CNN Top Stories": 1
+        "The Guardian US": 1
       },
       "done": 0,
-      "duration_s": 150.0,
+      "duration_s": 20.57,
       "errors": [
-        "8639: source text too short (106 words)",
-        "8515: github-models: unexpected response shape: OK\r\n | github-models: unexpected response shape: OK\r\n | pollinations-text validation: too short (169 shipped words, need 200) | pollinations-text validation: too short (181 shipped words, need 200); opening paragraph lacks title key terms (found [], need >= 2 of ['cassidy', 'advice', 'leaves', 'senate', 'believer', 'politicians'])"
+        "8513: source text too short (52 words)",
+        "8512: source text too short (28 words)",
+        "8639: source text too short (106 words)"
       ],
-      "failed": 2,
+      "failed": 3,
       "image_pending": 0,
       "job_durations_s": [
-        18.56,
-        103.25
+        0.34,
+        20.42,
+        20.49
       ],
-      "max_job_s": 103.25,
+      "max_job_s": 20.49,
       "pace_cap": 3,
-      "pace_capped": 328,
+      "pace_capped": 326,
       "status": "ok"
     },
     "sitegen": {
-      "articles": 3864,
+      "articles": 3868,
       "gate_excluded": [
         "americas-game-president-trump-saved-the-date-for-the-rivalry-that-stands-above",
         "celebrity-backed-protesters-march-to-protect-adelaide-parklands-as-motogp-tree",
@@ -150,16 +153,16 @@
         "first-lady-melania-trump-brings-hope-and-comfort-to-children-and-their-families",
         "nasa-heliophysics-prize"
       ],
-      "pages": 3962,
+      "pages": 3966,
       "status": "ok"
     }
   },
   "storage": {
     "db_path": "data/ane.db",
-    "db_size_bytes": 87781376,
-    "db_size_mb": 83.715,
-    "disk_free_bytes": 90811813888,
-    "disk_free_mb": 86604.89,
+    "db_size_bytes": 87830528,
+    "db_size_mb": 83.762,
+    "disk_free_bytes": 90835578880,
+    "disk_free_mb": 86627.56,
     "disk_free_warn_mb": 500,
     "disk_total_bytes": 154993672192,
     "images_count": 9048,
