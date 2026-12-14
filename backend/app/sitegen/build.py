@@ -3942,15 +3942,19 @@ HUB_TITLE_HEADS: dict[tuple[str, str], str] = {
 
 #: Keyword-led hub meta/intro (Semrush Keyword Magic US 2026-12-14:
 #: iran war news 27.1K KD29, iran news today 12.1K KD25,
-#: russia ukraine news 22.2K KD29, houthi news KD30). Hub pages
-#: only — article titles verbatim by owner law. Natural language,
+#: russia ukraine news 22.2K KD29, houthi news KD30; Keyword Gap
+#: vs BBC/Al Jazeera/Guardian 2026-12-14: iran war update 301K
+#: KD31, trump iran 301K KD31, russia ukraine war 110K KD30,
+#: war news 135K KD34, ukraine war news 135K KD39, russia news
+#: 110K KD33, putin news 90.5K KD31, venezuela news 301K KD36).
+#: Hub pages only — article titles verbatim by owner law. Natural language,
 #: no stuffing; intro states what the hub collects.
 HUB_SEO: dict[tuple[str, str], tuple[str, str, tuple[tuple[str, str], ...]]] = {
     ("topic", "iran-israel"): (
-        "Iran war news and Iran news today: the latest on the Iran-"
-        "Israel conflict, strikes, diplomacy and security, updated "
-        "as stories publish on USNews7.",
-        "This page collects our Iran war news in one place — the "
+        "Iran war update: Iran war news and Iran news today — the "
+        "latest on the Iran-Israel conflict, strikes and diplomacy, "
+        "updated as stories publish on USNews7.",
+        "This page collects every Iran war update in one place — the "
         "confrontation between Iran and Israel, the diplomacy "
         "around it and what it means for the region. New Iran "
         "news is added here as it publishes, newest first.",
@@ -3958,25 +3962,25 @@ HUB_SEO: dict[tuple[str, str], tuple[str, str, tuple[tuple[str, str], ...]]] = {
          ("Israel vs Gaza war news", "/topic/israel-vs-gaza/"),
          ("World news today", "/world/"))),
     ("topic", "iran-vs-america"): (
-        "Iran news today: tensions, talks and sanctions between "
-        "Iran and the United States, with the latest Iran war news "
-        "and diplomacy on USNews7.",
-        "Iran news today, collected in one place: the standoff "
+        "Trump Iran news and Iran news today: tensions, talks and "
+        "sanctions between Iran and the United States, with the "
+        "latest Iran war update and diplomacy on USNews7.",
+        "Trump and Iran, collected in one place: the standoff "
         "between Tehran and Washington, sanctions, talks and the "
         "risk of escalation. Stories are added as they publish.",
-        (("Iran vs Israel war news", "/topic/iran-israel/"),
+        (("Iran war update", "/topic/iran-israel/"),
          ("World news today", "/world/"),
          ("Politics news today", "/politics/"))),
     ("topic", "ukraine-vs-russia"): (
-        "Russia Ukraine news: the latest Ukraine war news — "
-        "strikes, front lines, sanctions and diplomacy — updated "
+        "Ukraine war news: the latest on the Russia Ukraine war — "
+        "strikes, front lines, Russia news and diplomacy — updated "
         "as stories publish on USNews7.",
-        "This page collects Russia Ukraine news in one place: "
-        "the fighting, strikes on cities, support for Ukraine "
-        "and the diplomacy around the war. New Ukraine war news "
+        "This page collects Ukraine war news in one place: "
+        "the Russia Ukraine war, strikes on cities, Putin news, "
+        "support for Ukraine and diplomacy. New Russia news "
         "is added here as it publishes, newest first.",
-        (("Iran vs Israel war news", "/topic/iran-israel/"),
-         ("World news today", "/world/"),
+        (("Iran war update", "/topic/iran-israel/"),
+         ("War news", "/world/"),
          ("Politics news today", "/politics/"))),
     ("topic", "yemen-vs-houthis"): (
         "Houthi news and Yemen war news: Houthi strikes, Red Sea "
@@ -3999,15 +4003,50 @@ HUB_SEO: dict[tuple[str, str], tuple[str, str, tuple[tuple[str, str], ...]]] = {
          ("Business news today", "/business/"),
          ("Science news today", "/science/"))),
     ("section", "world"): (
-        "World news today: breaking global stories, wars, "
-        "diplomacy and disasters from around the world, updated "
+        "War news and world news today: breaking global stories, "
+        "Venezuela news, diplomacy and disasters, updated "
         "as news happens on USNews7.",
-        "World news today, collected in one place — wars, "
-        "diplomacy, disasters and the stories shaping countries "
+        "War news and world news today in one place — from "
+        "Venezuela news to diplomacy and disasters shaping "
         "on every continent, newest first.",
-        (("Ukraine vs Russia war news", "/topic/ukraine-vs-russia/"),
-         ("Iran vs Israel war news", "/topic/iran-israel/"),
+        (("Ukraine war news", "/topic/ukraine-vs-russia/"),
+         ("Iran war update", "/topic/iran-israel/"),
          ("U.S. news today", "/us/"))),
+    ("topic", "israel-vs-gaza"): (
+        "War news from Israel and Gaza: fighting, aid, hostages "
+        "and ceasefire talks, updated as stories publish on "
+        "USNews7.",
+        "War news from Gaza and Israel in one place: the "
+        "fighting, the humanitarian cost and the diplomacy "
+        "around a ceasefire, newest first.",
+        (("Iran war update", "/topic/iran-israel/"),
+         ("Ukraine war news", "/topic/ukraine-vs-russia/"),
+         ("World news today", "/world/"))),
+    ("topic", "sudan-vs-rsf"): (
+        "War news from Sudan: fighting between the army and the "
+        "RSF, aid and the humanitarian crisis, on USNews7.",
+        "War news from Sudan in one place: the conflict, "
+        "displacement and the aid effort, added as stories "
+        "publish.",
+        (("War news", "/world/"),
+         ("Israel vs Gaza war news", "/topic/israel-vs-gaza/"),
+         ("World news today", "/world/"))),
+    ("topic", "myanmar-vs-rebels"): (
+        "War news from Myanmar: resistance fighting, airstrikes "
+        "and civilians caught in the conflict, on USNews7.",
+        "War news from Myanmar in one place: the resistance, "
+        "the military's response and the cost to civilians.",
+        (("War news", "/world/"),
+         ("Ukraine war news", "/topic/ukraine-vs-russia/"),
+         ("World news today", "/world/"))),
+    ("topic", "syria-vs-rebels"): (
+        "War news from Syria: fighting, diplomacy and recovery "
+        "after years of civil war, updated on USNews7.",
+        "War news from Syria in one place: security, politics "
+        "and rebuilding, added as stories publish.",
+        (("Iran war update", "/topic/iran-israel/"),
+         ("War news", "/world/"),
+         ("World news today", "/world/"))),
 }
 
 
