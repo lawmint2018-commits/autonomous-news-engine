@@ -1,21 +1,21 @@
 {
-  "discovered": 1,
+  "discovered": 2,
   "dry_run": false,
-  "duration_s": 213.246,
+  "duration_s": 211.788,
   "errors": {},
   "extracted": 0,
-  "finished_at": "2026-12-14T07:56:33+00:00",
+  "finished_at": "2026-12-14T08:06:20+00:00",
   "health": {
-    "checked_at": "2026-12-14T07:56:33Z",
+    "checked_at": "2026-12-14T08:06:20Z",
     "checks": {
       "database": {
         "integrity": "ok",
         "ok": true,
-        "size_bytes": 88379392,
+        "size_bytes": 88403968,
         "tables": 19
       },
       "disk": {
-        "free_mb": 86556.12,
+        "free_mb": 86580.06,
         "ok": true
       },
       "images": {
@@ -36,8 +36,8 @@
         "stuck": 0
       },
       "scheduler": {
-        "age_min": 0.0,
-        "last_cycle_at": "2026-12-14T07:56:33Z",
+        "age_min": 0.01,
+        "last_cycle_at": "2026-12-14T08:06:20Z",
         "ok": true
       },
       "sources": {
@@ -55,18 +55,18 @@
   "image_rescued": 0,
   "jobs_failed": 0,
   "migrations_applied": [],
-  "newest_story_latency_s": 921.1,
-  "published": 2,
+  "newest_story_latency_s": 1508.3,
+  "published": 0,
   "refused": 1,
   "retired": 0,
   "retired_extracted": 0,
   "retired_old": 0,
   "rewritten": 0,
-  "rewritten_fresh": 2,
-  "sources_checked": 33,
-  "sources_failed": 1,
-  "sources_ok": 32,
-  "started_at": "2026-12-14T07:53:00+00:00",
+  "rewritten_fresh": 0,
+  "sources_checked": 8,
+  "sources_failed": 0,
+  "sources_ok": 8,
+  "started_at": "2026-12-14T08:02:48+00:00",
   "steps": {
     "image_rescue": {
       "attempted": 2,
@@ -86,19 +86,19 @@
       "status": "ok"
     },
     "monitor": {
-      "discovered": 1,
+      "discovered": 2,
       "jobs_enqueued": 0,
-      "sources_checked": 33,
-      "sources_failed": 1,
-      "sources_ok": 32,
+      "sources_checked": 8,
+      "sources_failed": 0,
+      "sources_ok": 8,
       "status": "ok"
     },
     "publish": {
       "failed": 0,
-      "held_for_rewrite": 98,
-      "published": 2,
+      "held_for_rewrite": 100,
+      "published": 0,
       "refused": 1,
-      "skipped_no_image": 52,
+      "skipped_no_image": 51,
       "status": "ok"
     },
     "retire": {
@@ -117,26 +117,28 @@
       "attempted": 3,
       "by_kind": {
         "commons": 0,
-        "feed": 2,
+        "feed": 0,
         "openverse": 0
       },
       "by_source": {
-        "BBC News": 1,
-        "The Guardian World": 2
+        "Al Jazeera": 2,
+        "CNN Top Stories": 1
       },
-      "done": 2,
-      "duration_s": 141.68,
+      "done": 0,
+      "duration_s": 138.95,
       "errors": [
-        "8693: github-models: unexpected response shape: OK\r\n | github-models: github-models circuit open (repeated failures this cycle) | pollinations-text: Pollinations text HTTP 402: Free limit reached: 1 reply every 45 seconds per IP. Please wait 1 seconds or [get unlimited replies](https://enter.pollinations.ai/?ref=text), then try again.\n\nIf you're using someone else's app, ask | pollinations-text: Pollinations text HTTP 402: Free limit reached: 1 reply every 45 seconds per IP. Please wait 1 seconds or ["
+        "8701: source text too short (79 words)",
+        "8706: github-models: unexpected response shape: OK\r\n | github-models: unexpected response shape: OK\r\n | pollinations-text validation: opening paragraph lacks title key terms (found ['muslims'], need >= 2 of ['killing', 'students', 'farm', 'marks', 'another', 'grim']) | pollinations-text validation: too short (9 shipped words, need 200); opening paragraph lacks title key terms (found [], need >= 2 of ['killing', 'students', 'farm', 'marks', 'another', 'grim']); title key terms too rare in body (0 hits)",
+        "8705: github-models: unexpected response shape: OK\r\n | github-models: github-models circuit open (repeated failures this cycle) | pollinations-text: Pollinations text HTTP 402: Free limit reached: 1 reply every 45 seconds per IP. Please wait 1 seconds or [get unlimited replies](https://enter.pollinations.ai/?ref=text), then try again.\n\nIf you're using someone else's app, ask | pollinations-text: Pollinations text HTTP 402: Free limit reached: 1 reply every 45 seconds per IP. Please wait 1 seconds or ["
       ],
-      "failed": 1,
+      "failed": 3,
       "image_pending": 0,
       "job_durations_s": [
-        17.97,
-        108.81,
-        141.6
+        1.99,
+        105.95,
+        138.85
       ],
-      "max_job_s": 141.6,
+      "max_job_s": 138.85,
       "pace_cap": 3,
       "pace_capped": 324,
       "status": "ok"
@@ -156,10 +158,10 @@
   },
   "storage": {
     "db_path": "data/ane.db",
-    "db_size_bytes": 88379392,
-    "db_size_mb": 84.285,
-    "disk_free_bytes": 90760683520,
-    "disk_free_mb": 86556.13,
+    "db_size_bytes": 88403968,
+    "db_size_mb": 84.309,
+    "disk_free_bytes": 90785800192,
+    "disk_free_mb": 86580.09,
     "disk_free_warn_mb": 500,
     "disk_total_bytes": 154993672192,
     "images_count": 9138,
