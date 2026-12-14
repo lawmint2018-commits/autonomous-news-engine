@@ -13,6 +13,60 @@
   },
   "stories": [
     {
+      "id": "in-the-absence-of-answers-rumours-swirl-over-deadly-serbian-explosion",
+      "section": "world",
+      "topics": [],
+      "major": true,
+      "title": "In the absence of answers, rumours swirl over deadly Serbian explosion",
+      "dek": "In the absence of clear answers after a deadly explosion at Serbia’s Prva Iskra explosives factory, rumours continue to swirl.",
+      "author": "usnews7-newsroom",
+      "author_name": "USNews7 Newsroom",
+      "mode": "R",
+      "published": "2026-12-14T17:55:28Z",
+      "readMins": 3,
+      "summary": [
+        "In the absence of clear answers after a deadly explosion at Serbia’s Prva Iskra explosives factory, rumours continue to swirl.",
+        "Authorities say they have not ruled out any explanation, including an accident, human error or sabotage.",
+        "That anxiety comes as the country undergoes a political transition."
+      ],
+      "body": [
+        "In the absence of clear answers after a deadly explosion at Serbia’s Prva Iskra explosives factory, rumours continue to swirl. The blast killed 14 people, left 1,700 casualties and damaged or destroyed thousands of buildings. The factory is a sensitive part of the country’s defence industry, and officials have released limited information about what happened.",
+        {
+          "type": "h",
+          "text": "Searching for a cause"
+        },
+        "Authorities say they have not ruled out any explanation, including an accident, human error or sabotage. Whether the explosion was deliberate—and, if so, who was responsible—may take time to establish. In the meantime, uncertainty over the past two days has unsettled people across Serbia.",
+        "That anxiety comes as the country undergoes a political transition. Six weeks ago, a student movement defeated the Russia-friendly government of Aleksandar Vučić in a parliamentary election. A new prime minister has yet to take office, while figures from the former administration remain in caretaker roles.",
+        {
+          "type": "h",
+          "text": "A response under scrutiny"
+        },
+        "The interim president, Aleksandar Đupić, has become the public face of the government’s response. A University of Belgrade professor who also farms organic produce, he acknowledged on Sunday that the Security Council had discussed whether intelligence officials received a warning before the blast. He gave no further details, saying those at the emergency meeting were bound by secrecy.",
+        "His remarks added to speculation, despite his earlier appeal for people not to spread unverified claims. The authorities have since increased security at military and defence sites.",
+        "A father taking his youngest daughter to a doctor said his family was afraid. They were concerned she might have an ear infection or injury linked to the explosion. The parents declined to give their names or be photographed, saying they did not know whom or what to trust.",
+        {
+          "type": "h",
+          "text": "Geopolitics fuels speculation"
+        },
+        "Serbia’s ties with Russia have become part of the debate. The country has applied to join the European Union but has not sanctioned Moscow over its full-scale invasion of Ukraine. Some explosives produced at Prva Iskra have reportedly been bought by Ukraine’s allies and used in weapons and ammunition against Russia. In 2024, Vučić did not dispute an estimate that shells worth €800 million had been sold to Western allies over two years for eventual use by Kyiv.",
+        "That history has helped fuel claims that Moscow may have been behind the explosion. Some publications have named Russians they suspect of involvement, without presenting specific evidence. European governments have previously accused Russia of attacks on defence and critical infrastructure; the Kremlin denies those allegations.",
+        {
+          "type": "h",
+          "text": "Rumours without a source"
+        },
+        "At least three families said they had heard that factory workers were sent home early on the day of the blast. But they could not recall where the claim came from or who had told them. If true, it would raise urgent questions; for now, it remains unverified.",
+        "Many people hope a full government will soon take office, with a presidential election due later this month. They fear a power vacuum at a critical moment, whether the explosion proves to have been an accident or a deliberate act. For Serbia, the cause of the blast carries consequences beyond the factory—and the wait for reliable answers may be long."
+      ],
+      "image": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-absence-answers-17450166b92b84d5.jpg",
+      "imageThumb": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-absence-answers-17450166b92b84d5-thumb.jpg",
+      "imageWidth": 1024,
+      "imageHeight": 576,
+      "thumbWidth": 400,
+      "imageAlt": "In the absence of answers, rumours swirl over deadly Serbian explosion",
+      "imageCredit": null,
+      "live": false
+    },
+    {
       "id": "ohio-announces-states-first-measles-death-since-1982-amid-us-outbreak",
       "section": "health",
       "topics": [],
@@ -1924,7 +1978,7 @@
       "section": "politics",
       "topics": [],
       "major": true,
-      "title": "LIVE: G20 summit kicks off in Florida with some missing leaders",
+      "title": "LIVE: G20 summit kicks off in Florida with some leaders missing",
       "dek": "Trump hosts world leaders near Miami for G20 summit",
       "author": "usnews7-newsroom",
       "author_name": "USNews7 Newsroom",
@@ -1959,7 +2013,7 @@
       "imageWidth": 1280,
       "imageHeight": 960,
       "thumbWidth": 400,
-      "imageAlt": "LIVE: G20 summit kicks off in Florida with some missing leaders",
+      "imageAlt": "LIVE: G20 summit kicks off in Florida with some leaders missing",
       "imageCredit": null,
       "live": false
     },
@@ -182037,10 +182091,16 @@
   ],
   "live": [
     {
+      "text": "In the absence of answers, rumours swirl over deadly Serbian explosion",
+      "at": "2026-12-14T17:55:28Z",
+      "story": "in-the-absence-of-answers-rumours-swirl-over-deadly-serbian-explosion",
+      "key": true
+    },
+    {
       "text": "Ohio announces state’s first measles death since 1982 amid US outbreak",
       "at": "2026-12-14T17:47:55Z",
       "story": "ohio-announces-states-first-measles-death-since-1982-amid-us-outbreak",
-      "key": true
+      "key": false
     },
     {
       "text": "Teenager pleads not guilty in murder of Liang Jie Cai in New York subway attack",
@@ -182071,16 +182131,14 @@
       "at": "2026-12-14T17:00:56Z",
       "story": "burnham-begins-push-at-g20-summit-in-miami-for-global-agreement-on-ai-safety",
       "key": false
-    },
-    {
-      "text": "FBI busts criminal group it alleges launched cyberattacks on US schools, hospitals and banks",
-      "at": "2026-12-14T16:59:06Z",
-      "story": "fbi-busts-criminal-group-it-alleges-launched-cyberattacks-on-us-schools",
-      "key": false
     }
   ],
   "liveQueued": [],
   "ticker": [
+    {
+      "text": "In the absence of answers, rumours swirl over deadly Serbian explosion",
+      "story": "in-the-absence-of-answers-rumours-swirl-over-deadly-serbian-explosion"
+    },
     {
       "text": "Ohio announces state’s first measles death since 1982 amid US outbreak",
       "story": "ohio-announces-states-first-measles-death-since-1982-amid-us-outbreak"
@@ -182096,10 +182154,6 @@
     {
       "text": "White House holds hearing on Lisa Cook as bid to oust Fed governor continues",
       "story": "white-house-holds-hearing-on-lisa-cook-as-bid-to-oust-fed-governor-continues"
-    },
-    {
-      "text": "Japanese choose 'storm' as nation's word of the year",
-      "story": "japanese-choose-storm-as-nation-s-word-of-the-year"
     }
   ]
 }
