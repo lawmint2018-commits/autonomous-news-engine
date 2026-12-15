@@ -304,7 +304,7 @@ class PollinationsTextProvider(TextProvider):
 
     name = "pollinations-text"
 
-    def __init__(self, model: str = "openai"):
+    def __init__(self, model: str = "openai-fast"):
         self.model = model
         self._last_called: list[float] = [0.0]
 
