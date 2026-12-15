@@ -1,21 +1,21 @@
 {
-  "discovered": 4,
+  "discovered": 0,
   "dry_run": false,
-  "duration_s": 119.734,
+  "duration_s": 151.978,
   "errors": {},
   "extracted": 0,
-  "finished_at": "2026-12-15T08:15:40+00:00",
+  "finished_at": "2026-12-15T08:23:06+00:00",
   "health": {
-    "checked_at": "2026-12-15T08:15:40Z",
+    "checked_at": "2026-12-15T08:23:06Z",
     "checks": {
       "database": {
         "integrity": "ok",
         "ok": true,
-        "size_bytes": 92741632,
+        "size_bytes": 92766208,
         "tables": 19
       },
       "disk": {
-        "free_mb": 89932.91,
+        "free_mb": 86459.05,
         "ok": true
       },
       "images": {
@@ -37,7 +37,7 @@
       },
       "scheduler": {
         "age_min": 0.0,
-        "last_cycle_at": "2026-12-15T08:15:40Z",
+        "last_cycle_at": "2026-12-15T08:23:06Z",
         "ok": true
       },
       "sources": {
@@ -55,7 +55,7 @@
   "image_rescued": 0,
   "jobs_failed": 0,
   "migrations_applied": [],
-  "newest_story_latency_s": 11680.2,
+  "newest_story_latency_s": 12126.0,
   "published": 0,
   "refused": 1,
   "retired": 0,
@@ -63,10 +63,10 @@
   "retired_old": 0,
   "rewritten": 0,
   "rewritten_fresh": 0,
-  "sources_checked": 33,
-  "sources_failed": 1,
-  "sources_ok": 32,
-  "started_at": "2026-12-15T08:13:40+00:00",
+  "sources_checked": 8,
+  "sources_failed": 0,
+  "sources_ok": 8,
+  "started_at": "2026-12-15T08:20:34+00:00",
   "steps": {
     "image_rescue": {
       "attempted": 2,
@@ -86,11 +86,11 @@
       "status": "ok"
     },
     "monitor": {
-      "discovered": 4,
+      "discovered": 0,
       "jobs_enqueued": 0,
-      "sources_checked": 33,
-      "sources_failed": 1,
-      "sources_ok": 32,
+      "sources_checked": 8,
+      "sources_failed": 0,
+      "sources_ok": 8,
       "status": "ok"
     },
     "publish": {
@@ -121,24 +121,25 @@
         "openverse": 0
       },
       "by_source": {
-        "Al Jazeera": 2,
+        "Al Jazeera": 1,
+        "BBC News": 1,
         "The Guardian US": 1
       },
       "done": 0,
-      "duration_s": 51.99,
+      "duration_s": 97.85,
       "errors": [
         "9226: source text too short (65 words)",
-        "9224: github-models: unexpected response shape: OK\r\n | github-models: unexpected response shape: OK\r\n | pollinations-text: Pollinations text HTTP 400: {'success': False, 'error': {'message': 'Invalid model or alias: \"openai/gpt-6-luna:classic\". Must be a valid model name or alias.', 'code': 'BAD_REQUEST', 'timestamp': '2026-12-15T08:14:04.447Z'}, 's",
-        "9225: github-models: unexpected response shape: OK\r\n | github-models: unexpected response shape: OK\r\n | pollinations-text: Pollinations text HTTP 503: {'status': 503, 'success': False, 'error': {'code': 'SERVICE_UNAVAILABLE', 'message': 'The Classic API is at its limit right now. Retry after 10s, or get full access to every model with a Pollinations"
+        "9182: github-models: unexpected response shape: OK\r\n | github-models: unexpected response shape: OK\r\n | pollinations-text: Pollinations text HTTP 400: {'success': False, 'error': {'message': 'Invalid model or alias: \"openai/gpt-6-luna:classic\". Must be a valid model name or alias.', 'code': 'BAD_REQUEST', 'timestamp': '2026-12-15T08:20:50.312Z'}, 's",
+        "9223: github-models: unexpected response shape: OK\r\n | github-models: unexpected response shape: OK\r\n | pollinations-text: Pollinations text HTTP 402: Free limit reached: 1 reply every 45 seconds per network. Please wait 1 seconds or [get unlimited replies](https://enter.pollinations.ai/?ref=text), then try again.\n\nIf you're using someone else's app | pollinations-text: Pollinations text HTTP 400: {'success': False, 'error': {'message': 'Invalid model or alias: \"openai/gpt-6-luna:classic\". Must be a v"
       ],
       "failed": 3,
       "image_pending": 0,
       "job_durations_s": [
-        0.45,
-        7.27,
-        51.87
+        0.47,
+        7.84,
+        97.75
       ],
-      "max_job_s": 51.87,
+      "max_job_s": 97.75,
       "pace_cap": 3,
       "pace_capped": 547,
       "status": "ok"
@@ -159,10 +160,10 @@
   },
   "storage": {
     "db_path": "data/ane.db",
-    "db_size_bytes": 92741632,
-    "db_size_mb": 88.445,
-    "disk_free_bytes": 94301511680,
-    "disk_free_mb": 89932.93,
+    "db_size_bytes": 92766208,
+    "db_size_mb": 88.469,
+    "disk_free_bytes": 90658906112,
+    "disk_free_mb": 86459.07,
     "disk_free_warn_mb": 500,
     "disk_total_bytes": 154993672192,
     "images_count": 9524,
