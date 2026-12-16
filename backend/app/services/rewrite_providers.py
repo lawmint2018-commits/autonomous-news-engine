@@ -410,7 +410,7 @@ class OpenAICompatProvider(TextProvider):
                              "news in original words. Reply with the "
                              "article body only."},
                  {"role": "user", "content": prompt}],
-             "max_tokens": 2500, "temperature": 0.7},
+             "max_tokens": 4000, "temperature": 0.7},
             {"User-Agent": "USNews7-Rewriter/1.0 (usnews7.com)"},
             timeout_s=45.0)
         if status == 0:
@@ -473,15 +473,31 @@ def build_providers(token: str | None = None,
     gateway answers plain ``OK`` and only burned step budget.
     ``token``/``model`` are kept for call-site compatibility.
     """
+    # Several models per gateway: OVH anonymous limits are
+    # 2/min per IP *per model* and the popular Llama route
+    # 429s from shared runner IPs (2026-12-16), while Kilo's
+    # auto-free router returned empty replies — specific free
+    # models are tried instead. Distinct provider names keep
+    # each model's pace clock independent.
+    ovh = ("https://oai.endpoints.kepler.ai.cloud.ovh.net"
+           "/v1/chat/completions")
+    kilo = "https://ai-gateway.kilo.ai/api/v1/chat/completions"
     return [
         OpenAICompatProvider(
-            "ovh-anon",
-            "https://oai.endpoints.kepler.ai.cloud.ovh.net"
-            "/v1/chat/completions",
+            "ovh-mistral", ovh,
+            "Mistral-Small-3.2-24B-Instruct-2506", pace_seconds=32.0),
+        OpenAICompatProvider(
+            "ovh-qwen", ovh, "Qwen3.6-27B", pace_seconds=32.0),
+        OpenAICompatProvider(
+            "ovh-llama", ovh,
             "Meta-Llama-3_3-70B-Instruct", pace_seconds=32.0),
         OpenAICompatProvider(
-            "kilo-free",
-            "https://ai-gateway.kilo.ai/api/v1/chat/completions",
-            "kilo-auto/free", pace_seconds=2.0),
+            "kilo-glm", kilo, "z-ai/glm-5.3:free", pace_seconds=2.0),
+        OpenAICompatProvider(
+            "kilo-ember", kilo, "meta/muse-ember-1.1:free",
+            pace_seconds=2.0),
+        OpenAICompatProvider(
+            "kilo-solar", kilo, "upstage/solar-mini-4-5-free",
+            pace_seconds=2.0),
         PollinationsTextProvider(),
     ]
