@@ -1,21 +1,21 @@
 {
-  "discovered": 2,
+  "discovered": 4,
   "dry_run": false,
-  "duration_s": 152.835,
+  "duration_s": 122.543,
   "errors": {},
   "extracted": 0,
-  "finished_at": "2026-12-16T12:22:51+00:00",
+  "finished_at": "2026-12-16T12:31:06+00:00",
   "health": {
-    "checked_at": "2026-12-16T12:22:51Z",
+    "checked_at": "2026-12-16T12:31:05Z",
     "checks": {
       "database": {
         "integrity": "ok",
         "ok": true,
-        "size_bytes": 99397632,
+        "size_bytes": 99422208,
         "tables": 19
       },
       "disk": {
-        "free_mb": 89955.34,
+        "free_mb": 89958.97,
         "ok": true
       },
       "images": {
@@ -36,8 +36,8 @@
         "stuck": 0
       },
       "scheduler": {
-        "age_min": 0.01,
-        "last_cycle_at": "2026-12-16T12:22:51Z",
+        "age_min": 0.02,
+        "last_cycle_at": "2026-12-16T12:31:05Z",
         "ok": true
       },
       "sources": {
@@ -55,18 +55,18 @@
   "image_rescued": 0,
   "jobs_failed": 0,
   "migrations_applied": [],
-  "newest_story_latency_s": 850.5,
-  "published": 1,
+  "newest_story_latency_s": 1344.8,
+  "published": 0,
   "refused": 1,
   "retired": 0,
   "retired_extracted": 0,
   "retired_old": 0,
   "rewritten": 0,
-  "rewritten_fresh": 1,
-  "sources_checked": 33,
-  "sources_failed": 1,
-  "sources_ok": 32,
-  "started_at": "2026-12-16T12:20:18+00:00",
+  "rewritten_fresh": 0,
+  "sources_checked": 8,
+  "sources_failed": 0,
+  "sources_ok": 8,
+  "started_at": "2026-12-16T12:29:03+00:00",
   "steps": {
     "image_rescue": {
       "attempted": 2,
@@ -86,17 +86,17 @@
       "status": "ok"
     },
     "monitor": {
-      "discovered": 2,
+      "discovered": 4,
       "jobs_enqueued": 0,
-      "sources_checked": 33,
-      "sources_failed": 1,
-      "sources_ok": 32,
+      "sources_checked": 8,
+      "sources_failed": 0,
+      "sources_ok": 8,
       "status": "ok"
     },
     "publish": {
       "failed": 0,
-      "held_for_rewrite": 115,
-      "published": 1,
+      "held_for_rewrite": 119,
+      "published": 0,
       "refused": 1,
       "skipped_no_image": 60,
       "status": "ok"
@@ -117,30 +117,30 @@
       "attempted": 3,
       "by_kind": {
         "commons": 0,
-        "feed": 1,
+        "feed": 0,
         "openverse": 0
       },
       "by_source": {
-        "BBC News": 1,
-        "The Guardian US": 1,
-        "The Guardian World": 1
+        "Al Jazeera": 2,
+        "The Guardian US": 1
       },
-      "done": 1,
-      "duration_s": 73.16,
+      "done": 0,
+      "duration_s": 58.46,
       "errors": [
-        "9909: ovh-mistral: ovh-mistral HTTP 429: {'message': 'API rate limit exceeded', 'request_id': 'c7940d51d7599e74e33b534f6af47c69'} | ovh-qwen: ovh-qwen HTTP 429: {'message': 'API rate limit exceeded', 'request_id': 'f1310c6a80cec3334bbce55bb118356e'} | ovh-llama: ovh-llama HTTP 429: {'message': 'API rate limit exceeded', 'request_id': 'e39f674300d0ee77de566e325bf0f069'} | kilo-glm: kilo-glm HTTP 429: {'error': {'message': 'Provider returned error', 'code': 429, 'metadata': {'raw': 'z-ai/glm-5.3:free is",
-        "9914: ovh-mistral: ovh-mistral HTTP 429: {'message': 'API rate limit exceeded', 'request_id': 'e856094e4b6b704269e2115eb7f8c222'} | ovh-qwen: ovh-qwen HTTP 429: {'message': 'API rate limit exceeded', 'request_id': '0a5fff39fd263a0fda71c7337067dc19'} | ovh-llama: ovh-llama HTTP 429: {'message': 'API rate limit exceeded', 'request_id': '91d0160111f0334867d5892765395d7d'} | kilo-glm: kilo-glm HTTP 429: {'error': {'message': 'Provider returned error', 'code': 429, 'metadata': {'raw': 'z-ai/glm-5.3:free is"
+        "9918: source text too short (58 words)",
+        "9917: ovh-mistral: ovh-mistral HTTP 429: {'message': 'API rate limit exceeded', 'request_id': '554b95483f873b4fe9620e4bbded9330'} | ovh-qwen: ovh-qwen HTTP 429: {'message': 'API rate limit exceeded', 'request_id': 'e2fd6126d7b7ad6934bd1a4f9016d32a'} | ovh-llama: ovh-llama HTTP 429: {'message': 'API rate limit exceeded', 'request_id': '98b2b4024860fa2bab4f4f05a7ac4902'} | kilo-glm: kilo-glm HTTP 429: {'error': {'message': 'Provider returned error', 'code': 429, 'metadata': {'raw': 'z-ai/glm-5.3:free is",
+        "9916: ovh-mistral: ovh-mistral HTTP 429: {'message': 'API rate limit exceeded', 'request_id': '7c51e61e10435763e221ba6092adab63'} | ovh-qwen: ovh-qwen HTTP 429: {'message': 'API rate limit exceeded', 'request_id': '6831e345e9bbae481b2cf80f6cde3674'} | ovh-llama: ovh-llama HTTP 429: {'message': 'API rate limit exceeded', 'request_id': '0d16d27f10c9980c6c60ad5d6617025e'} | kilo-glm: kilo-glm HTTP 429: {'error': {'message': 'Provider returned error', 'code': 429, 'metadata': {'raw': 'z-ai/glm-5.3:free is"
       ],
-      "failed": 2,
+      "failed": 3,
       "image_pending": 0,
       "job_durations_s": [
-        8.83,
-        53.76,
-        72.95
+        2.15,
+        14.93,
+        58.26
       ],
-      "max_job_s": 72.95,
+      "max_job_s": 58.26,
       "pace_cap": 3,
-      "pace_capped": 995,
+      "pace_capped": 998,
       "status": "ok"
     },
     "sitegen": {
@@ -159,10 +159,10 @@
   },
   "storage": {
     "db_path": "data/ane.db",
-    "db_size_bytes": 99397632,
-    "db_size_mb": 94.793,
-    "disk_free_bytes": 94325039104,
-    "disk_free_mb": 89955.37,
+    "db_size_bytes": 99422208,
+    "db_size_mb": 94.816,
+    "disk_free_bytes": 94328836096,
+    "disk_free_mb": 89958.99,
     "disk_free_warn_mb": 500,
     "disk_total_bytes": 154993672192,
     "images_count": 9648,
