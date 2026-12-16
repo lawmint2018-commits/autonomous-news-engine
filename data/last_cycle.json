@@ -1,21 +1,21 @@
 {
-  "discovered": 5,
+  "discovered": 6,
   "dry_run": false,
-  "duration_s": 253.918,
+  "duration_s": 132.972,
   "errors": {},
   "extracted": 0,
-  "finished_at": "2026-12-16T07:09:56+00:00",
+  "finished_at": "2026-12-16T07:27:17+00:00",
   "health": {
-    "checked_at": "2026-12-16T07:09:56Z",
+    "checked_at": "2026-12-16T07:27:17Z",
     "checks": {
       "database": {
         "integrity": "ok",
         "ok": true,
-        "size_bytes": 98213888,
+        "size_bytes": 98230272,
         "tables": 19
       },
       "disk": {
-        "free_mb": 86553.95,
+        "free_mb": 90024.96,
         "ok": true
       },
       "images": {
@@ -37,7 +37,7 @@
       },
       "scheduler": {
         "age_min": 0.01,
-        "last_cycle_at": "2026-12-16T07:09:56Z",
+        "last_cycle_at": "2026-12-16T07:27:17Z",
         "ok": true
       },
       "sources": {
@@ -55,7 +55,7 @@
   "image_rescued": 0,
   "jobs_failed": 0,
   "migrations_applied": [],
-  "newest_story_latency_s": 7736.4,
+  "newest_story_latency_s": 8777.4,
   "published": 0,
   "refused": 1,
   "retired": 0,
@@ -66,7 +66,7 @@
   "sources_checked": 33,
   "sources_failed": 3,
   "sources_ok": 30,
-  "started_at": "2026-12-16T07:05:42+00:00",
+  "started_at": "2026-12-16T07:25:04+00:00",
   "steps": {
     "image_rescue": {
       "attempted": 2,
@@ -86,7 +86,7 @@
       "status": "ok"
     },
     "monitor": {
-      "discovered": 5,
+      "discovered": 6,
       "jobs_enqueued": 0,
       "sources_checked": 33,
       "sources_failed": 3,
@@ -95,7 +95,7 @@
     },
     "publish": {
       "failed": 0,
-      "held_for_rewrite": 116,
+      "held_for_rewrite": 117,
       "published": 0,
       "refused": 1,
       "skipped_no_image": 52,
@@ -120,16 +120,27 @@
         "feed": 0,
         "openverse": 0
       },
-      "by_source": {},
+      "by_source": {
+        "Al Jazeera": 2,
+        "The Guardian World": 1
+      },
       "done": 0,
-      "duration_s": 150.0,
-      "errors": [],
-      "failed": 0,
+      "duration_s": 57.17,
+      "errors": [
+        "9784: source text too short (120 words)",
+        "9783: ovh-anon: ovh-anon HTTP 429: {'message': 'API rate limit exceeded', 'request_id': 'a473cc2e20d12f6fbc0cf671c03f0300'} | kilo-free: empty reply | pollinations-text: Pollinations text HTTP 400: {'success': False, 'error': {'message': 'Invalid model or alias: \"openai/gpt-6-luna:classic\". Must be a valid model name or alias.', 'code': 'BAD_REQUEST', 'timestamp': '2026-12-16T07:25:40.324Z'}, 's",
+        "9785: ovh-anon: ovh-anon HTTP 429: {'message': 'API rate limit exceeded', 'request_id': 'dd61714713add63918559732c90d7251'} | kilo-free: empty reply | pollinations-text: Pollinations text HTTP 400: {'success': False, 'error': {'message': 'Invalid model or alias: \"openai/gpt-6-luna:classic\". Must be a valid model name or alias.', 'code': 'BAD_REQUEST', 'timestamp': '2026-12-16T07:26:25.489Z'}, 's"
+      ],
+      "failed": 3,
       "image_pending": 0,
-      "job_durations_s": [],
-      "max_job_s": 0.0,
+      "job_durations_s": [
+        0.52,
+        11.92,
+        56.95
+      ],
+      "max_job_s": 56.95,
       "pace_cap": 3,
-      "pace_capped": 936,
+      "pace_capped": 942,
       "status": "ok"
     },
     "sitegen": {
@@ -148,10 +159,10 @@
   },
   "storage": {
     "db_path": "data/ane.db",
-    "db_size_bytes": 98213888,
-    "db_size_mb": 93.664,
-    "disk_free_bytes": 90758406144,
-    "disk_free_mb": 86553.96,
+    "db_size_bytes": 98230272,
+    "db_size_mb": 93.68,
+    "disk_free_bytes": 94398033920,
+    "disk_free_mb": 90024.98,
     "disk_free_warn_mb": 500,
     "disk_total_bytes": 154993672192,
     "images_count": 9540,
