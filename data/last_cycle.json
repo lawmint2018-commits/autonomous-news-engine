@@ -1,21 +1,21 @@
 {
-  "discovered": 5,
+  "discovered": 4,
   "dry_run": false,
-  "duration_s": 121.419,
+  "duration_s": 213.334,
   "errors": {},
   "extracted": 0,
-  "finished_at": "2026-12-16T00:33:10+00:00",
+  "finished_at": "2026-12-16T00:47:11+00:00",
   "health": {
-    "checked_at": "2026-12-16T00:33:10Z",
+    "checked_at": "2026-12-16T00:47:10Z",
     "checks": {
       "database": {
         "integrity": "ok",
         "ok": true,
-        "size_bytes": 97517568,
+        "size_bytes": 97529856,
         "tables": 19
       },
       "disk": {
-        "free_mb": 86525.04,
+        "free_mb": 90049.69,
         "ok": true
       },
       "images": {
@@ -36,8 +36,8 @@
         "stuck": 0
       },
       "scheduler": {
-        "age_min": 0.01,
-        "last_cycle_at": "2026-12-16T00:33:10Z",
+        "age_min": 0.02,
+        "last_cycle_at": "2026-12-16T00:47:10Z",
         "ok": true
       },
       "sources": {
@@ -55,7 +55,7 @@
   "image_rescued": 0,
   "jobs_failed": 0,
   "migrations_applied": [],
-  "newest_story_latency_s": 4551.3,
+  "newest_story_latency_s": 5391.9,
   "published": 0,
   "refused": 1,
   "retired": 0,
@@ -63,10 +63,10 @@
   "retired_old": 0,
   "rewritten": 0,
   "rewritten_fresh": 0,
-  "sources_checked": 33,
-  "sources_failed": 2,
-  "sources_ok": 31,
-  "started_at": "2026-12-16T00:31:09+00:00",
+  "sources_checked": 8,
+  "sources_failed": 0,
+  "sources_ok": 8,
+  "started_at": "2026-12-16T00:43:37+00:00",
   "steps": {
     "image_rescue": {
       "attempted": 2,
@@ -86,16 +86,16 @@
       "status": "ok"
     },
     "monitor": {
-      "discovered": 5,
+      "discovered": 4,
       "jobs_enqueued": 0,
-      "sources_checked": 33,
-      "sources_failed": 2,
-      "sources_ok": 31,
+      "sources_checked": 8,
+      "sources_failed": 0,
+      "sources_ok": 8,
       "status": "ok"
     },
     "publish": {
       "failed": 0,
-      "held_for_rewrite": 116,
+      "held_for_rewrite": 120,
       "published": 0,
       "refused": 1,
       "skipped_no_image": 52,
@@ -121,25 +121,24 @@
         "openverse": 0
       },
       "by_source": {
-        "Al Jazeera": 3
+        "BBC World": 1,
+        "CNN Top Stories": 1
       },
       "done": 0,
-      "duration_s": 20.94,
+      "duration_s": 150.0,
       "errors": [
-        "9690: source text too short (51 words)",
-        "9689: github-models: unexpected response shape: OK\r\n | github-models: unexpected response shape: OK\r\n | pollinations-text: Pollinations text HTTP 400: {'success': False, 'error': {'message': 'Invalid model or alias: \"openai/gpt-6-luna:classic\". Must be a valid model name or alias.', 'code': 'BAD_REQUEST', 'timestamp': '2026-12-16T00:31:39.318Z'}, 's",
-        "9691: source text too short (91 words)"
+        "9693: github-models: unexpected response shape: OK\r\n | github-models: unexpected response shape: OK\r\n | pollinations-text: Pollinations text HTTP 400: {'success': False, 'error': {'message': 'Invalid model or alias: \"openai/gpt-6-luna:classic\". Must be a valid model name or alias.', 'code': 'BAD_REQUEST', 'timestamp': '2026-12-16T00:43:56.351Z'}, 's",
+        "9694: github-models: unexpected response shape: OK\r\n | github-models: github-models circuit open (repeated failures this cycle) | pollinations-text: Pollinations text HTTP 402: Free limit reached: 1 reply every 45 seconds per network. Please wait 1 seconds or [get unlimited replies](https://enter.pollinations.ai/?ref=text), then try again.\n\nIf you're using someone else's app | pollinations-text: Pollinations text HTTP 400: {'success': False, 'error': {'message': 'Invalid model or alias: \"openai/gpt-6-"
       ],
-      "failed": 3,
+      "failed": 2,
       "image_pending": 0,
       "job_durations_s": [
-        0.62,
-        4.65,
-        20.59
+        8.19,
+        143.13
       ],
-      "max_job_s": 20.59,
+      "max_job_s": 143.13,
       "pace_cap": 3,
-      "pace_capped": 861,
+      "pace_capped": 865,
       "status": "ok"
     },
     "sitegen": {
@@ -158,10 +157,10 @@
   },
   "storage": {
     "db_path": "data/ane.db",
-    "db_size_bytes": 97517568,
-    "db_size_mb": 93.0,
-    "disk_free_bytes": 90728091648,
-    "disk_free_mb": 86525.05,
+    "db_size_bytes": 97529856,
+    "db_size_mb": 93.012,
+    "disk_free_bytes": 94423961600,
+    "disk_free_mb": 90049.71,
     "disk_free_warn_mb": 500,
     "disk_total_bytes": 154993672192,
     "images_count": 9538,
