@@ -1,35 +1,35 @@
 {
-  "discovered": 10,
+  "discovered": 11,
   "dry_run": false,
-  "duration_s": 263.757,
+  "duration_s": 183.045,
   "errors": {},
   "extracted": 0,
-  "finished_at": "2026-12-16T18:33:33+00:00",
+  "finished_at": "2026-12-16T18:50:43+00:00",
   "health": {
-    "checked_at": "2026-12-16T18:33:33Z",
+    "checked_at": "2026-12-16T18:50:42Z",
     "checks": {
       "database": {
         "integrity": "ok",
         "ok": true,
-        "size_bytes": 101240832,
+        "size_bytes": 101285888,
         "tables": 19
       },
       "disk": {
-        "free_mb": 89986.35,
+        "free_mb": 86490.05,
         "ok": true
       },
       "images": {
         "count": 710,
-        "dir_size_mb": 642.048,
+        "dir_size_mb": 642.599,
         "ok": true
       },
       "publishing": {
         "last_deploy_at": "2026-12-16T17:58:22.055021+00:00",
         "ok": true,
-        "published_total": 4233
+        "published_total": 4235
       },
       "queue": {
-        "failed": 1412,
+        "failed": 1414,
         "ok": true,
         "pending": 0,
         "processing": 0,
@@ -37,7 +37,7 @@
       },
       "scheduler": {
         "age_min": 0.01,
-        "last_cycle_at": "2026-12-16T18:33:33Z",
+        "last_cycle_at": "2026-12-16T18:50:42Z",
         "ok": true
       },
       "sources": {
@@ -53,9 +53,9 @@
   },
   "health_path": "data/health.json",
   "image_rescued": 0,
-  "jobs_failed": 5,
+  "jobs_failed": 2,
   "migrations_applied": [],
-  "newest_story_latency_s": 1205.6,
+  "newest_story_latency_s": 1222.7,
   "published": 2,
   "refused": 3,
   "retired": 0,
@@ -66,7 +66,7 @@
   "sources_checked": 33,
   "sources_failed": 1,
   "sources_ok": 32,
-  "started_at": "2026-12-16T18:29:10+00:00",
+  "started_at": "2026-12-16T18:47:40+00:00",
   "steps": {
     "image_rescue": {
       "attempted": 2,
@@ -79,15 +79,15 @@
       "status": "ok"
     },
     "jobs": {
-      "claimed": 5,
+      "claimed": 2,
       "completed": 0,
-      "failed": 5,
+      "failed": 2,
       "recovered": 0,
       "status": "ok"
     },
     "monitor": {
-      "discovered": 10,
-      "jobs_enqueued": 5,
+      "discovered": 11,
+      "jobs_enqueued": 2,
       "sources_checked": 33,
       "sources_failed": 1,
       "sources_ok": 32,
@@ -95,7 +95,7 @@
     },
     "publish": {
       "failed": 0,
-      "held_for_rewrite": 109,
+      "held_for_rewrite": 110,
       "published": 2,
       "refused": 3,
       "skipped_no_image": 54,
@@ -121,29 +121,27 @@
         "openverse": 0
       },
       "by_source": {
-        "CNN Top Stories": 1,
-        "The Guardian US": 1,
-        "The Guardian World": 1
+        "Al Jazeera": 3
       },
       "done": 2,
-      "duration_s": 120.74,
+      "duration_s": 80.42,
       "errors": [
-        "10133: ovh-mistral: ovh-mistral HTTP 429: {'message': 'API rate limit exceeded', 'request_id': '82c9f36cd6bc054ecffae24fe2ad711e'} | ovh-qwen: ovh-qwen HTTP 429: {'message': 'API rate limit exceeded', 'request_id': '73049b75b2358330fc42bd391329d66b'} | ovh-llama: ovh-llama HTTP 429: {'message': 'API rate limit exceeded', 'request_id': 'a3c2d95df4c6a64a1d45b342a0a3b81d'} | kilo-glm: kilo-glm HTTP 429: {'error': {'message': 'Provider returned error', 'code': 429, 'metadata': {'raw': 'z-ai/glm-5.3:free is"
+        "10144: source text too short (59 words)"
       ],
       "failed": 1,
       "image_pending": 0,
       "job_durations_s": [
-        12.35,
-        44.47,
-        120.51
+        11.92,
+        18.66,
+        80.13
       ],
-      "max_job_s": 120.51,
+      "max_job_s": 80.13,
       "pace_cap": 3,
-      "pace_capped": 1083,
+      "pace_capped": 1090,
       "status": "ok"
     },
     "sitegen": {
-      "articles": 4227,
+      "articles": 4229,
       "gate_excluded": [
         "americas-game-president-trump-saved-the-date-for-the-rivalry-that-stands-above",
         "celebrity-backed-protesters-march-to-protect-adelaide-parklands-as-motogp-tree",
@@ -152,22 +150,22 @@
         "nasa-heliophysics-prize",
         "what-really-makes-people-happy-after-analysing-1m-data-points-these-researchers"
       ],
-      "pages": 4333,
+      "pages": 4335,
       "status": "ok"
     }
   },
   "storage": {
     "db_path": "data/ane.db",
-    "db_size_bytes": 101240832,
-    "db_size_mb": 96.551,
-    "disk_free_bytes": 94357540864,
-    "disk_free_mb": 89986.36,
+    "db_size_bytes": 101285888,
+    "db_size_mb": 96.594,
+    "disk_free_bytes": 90691403776,
+    "disk_free_mb": 86490.06,
     "disk_free_warn_mb": 500,
     "disk_total_bytes": 154993672192,
-    "images_count": 9770,
+    "images_count": 9774,
     "images_dir": "/home/runner/work/autonomous-news-engine/autonomous-news-engine/storage/images",
-    "images_size_bytes": 673235677,
-    "images_size_mb": 642.048,
+    "images_size_bytes": 673814149,
+    "images_size_mb": 642.599,
     "ok": true
   },
   "temp_cleaned": {
