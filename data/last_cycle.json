@@ -1,21 +1,21 @@
 {
-  "discovered": 3,
+  "discovered": 4,
   "dry_run": false,
-  "duration_s": 152.135,
+  "duration_s": 219.477,
   "errors": {},
-  "extracted": 0,
-  "finished_at": "2026-12-16T03:28:39+00:00",
+  "extracted": 1,
+  "finished_at": "2026-12-16T03:45:58+00:00",
   "health": {
-    "checked_at": "2026-12-16T03:28:39Z",
+    "checked_at": "2026-12-16T03:45:57Z",
     "checks": {
       "database": {
         "integrity": "ok",
         "ok": true,
-        "size_bytes": 97808384,
+        "size_bytes": 97816576,
         "tables": 19
       },
       "disk": {
-        "free_mb": 86563.55,
+        "free_mb": 86584.79,
         "ok": true
       },
       "images": {
@@ -26,7 +26,7 @@
       "publishing": {
         "last_deploy_at": "2026-12-16T02:37:47.971346+00:00",
         "ok": true,
-        "published_total": 4111
+        "published_total": 4112
       },
       "queue": {
         "failed": 1351,
@@ -37,7 +37,7 @@
       },
       "scheduler": {
         "age_min": 0.01,
-        "last_cycle_at": "2026-12-16T03:28:39Z",
+        "last_cycle_at": "2026-12-16T03:45:57Z",
         "ok": true
       },
       "sources": {
@@ -55,18 +55,18 @@
   "image_rescued": 0,
   "jobs_failed": 0,
   "migrations_applied": [],
-  "newest_story_latency_s": 15080.3,
-  "published": 0,
+  "newest_story_latency_s": 1515.7,
+  "published": 1,
   "refused": 1,
   "retired": 0,
   "retired_extracted": 0,
   "retired_old": 0,
   "rewritten": 0,
   "rewritten_fresh": 0,
-  "sources_checked": 8,
-  "sources_failed": 0,
-  "sources_ok": 8,
-  "started_at": "2026-12-16T03:26:07+00:00",
+  "sources_checked": 33,
+  "sources_failed": 1,
+  "sources_ok": 32,
+  "started_at": "2026-12-16T03:42:18+00:00",
   "steps": {
     "image_rescue": {
       "attempted": 2,
@@ -79,24 +79,24 @@
       "status": "ok"
     },
     "jobs": {
-      "claimed": 0,
-      "completed": 0,
+      "claimed": 1,
+      "completed": 1,
       "failed": 0,
       "recovered": 0,
       "status": "ok"
     },
     "monitor": {
-      "discovered": 3,
-      "jobs_enqueued": 0,
-      "sources_checked": 8,
-      "sources_failed": 0,
-      "sources_ok": 8,
+      "discovered": 4,
+      "jobs_enqueued": 1,
+      "sources_checked": 33,
+      "sources_failed": 1,
+      "sources_ok": 32,
       "status": "ok"
     },
     "publish": {
       "failed": 0,
-      "held_for_rewrite": 112,
-      "published": 0,
+      "held_for_rewrite": 110,
+      "published": 1,
       "refused": 1,
       "skipped_no_image": 51,
       "status": "ok"
@@ -121,30 +121,30 @@
         "openverse": 0
       },
       "by_source": {
-        "Al Jazeera": 2,
-        "The Guardian US": 1
+        "Al Jazeera": 1,
+        "CNN Top Stories": 2
       },
       "done": 0,
-      "duration_s": 97.97,
+      "duration_s": 138.9,
       "errors": [
-        "9727: source text too short (67 words)",
-        "9725: github-models: unexpected response shape: OK\r\n | github-models: unexpected response shape: OK\r\n | pollinations-text: Pollinations text HTTP 400: {'success': False, 'error': {'message': 'Invalid model or alias: \"openai/gpt-6-luna:classic\". Must be a valid model name or alias.', 'code': 'BAD_REQUEST', 'timestamp': '2026-12-16T03:26:24.356Z'}, 's",
-        "9726: github-models: unexpected response shape: OK\r\n | github-models: unexpected response shape: OK\r\n | pollinations-text: Pollinations text HTTP 402: Free limit reached: 1 reply every 45 seconds per network. Please wait 1 seconds or [get unlimited replies](https://enter.pollinations.ai/?ref=text), then try again.\n\nIf you're using someone else's app | pollinations-text: Pollinations text HTTP 400: {'success': False, 'error': {'message': 'Invalid model or alias: \"openai/gpt-6-luna:classic\". Must be a v"
+        "9731: github-models: unexpected response shape: OK\r\n | github-models: unexpected response shape: OK\r\n | pollinations-text: Pollinations text HTTP 400: {'success': False, 'error': {'message': 'Invalid model or alias: \"openai/gpt-6-luna:classic\". Must be a valid model name or alias.', 'code': 'BAD_REQUEST', 'timestamp': '2026-12-16T03:42:46.988Z'}, 's",
+        "9729: github-models: unexpected response shape: OK\r\n | github-models: github-models circuit open (repeated failures this cycle) | pollinations-text: Pollinations text HTTP 400: {'success': False, 'error': {'message': 'Invalid model or alias: \"openai/gpt-6-luna:classic\". Must be a valid model name or alias.', 'code': 'BAD_REQUEST', 'timestamp': '2026-12-16T03:44:16.781Z'}, 's",
+        "9730: github-models: unexpected response shape: OK\r\n | github-models: github-models circuit open (repeated failures this cycle) | pollinations-text: Pollinations text HTTP 402: Free limit reached: 1 reply every 45 seconds per network. Please wait 1 seconds or [get unlimited replies](https://enter.pollinations.ai/?ref=text), then try again.\n\nIf you're using someone else's app | pollinations-text: Pollinations text HTTP 402: Free limit reached: 1 reply every 45 seconds per network. Please wait 1 seconds"
       ],
       "failed": 3,
       "image_pending": 0,
       "job_durations_s": [
-        0.47,
-        8.58,
-        97.81
+        4.87,
+        95.03,
+        138.66
       ],
-      "max_job_s": 97.81,
+      "max_job_s": 138.66,
       "pace_cap": 3,
-      "pace_capped": 892,
+      "pace_capped": 895,
       "status": "ok"
     },
     "sitegen": {
-      "articles": 4105,
+      "articles": 4106,
       "gate_excluded": [
         "americas-game-president-trump-saved-the-date-for-the-rivalry-that-stands-above",
         "celebrity-backed-protesters-march-to-protect-adelaide-parklands-as-motogp-tree",
@@ -153,16 +153,16 @@
         "nasa-heliophysics-prize",
         "what-really-makes-people-happy-after-analysing-1m-data-points-these-researchers"
       ],
-      "pages": 4208,
+      "pages": 4209,
       "status": "ok"
     }
   },
   "storage": {
     "db_path": "data/ane.db",
-    "db_size_bytes": 97808384,
-    "db_size_mb": 93.277,
-    "disk_free_bytes": 90768474112,
-    "disk_free_mb": 86563.56,
+    "db_size_bytes": 97816576,
+    "db_size_mb": 93.285,
+    "disk_free_bytes": 90790744064,
+    "disk_free_mb": 86584.8,
     "disk_free_warn_mb": 500,
     "disk_total_bytes": 154993672192,
     "images_count": 9538,
