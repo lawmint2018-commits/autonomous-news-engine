@@ -13,6 +13,45 @@
   },
   "stories": [
     {
+      "id": "google-to-pay-1bn-and-allow-us-schools-to-turn-off-ai-mode-as-part-of-ftc-deal",
+      "section": "ai",
+      "topics": [],
+      "major": true,
+      "title": "Google to pay $1bn and allow US schools to turn off AI mode as part of FTC deal",
+      "dek": "Google has agreed to pay $1bn to settle US antitrust and privacy claims, ending a dispute with the Federal Trade Commission over how its products were used in schools and whether children’s data was handled properly.",
+      "author": "usnews7-newsroom",
+      "author_name": "USNews7 Newsroom",
+      "mode": "R",
+      "published": "2026-12-16T19:09:31Z",
+      "readMins": 2,
+      "summary": [
+        "Google has agreed to pay $1bn to settle US antitrust and privacy claims, ending a dispute with the Federal Trade Commission over how its products were used in schools and whether children’s data was handled properly.",
+        "The deal follows a complaint alleging that Google broke the Children’s Online Privacy Protection Act, known as Coppa, by switching on Search’s AI tools by default for accounts supervised by parents or guardians.",
+        "The company said its Gemini AI features were too deeply built into Search to be switched off selectively, a move that drew weeks of criticism from schools."
+      ],
+      "body": [
+        "Google has agreed to pay $1bn to settle US antitrust and privacy claims, ending a dispute with the Federal Trade Commission over how its products were used in schools and whether children’s data was handled properly. The tech giant also agreed to let US schools use a version of Google Search without generative AI features.",
+        {
+          "type": "h",
+          "text": "A settlement with the FTC"
+        },
+        "The deal follows a complaint alleging that Google broke the Children’s Online Privacy Protection Act, known as Coppa, by switching on Search’s AI tools by default for accounts supervised by parents or guardians. Regulators also said the company gathered personal information from children under 13 without consent.",
+        "The company said its Gemini AI features were too deeply built into Search to be switched off selectively, a move that drew weeks of criticism from schools. Some districts turned to third-party tools and plug-ins to block AI Overviews, which give a summarized answer instead of a list of links. The FTC accused Google of ignoring warnings that the version of Gemini was unsuitable for children.",
+        "Under the agreement, administrators in US K-12 schools will be able to choose a Search version without AI Overviews, AI Mode or Lens, while keeping Web, Images, Videos, News and Books tabs. Parents will also be able to do the same at home for their children’s accounts through Family Link, Google said in a blogpost.",
+        "The settlement is the largest ever under Coppa, surpassing TikTok’s $400m deal with the US Department of Justice in August. The FTC also said Google misled parents about how much control they had over children’s AI use, despite allegedly switching the feature on by default in breach of rules against deceptive marketing. In May 2025, Google had quietly turned Gemini on by default for about 4.7 million children in the US, and more than 600,000 children ended up chatting with it, the complaint said.",
+        "After an August 2025 civil investigative demand, Google decided to turn Gemini off by default for children on supervised accounts. The impact was sharp: only 279 US children chatted with Gemini two days after they were required to opt in, down from about 7,000 just three days earlier. By May 1, 2026, Gemini remained off for more than 99% of Child Supervised Account users in the US, the complaint said.",
+        "Lila Byock, co-founder of Schools Beyond Screens, called the settlement a rebuke of Google’s attempt to force school districts to accept generative AI tools. She said the announcement showed the power of collective action and sent a clear message to Big Tech that public schools are not a testing ground for corporate products and children are not a captive market."
+      ],
+      "image": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-google-allow-3540030755c0d036.jpg",
+      "imageThumb": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-google-allow-3540030755c0d036-thumb.jpg",
+      "imageWidth": 1280,
+      "imageHeight": 1784,
+      "thumbWidth": 400,
+      "imageAlt": "Sivas Cifte Minaret Medrese 025",
+      "imageCredit": "\"Sivas Cifte Minaret Medrese 025\" by Dosseman is licensed under CC BY-SA 4.0. To view a copy of this license, visit https://creativecommons.org/licenses/by-sa/4.0/.",
+      "live": false
+    },
+    {
       "id": "sucking-up-to-putin-only-gives-ukrainians-more-pain-warns-sen-chris-van-hollen",
       "section": "politics",
       "topics": [],
@@ -191147,10 +191186,16 @@
   ],
   "live": [
     {
+      "text": "Google to pay $1bn and allow US schools to turn off AI mode as part of FTC deal",
+      "at": "2026-12-16T19:09:31Z",
+      "story": "google-to-pay-1bn-and-allow-us-schools-to-turn-off-ai-mode-as-part-of-ftc-deal",
+      "key": true
+    },
+    {
       "text": "‘Sucking up to Putin only gives Ukrainians more pain,’ warns Sen. Chris Van Hollen",
       "at": "2026-12-16T18:55:34Z",
       "story": "sucking-up-to-putin-only-gives-ukrainians-more-pain-warns-sen-chris-van-hollen",
-      "key": true
+      "key": false
     },
     {
       "text": "Veto, sign or stay silent? Trump faces deadline on new Epstein legislation",
@@ -191181,16 +191226,14 @@
       "at": "2026-12-16T18:30:20Z",
       "story": "pentagon-declines-to-deny-reports-of-troop-buildup-at-guantanamo-bay",
       "key": false
-    },
-    {
-      "text": "PSG beat Mamelodi Sundowns to retain the FIFA Intercontinental Cup in Qatar",
-      "at": "2026-12-16T18:23:42Z",
-      "story": "psg-beat-mamelodi-sundowns-to-retain-the-fifa-intercontinental-cup-in-qatar",
-      "key": false
     }
   ],
   "liveQueued": [],
   "ticker": [
+    {
+      "text": "Google to pay $1bn and allow US schools to turn off AI mode as part of FTC deal",
+      "story": "google-to-pay-1bn-and-allow-us-schools-to-turn-off-ai-mode-as-part-of-ftc-deal"
+    },
     {
       "text": "‘Sucking up to Putin only gives Ukrainians more pain,’ warns Sen. Chris Van Hollen",
       "story": "sucking-up-to-putin-only-gives-ukrainians-more-pain-warns-sen-chris-van-hollen"
@@ -191206,10 +191249,6 @@
     {
       "text": "What the 500m-year-old ‘penis worm’ reveals about the tree of life",
       "story": "what-the-500m-year-old-penis-worm-reveals-about-the-tree-of-life"
-    },
-    {
-      "text": "As costs rise, Britons worry Burnham’s 10-year-plan to focus heavily on AI",
-      "story": "as-costs-rise-britons-worry-burnhams-10-year-plan-to-focus-heavily-on-ai"
     }
   ]
 }
