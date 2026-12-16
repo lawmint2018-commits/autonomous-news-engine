@@ -1,21 +1,21 @@
 {
-  "discovered": 0,
+  "discovered": 5,
   "dry_run": false,
-  "duration_s": 209.178,
+  "duration_s": 185.422,
   "errors": {},
   "extracted": 0,
-  "finished_at": "2026-12-16T03:55:57+00:00",
+  "finished_at": "2026-12-16T04:12:55+00:00",
   "health": {
-    "checked_at": "2026-12-16T03:55:56Z",
+    "checked_at": "2026-12-16T04:12:55Z",
     "checks": {
       "database": {
         "integrity": "ok",
         "ok": true,
-        "size_bytes": 97882112,
+        "size_bytes": 97906688,
         "tables": 19
       },
       "disk": {
-        "free_mb": 86542.28,
+        "free_mb": 86538.59,
         "ok": true
       },
       "images": {
@@ -24,9 +24,9 @@
         "ok": true
       },
       "publishing": {
-        "last_deploy_at": "2026-12-16T02:37:47.971346+00:00",
+        "last_deploy_at": "2026-12-16T00:00:00+00:00",
         "ok": true,
-        "published_total": 4112
+        "published_total": 4115
       },
       "queue": {
         "failed": 1351,
@@ -37,7 +37,7 @@
       },
       "scheduler": {
         "age_min": 0.01,
-        "last_cycle_at": "2026-12-16T03:55:56Z",
+        "last_cycle_at": "2026-12-16T04:12:55Z",
         "ok": true
       },
       "sources": {
@@ -55,7 +55,7 @@
   "image_rescued": 0,
   "jobs_failed": 0,
   "migrations_applied": [],
-  "newest_story_latency_s": 2114.5,
+  "newest_story_latency_s": 921.7,
   "published": 0,
   "refused": 1,
   "retired": 0,
@@ -63,10 +63,10 @@
   "retired_old": 0,
   "rewritten": 0,
   "rewritten_fresh": 0,
-  "sources_checked": 8,
-  "sources_failed": 0,
-  "sources_ok": 8,
-  "started_at": "2026-12-16T03:52:28+00:00",
+  "sources_checked": 33,
+  "sources_failed": 1,
+  "sources_ok": 32,
+  "started_at": "2026-12-16T04:09:50+00:00",
   "steps": {
     "image_rescue": {
       "attempted": 2,
@@ -86,16 +86,16 @@
       "status": "ok"
     },
     "monitor": {
-      "discovered": 0,
+      "discovered": 5,
       "jobs_enqueued": 0,
-      "sources_checked": 8,
-      "sources_failed": 0,
-      "sources_ok": 8,
+      "sources_checked": 33,
+      "sources_failed": 1,
+      "sources_ok": 32,
       "status": "ok"
     },
     "publish": {
       "failed": 0,
-      "held_for_rewrite": 108,
+      "held_for_rewrite": 110,
       "published": 0,
       "refused": 1,
       "skipped_no_image": 51,
@@ -121,29 +121,30 @@
         "openverse": 0
       },
       "by_source": {
-        "The Guardian US": 3
+        "Al Jazeera": 2,
+        "The Guardian World": 1
       },
       "done": 0,
-      "duration_s": 142.05,
+      "duration_s": 98.01,
       "errors": [
-        "9269: github-models: unexpected response shape: OK\r\n | github-models: github-models circuit open (repeated failures this cycle) | pollinations-text: Pollinations text HTTP 400: {'success': False, 'error': {'message': 'Invalid model or alias: \"openai/gpt-6-luna:classic\". Must be a valid model name or alias.', 'code': 'BAD_REQUEST', 'timestamp': '2026-12-16T03:52:44.363Z'}, 's",
-        "9270: github-models: unexpected response shape: OK\r\n | github-models: unexpected response shape: OK\r\n | pollinations-text: Pollinations text HTTP 400: {'success': False, 'error': {'message': 'Invalid model or alias: \"openai/gpt-6-luna:classic\". Must be a valid model name or alias.', 'code': 'BAD_REQUEST', 'timestamp': '2026-12-16T03:54:14.266Z'}, 's",
-        "9268: github-models: unexpected response shape: OK\r\n | github-models: unexpected response shape: OK\r\n | pollinations-text: Pollinations text HTTP 402: Free limit reached: 1 reply every 45 seconds per network. Please wait 1 seconds or [get unlimited replies](https://enter.pollinations.ai/?ref=text), then try again.\n\nIf you're using someone else's app | pollinations-text: Pollinations text HTTP 402: Free limit reached: 1 reply every 45 seconds per network. Please wait 1 seconds or [get unlimited replies"
+        "9739: source text too short (61 words)",
+        "9738: github-models: unexpected response shape: OK\r\n | github-models: unexpected response shape: OK\r\n | pollinations-text: Pollinations text HTTP 400: {'success': False, 'error': {'message': 'Invalid model or alias: \"openai/gpt-6-luna:classic\". Must be a valid model name or alias.', 'code': 'BAD_REQUEST', 'timestamp': '2026-12-16T04:10:20.254Z'}, 's",
+        "9737: github-models: unexpected response shape: OK\r\n | github-models: unexpected response shape: OK\r\n | pollinations-text: Pollinations text HTTP 402: Free limit reached: 1 reply every 45 seconds per network. Please wait 1 seconds or [get unlimited replies](https://enter.pollinations.ai/?ref=text), then try again.\n\nIf you're using someone else's app | pollinations-text: Pollinations text HTTP 400: {'success': False, 'error': {'message': 'Invalid model or alias: \"openai/gpt-6-luna:classic\". Must be a v"
       ],
       "failed": 3,
       "image_pending": 0,
       "job_durations_s": [
-        8.1,
-        97.89,
-        141.83
+        0.64,
+        8.14,
+        97.73
       ],
-      "max_job_s": 141.83,
+      "max_job_s": 97.73,
       "pace_cap": 3,
-      "pace_capped": 895,
+      "pace_capped": 900,
       "status": "ok"
     },
     "sitegen": {
-      "articles": 4106,
+      "articles": 4109,
       "gate_excluded": [
         "americas-game-president-trump-saved-the-date-for-the-rivalry-that-stands-above",
         "celebrity-backed-protesters-march-to-protect-adelaide-parklands-as-motogp-tree",
@@ -152,16 +153,16 @@
         "nasa-heliophysics-prize",
         "what-really-makes-people-happy-after-analysing-1m-data-points-these-researchers"
       ],
-      "pages": 4209,
+      "pages": 4212,
       "status": "ok"
     }
   },
   "storage": {
     "db_path": "data/ane.db",
-    "db_size_bytes": 97882112,
-    "db_size_mb": 93.348,
-    "disk_free_bytes": 90746183680,
-    "disk_free_mb": 86542.3,
+    "db_size_bytes": 97906688,
+    "db_size_mb": 93.371,
+    "disk_free_bytes": 90742308864,
+    "disk_free_mb": 86538.61,
     "disk_free_warn_mb": 500,
     "disk_total_bytes": 154993672192,
     "images_count": 9538,
