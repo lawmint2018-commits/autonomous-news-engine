@@ -1,21 +1,21 @@
 {
   "discovered": 2,
   "dry_run": false,
-  "duration_s": 150.123,
+  "duration_s": 185.937,
   "errors": {},
   "extracted": 0,
-  "finished_at": "2026-12-16T01:42:24+00:00",
+  "finished_at": "2026-12-16T01:52:34+00:00",
   "health": {
-    "checked_at": "2026-12-16T01:42:23Z",
+    "checked_at": "2026-12-16T01:52:33Z",
     "checks": {
       "database": {
         "integrity": "ok",
         "ok": true,
-        "size_bytes": 97730560,
+        "size_bytes": 97734656,
         "tables": 19
       },
       "disk": {
-        "free_mb": 86495.48,
+        "free_mb": 86529.55,
         "ok": true
       },
       "images": {
@@ -37,7 +37,7 @@
       },
       "scheduler": {
         "age_min": 0.01,
-        "last_cycle_at": "2026-12-16T01:42:23Z",
+        "last_cycle_at": "2026-12-16T01:52:33Z",
         "ok": true
       },
       "sources": {
@@ -55,7 +55,7 @@
   "image_rescued": 0,
   "jobs_failed": 0,
   "migrations_applied": [],
-  "newest_story_latency_s": 8704.8,
+  "newest_story_latency_s": 9314.6,
   "published": 0,
   "refused": 1,
   "retired": 0,
@@ -63,10 +63,10 @@
   "retired_old": 0,
   "rewritten": 0,
   "rewritten_fresh": 0,
-  "sources_checked": 8,
-  "sources_failed": 0,
-  "sources_ok": 8,
-  "started_at": "2026-12-16T01:39:54+00:00",
+  "sources_checked": 33,
+  "sources_failed": 1,
+  "sources_ok": 32,
+  "started_at": "2026-12-16T01:49:28+00:00",
   "steps": {
     "image_rescue": {
       "attempted": 2,
@@ -88,9 +88,9 @@
     "monitor": {
       "discovered": 2,
       "jobs_enqueued": 0,
-      "sources_checked": 8,
-      "sources_failed": 0,
-      "sources_ok": 8,
+      "sources_checked": 33,
+      "sources_failed": 1,
+      "sources_ok": 32,
       "status": "ok"
     },
     "publish": {
@@ -123,25 +123,25 @@
       "by_source": {
         "BBC News": 1,
         "BBC World": 1,
-        "CNN Top Stories": 1
+        "The Guardian World": 1
       },
       "done": 0,
-      "duration_s": 95.13,
+      "duration_s": 94.93,
       "errors": [
-        "9707: fetch HTTP 404: fetch failed: HTTP 404",
-        "9322: github-models: unexpected response shape: OK\r\n | github-models: unexpected response shape: OK\r\n | pollinations-text: Pollinations text HTTP 400: {'success': False, 'error': {'message': 'Invalid model or alias: \"openai/gpt-6-luna:classic\". Must be a valid model name or alias.', 'code': 'BAD_REQUEST', 'timestamp': '2026-12-16T01:40:09.080Z'}, 's",
-        "9708: github-models: unexpected response shape: OK\r\n | github-models: github-models circuit open (repeated failures this cycle) | pollinations-text: Pollinations text HTTP 402: Free limit reached: 1 reply every 45 seconds per network. Please wait 1 seconds or [get unlimited replies](https://enter.pollinations.ai/?ref=text), then try again.\n\nIf you're using someone else's app | pollinations-text: Pollinations text HTTP 400: {'success': False, 'error': {'message': 'Invalid model or alias: \"openai/gpt-6-"
+        "9709: source text too short (85 words)",
+        "9710: github-models: unexpected response shape: OK\r\n | github-models: unexpected response shape: OK\r\n | pollinations-text: Pollinations text HTTP 400: {'success': False, 'error': {'message': 'Invalid model or alias: \"openai/gpt-6-luna:classic\". Must be a valid model name or alias.', 'code': 'BAD_REQUEST', 'timestamp': '2026-12-16T01:49:50.588Z'}, 's",
+        "9312: github-models: unexpected response shape: OK\r\n | github-models: github-models circuit open (repeated failures this cycle) | pollinations-text: Pollinations text HTTP 402: Free limit reached: 1 reply every 45 seconds per network. Please wait 1 seconds or [get unlimited replies](https://enter.pollinations.ai/?ref=text), then try again.\n\nIf you're using someone else's app | pollinations-text: Pollinations text HTTP 400: {'success': False, 'error': {'message': 'Invalid model or alias: \"openai/gpt-6-"
       ],
       "failed": 3,
       "image_pending": 0,
       "job_durations_s": [
-        2.82,
-        4.85,
-        94.98
+        1.02,
+        4.46,
+        94.59
       ],
-      "max_job_s": 94.98,
+      "max_job_s": 94.59,
       "pace_cap": 3,
-      "pace_capped": 876,
+      "pace_capped": 878,
       "status": "ok"
     },
     "sitegen": {
@@ -160,10 +160,10 @@
   },
   "storage": {
     "db_path": "data/ane.db",
-    "db_size_bytes": 97730560,
-    "db_size_mb": 93.203,
-    "disk_free_bytes": 90697101312,
-    "disk_free_mb": 86495.5,
+    "db_size_bytes": 97734656,
+    "db_size_mb": 93.207,
+    "disk_free_bytes": 90732826624,
+    "disk_free_mb": 86529.57,
     "disk_free_warn_mb": 500,
     "disk_total_bytes": 154993672192,
     "images_count": 9538,
