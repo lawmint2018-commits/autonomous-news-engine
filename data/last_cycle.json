@@ -1,32 +1,32 @@
 {
-  "discovered": 7,
+  "discovered": 1,
   "dry_run": false,
-  "duration_s": 189.983,
+  "duration_s": 236.041,
   "errors": {},
   "extracted": 0,
-  "finished_at": "2026-12-16T11:21:26+00:00",
+  "finished_at": "2026-12-16T11:32:53+00:00",
   "health": {
-    "checked_at": "2026-12-16T11:21:25Z",
+    "checked_at": "2026-12-16T11:32:53Z",
     "checks": {
       "database": {
         "integrity": "ok",
         "ok": true,
-        "size_bytes": 99102720,
+        "size_bytes": 99131392,
         "tables": 19
       },
       "disk": {
-        "free_mb": 86491.13,
+        "free_mb": 86463.52,
         "ok": true
       },
       "images": {
         "count": 690,
-        "dir_size_mb": 633.564,
+        "dir_size_mb": 633.972,
         "ok": true
       },
       "publishing": {
         "last_deploy_at": "2026-12-16T09:59:44.949894+00:00",
         "ok": true,
-        "published_total": 4161
+        "published_total": 4164
       },
       "queue": {
         "failed": 1363,
@@ -36,8 +36,8 @@
         "stuck": 0
       },
       "scheduler": {
-        "age_min": 0.02,
-        "last_cycle_at": "2026-12-16T11:21:25Z",
+        "age_min": 0.01,
+        "last_cycle_at": "2026-12-16T11:32:53Z",
         "ok": true
       },
       "sources": {
@@ -55,18 +55,18 @@
   "image_rescued": 0,
   "jobs_failed": 0,
   "migrations_applied": [],
-  "newest_story_latency_s": 774.8,
-  "published": 2,
+  "newest_story_latency_s": 749.0,
+  "published": 3,
   "refused": 1,
   "retired": 0,
   "retired_extracted": 0,
   "retired_old": 0,
   "rewritten": 0,
-  "rewritten_fresh": 2,
-  "sources_checked": 8,
-  "sources_failed": 0,
-  "sources_ok": 8,
-  "started_at": "2026-12-16T11:18:16+00:00",
+  "rewritten_fresh": 3,
+  "sources_checked": 33,
+  "sources_failed": 1,
+  "sources_ok": 32,
+  "started_at": "2026-12-16T11:28:57+00:00",
   "steps": {
     "image_rescue": {
       "attempted": 2,
@@ -86,17 +86,17 @@
       "status": "ok"
     },
     "monitor": {
-      "discovered": 7,
+      "discovered": 1,
       "jobs_enqueued": 0,
-      "sources_checked": 8,
-      "sources_failed": 0,
-      "sources_ok": 8,
+      "sources_checked": 33,
+      "sources_failed": 1,
+      "sources_ok": 32,
       "status": "ok"
     },
     "publish": {
       "failed": 0,
-      "held_for_rewrite": 106,
-      "published": 2,
+      "held_for_rewrite": 104,
+      "published": 3,
       "refused": 1,
       "skipped_no_image": 59,
       "status": "ok"
@@ -117,32 +117,30 @@
       "attempted": 3,
       "by_kind": {
         "commons": 0,
-        "feed": 2,
+        "feed": 3,
         "openverse": 0
       },
       "by_source": {
-        "The Guardian Technology": 1,
-        "The Guardian US": 2
+        "CNN Top Stories": 1,
+        "The Guardian World": 2
       },
-      "done": 2,
-      "duration_s": 122.8,
-      "errors": [
-        "9883: ovh-mistral: ovh-mistral HTTP 429: {'message': 'API rate limit exceeded', 'request_id': '06ce1d6aebaec34541b1dc5f2288d679'} | ovh-qwen: ovh-qwen HTTP 429: {'message': 'API rate limit exceeded', 'request_id': '23a3347debc67672fbd36b5189c91a4f'} | ovh-llama: network error: {'error': \"TimeoutError('The read operation timed out')\"} | kilo-glm: kilo-glm HTTP 429: {'error': {'message': 'Provider returned error', 'code': 429, 'metadata': {'raw': 'z-ai/glm-5.3:free is temporarily rate-limited upstream. "
-      ],
-      "failed": 1,
+      "done": 3,
+      "duration_s": 143.05,
+      "errors": [],
+      "failed": 0,
       "image_pending": 0,
       "job_durations_s": [
-        28.58,
-        106.12,
-        122.55
+        96.95,
+        109.04,
+        142.66
       ],
-      "max_job_s": 122.55,
+      "max_job_s": 142.66,
       "pace_cap": 3,
-      "pace_capped": 981,
+      "pace_capped": 980,
       "status": "ok"
     },
     "sitegen": {
-      "articles": 4155,
+      "articles": 4158,
       "gate_excluded": [
         "americas-game-president-trump-saved-the-date-for-the-rivalry-that-stands-above",
         "celebrity-backed-protesters-march-to-protect-adelaide-parklands-as-motogp-tree",
@@ -151,22 +149,22 @@
         "nasa-heliophysics-prize",
         "what-really-makes-people-happy-after-analysing-1m-data-points-these-researchers"
       ],
-      "pages": 4260,
+      "pages": 4263,
       "status": "ok"
     }
   },
   "storage": {
     "db_path": "data/ane.db",
-    "db_size_bytes": 99102720,
-    "db_size_mb": 94.512,
-    "disk_free_bytes": 90692542464,
-    "disk_free_mb": 86491.15,
+    "db_size_bytes": 99131392,
+    "db_size_mb": 94.539,
+    "disk_free_bytes": 90663596032,
+    "disk_free_mb": 86463.54,
     "disk_free_warn_mb": 500,
     "disk_total_bytes": 154993672192,
-    "images_count": 9630,
+    "images_count": 9636,
     "images_dir": "/home/runner/work/autonomous-news-engine/autonomous-news-engine/storage/images",
-    "images_size_bytes": 664340428,
-    "images_size_mb": 633.564,
+    "images_size_bytes": 664767399,
+    "images_size_mb": 633.972,
     "ok": true
   },
   "temp_cleaned": {
