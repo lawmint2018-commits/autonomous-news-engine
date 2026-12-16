@@ -353,7 +353,7 @@ def test_pollinations_text_posts_prompt(monkeypatch):
     res = PollinationsTextProvider().rewrite(
         "Rewrite https://example.com/news/story now.")
     assert res.ok and res.text == "rewritten body"
-    assert seen["url"] == "https://text.pollinations.ai/"
+    assert seen["url"] == "https://text.pollinations.ai/openai"
     assert seen["payload"]["messages"][0]["content"].startswith("Rewrite https")
 
 

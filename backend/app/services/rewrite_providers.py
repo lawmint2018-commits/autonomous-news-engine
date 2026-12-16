@@ -44,7 +44,14 @@ import urllib.request
 from dataclasses import dataclass
 
 GITHUB_MODELS_URL = "https://models.github.ai/inference/chat/completions"
-POLLINATIONS_TEXT_URL = "https://text.pollinations.ai/"
+#: OpenAI-compatible POST endpoint. The root POST
+#: (``https://text.pollinations.ai/``) broke upstream 2026-12-15:
+#: every model name/alias (``openai``, ``openai-fast``, none) is
+#: resolved server-side to ``openai/gpt-6-luna:classic`` and then
+#: rejected 400 "Invalid model or alias" — verified live
+#: 2026-12-16, root and /v1/chat/completions both 400 while
+#: /openai returns 200 chat-completion JSON for the same payload.
+POLLINATIONS_TEXT_URL = "https://text.pollinations.ai/openai"
 
 #: Minimum seconds between two calls to the same free provider.
 PACE_SECONDS = 45.0
@@ -330,9 +337,13 @@ class PollinationsTextProvider(TextProvider):
                 error=f"Pollinations text HTTP {status}: {str(payload)[:200]}",
                 retryable=True, retry_after_s=60.0)
         if status != 200:
+            # 400 "Invalid model or alias: openai/gpt-6-luna:classic"
+            # is an intermittent upstream routing failure (the same
+            # payload sometimes returns 200), so it is retryable.
             return ProviderResult(
                 ok=False, model=self.name,
-                error=f"Pollinations text HTTP {status}: {str(payload)[:200]}")
+                error=f"Pollinations text HTTP {status}: {str(payload)[:200]}",
+                retryable=(status == 400), retry_after_s=60.0)
         if isinstance(payload, dict):
             try:
                 text = payload["choices"][0]["message"]["content"].strip()
@@ -347,9 +358,124 @@ class PollinationsTextProvider(TextProvider):
         return ProviderResult(ok=True, text=text, model=self.name)
 
 
-def build_providers(token: str | None,
+#: Process-global pace state per anonymous OpenAI-compatible
+#: provider name (limits are per IP, shared across worker threads).
+_COMPAT_LOCKS: dict[str, _threading.Lock] = {}
+_COMPAT_LAST_CALLED: dict[str, list[float]] = {}
+
+
+class OpenAICompatProvider(TextProvider):
+    """Anonymous free OpenAI-compatible chat endpoint (no key).
+
+    Added 2026-12-16 after both previous routes died: GitHub
+    Models was retired 2026-07-30 (the gateway now answers a
+    plain-text ``OK`` body), and Pollinations Classic resolves
+    every model alias server-side to ``openai/gpt-6-luna:classic``
+    and rejects it 400 on most calls. OVHcloud AI Endpoints
+    document anonymous use at 2 requests/min per IP per model;
+    Kilo Gateway serves ``:free``/auto-free models anonymously at
+    200 requests/hour per IP. Neither needs an account or key,
+    so the zero-budget rule holds. Pace is process-global per
+    provider because the limits are per IP.
+    """
+
+    def __init__(self, name: str, url: str, model: str,
+                 pace_seconds: float):
+        self.name = name
+        self.url = url
+        self.model = model
+        self.pace_seconds = pace_seconds
+        if name not in _COMPAT_LOCKS:
+            _COMPAT_LOCKS[name] = _threading.Lock()
+            _COMPAT_LAST_CALLED[name] = [0.0]
+
+    def rewrite(self, prompt: str) -> ProviderResult:
+        with _COMPAT_LOCKS[self.name]:
+            last = _COMPAT_LAST_CALLED[self.name]
+            wait = self.pace_seconds - (time.monotonic() - last[0])
+            if wait > 0:
+                time.sleep(wait)
+            last[0] = time.monotonic()
+            status, payload = _post_json(
+                self.url,
+                {"model": self.model,
+                 "messages": [
+                     {"role": "system",
+                      "content": "You are a staff journalist rewriting "
+                                 "news in original words. Reply with the "
+                                 "article body only."},
+                     {"role": "user", "content": prompt}],
+                 "max_tokens": 2500, "temperature": 0.7},
+                {"User-Agent": "USNews7-Rewriter/1.0 (usnews7.com)"})
+        if status == 0:
+            return ProviderResult(
+                ok=False, model=self.name,
+                error=f"network error: {str(payload)[:200]}",
+                retryable=True, retry_after_s=60.0)
+        if status != 200:
+            return ProviderResult(
+                ok=False, model=self.name,
+                error=f"{self.name} HTTP {status}: {str(payload)[:200]}",
+                retryable=status in (402, 408, 429, 500, 502, 503, 504),
+                retry_after_s=60.0)
+        text = ""
+        if isinstance(payload, dict):
+            try:
+                text = (payload["choices"][0]["message"]["content"]
+                        or "").strip()
+            except (KeyError, IndexError, TypeError):
+                text = ""
+        if not text:
+            return ProviderResult(ok=False, model=self.name,
+                                  error="empty reply", retryable=True,
+                                  retry_after_s=30.0)
+        return ProviderResult(ok=True, text=text, model=self.name)
+
+
+class ChainProvider(TextProvider):
+    """Try each provider in order until one succeeds.
+
+    For single-provider call sites (opinion writing) that want
+    the same failover the rewrite worker gets from the chain.
+    """
+
+    name = "chain"
+
+    def __init__(self, providers: list[TextProvider]):
+        self.providers = providers
+
+    def rewrite(self, prompt: str) -> ProviderResult:
+        errors = []
+        for provider in self.providers:
+            result = provider.rewrite(prompt)
+            if result.ok:
+                return result
+            errors.append(f"{provider.name}: {result.error}")
+        return ProviderResult(ok=False, model=self.name,
+                              error=" | ".join(errors),
+                              retryable=True, retry_after_s=60.0)
+
+
+def build_providers(token: str | None = None,
                     model: str = "openai/gpt-4o-mini") -> list[TextProvider]:
-    """Provider chain in priority order: GitHub Models first,
-    Pollinations text as the low-volume fallback."""
-    return [GitHubModelsProvider(token, model),
-            PollinationsTextProvider()]
+    """Provider chain in priority order.
+
+    OVHcloud anonymous (Llama 3.3 70B, 2/min/IP/model, paced
+    32 s) -> Kilo Gateway auto-free (200/hour/IP, paced 2 s) ->
+    Pollinations text (45 s pace, intermittent upstream 400s).
+    GitHub Models is out of the chain: retired 2026-07-30, its
+    gateway answers plain ``OK`` and only burned step budget.
+    ``token``/``model`` are kept for call-site compatibility.
+    """
+    return [
+        OpenAICompatProvider(
+            "ovh-anon",
+            "https://oai.endpoints.kepler.ai.cloud.ovh.net"
+            "/v1/chat/completions",
+            "Meta-Llama-3_3-70B-Instruct", pace_seconds=32.0),
+        OpenAICompatProvider(
+            "kilo-free",
+            "https://ai-gateway.kilo.ai/api/v1/chat/completions",
+            "kilo-auto/free", pace_seconds=2.0),
+        PollinationsTextProvider(),
+    ]

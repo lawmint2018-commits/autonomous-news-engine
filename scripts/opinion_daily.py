@@ -74,7 +74,7 @@ from backend.app.services.classifier import (  # noqa: E402
 from backend.app.services.fingerprints import (  # noqa: E402
     exact_fingerprint, text_fingerprint)
 from backend.app.services.rewrite_providers import (  # noqa: E402
-    PollinationsTextProvider)
+    ChainProvider, build_providers)
 from backend.app.services.slugify import slugify, unique_slug  # noqa: E402
 from backend.app.services.url_normalizer import normalize_url  # noqa: E402
 
@@ -626,7 +626,7 @@ def prepare_opinions(session, day: datetime,
             print(f"Only {len(candidates)} suitable source stories "
                   f"today (need {needed}); preparing what passes.")
 
-        inner_provider = provider or PollinationsTextProvider()
+        inner_provider = provider or ChainProvider(build_providers())
 
         class _CountingProvider:
             def __init__(self, inner):
