@@ -390,23 +390,29 @@ class OpenAICompatProvider(TextProvider):
             _COMPAT_LAST_CALLED[name] = [0.0]
 
     def rewrite(self, prompt: str) -> ProviderResult:
+        # Pace call STARTS only; the lock is released before the
+        # HTTP call so parallel jobs overlap their generation
+        # instead of serialising behind one slow reply (holding
+        # it across the call made the 2026-12-16 first cycle run
+        # 25 minutes with zero jobs finishing inside budget).
         with _COMPAT_LOCKS[self.name]:
             last = _COMPAT_LAST_CALLED[self.name]
             wait = self.pace_seconds - (time.monotonic() - last[0])
             if wait > 0:
                 time.sleep(wait)
             last[0] = time.monotonic()
-            status, payload = _post_json(
-                self.url,
-                {"model": self.model,
-                 "messages": [
-                     {"role": "system",
-                      "content": "You are a staff journalist rewriting "
-                                 "news in original words. Reply with the "
-                                 "article body only."},
-                     {"role": "user", "content": prompt}],
-                 "max_tokens": 2500, "temperature": 0.7},
-                {"User-Agent": "USNews7-Rewriter/1.0 (usnews7.com)"})
+        status, payload = _post_json(
+            self.url,
+            {"model": self.model,
+             "messages": [
+                 {"role": "system",
+                  "content": "You are a staff journalist rewriting "
+                             "news in original words. Reply with the "
+                             "article body only."},
+                 {"role": "user", "content": prompt}],
+             "max_tokens": 2500, "temperature": 0.7},
+            {"User-Agent": "USNews7-Rewriter/1.0 (usnews7.com)"},
+            timeout_s=45.0)
         if status == 0:
             return ProviderResult(
                 ok=False, model=self.name,

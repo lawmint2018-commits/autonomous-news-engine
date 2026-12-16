@@ -304,11 +304,13 @@ def _rewrite_text(article: Article, source_text: str,
             if not result.ok:
                 error = f"{provider.name}: {result.error}"
                 errors.append(error)
-                if not result.retryable:
-                    break
+                # Provider failure: move straight to the next
+                # provider. Retrying the same slow/rate-limited
+                # provider burned the whole step budget on
+                # 2026-12-16 (25-min cycle, zero jobs finished);
+                # the second attempt is for validation failures
+                # of a draft that actually came back.
                 last_text = ""
-                if attempt == 0:
-                    continue
                 break
             last_text, _removed = scrub_source_names(result.text)
             # Dek-leak scrub (Phase 38): the fallback model echoes
