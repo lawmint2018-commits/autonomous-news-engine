@@ -13,6 +13,49 @@
   },
   "stories": [
     {
+      "id": "latvian-security-guard-jailed-for-spying-for-russia",
+      "section": "world",
+      "topics": [
+        "ukraine-russia"
+      ],
+      "major": true,
+      "title": "Latvian security guard jailed for spying for Russia",
+      "dek": "A latvian security guard has been sentenced to eight years and 10 months in prison for spying on behalf of Russia.",
+      "author": "usnews7-newsroom",
+      "author_name": "USNews7 Newsroom",
+      "mode": "R",
+      "published": "2026-12-16T22:15:30Z",
+      "readMins": 2,
+      "summary": [
+        "A latvian security guard has been sentenced to eight years and 10 months in prison for spying on behalf of Russia.",
+        "The case has highlighted the ongoing tensions between Latvia and Russia, particularly in the context of the war in Ukraine.",
+        "The guard denied knowingly passing information to Russia, claiming that his actions were part of an effort to stop Ukrainian scammers."
+      ],
+      "body": [
+        "A latvian security guard has been sentenced to eight years and 10 months in prison for spying on behalf of Russia. The guard, who worked in a store, was found guilty of gathering sensitive information on Latvia's border infrastructure and armed forces, as well as monitoring supporters of Ukraine who visited the store. This information was then passed on to the Russian Federal Security Service, or FSB, through a pro-Kremlin Telegram channel.",
+        {
+          "type": "h",
+          "text": "Security concerns"
+        },
+        "The case has highlighted the ongoing tensions between Latvia and Russia, particularly in the context of the war in Ukraine. Latvia, along with its neighboring NATO nations, has been a strong supporter of Ukraine, and the country hosts a significant number of NATO troops. The guard was also accused of collecting information on foreign military personnel conducting training in Latvia, which has raised concerns about the potential for Russian espionage.",
+        "The guard denied knowingly passing information to Russia, claiming that his actions were part of an effort to stop Ukrainian scammers. However, the court found him guilty of spying and ordered him to pay compensation to a broadcaster that had conducted an investigation into the Telegram channel used to pass on the information.",
+        {
+          "type": "h",
+          "text": "Intelligence gathering"
+        },
+        "The Latvian State Security Service has stated that the Telegram channel was established to publish personal details of Latvian politicians, journalists, and supporters of Ukraine, with the aim of handing this information to Russian intelligence. This has raised concerns about the potential for Russia to seek to expand its influence in the region, particularly in the context of the ongoing war in Ukraine.",
+        "The case is not an isolated incident, as earlier this year, four Latvian nationals were arrested for collecting information for the same Telegram channel. The war in Ukraine has led to a significant increase in military spending in the Baltic states, as well as a heightened sense of vigilance against potential Russian aggression."
+      ],
+      "image": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-latvian-security-94f7b30c54c34066.jpg",
+      "imageThumb": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-latvian-security-94f7b30c54c34066-thumb.jpg",
+      "imageWidth": 1024,
+      "imageHeight": 576,
+      "thumbWidth": 400,
+      "imageAlt": "Latvian security guard jailed for spying for Russia",
+      "imageCredit": null,
+      "live": false
+    },
+    {
       "id": "nvidia-boss-huang-admitted-more-sexual-encounters-with-foreigners-during-closed",
       "section": "tech",
       "topics": [],
@@ -192531,10 +192574,16 @@
   ],
   "live": [
     {
+      "text": "Latvian security guard jailed for spying for Russia",
+      "at": "2026-12-16T22:15:30Z",
+      "story": "latvian-security-guard-jailed-for-spying-for-russia",
+      "key": true
+    },
+    {
       "text": "Nvidia boss Huang admitted more sexual encounters with foreigners during closed hearing",
       "at": "2026-12-16T21:48:51Z",
       "story": "nvidia-boss-huang-admitted-more-sexual-encounters-with-foreigners-during-closed",
-      "key": true
+      "key": false
     },
     {
       "text": "Google agrees to $1bn settlement over AI use in schools",
@@ -192565,16 +192614,14 @@
       "at": "2026-12-16T21:33:08Z",
       "story": "venezuelan-delivery-driver-shot-by-ice-officer-in-texas-pleads-guilty-to-assau-2",
       "key": false
-    },
-    {
-      "text": "Private jet that plummeted into the ground in Florida was breaking apart in midair, NTSB reveals",
-      "at": "2026-12-16T21:22:25Z",
-      "story": "private-jet-that-plummeted-into-the-ground-in-florida-was-breaking-apart-in",
-      "key": false
     }
   ],
   "liveQueued": [],
   "ticker": [
+    {
+      "text": "Latvian security guard jailed for spying for Russia",
+      "story": "latvian-security-guard-jailed-for-spying-for-russia"
+    },
     {
       "text": "Nvidia boss Huang admitted more sexual encounters with foreigners during closed hearing",
       "story": "nvidia-boss-huang-admitted-more-sexual-encounters-with-foreigners-during-closed"
@@ -192590,10 +192637,6 @@
     {
       "text": "UN faces leadership vacuum as security council deadlock exposes divisions",
       "story": "un-faces-leadership-vacuum-as-security-council-deadlock-exposes-divisions"
-    },
-    {
-      "text": "Historic Route 66 diner wins landmark status amid demolition threat",
-      "story": "historic-route-66-diner-wins-landmark-status-amid-demolition-threat"
     }
   ]
 }
