@@ -13,6 +13,43 @@
   },
   "stories": [
     {
+      "id": "asian-stock-markets-climb-amid-renewed-faith-in-ai-boom",
+      "section": "ai",
+      "topics": [],
+      "major": true,
+      "title": "Asian stock markets climb amid renewed faith in AI boom",
+      "dek": "Asian stock markets climbed after Wall Street posted its own gains, a sign that investors have regained faith in the artificial intelligence boom following a stretch of heavy swings.",
+      "author": "usnews7-newsroom",
+      "author_name": "USNews7 Newsroom",
+      "mode": "R",
+      "published": "2026-12-17T06:40:48Z",
+      "readMins": 2,
+      "summary": [
+        "Asian stock markets climbed after Wall Street posted its own gains, a sign that investors have regained faith in the artificial intelligence boom following a stretch of heavy swings.",
+        "Taiwan took the lead, with the Taiex index jumping as much as 4.1 percent before finishing 3.8 percent higher.",
+        "US shares had risen on Wednesday, with the S&P 500 up 1.2 percent and the tech-heavy Nasdaq Composite up 1.5 percent, after giving back much of the year's gains in earlier sell-offs."
+      ],
+      "body": [
+        "Asian stock markets climbed after Wall Street posted its own gains, a sign that investors have regained faith in the artificial intelligence boom following a stretch of heavy swings. The rally began with strong tech-related news and a rebound on US markets, and buyers in Asia pushed several AI-linked shares higher.",
+        {
+          "type": "h",
+          "text": "Asia's tech-led recovery"
+        },
+        "Taiwan took the lead, with the Taiex index jumping as much as 4.1 percent before finishing 3.8 percent higher. South Korea's Kospi started the day 3 percent up before settling to a 1.8 percent gain by the afternoon. Japan's Nikkei 225 climbed as much as 2.7 percent. Hong Kong's Hang Seng Index opened 0.5 percent lower and remained below its previous level in the afternoon.",
+        "US shares had risen on Wednesday, with the S&P 500 up 1.2 percent and the tech-heavy Nasdaq Composite up 1.5 percent, after giving back much of the year's gains in earlier sell-offs. The move came alongside several positive developments for AI: an $8.5bn chip deal between Apple and Micron, and better-than-expected results from cloud provider Oracle. In Asia, shares tied to AI recorded some of the sharpest advances.",
+        "SoftBank, an investment holding firm focused on AI in Japan, gained 9.9 percent, while Kioxia, a NAND flash memory maker, rose 11.3 percent. South Korea's SK Hynix, one of the world's three largest memory chipmakers, was up 3.9 percent in the afternoon after climbing 5 percent at the open.",
+        "Tim Waterer, chief market analyst at KCM Trade in Sydney, said Asian markets were finally getting some relief after a difficult period, with positive tech headlines outweighing the negatives for a change. He said bargain hunting also helped lift the Nasdaq and broader US indices, which in turn supported a stronger session across Asia. Waterer cautioned that it was too early to call a lasting recovery in the tech trade, though he said the scale of the recent sell-off looked overdone relative to the sector's underlying earnings strength, raising the possibility that the heaviest pressure of the year-end period is behind."
+      ],
+      "image": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-asian-stock-37003c1e3c1fb994.jpg",
+      "imageThumb": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-asian-stock-37003c1e3c1fb994-thumb.jpg",
+      "imageWidth": 1200,
+      "imageHeight": 630,
+      "thumbWidth": 400,
+      "imageAlt": "Asian stock markets climb amid renewed faith in AI boom",
+      "imageCredit": null,
+      "live": false
+    },
+    {
       "id": "blair-was-advised-to-tell-sinn-fein-he-had-turned-a-blind-eye-to-ira-activity",
       "section": "politics",
       "topics": [],
@@ -195798,10 +195835,16 @@
   ],
   "live": [
     {
+      "text": "Asian stock markets climb amid renewed faith in AI boom",
+      "at": "2026-12-17T06:40:48Z",
+      "story": "asian-stock-markets-climb-amid-renewed-faith-in-ai-boom",
+      "key": true
+    },
+    {
       "text": "Blair was advised to tell Sinn Féin he had ‘turned a blind eye’ to IRA activity, documents suggest",
       "at": "2026-12-17T06:01:05Z",
       "story": "blair-was-advised-to-tell-sinn-fein-he-had-turned-a-blind-eye-to-ira-activity",
-      "key": true
+      "key": false
     },
     {
       "text": "‘Mini-fracked’ gas could power Yorkshire datacentre despite fracking ban",
@@ -195832,16 +195875,14 @@
       "at": "2026-12-17T05:40:54Z",
       "story": "why-are-the-houthis-targeting-yemens-coastguard",
       "key": false
-    },
-    {
-      "text": "Iraq’s al-Zaidi wins support with bid to tackle corruption and armed groups",
-      "at": "2026-12-17T05:31:23Z",
-      "story": "iraqs-al-zaidi-wins-support-with-bid-to-tackle-corruption-and-armed-groups",
-      "key": false
     }
   ],
   "liveQueued": [],
   "ticker": [
+    {
+      "text": "Asian stock markets climb amid renewed faith in AI boom",
+      "story": "asian-stock-markets-climb-amid-renewed-faith-in-ai-boom"
+    },
     {
       "text": "Blair was advised to tell Sinn Féin he had ‘turned a blind eye’ to IRA activity, documents suggest",
       "story": "blair-was-advised-to-tell-sinn-fein-he-had-turned-a-blind-eye-to-ira-activity"
@@ -195857,10 +195898,6 @@
     {
       "text": "Treasury committee demands powers to veto appointment of FCA chair",
       "story": "treasury-committee-demands-powers-to-veto-appointment-of-fca-chair"
-    },
-    {
-      "text": "Stuck in a call centre doom loop? Gaslit by an AI chatbot? I blame Jensen Huang syndrome | Stefan Stern",
-      "story": "stuck-in-a-call-centre-doom-loop-gaslit-by-an-ai-chatbot-i-blame-jensen-huang"
     }
   ]
 }
