@@ -13,6 +13,38 @@
   },
   "stories": [
     {
+      "id": "us-supreme-court-takes-up-new-jersey-magazine-cap-in-major-gun-rights-test",
+      "section": "politics",
+      "topics": [],
+      "major": true,
+      "title": "US Supreme Court takes up New Jersey magazine cap in major gun-rights test",
+      "dek": "The Supreme Court has accepted a case that will scrutinize New Jersey's limit on magazine sizes, marking a significant examination of firearm regulations.",
+      "author": "usnews7-newsroom",
+      "author_name": "USNews7 Newsroom",
+      "mode": "R",
+      "published": "2026-12-17T00:24:05Z",
+      "readMins": 1,
+      "summary": [
+        "The Supreme Court has accepted a case that will scrutinize New Jersey's limit on magazine sizes, marking a significant examination of firearm regulations.",
+        "The highest court in the land will review a law capping magazine capacity at 10 rounds, following a lower court's decision to invalidate the restriction.",
+        "New Jersey's Attorney General, Jennifer Davenport, expressed approval at the opportunity to defend the state's magazine restrictions before the Supreme Court."
+      ],
+      "body": [
+        "The Supreme Court has accepted a case that will scrutinize New Jersey's limit on magazine sizes, marking a significant examination of firearm regulations.",
+        "The highest court in the land will review a law capping magazine capacity at 10 rounds, following a lower court's decision to invalidate the restriction. This development comes amidst a series of pivotal cases on gun ownership rights, with the justices having recently heard arguments about state prohibitions on certain semi-automatic rifles.",
+        "New Jersey's Attorney General, Jennifer Davenport, expressed approval at the opportunity to defend the state's magazine restrictions before the Supreme Court. She argued that large-capacity magazines have contributed to mass shootings, asserting that New Jersey's limits are reasonable and lawful.",
+        "The case originated from a July ruling by the 3rd US Circuit Court of Appeals, which decided that New Jersey's magazine ban violated the Second Amendment. The court also determined that the state's restrictions did not align with the historical tradition of gun regulation, as outlined in a recent Supreme Court precedent. This decision is notable as the first time a federal appeals court has struck down a state law limiting magazine capacity. New Jersey initially implemented a 15-round magazine limit in 1990, which was later reduced to 10 rounds in 2018. The restriction does not limit the number of magazines or rounds of ammunition a person can own, only the capacity of each magazine. Gun rights groups challenged the law, leading to the appeals court decision. The same ruling also invalidated New Jersey's restrictions on certain semi-automatic rifles, a issue also currently before the Supreme Court. With oral arguments scheduled for the spring, the high court is expected to issue its decision by late June or early July, potentially impacting similar restrictions in over a dozen states."
+      ],
+      "image": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-supreme-court-fd54990cb45d4e70.jpg",
+      "imageThumb": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-supreme-court-fd54990cb45d4e70-thumb.jpg",
+      "imageWidth": 1280,
+      "imageHeight": 1920,
+      "thumbWidth": 400,
+      "imageAlt": "File:US Senator of Texas Ted Cruz at FITN in Nashua, NH 02.jpg",
+      "imageCredit": "\"File:US Senator of Texas Ted Cruz at FITN in Nashua, NH 02.jpg\" by Michael Vadon is licensed under CC BY-SA 4.0. To view a copy of this license, visit https://creativecommons.org/licenses/by-sa/4.0/.",
+      "live": false
+    },
+    {
       "id": "why-arsenal-man-city-enter-play-offs-without-fear",
       "section": "sports",
       "topics": [],
@@ -146,7 +178,7 @@
       "section": "politics",
       "topics": [],
       "major": true,
-      "title": "Philippine Senate set to vote on impeaching Vice President Sara Duterte",
+      "title": "Philippine Senate set to vote in impeachment trial of VP Sara Duterte",
       "dek": "The Philippine Senate is poised to render a verdict on the impeachment of Vice President Sara Duterte, a decision that could have far-reaching implications for her future in politics.",
       "author": "usnews7-newsroom",
       "author_name": "USNews7 Newsroom",
@@ -180,7 +212,7 @@
       "imageWidth": 1200,
       "imageHeight": 630,
       "thumbWidth": 400,
-      "imageAlt": "Philippine Senate set to vote on impeaching Vice President Sara Duterte",
+      "imageAlt": "Philippine Senate set to vote in impeachment trial of VP Sara Duterte",
       "imageCredit": null,
       "live": false
     },
@@ -1054,7 +1086,7 @@
       "section": "world",
       "topics": [],
       "major": true,
-      "title": "UN faces leadership vacuum as security council deadlock exposes divisions",
+      "title": "UN likely to appoint first caretaker secretary general in 65 years as security council remains deadlocked",
       "dek": "The United Nations is confronting a potential leadership vacuum as the Security Council remains deadlocked, unable to agree on a successor to António Guterres.",
       "author": "usnews7-newsroom",
       "author_name": "USNews7 Newsroom",
@@ -1077,7 +1109,7 @@
       "imageWidth": 700,
       "imageHeight": 560,
       "thumbWidth": 400,
-      "imageAlt": "UN faces leadership vacuum as security council deadlock exposes divisions",
+      "imageAlt": "UN likely to appoint first caretaker secretary general in 65 years as security council remains deadlocked",
       "imageCredit": null,
       "live": false
     },
@@ -193484,10 +193516,16 @@
   ],
   "live": [
     {
+      "text": "US Supreme Court takes up New Jersey magazine cap in major gun-rights test",
+      "at": "2026-12-17T00:24:05Z",
+      "story": "us-supreme-court-takes-up-new-jersey-magazine-cap-in-major-gun-rights-test",
+      "key": true
+    },
+    {
       "text": "Why Arsenal & Man City enter play-offs without fear",
       "at": "2026-12-17T00:20:59Z",
       "story": "why-arsenal-man-city-enter-play-offs-without-fear",
-      "key": true
+      "key": false
     },
     {
       "text": "2026 likely to have been UK’s hottest year on record, Met Office says",
@@ -193502,7 +193540,7 @@
       "key": false
     },
     {
-      "text": "Philippine Senate set to vote on impeaching Vice President Sara Duterte",
+      "text": "Philippine Senate set to vote in impeachment trial of VP Sara Duterte",
       "at": "2026-12-16T23:58:38Z",
       "story": "philippine-senate-set-to-vote-on-impeaching-vice-president-sara-duterte",
       "key": false
@@ -193518,16 +193556,14 @@
       "at": "2026-12-16T23:51:49Z",
       "story": "attorney-for-renee-goods-family-says-he-sees-a-very-good-sign-charges-could",
       "key": false
-    },
-    {
-      "text": "Popular anti-flu drug does not improve survival of critically ill patients, study finds",
-      "at": "2026-12-16T23:30:57Z",
-      "story": "popular-anti-flu-drug-does-not-improve-survival-of-critically-ill-patients",
-      "key": false
     }
   ],
   "liveQueued": [],
   "ticker": [
+    {
+      "text": "US Supreme Court takes up New Jersey magazine cap in major gun-rights test",
+      "story": "us-supreme-court-takes-up-new-jersey-magazine-cap-in-major-gun-rights-test"
+    },
     {
       "text": "Why Arsenal & Man City enter play-offs without fear",
       "story": "why-arsenal-man-city-enter-play-offs-without-fear"
@@ -193541,12 +193577,8 @@
       "story": "lower-the-bar-for-compensation-for-those-wrongfully-convicted-says-law"
     },
     {
-      "text": "Philippine Senate set to vote on impeaching Vice President Sara Duterte",
+      "text": "Philippine Senate set to vote in impeachment trial of VP Sara Duterte",
       "story": "philippine-senate-set-to-vote-on-impeaching-vice-president-sara-duterte"
-    },
-    {
-      "text": "Malian armed forces rescue 18 Chinese hostages abducted from mines",
-      "story": "malian-armed-forces-rescue-18-chinese-hostages-abducted-from-mines"
     }
   ]
 }
