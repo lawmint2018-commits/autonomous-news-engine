@@ -13,6 +13,38 @@
   },
   "stories": [
     {
+      "id": "death-toll-rises-to-33-in-india-coal-mine-explosion",
+      "section": "world",
+      "topics": [],
+      "major": true,
+      "title": "Death toll rises to 33 in India coal mine explosion",
+      "dek": "The tragedy at a coal mine in eastern India deepened as the number of confirmed deaths reached 33, with many workers still unaccounted for following an explosion.",
+      "author": "usnews7-newsroom",
+      "author_name": "USNews7 Newsroom",
+      "mode": "R",
+      "published": "2026-12-17T07:29:23Z",
+      "readMins": 1,
+      "summary": [
+        "The tragedy at a coal mine in eastern India deepened as the number of confirmed deaths reached 33, with many workers still unaccounted for following an explosion.",
+        "Rescue operations face severe obstacles due to hazardous conditions.",
+        "About 60 people were estimated to be missing after the explosion on Sunday."
+      ],
+      "body": [
+        "The tragedy at a coal mine in eastern India deepened as the number of confirmed deaths reached 33, with many workers still unaccounted for following an explosion. Rescue teams found 15 additional bodies, increasing the previous count of 17 recovered over the past two days.",
+        "Rescue operations face severe obstacles due to hazardous conditions. Toxic gas levels in the mine have soared to dangerous heights, exceeding safety limits by 40 times, experts reported. Officials privately expressed pessimism about the chances of finding survivors. The operation to control the gas is about 60% complete, but rescuers still confront risks from toxic fumes and unstable debris.",
+        "About 60 people were estimated to be missing after the explosion on Sunday. If none are found alive, this incident could become India's deadliest coal mine disaster since 1995, when 64 miners perished in a flooding accident in Jharkhand. Authorities are working to identify the recovered bodies using DNA and blood samples, as the bodies are badly decomposed.",
+        "Relatives of the trapped miners have been gathered at the site since the explosion, anxiously awaiting news. Some are desperately trying to determine if their loved ones are among the recovered bodies. One mother, Sajani Mahato, expressed her anguish, pleading for any information about her missing son, Bholanath. Mine fatalities in India have nearly tripled since 2022, fueling calls for stricter safety regulations and an end to private management of state-run mines. Opposition leaders have demanded a thorough investigation and improved safety measures to prevent future disasters."
+      ],
+      "image": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-death-toll-dee602d73ce74db8.jpg",
+      "imageThumb": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-death-toll-dee602d73ce74db8-thumb.jpg",
+      "imageWidth": 1280,
+      "imageHeight": 960,
+      "thumbWidth": 400,
+      "imageAlt": "Death toll rises to 33 in India coal mine explosion",
+      "imageCredit": null,
+      "live": false
+    },
+    {
       "id": "trump-vetoes-new-epstein-files-bill-ahead-of-midnight-deadline",
       "section": "politics",
       "topics": [],
@@ -1614,7 +1646,7 @@
       "section": "world",
       "topics": [],
       "major": true,
-      "title": "BBC to be funded by 150 pounds fee for all UK households",
+      "title": "BBC to be funded by 150-pound fee for all UK households",
       "dek": "To be funded by all UK households under reduced TV licence fee",
       "author": "usnews7-newsroom",
       "author_name": "USNews7 Newsroom",
@@ -1657,7 +1689,7 @@
       "imageWidth": 1200,
       "imageHeight": 630,
       "thumbWidth": 400,
-      "imageAlt": "BBC to be funded by 150 pounds fee for all UK households",
+      "imageAlt": "BBC to be funded by 150-pound fee for all UK households",
       "imageCredit": null,
       "live": false
     },
@@ -196188,10 +196220,16 @@
   ],
   "live": [
     {
+      "text": "Death toll rises to 33 in India coal mine explosion",
+      "at": "2026-12-17T07:29:23Z",
+      "story": "death-toll-rises-to-33-in-india-coal-mine-explosion",
+      "key": true
+    },
+    {
       "text": "Trump vetoes new Epstein files bill ahead of midnight deadline",
       "at": "2026-12-17T07:27:19Z",
       "story": "trump-vetoes-new-epstein-files-bill-ahead-of-midnight-deadline",
-      "key": true
+      "key": false
     },
     {
       "text": "Can Palmer salvage his season with Chelsea?",
@@ -196222,16 +196260,14 @@
       "at": "2026-12-17T06:40:48Z",
       "story": "asian-stock-markets-climb-amid-renewed-faith-in-ai-boom",
       "key": false
-    },
-    {
-      "text": "'We moved our Christmas do' - now Cod Army aim to spoil Everton's party",
-      "at": "2026-12-17T06:24:11Z",
-      "story": "we-moved-our-christmas-do-now-cod-army-aim-to-spoil-everton-s-party",
-      "key": false
     }
   ],
   "liveQueued": [],
   "ticker": [
+    {
+      "text": "Death toll rises to 33 in India coal mine explosion",
+      "story": "death-toll-rises-to-33-in-india-coal-mine-explosion"
+    },
     {
       "text": "Trump vetoes new Epstein files bill ahead of midnight deadline",
       "story": "trump-vetoes-new-epstein-files-bill-ahead-of-midnight-deadline"
@@ -196247,10 +196283,6 @@
     {
       "text": "Epstein survivor reacts to Trump veto",
       "story": "epstein-survivor-reacts-to-trump-veto"
-    },
-    {
-      "text": "Thailand says goodbye to Queen Sirikit – in pictures",
-      "story": "thailand-says-goodbye-to-queen-sirikit-in-pictures"
     }
   ]
 }
