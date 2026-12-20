@@ -19,7 +19,12 @@ export function GridCard({ s }: { s: LStory }) {
 
 export default function SectionPage({ id }: { id: string }) {
   const { stories, sec, fmt } = useContent()
-  const list = stories.filter(s => s.section === id).sort((a, b) => b.ts - a.ts)
+  // The Opinion section lists only Nadeem's own columns. Sports/news
+  // items filed under 'opinion' by the pipeline are not opinion
+  // pieces; they keep their own sections/topics elsewhere.
+  const list = stories
+    .filter(s => s.section === id && (id !== 'opinion' || s.author === 'nadeem'))
+    .sort((a, b) => b.ts - a.ts)
   const [first, ...rest] = list
   const s = sec(id)
   return (

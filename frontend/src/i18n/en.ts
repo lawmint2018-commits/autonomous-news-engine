@@ -46,6 +46,7 @@ const en = {
   yourNews: 'Your news',
   aboutUs: 'About USNews7',
   newsroom: 'Newsroom',
+  editorialPolicy: 'Editorial Policy',
   contact: 'Contact',
   corrections: 'Corrections',
   privacy: 'Privacy',

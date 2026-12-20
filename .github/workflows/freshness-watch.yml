@@ -1,0 +1,25 @@
+name: Freshness watch
+
+# Owner recovery order 2026-12-20: fresh commercial news stalled
+# from 2026-12-18 while opinions kept publishing, so nobody saw
+# the stall for two days. This watch checks the LIVE site every
+# 2 hours and fails (red run + error annotation) when the newest
+# non-opinion story is over 6 hours old, so a stall surfaces the
+# same day. It changes nothing on the site.
+
+on:
+  schedule:
+    - cron: "17 */2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  freshness:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check newest live news story age
+        run: python3 scripts/freshness_watch.py --max-age-hours 6

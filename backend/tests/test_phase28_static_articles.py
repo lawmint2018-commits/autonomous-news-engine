@@ -438,13 +438,14 @@ def test_t28_6_sitemap_lists_article_urls(tmp_path):
     # Phase 30 (E6): the non-empty section + topic pages are in
     # the sitemap too — world + politics sections (SECTION_ORDER),
     # and the ukraine-vs-russia topic (the ceasefire story matches
-    # it). No fragment routes in the sitemap. The 5 trust pages
-    # (Fix #60) come last.
+    # it). No fragment routes in the sitemap. The trust pages
+    # (Fix #60 + editorial policy) and the author page come last.
     assert locs[4:7] == [f"{SITE_URL}/world/", f"{SITE_URL}/politics/",
                         f"{SITE_URL}/topic/ukraine-vs-russia/"]
     assert locs[7:] == [f"{SITE_URL}/{slug}/" for slug in
                         ("about", "newsroom", "contact", "corrections",
-                         "privacy")]
+                         "editorial-policy", "privacy",
+                         "author/nadeem")]
     assert not any("#" in loc for loc in locs)
 
 
@@ -467,7 +468,8 @@ def test_t28_7_spa_untouched(tmp_path):
         assert f"/article/{slug}/" in home, slug
     assert '<div id="root"></div>' not in home
     assert not (out_dir / "styles.css").is_file()
-    assert not (out_dir / "assets").exists()
+    # Sitegen ships one shared chrome stylesheet under assets/.
+    assert list((out_dir / "assets").glob("chrome-*.css"))
     newsroom = json.loads(
         (out_dir / "data" / "newsroom.json").read_text(encoding="utf-8"))
     assert len(newsroom["stories"]) == 3
@@ -544,10 +546,12 @@ def test_t28_9_page_self_contained_no_js_required(tmp_path):
         # Two bare <script> blocks: the GA4 config and the L-12
         # dock script.
         assert page.count("<script>") == 2
-        # No external stylesheet or script dependency: a crawler
-        # with JS disabled still gets title, body and image. The
-        # only external script is the GA4 loader (async).
-        assert "<link rel=\"stylesheet\"" not in page
+        # One shared same-origin chrome stylesheet; no external
+        # script dependency: a crawler with JS disabled still
+        # gets title, body and image. The only external script
+        # is the GA4 loader (async).
+        assert page.count('<link rel="stylesheet"') == 1
+        assert 'href="/assets/chrome-' in page
         assert page.count("<script async src=") == 1
         assert "googletagmanager.com/gtag/js?id=G-L5SN3RPDP7" in page
         assert "<title>" in page and "</title>" in page

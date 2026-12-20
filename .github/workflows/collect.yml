@@ -289,6 +289,18 @@ jobs:
           ARGS="$ARGS --max-feeds ${MAX_FEEDS:-60}"
           python -m backend.app.run_cycle $ARGS
 
+      - name: DB-size guard — prune before commit-back
+        # GitHub rejects files over 100 MiB; at ~99.91 MiB the
+        # commit-back push was rejected and fresh news stalled
+        # (2026-12-18). The guard no-ops under 92 MiB and prunes
+        # only safe-to-lose rows over it. Runs after every cycle —
+        # including one that published 0 — because the DB can be
+        # over the limit even on a quiet cycle, and the commit
+        # below must never carry an unpushable file. Skipped on a
+        # dry run, which writes nothing and commits nothing.
+        if: ${{ steps.guard.outputs.proceed == 'true' && inputs.dry_run != true }}
+        run: python scripts/db_guard.py --db data/ane.db
+
       - name: Commit the database, cycle JSON and images back
         if: steps.guard.outputs.proceed == 'true'
         # Only when something changed; a dry run or a quiet cycle

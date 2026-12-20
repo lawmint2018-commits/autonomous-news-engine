@@ -79,7 +79,7 @@ def test_opinion_byline_exception_is_nadeem():
     page = _render_article_page(
         _article("Nadeem"), _story(),
         site_url="https://usnews7.com", brand="USNews7")
-    assert "By Nadeem" in page
+    assert 'By <a href="/author/nadeem/">Nadeem</a>' in page
 
 
 def test_publisher_schema_owner_editor_email():

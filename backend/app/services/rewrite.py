@@ -18,7 +18,12 @@ anything is stored:
   published by", no link-out, no byline;
 * facts only: the rewrite is validated against the source text, so
   a provider that invents a statistic or a name fails validation
-  on the quote/verbatim checks and on keyword grounding.
+  on the quote/verbatim checks and on keyword grounding;
+* added value (owner order 2026-12-20): what happened in the
+  opening, then a "Why it matters" section and a "What happens
+  next" section, each substantive (>= 25 words) and built only
+  from source facts — significance and next steps explained in
+  our own words, never new facts, dates or outcomes.
 """
 
 from __future__ import annotations
@@ -169,14 +174,28 @@ SIZE_TIER_SHORT_MAX = 250
 SIZE_TIER_LONG_MIN = 800
 
 #: Tier -> brief shape: (target words, paragraphs, subheads).
+#: Owner order 2026-12-20: every article adds original value in
+#: two required sections — "Why it matters" and "What happens
+#: next" — and those two subheads count WITHIN the tier's subhead
+#: total (short exactly those two; standard/long may add one/two
+#: more in the opening part), so the article still fits its tier.
 SIZE_TIER_SPECS = {
     "short": {"words": "200-250", "paragraphs": "3-4",
-              "subheads": "1-2"},
+              "subheads": "2"},
     "standard": {"words": "250-400", "paragraphs": "4-6",
-                 "subheads": "2"},
+                 "subheads": "2-3"},
     "long": {"words": "400-600", "paragraphs": "6-8",
-             "subheads": "3"},
+             "subheads": "3-4"},
 }
+
+#: The two required added-value section headings (owner order
+#: 2026-12-20), in the order they must appear. Enforced by
+#: :func:`validate_rewrite` on new rewrites only.
+REQUIRED_SECTION_HEADINGS = ("Why it matters", "What happens next")
+
+#: Minimum shipped words under each required heading — a one-line
+#: gesture at significance/next steps is not added value.
+REQUIRED_SECTION_MIN_WORDS = 25
 
 
 def rewrite_size_tier(source_word_count: int) -> str:
@@ -215,7 +234,35 @@ def build_prompt(title: str, source_text: str, keywords: list[str],
         "Rules (all mandatory):\n"
         f"- {spec['words']} words, {spec['paragraphs']} short "
         f"paragraphs, with {spec['subheads']} short "
-        "subheadings (plain text, no markdown, no numbering).\n"
+        "subheadings (plain text, no markdown, no numbering). "
+        "The two required subheadings below count within that "
+        "subheading total, and their paragraphs count within the "
+        "word and paragraph totals — do not exceed the totals "
+        "to fit them in.\n"
+        "- Structure the article in exactly this order. First, "
+        "the opening paragraph(s): what happened — the news "
+        "itself, in your own words. Any additional subheading "
+        "beyond the two required ones belongs in this opening "
+        "part, before them. Then a subheading on its own line, "
+        "exactly 'Why it matters' (those words only, no "
+        "punctuation, no numbering), followed by paragraph(s) "
+        "of at least 30 words explaining why the story matters: "
+        "its significance and context for the people, places or "
+        "institutions named, drawn ONLY from facts in the "
+        "source below — explain what those facts mean, but add "
+        "no new facts, quotes or statistics, and do not "
+        "speculate beyond what the source supports. Then a "
+        "subheading on its own line, exactly 'What happens "
+        "next' (those words only, no punctuation, no "
+        "numbering), followed by a paragraph of at least 30 "
+        "words on what happens next: the next steps or "
+        "timeline ONLY where the source states them. If the "
+        "source states no next step, say plainly what remains "
+        "undecided or awaited on the source's own facts — for "
+        "example a decision, hearing, vote or response the "
+        "source names as still to come — without inventing "
+        "dates, deadlines or outcomes, and without saying the "
+        "source is silent on it.\n"
         "- Use ONLY facts present in the source below. Never invent "
         "quotes, statistics, names, dates or details. If the source "
         "does not state something, do not add it."
@@ -293,13 +340,41 @@ def validate_rewrite(*, title: str, source_text: str,
     # every collect cycle and deploy for hours (2026-11-30). The
     # validator and the gate must agree, or short rewrites keep
     # slipping through as "done" and blocking the whole site.
-    shipped = [b for b in split_rewrite(rewrite, title)
-               if isinstance(b, str)]
+    blocks = split_rewrite(rewrite, title)
+    shipped = [b for b in blocks if isinstance(b, str)]
     shipped_words = sum(len(_plain(b).split()) for b in shipped)
     if shipped_words < min_words:
         problems.append(
             f"too short ({shipped_words} shipped words, need "
             f"{min_words})")
+    # Added-value structure (owner order 2026-12-20), new
+    # rewrites only: both required headings must appear as exact
+    # heading lines (case-insensitive) via split_rewrite, each
+    # with a substantive section under it — the paragraphs after
+    # the heading, up to the next subhead. A heading mentioned
+    # inside a paragraph, or with extra words/punctuation, is
+    # not the required heading and does not count.
+    for required in REQUIRED_SECTION_HEADINGS:
+        section_words = None
+        for i, block in enumerate(blocks):
+            if (isinstance(block, dict)
+                    and (block.get("text") or "").strip().lower()
+                    == required.lower()):
+                section_words = 0
+                for following in blocks[i + 1:]:
+                    if isinstance(following, dict):
+                        break
+                    section_words += len(_plain(following).split())
+                break
+        if section_words is None:
+            problems.append(
+                f"missing required heading: {required!r} "
+                "(exact subheading line required)")
+        elif section_words < REQUIRED_SECTION_MIN_WORDS:
+            problems.append(
+                f"section {required!r} too thin "
+                f"({section_words} words, need at least "
+                f"{REQUIRED_SECTION_MIN_WORDS})")
     lowered = body.lower()
     for phrase in BANNED_PHRASES:
         if phrase in lowered:

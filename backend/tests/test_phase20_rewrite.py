@@ -57,6 +57,7 @@ from backend.app.services.commons_images import (
     licence_rank,
 )
 from backend.app.services.rewrite import (
+    build_prompt,
     find_source_mentions,
     person_topic_names,
     split_rewrite,
@@ -112,12 +113,12 @@ GOOD_REWRITE = (
     "Voters in Spain handed the Socialists a slim win in Madrid on "
     "Sunday, closing a hard-fought election campaign with a result "
     "that leaves the country's politics finely balanced.\n\n"
-    "What the result means\n\n"
+    "Why it matters\n\n"
     "The prime minister welcomed the outcome as a call for steady "
     "government and pledged to put a cabinet together without delay, "
     "while rival parties questioned tallies in a handful of areas "
     "and signalled they may take their complaints to the courts.\n\n"
-    "Turnout and the road ahead\n\n"
+    "What happens next\n\n"
     "About 71 in every 100 eligible voters cast a ballot, the "
     "strongest participation in ten years, and the count was only "
     "settled late on Sunday once postal votes from overseas had been "
@@ -152,6 +153,76 @@ def test_valid_rewrite_passes():
     assert _words(GOOD_REWRITE) >= 200
     assert validate_rewrite(
         title=TITLE, source_text=SOURCE_TEXT, rewrite=GOOD_REWRITE) == []
+
+
+# --- Added-value structure (owner order 2026-12-20) ---------------------
+
+
+def test_build_prompt_requires_added_value_structure():
+    for tier, subheads in (("short", "2 short subheadings"),
+                           ("standard", "2-3 short subheadings"),
+                           ("long", "3-4 short subheadings")):
+        prompt = build_prompt(TITLE, SOURCE_TEXT,
+                              ["spain", "election"], tier=tier)
+        # Tier totals still fit: the two required headings count
+        # within the tier's subhead total.
+        assert subheads in prompt, tier
+        assert "count within that subheading total" in prompt
+        # What happened -> why it matters -> what happens next,
+        # in that order, headings exact.
+        assert "what happened" in prompt
+        assert "exactly 'Why it matters'" in prompt
+        assert "exactly 'What happens next'" in prompt
+        assert (prompt.index("what happened")
+                < prompt.index("Why it matters")
+                < prompt.index("What happens next"))
+        # Significance/next steps from source facts only; no
+        # invented dates/outcomes when no next step is stated.
+        assert "ONLY from facts in the source" in prompt
+        assert "no new facts, quotes or statistics" in prompt
+        assert "ONLY where the source states them" in prompt
+        assert "what remains undecided or awaited" in prompt
+        assert "without inventing dates, deadlines or outcomes" in prompt
+        # Existing hard rules stay in the brief.
+        assert "Never copy a sentence from the source" in prompt
+        assert "Never name, credit or link" in prompt
+
+
+def test_validate_rewrite_missing_required_heading_fails():
+    for heading in ("Why it matters", "What happens next"):
+        bad = GOOD_REWRITE.replace(heading + "\n\n", "", 1)
+        problems = validate_rewrite(
+            title=TITLE, source_text=SOURCE_TEXT, rewrite=bad)
+        assert any("missing required heading" in p and heading in p
+                   for p in problems), (heading, problems)
+    # A heading with extra words is not the exact required heading.
+    bad = GOOD_REWRITE.replace("Why it matters", "Why it matters now", 1)
+    problems = validate_rewrite(
+        title=TITLE, source_text=SOURCE_TEXT, rewrite=bad)
+    assert any("missing required heading" in p for p in problems)
+
+
+def test_validate_rewrite_thin_required_section_fails():
+    # "Why it matters" with a one-line section (< 25 words) fails
+    # even though the heading itself is present and exact.
+    start = GOOD_REWRITE.index("Why it matters")
+    end = GOOD_REWRITE.index("What happens next")
+    bad = (GOOD_REWRITE[:start]
+           + "Why it matters\n\nThe result leaves politics finely "
+             "balanced.\n\n"
+           + GOOD_REWRITE[end:])
+    problems = validate_rewrite(
+        title=TITLE, source_text=SOURCE_TEXT, rewrite=bad)
+    assert any("too thin" in p and "Why it matters" in p
+               for p in problems), problems
+
+
+def test_validate_rewrite_required_headings_case_insensitive():
+    lowered = (GOOD_REWRITE
+               .replace("Why it matters", "why it matters", 1)
+               .replace("What happens next", "WHAT HAPPENS NEXT", 1))
+    assert validate_rewrite(
+        title=TITLE, source_text=SOURCE_TEXT, rewrite=lowered) == []
 
 
 def test_verbatim_sentence_fails():
@@ -196,7 +267,8 @@ def test_title_keywords_and_names():
 
 def test_split_rewrite_headings():
     blocks = split_rewrite(GOOD_REWRITE)
-    assert {"type": "h", "text": "What the result means"} in blocks
+    assert {"type": "h", "text": "Why it matters"} in blocks
+    assert {"type": "h", "text": "What happens next"} in blocks
     assert any(isinstance(b, str) and "Voters in Spain" in b for b in blocks)
 
 
@@ -217,7 +289,7 @@ def test_split_rewrite_drops_leading_title_echo():
 
 
 def test_validate_counts_shipped_words_not_raw_words():
-    """A rewrite of 207 raw words that ships as 193 (title-echo
+    """A rewrite of 204 raw words that ships as 193 (title-echo
     first line + short lines turned into subheads, which the gate
     does not count) must FAIL validation. The validator and the
     sitegen gate must count the same words: three live Mode R
@@ -228,7 +300,7 @@ def test_validate_counts_shipped_words_not_raw_words():
            "balance, will be courted by both large blocs in the days "
            "ahead.")
     short = GOOD_REWRITE.replace(cut, "")
-    assert _words(short) == 207  # raw count alone would pass
+    assert _words(short) == 204  # raw count alone would pass
     shipped = [b for b in split_rewrite(short, TITLE)
                if isinstance(b, str)]
     assert sum(_words(b) for b in shipped) == 193
@@ -513,8 +585,11 @@ def test_worker_fresh_first_newest_only(tmp_path, monkeypatch):
                      feed_url="https://example.com/rss", is_active=True)
         session.add(src)
         session.flush()
+        # Older than the fixed newest-only cutoff
+        # (2026-11-30T19:00Z); a relative "2 days ago" stopped
+        # being old once the calendar moved past 2026-12-02.
         old = _add_article(session, src.id, "old-story",
-                           _now_minus(days=2))
+                           datetime(2026, 11, 29, 12, 0, 0))
         fresh = _add_article(session, src.id, "fresh-story",
                              _now_minus(minutes=30))
         third = _add_article(session, src.id, "third-story",
@@ -523,7 +598,7 @@ def test_worker_fresh_first_newest_only(tmp_path, monkeypatch):
     stats = worker_mod.run_rewrite_step(
         engine, SETTINGS, providers=[_FakeProvider(GOOD_REWRITE)],
         max_seconds=60)
-    assert stats["done"] == 2  # fresh + third; the 2-day-old one is skipped
+    assert stats["done"] == 2  # fresh + third; pre-cutoff one skipped
     with get_session(engine) as session:
         fresh_row = session.query(Article).filter(
             Article.slug == "fresh-story").one()

@@ -451,20 +451,34 @@ def classify_section(article: dict) -> str:
     ``section_override`` wins outright (see
     :data:`SECTION_OVERRIDES`); then the AI beat override
     fires (see :func:`_ai_override`); then feed/category
-    metadata, then content signals, else World."""
+    metadata, then content signals, else World.
+
+    Opinion is Nadeem-only (owner recovery order 2026-12-20):
+    the Opinion section carries the daily pieces bylined
+    Nadeem and nothing else. A wire/feed column or commentary
+    piece (e.g. a sports column the feed tags "opinion")
+    files under its subject section instead — metadata and
+    content signals for "opinion" are ignored for every
+    author except Nadeem, whose pieces are always Opinion."""
+    is_nadeem = (article.get("author") or "").strip() == "Nadeem"
+    if is_nadeem:
+        return "opinion"
     override = (article.get("section_override") or "").strip().lower()
-    if override in SECTION_OVERRIDES:
+    if override in SECTION_OVERRIDES and override != "opinion":
         return override
     if _ai_override(article):
         return "ai"
     section = _metadata_section(article)
-    if section is not None:
+    if section is not None and section != "opinion":
         return section
     text = _text(article)
     scores = _content_scores(text, article.get("title") or "")
+    scores.pop("opinion", None)
     best: str | None = None
     best_score = 0
     for section in SECTION_PRIORITY:
+        if section == "opinion":
+            continue
         score = scores.get(section, 0)
         if score >= _THRESHOLD and score > best_score:
             best = section

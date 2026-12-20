@@ -307,7 +307,7 @@ export function SearchDialog() {
 /* ---------- footer ----------
  * Mirrors the static footer (build.py `_static_footer`) so Google
  * and no-JS readers see the same links: brand + tagline + note,
- * Sections, War & Conflicts, Your news with the five trust-page
+ * Sections, War & Conflicts, Your news with the six trust-page
  * links, and the honest photo-credit line in the base row. No
  * newsletter or language links anywhere; the Briefing link is gone
  * with the newsletter. */
@@ -338,6 +338,8 @@ export function Footer() {
             <li><button type="button" onClick={() => setSearch(true)}>{t('search')}</button></li>
             <li><a href="/about/">{t('aboutUs')}</a></li>
             <li><a href="/newsroom/">{t('newsroom')}</a></li>
+            <li><a href="/editorial-policy/">{t('editorialPolicy')}</a></li>
+            <li><a href="/author/nadeem/">Nadeem</a></li>
             <li><a href="/contact/">{t('contact')}</a></li>
             <li><a href="/corrections/">{t('corrections')}</a></li>
             <li><a href="/privacy/">{t('privacy')}</a></li>

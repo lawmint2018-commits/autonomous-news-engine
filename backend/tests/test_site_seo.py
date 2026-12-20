@@ -294,7 +294,8 @@ def test_s63_2_extra_redirects_validated(tmp_path):
     # slug) and the iran-vs-israel near-miss 301s (design audit
     # 2026-12-03, S-03: both spellings 301 to /topic/iran-israel/),
     # plus the 10 duplicate-purge 301s from Phase 8 round 3
-    # (2026-12-05: each removed duplicate 301s to its keep URL).
+    # (2026-12-05: each removed duplicate 301s to its keep URL)
+    # and the 5 Nvidia-lawyer merge 301s (2026-12-07).
     # The loader must return exactly those rules, validated.
     rules = _load_extra_redirects(
         PROJECT_ROOT / "data" / "redirects.json")
@@ -361,6 +362,43 @@ def test_s63_2_extra_redirects_validated(tmp_path):
                              "waltz-as-next-white-house-press-secretary/",
                      "to": "/article/trump-names-mike-waltz-as-next-"
                            "white-house-press-secretary/",
+                     "status": "301"},
+                    # Nvidia lawyer duplicate merge 2026-12-07:
+                    # five retired URLs 301 to the keep report.
+                    {"from": "/article/nvidias-top-lawyer-helped-"
+                             "shape-us-chip-policy-now-lawmakers-"
+                             "want-answers/",
+                     "to": "/article/lawmakers-say-top-nvidia-"
+                           "lawyer-contradicted-ceo-jensen-huang-"
+                           "in-candid/",
+                     "status": "301"},
+                    {"from": "/article/lawmaker-says-jensen-huang-"
+                             "admitted-nvidia-chips-were-diverted-"
+                             "to-china-us/",
+                     "to": "/article/lawmakers-say-top-nvidia-"
+                           "lawyer-contradicted-ceo-jensen-huang-"
+                           "in-candid/",
+                     "status": "301"},
+                    {"from": "/article/nvidia-ceo-back-on-us-"
+                             "capitol-hill-as-companys-top-lawyer-"
+                             "is-questioned/",
+                     "to": "/article/lawmakers-say-top-nvidia-"
+                           "lawyer-contradicted-ceo-jensen-huang-"
+                           "in-candid/",
+                     "status": "301"},
+                    {"from": "/article/us-lawmakers-say-nvidias-"
+                             "top-lawyer-absolutely-contradicted-"
+                             "huang-in-closed/",
+                     "to": "/article/lawmakers-say-top-nvidia-"
+                           "lawyer-contradicted-ceo-jensen-huang-"
+                           "in-candid/",
+                     "status": "301"},
+                    {"from": "/article/nvidias-top-lawyer-"
+                             "contradicted-ceo-huang-in-testimony-"
+                             "us-lawmakers-say/",
+                     "to": "/article/lawmakers-say-top-nvidia-"
+                           "lawyer-contradicted-ceo-jensen-huang-"
+                           "in-candid/",
                      "status": "301"}]
     bad = tmp_path / "bad-redirects.json"
     bad.write_text(json.dumps({"redirects": [
@@ -617,12 +655,12 @@ def test_e2e_2_hubs_homepage_static_llms_redirects(tmp_path):
     # no third-party source name.
     sitemap = _read(out_dir, "sitemap.xml")
     for slug in ("about", "newsroom", "contact", "corrections",
-                 "privacy"):
+                 "editorial-policy", "privacy", "author/nadeem"):
         page = _read(out_dir, slug, "index.html")
         assert f"{SITE_URL}/{slug}/" in sitemap
         for name in ("BBC", "Guardian", "CNN", "Al Jazeera"):
             assert name not in page
-    assert stats["static_pages"] == 5
+    assert stats["static_pages"] == 7
     # llms.txt.
     llms = _read(out_dir, "llms.txt")
     assert llms.startswith("# USNews7\n")

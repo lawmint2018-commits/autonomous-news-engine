@@ -498,7 +498,7 @@ def _rendered_pages(tmp_path):
 
 def test_static_article_byline_nadeem(tmp_path):
     op_html, news_html, _op_ld = _rendered_pages(tmp_path)
-    assert "By Nadeem" in op_html
+    assert 'By <a href="/author/nadeem/">Nadeem</a>' in op_html
     assert "By USNews7 Newsroom" not in op_html
     assert "By USNews7 Newsroom" in news_html
 

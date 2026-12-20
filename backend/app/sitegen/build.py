@@ -1446,7 +1446,7 @@ def _article_json_ld(article: dict, story: dict, site_url: str,
     # stories keep the USNews7 Newsroom Organization author.
     if (article.get("author") or "").strip() == "Nadeem":
         author_ld = {"@type": "Person", "name": "Nadeem",
-                     "url": site_url}
+                     "url": site_url.rstrip("/") + "/author/nadeem/"}
     else:
         author_ld = {"@type": "Organization", "name": "USNews7 Newsroom",
                      "url": site_url}
@@ -2452,6 +2452,7 @@ def _static_footer() -> str:
             "<a href=\"/contact/\">Contact</a>"
             "<a href=\"/corrections/\">Corrections</a>"
             "<a href=\"/editorial-policy/\">Editorial policy</a>"
+            "<a href=\"/author/nadeem/\">Nadeem, opinion author</a>"
             "<a href=\"/privacy/\">Privacy</a></nav>"
             "</div>"
             "<div class=\"footer-giant\" aria-hidden=\"true\">"
@@ -2599,10 +2600,10 @@ _STATIC_PAGES: tuple = (
        ),
       ("Who writes it",
        ("Stories are written by the USNews7 Newsroom and carry "
-        "that byline. There are no individual author pages: the "
-        "newsroom publishes as one desk. Opinion pieces are the "
-        "exception: they are bylined with their author's name, "
-        "Nadeem.",
+        "that byline: the newsroom publishes as one desk. "
+        "Opinion pieces are the exception: they are bylined "
+        "with their author's name, "
+        "<a href=\"/author/nadeem/\">Nadeem</a>.",
         "USNews7 is owned and edited by Nadeem Tanwari. "
         "Contact him at <!--email_off-->"
         "<a href=\"mailto:lawmint2018@gmail.com\">"
@@ -2916,6 +2917,38 @@ _STATIC_PAGES: tuple = (
        ),
       ),
      ),
+    ("author/nadeem", "Nadeem — Opinion author and owner/editor of USNews7",
+     "Nadeem writes the daily opinion pieces on USNews7 and is "
+     "the site's owner and editor.",
+     "Nadeem",
+     "Nadeem is the owner and editor of USNews7 and writes its "
+     "daily opinion pieces, bylined with his name.",
+     (("Opinion on USNews7",
+       ("Three opinion pieces publish every day in the "
+        "<a href=\"/opinion/\">Opinion section</a>, each bylined "
+        "Nadeem. They argue a position on the day's world "
+        "stories — independent, and focused on justice — and "
+        "they are labelled as opinion, separate from the "
+        "newsroom's news reporting.",
+        "News stories on USNews7 are written by the USNews7 "
+        "Newsroom and carry that byline. Only the opinion "
+        "pieces carry Nadeem's name.",
+        ),
+       ),
+      ("Ownership and contact",
+       ("USNews7 is owned and edited by Nadeem Tanwari. "
+        "Contact him at <!--email_off-->"
+        "<a href=\"mailto:lawmint2018@gmail.com\">"
+        "lawmint2018@gmail.com</a><!--/email_off-->. "
+        "How the site works is set out on the "
+        "<a href=\"/about/\">about page</a>, its standards on "
+        "the <a href=\"/editorial-policy/\">editorial policy "
+        "page</a>, and mistakes are handled on the "
+        "<a href=\"/corrections/\">corrections page</a>.",
+        ),
+       ),
+      ),
+     ),
 )
 
 
@@ -2945,6 +2978,8 @@ def _render_llms_txt(*, site_url: str, brand: str,
              "standards for accuracy, independence and labelling.",
              f"- [Privacy]({base}/privacy/): what the site collects "
              "from its readers.",
+             f"- [Nadeem]({base}/author/nadeem/): opinion author "
+             "and owner/editor of USNews7.",
              "",
              "## Sections"]
     for sid in SECTION_ORDER:
@@ -3080,6 +3115,14 @@ def _qa_pairs(story: dict) -> list[tuple[str, str]]:
         block = blocks[i]
         if isinstance(block, dict) and block.get("type") == "h":
             heading = (block.get("text") or "").strip()
+            # Owner order 2026-12-20: the required added-value
+            # sections render in the body as themselves; turning
+            # them into Q&A pairs ("Why it matters?" / "What
+            # happens next?") would duplicate them below the body.
+            if heading.lower() in ("why it matters",
+                                   "what happens next"):
+                i += 1
+                continue
             # Phase 8 (A6.11): a subhead that IS already a question
             # ("What is known about the crash?") contributes no
             # pair — the Q&A question would be the subhead verbatim,
@@ -3366,9 +3409,11 @@ def _render_article_page(article: dict, story: dict, *,
     read_mins = story.get("readMins")
     if read_mins:
         role_parts.append(f"{read_mins} min read")
+    byline_html = (f'<a href="/author/nadeem/">{esc(byline_name)}</a>'
+                   if byline_name == "Nadeem" else esc(byline_name))
     body.append("<div class=\"byline\"><span class=\"monogram\" "
                 f"aria-hidden=\"true\">{esc(monogram)}</span><div>"
-                f"<p class=\"byline-name\">By {esc(byline_name)}</p>"
+                f"<p class=\"byline-name\">By {byline_html}</p>"
                 f"<p class=\"byline-role\">{' · '.join(role_parts)}</p>"
                 "</div></div>")
     body.append("</header>")
@@ -4406,15 +4451,12 @@ HUB_OUTLINES: dict[tuple[str, str], tuple[tuple[str, str], ...]] = {
     ("section", "opinion"): (
         ("What this page is",
          "Opinion on USNews7 is argument, not news: pieces that take "
-         "a position and defend it. Coverage is just beginning here, "
-         "with a single story so far — a review of broadcast "
-         "coverage of the Israeli-Palestinian conflict, to be "
-         "chaired by a former top civil servant."),
+         "a position and defend it. Three pieces publish every day, "
+         "bylined Nadeem, the site's owner and editor."),
         ("Arguments worth having",
-         "The page will gather opinion that earns its space: clear "
+         "The page gathers opinion that earns its space: clear "
          "claims, honest reasoning and subjects readers actually "
-         "disagree about. As new opinion pieces publish, they will "
-         "be collected here."),
+         "disagree about, collected here newest first."),
         ("How opinion differs from news",
          "News pages on this site report what happened; this page "
          "carries what people think should happen next. Opinion "
@@ -4495,21 +4537,17 @@ HUB_OUTLINES: dict[tuple[str, str], tuple[tuple[str, str], ...]] = {
     ),
     ("topic", "iran-israel"): (
         ("Government and diplomacy",
-         "Coverage here is just beginning, with a single story so "
-         "far: an Israeli political leader speaking with the "
-         "American president as a new government is formed. The "
-         "page will follow the talks and the choices behind them as "
-         "more stories publish."),
+         "This page follows the political confrontation between "
+         "Iran and Israel: government statements, diplomacy and "
+         "the choices leaders make as tensions rise or ease."),
         ("The wider conflict",
          "Iran and Israel have confronted each other across the "
          "region for years, through strikes, proxies and public "
          "threats. This page follows that confrontation as new "
          "reporting arrives."),
-        ("What this page will follow",
-         "As stories publish, this page will collect them here: "
-         "diplomacy, security decisions and the human cost of the "
-         "conflict. Until then, the single story below is the whole "
-         "of the coverage so far."),
+        ("What this page follows",
+         "Stories are collected here newest first: diplomacy, "
+         "security decisions and the human cost of the conflict."),
     ),
     ("topic", "yemen-vs-houthis"): (
         ("Battles spreading",

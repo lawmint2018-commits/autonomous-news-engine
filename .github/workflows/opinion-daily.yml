@@ -105,6 +105,13 @@ jobs:
           if [ -n "${{ inputs.date }}" ]; then ARGS="$ARGS --date ${{ inputs.date }}"; fi
           python scripts/opinion_daily.py $ARGS
 
+      - name: DB-size guard — prune before commit-back
+        # Same guard as collect.yml: GitHub rejects files over
+        # 100 MiB, and this workflow commits the same versioned
+        # data/ane.db back. No-ops under 92 MiB.
+        if: ${{ inputs.dry_run != true }}
+        run: python scripts/db_guard.py --db data/ane.db
+
       - name: Commit the database and opinion log back
         if: ${{ inputs.dry_run != true }}
         # Only when opinions were published. One retry on a push
@@ -130,6 +137,9 @@ jobs:
           ARGS="--db data/ane.db --insert-from /tmp/opinions.json"
           if [ -n "${{ inputs.date }}" ]; then ARGS="$ARGS --date ${{ inputs.date }}"; fi
           python scripts/opinion_daily.py $ARGS
+          # The reset pulled a fresh main whose DB may be over the
+          # size limit again; re-run the guard before committing.
+          python scripts/db_guard.py --db data/ane.db
           git add data
           if git diff --cached --quiet; then
             echo "re-insert produced nothing (already published); nothing to commit"

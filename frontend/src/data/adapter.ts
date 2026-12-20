@@ -2,13 +2,14 @@
  * The adapter: real newsroom.json → the new frontend's Story / Newsroom types.
  *
  * The real data (generated from the live DB by backend/app/sitegen/newsroom.py)
- * carries absolute ISO timestamps, one real author, a `major` flag, war-topic
+ * carries absolute ISO timestamps, real authors, a `major` flag, war-topic
  * ids and real photo URLs. The demo carried relative `minsAgo` numbers,
  * 16 fictional authors, invented read counts and market figures, and bare
  * photo slugs under public/photos/. Every gap in the plan (§6) is closed here:
  *
  * - published (ISO) → minsAgo + ts (epoch ms, for the relative-time formatter)
- * - author key → the single real author ("USNews7 Newsroom")
+ * - author key → its real author ("USNews7 Newsroom" for news,
+ *   "Nadeem" for opinion); unknown keys fall back to the newsroom
  * - topics / major / imageCredit added to the Story type
  * - reads / markets dropped entirely (no honest replacement exists)
  * - image: the real URL is used directly, imageThumb as the small variant
@@ -22,6 +23,8 @@ import { FALLBACK_AUTHOR, type HydratedNewsroom } from '../lib/api'
 import type { LStory, Newsroom } from './types'
 
 export const REAL_AUTHOR_KEY = 'usnews7-newsroom'
+/** Opinion pieces are bylined to Nadeem personally, not the newsroom. */
+export const OPINION_AUTHOR_KEY = 'nadeem'
 
 export interface AdaptedNewsroom extends Newsroom {
   /** First 7 major, non-opinion stories, newest first ("Today's 7"). */
@@ -62,10 +65,15 @@ export function dupKey(title: string): string {
 }
 
 export function adaptNewsroom(data: HydratedNewsroom, now: number = Date.now()): AdaptedNewsroom {
-  // The single real author. Any unknown author key in stale cached
-  // JSON falls back to the newsroom author (no-source-mention rule).
+  // Carry every author the backend emitted (newsroom + Nadeem when
+  // opinion is present). Dropping all but the newsroom here made
+  // opinion cards render "USNews7 Newsroom" even though the story's
+  // author key was 'nadeem'. Any unknown author key in stale cached
+  // JSON still falls back to the newsroom author below
+  // (no-source-mention rule).
   const authors = {
-    [REAL_AUTHOR_KEY]: data.authors[REAL_AUTHOR_KEY] || FALLBACK_AUTHOR,
+    ...data.authors,
+    [REAL_AUTHOR_KEY]: data.authors?.[REAL_AUTHOR_KEY] || FALLBACK_AUTHOR,
   }
 
   const stories: LStory[] = data.stories.map((s) => ({
@@ -118,8 +126,11 @@ export function adaptNewsroom(data: HydratedNewsroom, now: number = Date.now()):
   // Opinion draws from the full flow (it is not a news section and
   // never carries the major flag) but still joins the shared
   // exclusion set, so its headlines cannot repeat in the Latest wire.
+  // Only Nadeem's own pieces count as opinion here: sports/news items
+  // that landed in the opinion section are not his columns and must
+  // not surface under the Opinion heading.
   const opinion = take(
-    latest.filter((s) => s.section === 'opinion'),
+    latest.filter((s) => s.section === 'opinion' && s.author === OPINION_AUTHOR_KEY),
     3,
   )
   // The wire uses take(), not a plain filter, so two sources filing

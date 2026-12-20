@@ -36,10 +36,29 @@ def test_qa_pairs_from_subheads():
                       "Parliament will debate the findings on Monday. "
                       "A vote is expected next week."]}
     pairs = _qa_pairs(story)
+    # Owner order 2026-12-20: the required "What happens next"
+    # section renders in the body and is NOT duplicated as a
+    # Q&A pair; ordinary subheads still contribute pairs.
     assert pairs == [("Markets react?",
-                     "Stocks fell sharply on Tuesday."),
-                    ("What happens next?",
-                     "A vote is expected next week.")]
+                     "Stocks fell sharply on Tuesday.")]
+
+
+def test_qa_pairs_skip_required_added_value_headings():
+    # Both required added-value headings (owner order 2026-12-20)
+    # are excluded case-insensitively; other subheads still pair.
+    story = {"dek": "The minister resigned after the report.",
+             "summary": ["The minister resigned after the report."],
+             "body": ["The minister resigned after the report.",
+                      {"type": "h", "text": "why it matters"},
+                      "The report ends a long dispute over the "
+                      "department and its budget for next year.",
+                      {"type": "h", "text": "WHAT HAPPENS NEXT"},
+                      "Parliament will debate the findings on "
+                      "Monday and a vote is expected next week.",
+                      {"type": "h", "text": "Markets react"},
+                      "Stocks fell sharply on Tuesday."]}
+    assert _qa_pairs(story) == [("Markets react?",
+                                 "Stocks fell sharply on Tuesday.")]
 
 
 def test_qa_pairs_skip_dek_and_key_points():
@@ -105,6 +124,8 @@ def test_qa_renders_on_article_page():
                                 brand="USNews7")
     assert "Questions and answers" in page
     assert "Markets react?" in page
+    # The required section stays in the body only — no Q&A copy.
+    assert "What happens next?" not in page
     assert "Stocks fell sharply on Tuesday." in page
     assert "A vote is expected next week." in page
     # The dek and Key points still appear exactly once each (Fix 4)
