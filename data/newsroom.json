@@ -13,6 +13,46 @@
   },
   "stories": [
     {
+      "id": "two-killed-after-hezbollah-stages-largest-anti-government-rally-yet-in-beirut",
+      "section": "politics",
+      "topics": [],
+      "major": true,
+      "title": "Two killed after Hezbollah stages largest anti-government rally yet in Beirut",
+      "dek": "Violence erupted in Beirut on Sunday after Hezbollah staged its largest anti-government rally yet, leaving two people killed and several others wounded.",
+      "author": "usnews7-newsroom",
+      "author_name": "USNews7 Newsroom",
+      "mode": "R",
+      "published": "2026-12-20T17:25:06Z",
+      "readMins": 2,
+      "summary": [
+        "Violence erupted in Beirut on Sunday after Hezbollah staged its largest anti-government rally yet, leaving two people killed and several others wounded.",
+        "Hezbollah has been organizing near-daily protests across the capital in recent weeks, driving home fears of an outbreak of sectarian violence.",
+        "The deadly incident has highlighted the deepening sectarian tensions in Lebanon, where Hezbollah's protests have been seen as a challenge to the government's authority."
+      ],
+      "body": [
+        "Violence erupted in Beirut on Sunday after Hezbollah staged its largest anti-government rally yet, leaving two people killed and several others wounded. The rally, which drew large crowds of Hezbollah supporters, was held near the Lebanese government's headquarters and was part of the group's ongoing efforts to pressure the government to reverse its decisions outlawing Hezbollah's military activities. As the rally began to disperse, unidentified gunfire broke out in a Sunni-majority district, killing a man and a woman and wounding five others.",
+        "Hezbollah has been organizing near-daily protests across the capital in recent weeks, driving home fears of an outbreak of sectarian violence. The group's military activities have been a point of contention, with the government seeking to disarm the group and Hezbollah refusing to give up its arsenal. The situation has been further complicated by the involvement of external actors, with Hezbollah accusing the government of acting under pressure from the US and Saudi Arabia.",
+        {
+          "type": "h",
+          "text": "Why it matters"
+        },
+        "The deadly incident has highlighted the deepening sectarian tensions in Lebanon, where Hezbollah's protests have been seen as a challenge to the government's authority. The group's narrative that the government's decisions are an existential threat to the Shi'ite Muslim community has resonated with many of its supporters, who see the government's actions as a move against their community. However, opponents of Hezbollah accuse the group of undermining the state and dragging Lebanon into wars in which it should not be involved.",
+        {
+          "type": "h",
+          "text": "What happens next"
+        },
+        "The Lebanese army has deployed to the area to secure it and has arrested the shooter, while the prime minister has ordered a swift investigation into the incident. Hezbollah has vowed to continue its protests, with its chief saying that there are \"no limits and no ceiling\" to the group's action until its objectives are achieved. The situation remains tense, with growing fears of a return to the deadly sectarian strife that ravaged the country during its civil war. The government's next steps will be closely watched, as it seeks to balance its efforts to disarm Hezbollah with the need to avoid exacerbating sectarian tensions."
+      ],
+      "image": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-killed-hezbollah-25cb41366a5b7e8d.jpg",
+      "imageThumb": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-killed-hezbollah-25cb41366a5b7e8d-thumb.jpg",
+      "imageWidth": 1200,
+      "imageHeight": 800,
+      "thumbWidth": 400,
+      "imageAlt": "Two killed after Hezbollah stages largest anti-government rally yet in Beirut",
+      "imageCredit": null,
+      "live": false
+    },
+    {
       "id": "benihana-is-betting-people-want-its-food-without-the-show",
       "section": "world",
       "topics": [],
@@ -201654,10 +201694,16 @@
   ],
   "live": [
     {
+      "text": "Two killed after Hezbollah stages largest anti-government rally yet in Beirut",
+      "at": "2026-12-20T17:25:06Z",
+      "story": "two-killed-after-hezbollah-stages-largest-anti-government-rally-yet-in-beirut",
+      "key": true
+    },
+    {
       "text": "Benihana is betting people want its food — without the show",
       "at": "2026-12-20T17:00:23Z",
       "story": "benihana-is-betting-people-want-its-food-without-the-show",
-      "key": true
+      "key": false
     },
     {
       "text": "Russia-Ukraine war spillover: Why ship attacks are surging in the Black Sea",
@@ -201688,16 +201734,14 @@
       "at": "2026-12-20T16:02:09Z",
       "story": "fourth-baby-dies-from-severe-cold-in-gaza",
       "key": false
-    },
-    {
-      "text": "‘SNL’ host Timothee Chalamet calls for AI guardrails in closing segment",
-      "at": "2026-12-20T16:00:09Z",
-      "story": "snl-host-timothee-chalamet-calls-for-ai-guardrails-in-closing-segment",
-      "key": false
     }
   ],
   "liveQueued": [],
   "ticker": [
+    {
+      "text": "Two killed after Hezbollah stages largest anti-government rally yet in Beirut",
+      "story": "two-killed-after-hezbollah-stages-largest-anti-government-rally-yet-in-beirut"
+    },
     {
       "text": "Benihana is betting people want its food — without the show",
       "story": "benihana-is-betting-people-want-its-food-without-the-show"
@@ -201713,10 +201757,6 @@
     {
       "text": "Israeli attacks kill 4 in Gaza as Eisenkot continues Netanyahu’s policies",
       "story": "israeli-attacks-kill-4-in-gaza-as-eisenkot-continues-netanyahus-policies"
-    },
-    {
-      "text": "Trump says US report on election fraud and foreign interference submitted",
-      "story": "trump-says-us-report-on-election-fraud-and-foreign-interference-submitted"
     }
   ]
 }
