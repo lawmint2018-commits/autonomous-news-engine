@@ -166,11 +166,12 @@ def test_t40_1_homepage_raw_html_has_titles_links_chrome(tmp_path):
     assert "<h2>Sections</h2>" in home
     assert "<h2>War &amp; Conflicts</h2>" in home
     # No source name anywhere (fixture sources are "Source
-    # src-world"); no newsletter/signup; no RSS button.
+    # src-world"); no newsletter/signup. The RSS alternate link
+    # in <head> is intentional (feed.xml discovery).
     assert "Source src-world" not in home
     assert "newsletter" not in home.lower()
     assert "Subscribe" not in home
-    assert "RSS" not in home
+    assert 'title="USNews7 RSS" href="/feed.xml"' in home
     # Light theme only, red accent.
     assert 'content="light only"' in home
     assert "#e0182d" in home.lower()

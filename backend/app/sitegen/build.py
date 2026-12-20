@@ -4456,7 +4456,8 @@ HUB_OUTLINES: dict[tuple[str, str], tuple[tuple[str, str], ...]] = {
         ("Arguments worth having",
          "The page gathers opinion that earns its space: clear "
          "claims, honest reasoning and subjects readers actually "
-         "disagree about, collected here newest first."),
+         "disagree about. Pieces are collected here newest "
+         "first, so the latest argument leads the page."),
         ("How opinion differs from news",
          "News pages on this site report what happened; this page "
          "carries what people think should happen next. Opinion "
@@ -4539,7 +4540,8 @@ HUB_OUTLINES: dict[tuple[str, str], tuple[tuple[str, str], ...]] = {
         ("Government and diplomacy",
          "This page follows the political confrontation between "
          "Iran and Israel: government statements, diplomacy and "
-         "the choices leaders make as tensions rise or ease."),
+         "the choices leaders make as tensions rise or ease. "
+         "Coverage reports what each side says and does."),
         ("The wider conflict",
          "Iran and Israel have confronted each other across the "
          "region for years, through strikes, proxies and public "
@@ -4547,7 +4549,8 @@ HUB_OUTLINES: dict[tuple[str, str], tuple[tuple[str, str], ...]] = {
          "reporting arrives."),
         ("What this page follows",
          "Stories are collected here newest first: diplomacy, "
-         "security decisions and the human cost of the conflict."),
+         "security decisions and the human cost of the conflict. "
+         "Each story links to the full report on this site."),
     ),
     ("topic", "yemen-vs-houthis"): (
         ("Battles spreading",
