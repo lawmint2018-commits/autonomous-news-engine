@@ -1,32 +1,32 @@
 {
-  "discovered": 13,
+  "discovered": 3,
   "dry_run": false,
-  "duration_s": 262.083,
+  "duration_s": 226.216,
   "errors": {},
-  "extracted": 10,
-  "finished_at": "2026-12-20T18:20:02+00:00",
+  "extracted": 0,
+  "finished_at": "2026-12-20T18:32:05+00:00",
   "health": {
-    "checked_at": "2026-12-20T18:20:01Z",
+    "checked_at": "2026-12-20T18:32:04Z",
     "checks": {
       "database": {
         "integrity": "ok",
         "ok": true,
-        "size_bytes": 69533696,
+        "size_bytes": 70324224,
         "tables": 19
       },
       "disk": {
-        "free_mb": 85406.66,
+        "free_mb": 85389.99,
         "ok": true
       },
       "images": {
         "count": 790,
-        "dir_size_mb": 681.165,
+        "dir_size_mb": 681.416,
         "ok": true
       },
       "publishing": {
         "last_deploy_at": "2026-12-20T16:49:53.243503+00:00",
         "ok": true,
-        "published_total": 4500
+        "published_total": 4502
       },
       "queue": {
         "failed": 71,
@@ -37,7 +37,7 @@
       },
       "scheduler": {
         "age_min": 0.02,
-        "last_cycle_at": "2026-12-20T18:20:01Z",
+        "last_cycle_at": "2026-12-20T18:32:04Z",
         "ok": true
       },
       "sources": {
@@ -55,18 +55,18 @@
   "image_rescued": 0,
   "jobs_failed": 0,
   "migrations_applied": [],
-  "newest_story_latency_s": 1787.8,
-  "published": 0,
+  "newest_story_latency_s": 342.8,
+  "published": 2,
   "refused": 1,
   "retired": 0,
   "retired_extracted": 0,
   "retired_old": 0,
   "rewritten": 0,
-  "rewritten_fresh": 0,
-  "sources_checked": 33,
-  "sources_failed": 2,
-  "sources_ok": 31,
-  "started_at": "2026-12-20T18:15:40+00:00",
+  "rewritten_fresh": 2,
+  "sources_checked": 8,
+  "sources_failed": 0,
+  "sources_ok": 8,
+  "started_at": "2026-12-20T18:28:18+00:00",
   "steps": {
     "image_rescue": {
       "attempted": 2,
@@ -79,24 +79,24 @@
       "status": "ok"
     },
     "jobs": {
-      "claimed": 10,
-      "completed": 10,
+      "claimed": 0,
+      "completed": 0,
       "failed": 0,
       "recovered": 0,
       "status": "ok"
     },
     "monitor": {
-      "discovered": 13,
-      "jobs_enqueued": 10,
-      "sources_checked": 33,
-      "sources_failed": 2,
-      "sources_ok": 31,
+      "discovered": 3,
+      "jobs_enqueued": 0,
+      "sources_checked": 8,
+      "sources_failed": 0,
+      "sources_ok": 8,
       "status": "ok"
     },
     "publish": {
       "failed": 0,
-      "held_for_rewrite": 105,
-      "published": 0,
+      "held_for_rewrite": 104,
+      "published": 2,
       "refused": 1,
       "skipped_no_image": 61,
       "status": "ok"
@@ -117,31 +117,33 @@
       "attempted": 3,
       "by_kind": {
         "commons": 0,
-        "feed": 0,
+        "feed": 2,
         "openverse": 0
       },
       "by_source": {
-        "Al Jazeera": 2
+        "BBC News": 1,
+        "The Guardian US": 1,
+        "The Guardian World": 1
       },
-      "done": 0,
-      "duration_s": 150.0,
+      "done": 2,
+      "duration_s": 137.78,
       "errors": [
-        "11321: ovh-mistral: ovh-mistral HTTP 429: {'message': 'API rate limit exceeded', 'request_id': '82d4d235e5c2e1513992ff1c87fee43e'} | ovh-qwen: empty reply | ovh-llama validation: verbatim sentence from source: 'The compromise extends the law only until June 17, after which lawmakers will fa' | ovh-llama: ovh-llama HTTP 429: {'message': 'API rate limit exceeded', 'request_id': 'fea29b297fc0d17394181d7b9cef2f6f'} | kilo-glm: kilo-glm HTTP 404: {'error': 'The requested model is currently unavailable. Plea",
-        "11322: ovh-mistral: ovh-mistral HTTP 429: {'message': 'API rate limit exceeded', 'request_id': 'fb27c16593272a6452bd2342015ba871'} | ovh-qwen: ovh-qwen HTTP 429: {'message': 'API rate limit exceeded', 'request_id': 'c824427d9775466e354df42b06970e3d'} | ovh-llama: ovh-llama HTTP 429: {'message': 'API rate limit exceeded', 'request_id': '47c7c3597733e610d374b0619283f43a'} | kilo-glm: kilo-glm HTTP 404: {'error': 'The requested model is currently unavailable. Please choose a different model.', 'error_type"
+        "11333: ovh-mistral validation: opening paragraph lacks title key terms (found [], need >= 2 of ['spurs', 'make', 'strides', 'seek', 'forward', 'power']) | ovh-mistral: ovh-mistral HTTP 429: {'message': 'API rate limit exceeded', 'request_id': 'f7c58c33446c577fb4c9ed21c02e4d20'} | ovh-qwen: ovh-qwen HTTP 429: {'message': 'API rate limit exceeded', 'request_id': '9d0f8d09ca2ebb4ef9af77534e8a2274'} | ovh-llama: ovh-llama HTTP 429: {'message': 'API rate limit exceeded', 'request_id': 'ddf30839aef0114401c12"
       ],
-      "failed": 2,
+      "failed": 1,
       "image_pending": 0,
       "job_durations_s": [
-        96.81,
-        140.56
+        99.05,
+        105.84,
+        137.11
       ],
-      "max_job_s": 140.56,
+      "max_job_s": 137.11,
       "pace_cap": 3,
-      "pace_capped": 1710,
+      "pace_capped": 1713,
       "status": "ok"
     },
     "sitegen": {
-      "articles": 4493,
+      "articles": 4495,
       "gate_excluded": [
         "americas-game-president-trump-saved-the-date-for-the-rivalry-that-stands-above",
         "celebrity-backed-protesters-march-to-protect-adelaide-parklands-as-motogp-tree",
@@ -151,22 +153,22 @@
         "nasa-leaders-gene-kranz-to-discuss-moon-base-mission-control",
         "what-really-makes-people-happy-after-analysing-1m-data-points-these-researchers"
       ],
-      "pages": 4605,
+      "pages": 4607,
       "status": "ok"
     }
   },
   "storage": {
     "db_path": "data/ane.db",
-    "db_size_bytes": 69533696,
-    "db_size_mb": 66.312,
-    "disk_free_bytes": 89555386368,
-    "disk_free_mb": 85406.67,
+    "db_size_bytes": 70324224,
+    "db_size_mb": 67.066,
+    "disk_free_bytes": 89537912832,
+    "disk_free_mb": 85390.01,
     "disk_free_warn_mb": 500,
     "disk_total_bytes": 154993672192,
-    "images_count": 10328,
+    "images_count": 10332,
     "images_dir": "/home/runner/work/autonomous-news-engine/autonomous-news-engine/storage/images",
-    "images_size_bytes": 714253288,
-    "images_size_mb": 681.165,
+    "images_size_bytes": 714516479,
+    "images_size_mb": 681.416,
     "ok": true
   },
   "temp_cleaned": {
