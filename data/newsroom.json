@@ -13,6 +13,45 @@
   },
   "stories": [
     {
+      "id": "welcome-to-the-vulnpocalypse-where-everything-online-which-is-everything-can-be",
+      "section": "tech",
+      "topics": [],
+      "major": true,
+      "title": "Welcome to the ‘Vulnpocalypse’, where everything online – which is everything – can be maliciously remote-controlled | Anna Spargo-Ryan",
+      "dek": "Welcome to the “Vulnpocalypse” — a term coined for AI-driven attacks designed to find and exploit weaknesses, and the writer insists it is no joke.",
+      "author": "usnews7-newsroom",
+      "author_name": "USNews7 Newsroom",
+      "mode": "R",
+      "published": "2026-12-20T22:03:31Z",
+      "readMins": 1,
+      "summary": [
+        "Welcome to the “Vulnpocalypse” — a term coined for AI-driven attacks designed to find and exploit weaknesses, and the writer insists it is no joke.",
+        "This month’s dual attacks on Woolworths forced the company to tell every store to have overnight staff manually check freezer and fridge temperatures every two hours, to stop spoilage that could destroy millions of dollars of fresh food.",
+        "A hacker calling themselves KrimCo claimed responsibility for the two biggest attacks and is offering data for around A$335,000."
+      ],
+      "body": [
+        "Welcome to the “Vulnpocalypse” — a term coined for AI-driven attacks designed to find and exploit weaknesses, and the writer insists it is no joke. What once meant stealing data now extends into the physical world, because much of daily life sits online: fridges, cars and whole factories can be maliciously remote-controlled. The stakes are higher than a password problem, since systems that keep food moving and power flowing can be pushed offline.",
+        {
+          "type": "h",
+          "text": "Why it matters"
+        },
+        "This month’s dual attacks on Woolworths forced the company to tell every store to have overnight staff manually check freezer and fridge temperatures every two hours, to stop spoilage that could destroy millions of dollars of fresh food. Its highly automated distribution centres, often called “dark sheds” in Australia, handle ordering, restocking, shipping and inventory without people — and can be hacked. Supply chains were badly disrupted, with trailer-loads of produce returned to growers and shelves looking like Covid-era shortages, while New Zealand’s government advised people to stock up on essentials as if preparing for natural hazards. The attacks touched about 14 million people, nearly every Australian adult, and cost the company an estimated $180m.",
+        {
+          "type": "h",
+          "text": "What happens next"
+        },
+        "A hacker calling themselves KrimCo claimed responsibility for the two biggest attacks and is offering data for around A$335,000. Other named targets include Australia Post, Crown Resorts, Bunnings, Dan Murphy’s, Monash IVF, DoorDash, Boost Juice, JB Hi-Fi, Estia Health, the e-commerce platform Yotpo and its users, and the federal attorney general’s department. The source does not set out a timetable for further action or say what comes next; what remains to be seen is how organisations and the public respond to the risk that AI-led attacks could take down infrastructure such as energy, water, hospitals and transport."
+      ],
+      "image": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-welcome-vulnpocalypse-47a2e77fa076f6be.jpg",
+      "imageThumb": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-welcome-vulnpocalypse-47a2e77fa076f6be-thumb.jpg",
+      "imageWidth": 700,
+      "imageHeight": 560,
+      "thumbWidth": 400,
+      "imageAlt": "Welcome to the ‘Vulnpocalypse’, where everything online – which is everything – can be maliciously remote-controlled | Anna Spargo-Ryan",
+      "imageCredit": null,
+      "live": false
+    },
+    {
       "id": "incoming-senate-armed-services-chair-says-trump-must-consult-congress-before",
       "section": "politics",
       "topics": [],
@@ -203074,10 +203113,16 @@
   ],
   "live": [
     {
+      "text": "Welcome to the ‘Vulnpocalypse’, where everything online – which is everything – can be maliciously remote-controlled | Anna Spargo-Ryan",
+      "at": "2026-12-20T22:03:31Z",
+      "story": "welcome-to-the-vulnpocalypse-where-everything-online-which-is-everything-can-be",
+      "key": true
+    },
+    {
       "text": "Incoming Senate Armed Services chair says Trump must consult Congress before any military action in Cuba",
       "at": "2026-12-20T21:48:36Z",
       "story": "incoming-senate-armed-services-chair-says-trump-must-consult-congress-before",
-      "key": true
+      "key": false
     },
     {
       "text": "Arsenal eye winger Nusa as Arteta bids to boost attack",
@@ -203108,16 +203153,14 @@
       "at": "2026-12-20T20:29:16Z",
       "story": "new-white-house-staffer-caroline-wren-publicly-mocked-trump-in-2012-tweets",
       "key": false
-    },
-    {
-      "text": "Who is Iran’s new oil minister, Hamid Bovard?",
-      "at": "2026-12-20T20:19:08Z",
-      "story": "who-is-irans-new-oil-minister-hamid-bovard",
-      "key": false
     }
   ],
   "liveQueued": [],
   "ticker": [
+    {
+      "text": "Welcome to the ‘Vulnpocalypse’, where everything online – which is everything – can be maliciously remote-controlled | Anna Spargo-Ryan",
+      "story": "welcome-to-the-vulnpocalypse-where-everything-online-which-is-everything-can-be"
+    },
     {
       "text": "Incoming Senate Armed Services chair says Trump must consult Congress before any military action in Cuba",
       "story": "incoming-senate-armed-services-chair-says-trump-must-consult-congress-before"
@@ -203133,10 +203176,6 @@
     {
       "text": "UK warns Saudi Arabia that diplomats must obey law after report two fled country",
       "story": "uk-warns-saudi-arabia-that-diplomats-must-obey-law-after-report-two-fled-country"
-    },
-    {
-      "text": "Local New York governments sue Trump over Lake Ontario name change",
-      "story": "local-new-york-governments-sue-trump-over-lake-ontario-name-change"
     }
   ]
 }
