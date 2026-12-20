@@ -5941,6 +5941,9 @@ def build_site(db_path: str | Path, out_dir: str | Path,
             # newsroom story's read time, so the card meta can
             # render "USNews7 Newsroom · <date> · N min read".
             "read_mins": story.get("readMins"),
+            # Card byline: opinion pieces are Nadeem's, news is
+            # the newsroom's (story carries author_name).
+            "author_name": story.get("author_name"),
             # Photo + section tag for the story cards (Phase 33):
             # the plain-text list never carried them, which is why
             # the section pages showed no images at all.
@@ -6067,6 +6070,7 @@ def build_site(db_path: str | Path, out_dir: str | Path,
             # Phase 8 (A4.11): same byline + read time as the
             # section cards (see the hub entry above).
             "read_mins": story.get("readMins"),
+            "author_name": story.get("author_name"),
             "image": story.get("image"),
             "image_alt": story.get("imageAlt"),
             # Design audit 2026-12-03 (L-19/R-11): measured
