@@ -1,21 +1,21 @@
 {
-  "discovered": 4,
+  "discovered": 2,
   "dry_run": false,
-  "duration_s": 237.295,
+  "duration_s": 157.808,
   "errors": {},
   "extracted": 0,
-  "finished_at": "2026-12-20T17:38:47+00:00",
+  "finished_at": "2026-12-20T17:48:19+00:00",
   "health": {
-    "checked_at": "2026-12-20T17:38:47Z",
+    "checked_at": "2026-12-20T17:48:19Z",
     "checks": {
       "database": {
         "integrity": "ok",
         "ok": true,
-        "size_bytes": 69488640,
+        "size_bytes": 69500928,
         "tables": 19
       },
       "disk": {
-        "free_mb": 85332.26,
+        "free_mb": 88872.02,
         "ok": true
       },
       "images": {
@@ -37,7 +37,7 @@
       },
       "scheduler": {
         "age_min": 0.01,
-        "last_cycle_at": "2026-12-20T17:38:47Z",
+        "last_cycle_at": "2026-12-20T17:48:19Z",
         "ok": true
       },
       "sources": {
@@ -55,18 +55,18 @@
   "image_rescued": 0,
   "jobs_failed": 0,
   "migrations_applied": [],
-  "newest_story_latency_s": 820.5,
-  "published": 1,
+  "newest_story_latency_s": 1392.3,
+  "published": 0,
   "refused": 1,
   "retired": 0,
   "retired_extracted": 0,
   "retired_old": 0,
   "rewritten": 0,
-  "rewritten_fresh": 1,
-  "sources_checked": 33,
-  "sources_failed": 2,
-  "sources_ok": 31,
-  "started_at": "2026-12-20T17:34:50+00:00",
+  "rewritten_fresh": 0,
+  "sources_checked": 8,
+  "sources_failed": 0,
+  "sources_ok": 8,
+  "started_at": "2026-12-20T17:45:41+00:00",
   "steps": {
     "image_rescue": {
       "attempted": 2,
@@ -86,19 +86,19 @@
       "status": "ok"
     },
     "monitor": {
-      "discovered": 4,
+      "discovered": 2,
       "jobs_enqueued": 0,
-      "sources_checked": 33,
-      "sources_failed": 2,
-      "sources_ok": 31,
+      "sources_checked": 8,
+      "sources_failed": 0,
+      "sources_ok": 8,
       "status": "ok"
     },
     "publish": {
       "failed": 0,
-      "held_for_rewrite": 102,
-      "published": 1,
+      "held_for_rewrite": 104,
+      "published": 0,
       "refused": 1,
-      "skipped_no_image": 52,
+      "skipped_no_image": 51,
       "status": "ok"
     },
     "retire": {
@@ -117,29 +117,30 @@
       "attempted": 3,
       "by_kind": {
         "commons": 0,
-        "feed": 1,
+        "feed": 0,
         "openverse": 0
       },
       "by_source": {
-        "CNN Top Stories": 2,
-        "The Guardian US": 1
+        "BBC News": 1,
+        "The Guardian World": 2
       },
-      "done": 1,
-      "duration_s": 141.44,
+      "done": 0,
+      "duration_s": 92.84,
       "errors": [
-        "11312: ovh-mistral: ovh-mistral HTTP 429: {'message': 'API rate limit exceeded', 'request_id': 'ab540e1c88c8d12e65e4521588995025'} | ovh-qwen: ovh-qwen HTTP 429: {'message': 'API rate limit exceeded', 'request_id': '0689407102e57300bbe75e084fd57933'} | ovh-llama: ovh-llama HTTP 429: {'message': 'API rate limit exceeded', 'request_id': '8141e40607b61715e63584383656df54'} | kilo-glm: kilo-glm HTTP 404: {'error': 'The requested model is currently unavailable. Please choose a different model.', 'error_type",
-        "11314: ovh-mistral validation: verbatim sentence from source: 'Does rain change how your body fights off a cold?' | ovh-mistral: ovh-mistral HTTP 429: {'message': 'API rate limit exceeded', 'request_id': 'acc4f0472174ae1c8c93fa0c1cccee7c'} | ovh-qwen: ovh-qwen HTTP 429: {'message': 'API rate limit exceeded', 'request_id': '63c6371329637421f5608973251b6603'} | ovh-llama: ovh-llama HTTP 429: {'message': 'API rate limit exceeded', 'request_id': '4e07b34c2053281ce1d94052cf3a245f'} | kilo-glm: kilo-glm HTTP"
+        "11316: ovh-mistral: ovh-mistral HTTP 429: {'message': 'API rate limit exceeded', 'request_id': 'a26cb73206199c06b415bd3419a0a647'} | ovh-qwen: ovh-qwen HTTP 429: {'message': 'API rate limit exceeded', 'request_id': 'bae36934949952310ebc7b3341085d16'} | ovh-llama: ovh-llama HTTP 429: {'message': 'API rate limit exceeded', 'request_id': '82c04a04763c571998814d79c1330655'} | kilo-glm: kilo-glm HTTP 429: {'error': {'code': 'PROMOTION_MODEL_LIMIT_REACHED', 'message': 'Sign up for free to continue and explor",
+        "11311: ovh-mistral: ovh-mistral HTTP 429: {'message': 'API rate limit exceeded', 'request_id': '0647a2425e040a1cb2974f625ca70f46'} | ovh-qwen: ovh-qwen HTTP 429: {'message': 'API rate limit exceeded', 'request_id': '81641b168dbbb5534adbff6ccd574539'} | ovh-llama: ovh-llama HTTP 429: {'message': 'API rate limit exceeded', 'request_id': '02cd9657a173e97044f251038bf83670'} | kilo-glm: kilo-glm HTTP 429: {'error': {'code': 'PROMOTION_MODEL_LIMIT_REACHED', 'message': 'Sign up for free to continue and explor",
+        "11315: ovh-mistral: ovh-mistral HTTP 429: {'message': 'API rate limit exceeded', 'request_id': 'd83d0a6f5f6792721e5f1150e87f875b'} | ovh-qwen: ovh-qwen HTTP 429: {'message': 'API rate limit exceeded', 'request_id': '843b250aed5a1c35389ff16cf9e33271'} | ovh-llama: ovh-llama HTTP 429: {'message': 'API rate limit exceeded', 'request_id': '74a97604e21b902b928d2626abea7e46'} | kilo-glm: kilo-glm HTTP 429: {'error': {'code': 'PROMOTION_MODEL_LIMIT_REACHED', 'message': 'Sign up for free to continue and explor"
       ],
-      "failed": 2,
+      "failed": 3,
       "image_pending": 0,
       "job_durations_s": [
-        66.63,
-        97.76,
-        141.16
+        4.09,
+        47.49,
+        92.48
       ],
-      "max_job_s": 141.16,
+      "max_job_s": 92.48,
       "pace_cap": 3,
-      "pace_capped": 1705,
+      "pace_capped": 1706,
       "status": "ok"
     },
     "sitegen": {
@@ -159,10 +160,10 @@
   },
   "storage": {
     "db_path": "data/ane.db",
-    "db_size_bytes": 69488640,
-    "db_size_mb": 66.27,
-    "disk_free_bytes": 89477390336,
-    "disk_free_mb": 85332.29,
+    "db_size_bytes": 69500928,
+    "db_size_mb": 66.281,
+    "disk_free_bytes": 93189079040,
+    "disk_free_mb": 88872.03,
     "disk_free_warn_mb": 500,
     "disk_total_bytes": 154993672192,
     "images_count": 10324,
