@@ -13,6 +13,48 @@
   },
   "stories": [
     {
+      "id": "at-least-three-killed-after-israel-shells-unrwa-building-in-gaza",
+      "section": "world",
+      "topics": [
+        "israel-gaza"
+      ],
+      "major": true,
+      "title": "At least three killed after Israel shells UNRWA building in Gaza",
+      "dek": "At least three people, including a young child, lost their lives when Israel launched a shell attack on a building in Gaza that was being used as a shelter for displaced Palestinians.",
+      "author": "usnews7-newsroom",
+      "author_name": "USNews7 Newsroom",
+      "mode": "R",
+      "published": "2026-12-21T16:01:21Z",
+      "readMins": 2,
+      "summary": [
+        "At least three people, including a young child, lost their lives when Israel launched a shell attack on a building in Gaza that was being used as a shelter for displaced Palestinians.",
+        "The attack on the UNRWA building is a significant incident, as it highlights the risks faced by civilians in Gaza, particularly those who are displaced and seeking shelter.",
+        "The conflict in Gaza has resulted in the deaths of many Palestinians, including children and women, since the current Israeli prime minister took office."
+      ],
+      "body": [
+        "At least three people, including a young child, lost their lives when Israel launched a shell attack on a building in Gaza that was being used as a shelter for displaced Palestinians. The building, which is normally used by the UN agency for Palestinian refugees, was hit, resulting in the deaths of a man, a woman, and a five-year-old boy. Gaza's Civil Defence team recovered the bodies from the site, which is located in the eastern part of the city. The facility was not operational at the time of the attack, and no UN staff members were present.",
+        {
+          "type": "h",
+          "text": "Why it matters"
+        },
+        "The attack on the UNRWA building is a significant incident, as it highlights the risks faced by civilians in Gaza, particularly those who are displaced and seeking shelter. The fact that a child was among those killed underscores the human cost of the conflict. The incident is also notable because it involves a building that is normally used for humanitarian purposes, and the attack has resulted in the loss of life and damage to the facility.",
+        "The conflict in Gaza has resulted in the deaths of many Palestinians, including children and women, since the current Israeli prime minister took office. The situation in Gaza remains volatile, with ongoing attacks and restrictions on the movement of people and goods. The international community has expressed concern about the situation, and there have been calls for a peaceful resolution to the conflict.",
+        {
+          "type": "h",
+          "text": "What happens next"
+        },
+        "The situation in Gaza is likely to remain a focus of international attention in the coming days, particularly with the Israeli prime minister scheduled to meet with the US president. The meeting is expected to discuss the situation in Gaza, including the implementation of a peace plan. The Egyptian president has also expressed his country's interest in finding a solution to the conflict, and has stressed the need for the demilitarization of Gaza. The French foreign minister's recent visit to Gaza, during which he delivered aid, has also highlighted the need for humanitarian access to the enclave."
+      ],
+      "image": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-least-three-de812fcafc63e8fe.jpg",
+      "imageThumb": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-least-three-de812fcafc63e8fe-thumb.jpg",
+      "imageWidth": 1280,
+      "imageHeight": 960,
+      "thumbWidth": 400,
+      "imageAlt": "At least three killed after Israel shells UNRWA building in Gaza",
+      "imageCredit": null,
+      "live": false
+    },
+    {
       "id": "the-great-british-culinary-quiz-do-you-know-your-aubergines-and-stargazy-pies",
       "section": "world",
       "topics": [],
@@ -209948,10 +209990,16 @@
   ],
   "live": [
     {
+      "text": "At least three killed after Israel shells UNRWA building in Gaza",
+      "at": "2026-12-21T16:01:21Z",
+      "story": "at-least-three-killed-after-israel-shells-unrwa-building-in-gaza",
+      "key": true
+    },
+    {
       "text": "The great British culinary quiz: do you know your aubergines and stargazy pies?",
       "at": "2026-12-21T16:00:38Z",
       "story": "the-great-british-culinary-quiz-do-you-know-your-aubergines-and-stargazy-pies",
-      "key": true
+      "key": false
     },
     {
       "text": "US Senate bans sexual relationships between senators and staffers",
@@ -209982,16 +210030,14 @@
       "at": "2026-12-21T15:07:24Z",
       "story": "eu-and-uk-agree-to-suspend-tariffs-on-each-others-ev-exports",
       "key": false
-    },
-    {
-      "text": "Too many young men view consent as a price to pay for sex. It’s only a starting point",
-      "at": "2026-12-21T15:00:38Z",
-      "story": "too-many-young-men-view-consent-as-a-price-to-pay-for-sex-its-only-a-starting",
-      "key": false
     }
   ],
   "liveQueued": [],
   "ticker": [
+    {
+      "text": "At least three killed after Israel shells UNRWA building in Gaza",
+      "story": "at-least-three-killed-after-israel-shells-unrwa-building-in-gaza"
+    },
     {
       "text": "The great British culinary quiz: do you know your aubergines and stargazy pies?",
       "story": "the-great-british-culinary-quiz-do-you-know-your-aubergines-and-stargazy-pies"
@@ -210007,10 +210053,6 @@
     {
       "text": "Philip Young jailed for life after drugging and raping ex-wife Joanne Young",
       "story": "philip-young-jailed-for-life-after-drugging-and-raping-ex-wife-joanne-young"
-    },
-    {
-      "text": "Two women met at a gas station and created an unexpected family",
-      "story": "two-women-met-at-a-gas-station-and-created-an-unexpected-family"
     }
   ]
 }
