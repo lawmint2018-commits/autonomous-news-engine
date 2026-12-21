@@ -1,21 +1,21 @@
 {
-  "discovered": 8,
+  "discovered": 7,
   "dry_run": false,
-  "duration_s": 168.18,
+  "duration_s": 212.659,
   "errors": {},
-  "extracted": 3,
-  "finished_at": "2026-12-21T16:58:08+00:00",
+  "extracted": 0,
+  "finished_at": "2026-12-21T17:10:29+00:00",
   "health": {
-    "checked_at": "2026-12-21T16:58:08Z",
+    "checked_at": "2026-12-21T17:10:28Z",
     "checks": {
       "database": {
         "integrity": "ok",
         "ok": true,
-        "size_bytes": 74477568,
+        "size_bytes": 74534912,
         "tables": 19
       },
       "disk": {
-        "free_mb": 85248.26,
+        "free_mb": 85229.39,
         "ok": true
       },
       "images": {
@@ -36,8 +36,8 @@
         "stuck": 0
       },
       "scheduler": {
-        "age_min": 0.0,
-        "last_cycle_at": "2026-12-21T16:58:08Z",
+        "age_min": 0.01,
+        "last_cycle_at": "2026-12-21T17:10:28Z",
         "ok": true
       },
       "sources": {
@@ -55,18 +55,18 @@
   "image_rescued": 0,
   "jobs_failed": 0,
   "migrations_applied": [],
-  "newest_story_latency_s": 1505.9,
-  "published": 1,
+  "newest_story_latency_s": 2246.7,
+  "published": 0,
   "refused": 1,
   "retired": 0,
   "retired_extracted": 0,
   "retired_old": 0,
   "rewritten": 0,
-  "rewritten_fresh": 1,
-  "sources_checked": 33,
-  "sources_failed": 2,
-  "sources_ok": 31,
-  "started_at": "2026-12-21T16:55:20+00:00",
+  "rewritten_fresh": 0,
+  "sources_checked": 8,
+  "sources_failed": 0,
+  "sources_ok": 8,
+  "started_at": "2026-12-21T17:06:56+00:00",
   "steps": {
     "image_rescue": {
       "attempted": 2,
@@ -79,24 +79,24 @@
       "status": "ok"
     },
     "jobs": {
-      "claimed": 3,
-      "completed": 3,
+      "claimed": 0,
+      "completed": 0,
       "failed": 0,
       "recovered": 0,
       "status": "ok"
     },
     "monitor": {
-      "discovered": 8,
-      "jobs_enqueued": 3,
-      "sources_checked": 33,
-      "sources_failed": 2,
-      "sources_ok": 31,
+      "discovered": 7,
+      "jobs_enqueued": 0,
+      "sources_checked": 8,
+      "sources_failed": 0,
+      "sources_ok": 8,
       "status": "ok"
     },
     "publish": {
       "failed": 0,
-      "held_for_rewrite": 111,
-      "published": 1,
+      "held_for_rewrite": 116,
+      "published": 0,
       "refused": 1,
       "skipped_no_image": 56,
       "status": "ok"
@@ -117,30 +117,30 @@
       "attempted": 3,
       "by_kind": {
         "commons": 0,
-        "feed": 1,
+        "feed": 0,
         "openverse": 0
       },
       "by_source": {
-        "Al Jazeera": 1,
-        "BBC News": 1,
-        "The Guardian World": 1
+        "Al Jazeera": 2,
+        "The Guardian US": 1
       },
-      "done": 1,
-      "duration_s": 18.42,
+      "done": 0,
+      "duration_s": 116.96,
       "errors": [
-        "11772: source text too short (53 words)",
-        "11770: source text too short (167 words)"
+        "11779: source text too short (67 words)",
+        "11778: source text too short (132 words)",
+        "11777: ovh-mistral validation: opening paragraph lacks title key terms (found [], need >= 2 of ['white', 'north', 'bones', 'dorian', 'ravenscroft', 'review']) | ovh-mistral: ovh-mistral HTTP 429: {'message': 'API rate limit exceeded', 'request_id': 'e682cf12e536483e05204076df156b66'} | ovh-qwen: empty reply | ovh-llama validation: banned phrase: 'overall,' | ovh-llama: ovh-llama HTTP 429: {'message': 'API rate limit exceeded', 'request_id': '0b13ce63b6d56052d1d060375ec1fd0c'} | kilo-glm: kilo-glm HTTP "
       ],
-      "failed": 2,
+      "failed": 3,
       "image_pending": 0,
       "job_durations_s": [
-        7.94,
-        17.56,
-        17.88
+        0.67,
+        20.84,
+        116.23
       ],
-      "max_job_s": 17.88,
+      "max_job_s": 116.23,
       "pace_cap": 3,
-      "pace_capped": 1779,
+      "pace_capped": 1785,
       "status": "ok"
     },
     "sitegen": {
@@ -160,10 +160,10 @@
   },
   "storage": {
     "db_path": "data/ane.db",
-    "db_size_bytes": 74477568,
-    "db_size_mb": 71.027,
-    "disk_free_bytes": 89389297664,
-    "disk_free_mb": 85248.28,
+    "db_size_bytes": 74534912,
+    "db_size_mb": 71.082,
+    "disk_free_bytes": 89369513984,
+    "disk_free_mb": 85229.41,
     "disk_free_warn_mb": 500,
     "disk_total_bytes": 154993672192,
     "images_count": 10840,
