@@ -1,21 +1,21 @@
 {
-  "discovered": 2,
+  "discovered": 4,
   "dry_run": false,
-  "duration_s": 232.615,
+  "duration_s": 172.644,
   "errors": {},
-  "extracted": 1,
-  "finished_at": "2026-12-21T18:09:03+00:00",
+  "extracted": 0,
+  "finished_at": "2026-12-21T18:19:24+00:00",
   "health": {
-    "checked_at": "2026-12-21T18:09:02Z",
+    "checked_at": "2026-12-21T18:19:23Z",
     "checks": {
       "database": {
         "integrity": "ok",
         "ok": true,
-        "size_bytes": 74674176,
+        "size_bytes": 74706944,
         "tables": 19
       },
       "disk": {
-        "free_mb": 85252.77,
+        "free_mb": 85248.82,
         "ok": true
       },
       "images": {
@@ -37,7 +37,7 @@
       },
       "scheduler": {
         "age_min": 0.02,
-        "last_cycle_at": "2026-12-21T18:09:02Z",
+        "last_cycle_at": "2026-12-21T18:19:23Z",
         "ok": true
       },
       "sources": {
@@ -55,18 +55,18 @@
   "image_rescued": 0,
   "jobs_failed": 0,
   "migrations_applied": [],
-  "newest_story_latency_s": 1103.0,
-  "published": 1,
+  "newest_story_latency_s": 1724.0,
+  "published": 0,
   "refused": 1,
   "retired": 0,
   "retired_extracted": 0,
   "retired_old": 0,
   "rewritten": 0,
-  "rewritten_fresh": 1,
-  "sources_checked": 33,
-  "sources_failed": 2,
-  "sources_ok": 31,
-  "started_at": "2026-12-21T18:05:10+00:00",
+  "rewritten_fresh": 0,
+  "sources_checked": 8,
+  "sources_failed": 0,
+  "sources_ok": 8,
+  "started_at": "2026-12-21T18:16:31+00:00",
   "steps": {
     "image_rescue": {
       "attempted": 2,
@@ -79,24 +79,24 @@
       "status": "ok"
     },
     "jobs": {
-      "claimed": 1,
-      "completed": 1,
+      "claimed": 0,
+      "completed": 0,
       "failed": 0,
       "recovered": 0,
       "status": "ok"
     },
     "monitor": {
-      "discovered": 2,
-      "jobs_enqueued": 1,
-      "sources_checked": 33,
-      "sources_failed": 2,
-      "sources_ok": 31,
+      "discovered": 4,
+      "jobs_enqueued": 0,
+      "sources_checked": 8,
+      "sources_failed": 0,
+      "sources_ok": 8,
       "status": "ok"
     },
     "publish": {
       "failed": 0,
-      "held_for_rewrite": 121,
-      "published": 1,
+      "held_for_rewrite": 120,
+      "published": 0,
       "refused": 1,
       "skipped_no_image": 56,
       "status": "ok"
@@ -117,30 +117,30 @@
       "attempted": 3,
       "by_kind": {
         "commons": 0,
-        "feed": 1,
+        "feed": 0,
         "openverse": 0
       },
       "by_source": {
-        "BBC News": 1,
         "CNN Top Stories": 1,
-        "The Guardian World": 1
+        "The Guardian World": 2
       },
-      "done": 1,
-      "duration_s": 141.76,
+      "done": 0,
+      "duration_s": 95.94,
       "errors": [
-        "11802: ovh-mistral: ovh-mistral HTTP 429: {'message': 'API rate limit exceeded', 'request_id': '64390d3d8ba7cb649246216f74868121'} | ovh-qwen: ovh-qwen HTTP 429: {'message': 'API rate limit exceeded', 'request_id': '1b63701b91d4ea1e5ed00709a51ccc2d'} | ovh-llama: ovh-llama HTTP 429: {'message': 'API rate limit exceeded', 'request_id': 'ad47da12b54b1f3acd48834829a6ee1a'} | kilo-glm: kilo-glm HTTP 404: {'error': 'The requested model is currently unavailable. Please choose a different model.', 'error_type",
-        "11811: ovh-mistral validation: missing required heading: 'Why it matters' (exact subheading line required); missing required heading: 'What happens next' (exact subheading line required) | ovh-mistral: ovh-mistral HTTP 429: {'message': 'API rate limit exceeded', 'request_id': '9baa1c27bd3a536fc25c8e28903af031'} | ovh-qwen: ovh-qwen HTTP 429: {'message': 'API rate limit exceeded', 'request_id': '1ebf370ca0a0bf1dd7fabe71c56cd739'} | ovh-llama: ovh-llama HTTP 429: {'message': 'API rate limit exceeded', 'r"
+        "11814: ovh-mistral: ovh-mistral HTTP 429: {'message': 'API rate limit exceeded', 'request_id': '57e3501063be160f8c437d6ec9dcb100'} | ovh-qwen: ovh-qwen HTTP 429: {'message': 'API rate limit exceeded', 'request_id': 'ced270724115f43730b5a96d09bc1d07'} | ovh-llama: ovh-llama HTTP 429: {'message': 'API rate limit exceeded', 'request_id': 'd088c052115c995dc819fb20e212d172'} | kilo-glm: kilo-glm HTTP 404: {'error': 'The requested model is currently unavailable. Please choose a different model.', 'error_type",
+        "11815: ovh-mistral: ovh-mistral HTTP 429: {'message': 'API rate limit exceeded', 'request_id': 'b371b107259f426c5e54105ec3f5dc51'} | ovh-qwen: ovh-qwen HTTP 429: {'message': 'API rate limit exceeded', 'request_id': 'aa9cad6c40190b1e3204d96b5e55f664'} | ovh-llama: ovh-llama HTTP 429: {'message': 'API rate limit exceeded', 'request_id': 'abcf3b3ea727a239885c161f1e882049'} | kilo-glm: kilo-glm HTTP 404: {'error': 'The requested model is currently unavailable. Please choose a different model.', 'error_type",
+        "11813: ovh-mistral: ovh-mistral HTTP 429: {'message': 'API rate limit exceeded', 'request_id': 'b4e9e661437f97749830fe55615b6130'} | ovh-qwen: ovh-qwen HTTP 429: {'message': 'API rate limit exceeded', 'request_id': 'a41f6f34afb35662e8b9ba77f259c82f'} | ovh-llama: ovh-llama HTTP 429: {'message': 'API rate limit exceeded', 'request_id': 'f6d6637786ff957d7ac960538aad547f'} | kilo-glm: kilo-glm HTTP 404: {'error': 'The requested model is currently unavailable. Please choose a different model.', 'error_type"
       ],
-      "failed": 2,
+      "failed": 3,
       "image_pending": 0,
       "job_durations_s": [
-        74.26,
-        98.23,
-        141.47
+        5.61,
+        49.47,
+        95.49
       ],
-      "max_job_s": 141.47,
+      "max_job_s": 95.49,
       "pace_cap": 3,
-      "pace_capped": 1797,
+      "pace_capped": 1800,
       "status": "ok"
     },
     "sitegen": {
@@ -160,10 +160,10 @@
   },
   "storage": {
     "db_path": "data/ane.db",
-    "db_size_bytes": 74674176,
-    "db_size_mb": 71.215,
-    "disk_free_bytes": 89394040832,
-    "disk_free_mb": 85252.8,
+    "db_size_bytes": 74706944,
+    "db_size_mb": 71.246,
+    "disk_free_bytes": 89389883392,
+    "disk_free_mb": 85248.84,
     "disk_free_warn_mb": 500,
     "disk_total_bytes": 154993672192,
     "images_count": 10848,
