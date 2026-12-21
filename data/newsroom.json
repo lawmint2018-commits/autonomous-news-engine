@@ -13,6 +13,47 @@
   },
   "stories": [
     {
+      "id": "cyberattack-targets-libyas-government-websites-disrupts-services",
+      "section": "politics",
+      "topics": [],
+      "major": true,
+      "title": "Cyberattack targets Libya’s government websites, disrupts services",
+      "dek": "A cyberattack on servers run by the state-owned Libya Telecommunications and Technology Company has partially blocked access to several government websites, Libyan authorities say.",
+      "author": "usnews7-newsroom",
+      "author_name": "USNews7 Newsroom",
+      "mode": "R",
+      "published": "2026-12-21T00:37:47Z",
+      "readMins": 1,
+      "summary": [
+        "A cyberattack on servers run by the state-owned Libya Telecommunications and Technology Company has partially blocked access to several government websites, Libyan authorities say.",
+        "The attack was detected on Saturday, prompting an emergency response plan, according to a joint statement issued on Sunday by Libya’s General Authority for Communications and Informatics, the National Information Security and Safety Authority (NISSA) and the telecommunications company.",
+        "Who carried out the strike is still unknown, and so is how far the disruption has spread."
+      ],
+      "body": [
+        "A cyberattack on servers run by the state-owned Libya Telecommunications and Technology Company has partially blocked access to several government websites, Libyan authorities say. Technical teams are now investigating the incident as its origins and the full scope of the damage remain unclear.",
+        "The attack was detected on Saturday, prompting an emergency response plan, according to a joint statement issued on Sunday by Libya’s General Authority for Communications and Informatics, the National Information Security and Safety Authority (NISSA) and the telecommunications company. After detection, authorities began joint coordination to contain the attack and examine its source and nature, the statement said.",
+        "Who carried out the strike is still unknown, and so is how far the disruption has spread. NISSA said technical teams are working to bring affected services back online fully.",
+        {
+          "type": "h",
+          "text": "Why it matters"
+        },
+        "The incident hits the public’s access to official online services, leaving citizens and institutions that rely on those sites uncertain about what else is affected. Because the attack came through a state telecommunications and technology company, the disruption reaches into the country’s digital infrastructure rather than a single isolated platform. The perpetrators and the full extent of the damage have not been established, so the impact on ordinary users remains only partly understood.",
+        {
+          "type": "h",
+          "text": "What happens next"
+        },
+        "Technical teams are still working to restore the affected services, according to NISSA, but no timeline for a full recovery has been given. The origins of the attack and the complete extent of the disruption also remain unknown, leaving those questions open for investigators and the authorities involved."
+      ],
+      "image": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-cyberattack-targets-ca5be8ed61975c2a.jpg",
+      "imageThumb": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-cyberattack-targets-ca5be8ed61975c2a-thumb.jpg",
+      "imageWidth": 1280,
+      "imageHeight": 960,
+      "thumbWidth": 400,
+      "imageAlt": "Cyberattack targets Libya’s government websites, disrupts services",
+      "imageCredit": null,
+      "live": false
+    },
+    {
       "id": "why-mahamid-arabs-are-fleeing-niger-for-nigeria",
       "section": "world",
       "topics": [],
@@ -203795,10 +203836,16 @@
   ],
   "live": [
     {
+      "text": "Cyberattack targets Libya’s government websites, disrupts services",
+      "at": "2026-12-21T00:37:47Z",
+      "story": "cyberattack-targets-libyas-government-websites-disrupts-services",
+      "key": true
+    },
+    {
       "text": "Why Mahamid Arabs are fleeing Niger for Nigeria",
       "at": "2026-12-21T00:10:26Z",
       "story": "why-mahamid-arabs-are-fleeing-niger-for-nigeria",
-      "key": true
+      "key": false
     },
     {
       "text": "Christmas pudding rises to the occasion as lighter options get their just deserts",
@@ -203829,16 +203876,14 @@
       "at": "2026-12-20T22:28:58Z",
       "story": "indian-mine-blast-death-toll-rises-to-50-as-rescue-enters-final-phase",
       "key": false
-    },
-    {
-      "text": "President Trump Delivers Historic Results in the 119th Congress, Caps Year with Major Lame-Duck Victories",
-      "at": "2026-12-20T22:13:03Z",
-      "story": "president-trump-delivers-historic-results-in-the-119th-congress-caps-year-with",
-      "key": false
     }
   ],
   "liveQueued": [],
   "ticker": [
+    {
+      "text": "Cyberattack targets Libya’s government websites, disrupts services",
+      "story": "cyberattack-targets-libyas-government-websites-disrupts-services"
+    },
     {
       "text": "Why Mahamid Arabs are fleeing Niger for Nigeria",
       "story": "why-mahamid-arabs-are-fleeing-niger-for-nigeria"
@@ -203854,10 +203899,6 @@
     {
       "text": "Lula names close adviser Audo Faleiro as Brazil’s next foreign minister",
       "story": "lula-names-close-adviser-audo-faleiro-as-brazils-next-foreign-minister"
-    },
-    {
-      "text": "Trump sued over renaming Lake Ontario ‘Lake America’ in a fit of pique",
-      "story": "trump-sued-over-renaming-lake-ontario-lake-america-in-a-fit-of-pique"
     }
   ]
 }
