@@ -13,6 +13,45 @@
   },
   "stories": [
     {
+      "id": "eurostar-hit-by-cyber-attack-that-may-have-stolen-customer-travel-details",
+      "section": "business",
+      "topics": [],
+      "major": true,
+      "title": "Eurostar hit by cyber-attack that may have stolen customer travel details",
+      "dek": "Eurostar has recently fallen victim to a cyber-attack, just days before Christmas.",
+      "author": "usnews7-newsroom",
+      "author_name": "USNews7 Newsroom",
+      "mode": "R",
+      "published": "2026-12-21T08:31:35Z",
+      "readMins": 1,
+      "summary": [
+        "Eurostar has recently fallen victim to a cyber-attack, just days before Christmas.",
+        "This cyber-attack on Eurostar is part of a troubling trend of increasing cyber threats targeting major corporations and institutions.",
+        "Eurostar has not disclosed the number of customers affected by the breach or provided a specific timeline for further updates."
+      ],
+      "body": [
+        "Eurostar has recently fallen victim to a cyber-attack, just days before Christmas. This incident marks the second time in recent weeks that a major European rail operator has been targeted by hackers. The company, which operates services across the UK, France, Belgium, the Netherlands, and Germany, has confirmed that its systems identified suspicious activity on December 17th. Eurostar has stated that customers' personal information, including names and email addresses, may have been accessed during the breach. The company has swiftly taken steps to mitigate the damage.",
+        {
+          "type": "h",
+          "text": "Why it matters"
+        },
+        "This cyber-attack on Eurostar is part of a troubling trend of increasing cyber threats targeting major corporations and institutions. The breach raises concerns about the security of customer data and the potential for identity theft or fraud. Eurostar has assured customers that payment, passport, and password information remains secure. However, customers are advised to be cautious of any unsolicited communications regarding their travel arrangements or requests for sensitive information.",
+        {
+          "type": "h",
+          "text": "What happens next"
+        },
+        "Eurostar has not disclosed the number of customers affected by the breach or provided a specific timeline for further updates. Customers are urged to remain vigilant and report any suspicious activity related to their travel details. The company's immediate focus is on containing the breach and enhancing its security measures to prevent future incidents. The broader context of this attack highlights the growing need for robust cybersecurity measures across industries."
+      ],
+      "image": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-eurostar-cyber-fdf24ccf4829945b.jpg",
+      "imageThumb": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-eurostar-cyber-fdf24ccf4829945b-thumb.jpg",
+      "imageWidth": 700,
+      "imageHeight": 560,
+      "thumbWidth": 400,
+      "imageAlt": "Eurostar hit by cyber-attack that may have stolen customer travel details",
+      "imageCredit": null,
+      "live": false
+    },
+    {
       "id": "two-saudi-diplomats-accused-of-rape-reportedly-flee-uk",
       "section": "world",
       "topics": [],
@@ -206322,10 +206361,16 @@
   ],
   "live": [
     {
+      "text": "Eurostar hit by cyber-attack that may have stolen customer travel details",
+      "at": "2026-12-21T08:31:35Z",
+      "story": "eurostar-hit-by-cyber-attack-that-may-have-stolen-customer-travel-details",
+      "key": true
+    },
+    {
       "text": "Two Saudi diplomats accused of rape reportedly flee UK",
       "at": "2026-12-21T08:07:42Z",
       "story": "two-saudi-diplomats-accused-of-rape-reportedly-flee-uk",
-      "key": true
+      "key": false
     },
     {
       "text": "Iran’s security establishment is taking over rationing and losing cover",
@@ -206356,16 +206401,14 @@
       "at": "2026-12-21T07:47:57Z",
       "story": "markets-shrug-off-us-export-control-legislation-on-chip-sales-to-china-business",
       "key": false
-    },
-    {
-      "text": "Councils confident they can offer all rough sleepers route off street by Christmas",
-      "at": "2026-12-21T07:15:55Z",
-      "story": "councils-confident-they-can-offer-all-rough-sleepers-route-off-street-by",
-      "key": false
     }
   ],
   "liveQueued": [],
   "ticker": [
+    {
+      "text": "Eurostar hit by cyber-attack that may have stolen customer travel details",
+      "story": "eurostar-hit-by-cyber-attack-that-may-have-stolen-customer-travel-details"
+    },
     {
       "text": "Two Saudi diplomats accused of rape reportedly flee UK",
       "story": "two-saudi-diplomats-accused-of-rape-reportedly-flee-uk"
@@ -206381,10 +206424,6 @@
     {
       "text": "China confirms three MERS cases to WHO",
       "story": "china-confirms-three-mers-cases-to-who"
-    },
-    {
-      "text": "How Israel turned Jordan’s water scarcity into political dependency",
-      "story": "how-israel-turned-jordans-water-scarcity-into-political-dependency"
     }
   ]
 }
