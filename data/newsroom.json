@@ -13,6 +13,45 @@
   },
   "stories": [
     {
+      "id": "spains-traffic-authority-hit-by-cyberattack-services-disrupted",
+      "section": "tech",
+      "topics": [],
+      "major": true,
+      "title": "Spain’s traffic authority hit by cyberattack, services disrupted",
+      "dek": "Spain's Directorate General of Traffic (DGT) confirmed it had fallen victim to a cyberattack, leading to a temporary halt in some of its operations.",
+      "author": "usnews7-newsroom",
+      "author_name": "USNews7 Newsroom",
+      "mode": "R",
+      "published": "2026-12-21T20:27:31Z",
+      "readMins": 1,
+      "summary": [
+        "Spain's Directorate General of Traffic (DGT) confirmed it had fallen victim to a cyberattack, leading to a temporary halt in some of its operations.",
+        "The recent spike in cyberattacks on Spanish institutions underscores a growing trend of digital threats targeting both public and private sectors.",
+        "The DGT has indicated that affected services will be restored gradually, though no specific timeline was provided."
+      ],
+      "body": [
+        "Spain's Directorate General of Traffic (DGT) confirmed it had fallen victim to a cyberattack, leading to a temporary halt in some of its operations. The agency, responsible for managing traffic and road safety, assured the public that personal data remained secure, though it did not detail which services were impacted. The disruption follows closely on the heels of a similar attack on Spain's national rail company, Renfe, just days prior.",
+        {
+          "type": "h",
+          "text": "Why it matters"
+        },
+        "The recent spike in cyberattacks on Spanish institutions underscores a growing trend of digital threats targeting both public and private sectors. With the DGT and Renfe both experiencing breaches within days of each other, the frequency and boldness of these incidents raise concerns about the vulnerability of critical infrastructure. The Spanish data protection agency reported a significant surge in data breach notifications, highlighting the escalating challenge posed by sophisticated cyber threats, many of which are now driven by artificial intelligence.",
+        {
+          "type": "h",
+          "text": "What happens next"
+        },
+        "The DGT has indicated that affected services will be restored gradually, though no specific timeline was provided. The agency has implemented emergency measures to safeguard its systems and ensure the protection of personal information. As investigations continue, the public can expect updates on the restoration progress in the coming days. Meanwhile, other Spanish institutions, including the tax agency and airport operator Aena, remain vigilant against potential further attacks."
+      ],
+      "image": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-spain-traffic-ed3d8d70b8a7722c.jpg",
+      "imageThumb": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-spain-traffic-ed3d8d70b8a7722c-thumb.jpg",
+      "imageWidth": 1280,
+      "imageHeight": 960,
+      "thumbWidth": 400,
+      "imageAlt": "Spain’s traffic authority hit by cyberattack, services disrupted",
+      "imageCredit": null,
+      "live": false
+    },
+    {
       "id": "spacex-shoots-for-double-catch-in-unprecedented-starship-test-flight",
       "section": "tech",
       "topics": [],
@@ -210794,10 +210833,16 @@
   ],
   "live": [
     {
+      "text": "Spain’s traffic authority hit by cyberattack, services disrupted",
+      "at": "2026-12-21T20:27:31Z",
+      "story": "spains-traffic-authority-hit-by-cyberattack-services-disrupted",
+      "key": true
+    },
+    {
       "text": "SpaceX shoots for double catch in unprecedented Starship test flight",
       "at": "2026-12-21T20:20:08Z",
       "story": "spacex-shoots-for-double-catch-in-unprecedented-starship-test-flight",
-      "key": true
+      "key": false
     },
     {
       "text": "Cambridge University asks chancellor Chris Smith to ‘step back from all official duties’",
@@ -210828,16 +210873,14 @@
       "at": "2026-12-21T19:06:09Z",
       "story": "chelsea-v-aston-villa-premier-league-live",
       "key": false
-    },
-    {
-      "text": "Burnley under transfer embargo for late accounts",
-      "at": "2026-12-21T19:03:41Z",
-      "story": "burnley-under-transfer-embargo-for-late-accounts",
-      "key": false
     }
   ],
   "liveQueued": [],
   "ticker": [
+    {
+      "text": "Spain’s traffic authority hit by cyberattack, services disrupted",
+      "story": "spains-traffic-authority-hit-by-cyberattack-services-disrupted"
+    },
     {
       "text": "SpaceX shoots for double catch in unprecedented Starship test flight",
       "story": "spacex-shoots-for-double-catch-in-unprecedented-starship-test-flight"
@@ -210853,10 +210896,6 @@
     {
       "text": "How a common mineral could help Europe’s ski resorts hold off climate crisis",
       "story": "how-a-common-mineral-could-help-europes-ski-resorts-hold-off-climate-crisis"
-    },
-    {
-      "text": "Survivors return to Sudan town amid allegations of RSF water poisoning",
-      "story": "survivors-return-to-sudan-town-amid-allegations-of-rsf-water-poisoning"
     }
   ]
 }
