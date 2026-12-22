@@ -13,6 +13,46 @@
   },
   "stories": [
     {
+      "id": "spacexs-starship-lands-safely-in-texas",
+      "section": "tech",
+      "topics": [],
+      "major": true,
+      "title": "SpaceX’s Starship lands safely in Texas",
+      "dek": "SpaceX's Starship has landed safely in Texas, completing the final step of what the company described as a historic \"double catch\" landing.",
+      "author": "usnews7-newsroom",
+      "author_name": "USNews7 Newsroom",
+      "mode": "R",
+      "published": "2026-12-22T20:03:34Z",
+      "readMins": 1,
+      "summary": [
+        "SpaceX's Starship has landed safely in Texas, completing the final step of what the company described as a historic \"double catch\" landing.",
+        "The landing marked the end of a carefully sequenced attempt to recover the rocket rather than lose it.",
+        "For SpaceX, a successful return is a practical milestone rather than just a visual one."
+      ],
+      "body": [
+        "SpaceX's Starship has landed safely in Texas, completing the final step of what the company described as a historic \"double catch\" landing. The vehicle returned to the ground after its flight, bringing the mission's last phase to a close in the state where the company carries out much of its work.",
+        "The landing marked the end of a carefully sequenced attempt to recover the rocket rather than lose it. Reuse is a central goal for SpaceX, and bringing a vehicle back intact is what allows that approach to be tested in practice.",
+        {
+          "type": "h",
+          "text": "Why it matters"
+        },
+        "For SpaceX, a successful return is a practical milestone rather than just a visual one. The company is building rockets designed to fly again, and each safe landing gives it another data point on how the hardware holds up. The event also matters to observers who follow commercial spaceflight closely, since repeated recovery attempts shape how the industry thinks about cost and turnaround. The Texas setting is significant because it is where much of this work happens, making the landing a local as well as an industry moment.",
+        {
+          "type": "h",
+          "text": "What happens next"
+        },
+        "The source does not set out a further flight schedule or a specific next step for this vehicle. What remains to be seen is when SpaceX will fly again and what it will test on that upcoming attempt. Until then, the immediate focus stays on the completed landing and what the recovery shows about the rocket's performance."
+      ],
+      "image": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-spacex-starship-7e4d8143c8d9f432.jpg",
+      "imageThumb": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-spacex-starship-7e4d8143c8d9f432-thumb.jpg",
+      "imageWidth": 1200,
+      "imageHeight": 675,
+      "thumbWidth": 400,
+      "imageAlt": "SpaceX’s Starship lands safely in Texas",
+      "imageCredit": null,
+      "live": false
+    },
+    {
       "id": "trump-names-new-white-house-communications-director",
       "section": "politics",
       "topics": [],
@@ -2773,7 +2813,7 @@
       "section": "business",
       "topics": [],
       "major": true,
-      "title": "Nearly one in 10 recently-bought properties selling at a loss as house price downturn hits",
+      "title": "Nearly one in 10 recently bought properties selling at a loss as house price downturn hits",
       "dek": "Nearly one in 10 properties bought recently and sold in the September quarter went for less than the purchase price, as the deepest house price slump in four decades squeezes newer homeowners.",
       "author": "usnews7-newsroom",
       "author_name": "USNews7 Newsroom",
@@ -2803,7 +2843,7 @@
       "imageWidth": 700,
       "imageHeight": 560,
       "thumbWidth": 400,
-      "imageAlt": "Nearly one in 10 recently-bought properties selling at a loss as house price downturn hits",
+      "imageAlt": "Nearly one in 10 recently bought properties selling at a loss as house price downturn hits",
       "imageCredit": null,
       "live": false
     },
@@ -219294,10 +219334,16 @@
   ],
   "live": [
     {
+      "text": "SpaceX’s Starship lands safely in Texas",
+      "at": "2026-12-22T20:03:34Z",
+      "story": "spacexs-starship-lands-safely-in-texas",
+      "key": true
+    },
+    {
       "text": "Trump names new White House communications director",
       "at": "2026-12-22T19:26:34Z",
       "story": "trump-names-new-white-house-communications-director",
-      "key": true
+      "key": false
     },
     {
       "text": "CNN Renews ‘Have I Got News For You’ For an Expanded Sixth Season Premiering Saturday, January 30 at 9PM ET/PT",
@@ -219328,16 +219374,14 @@
       "at": "2026-12-22T18:45:53Z",
       "story": "why-trumps-hostile-takeover-of-the-red-cross-building-should-ring-corruption",
       "key": false
-    },
-    {
-      "text": "Millions of people in the US under risk of severe weather amid Christmas travel",
-      "at": "2026-12-22T18:43:32Z",
-      "story": "millions-of-people-in-the-us-under-risk-of-severe-weather-amid-christmas-travel",
-      "key": false
     }
   ],
   "liveQueued": [],
   "ticker": [
+    {
+      "text": "SpaceX’s Starship lands safely in Texas",
+      "story": "spacexs-starship-lands-safely-in-texas"
+    },
     {
       "text": "Trump names new White House communications director",
       "story": "trump-names-new-white-house-communications-director"
@@ -219353,10 +219397,6 @@
     {
       "text": "Top ICC official says states must act ‘now’ to protect against US sanctions",
       "story": "top-icc-official-says-states-must-act-now-to-protect-against-us-sanctions"
-    },
-    {
-      "text": "Sixth man jailed for sexual abuse of British woman in Pelicot-like case",
-      "story": "sixth-man-jailed-for-sexual-abuse-of-british-woman-in-pelicot-like-case"
     }
   ]
 }
