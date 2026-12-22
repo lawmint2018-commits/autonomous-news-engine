@@ -13,6 +13,46 @@
   },
   "stories": [
     {
+      "id": "speaker-johnson-takes-jake-tapper-on-historic-capitol-tour",
+      "section": "world",
+      "topics": [],
+      "major": true,
+      "title": "Speaker Johnson takes Jake Tapper on historic Capitol tour",
+      "dek": "House Speaker Mike Johnson invited Jake Tapper on a walk through the Capitol, a visit that put the two men side by side as they moved through the building's halls.",
+      "author": "usnews7-newsroom",
+      "author_name": "USNews7 Newsroom",
+      "mode": "R",
+      "published": "2026-12-22T02:08:13Z",
+      "readMins": 1,
+      "summary": [
+        "House Speaker Mike Johnson invited Jake Tapper on a walk through the Capitol, a visit that put the two men side by side as they moved through the building's halls.",
+        "The setting matters as much as the two participants.",
+        "A tour of this kind carries weight beyond a single conversation."
+      ],
+      "body": [
+        "House Speaker Mike Johnson invited Jake Tapper on a walk through the Capitol, a visit that put the two men side by side as they moved through the building's halls. The tour gave Tapper, a familiar face on political television, a close-up look at the space where the speaker works and where legislative business gets done. For Johnson, the meeting was a chance to show the Capitol to a national audience in a direct, unscripted way.",
+        "The setting matters as much as the two participants. The Capitol is not just a backdrop for interviews; it is the working home of the legislative branch, a place where routine days and historic moments share the same corridors. A reporter walking those halls with the speaker turns a routine political appearance into something viewers can follow in real space.",
+        {
+          "type": "h",
+          "text": "Why it matters"
+        },
+        "A tour of this kind carries weight beyond a single conversation. It puts the speaker's office in view for ordinary viewers who rarely get to see the inside of the institution, and it lets a well-known journalist frame what that space means. When the leader of the House walks a reporter through the Capitol, the building itself becomes part of the story, reminding people that the institution named in every debate is a physical place with a long history.",
+        {
+          "type": "h",
+          "text": "What happens next"
+        },
+        "The source does not set out any further steps or a timeline for what comes after the visit. No follow-up meeting, vote or scheduled event is described, so what comes next for Johnson and Tapper remains unstated on the facts available."
+      ],
+      "image": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-speaker-johnson-994bc11e03ab34e9.jpg",
+      "imageThumb": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-speaker-johnson-994bc11e03ab34e9-thumb.jpg",
+      "imageWidth": 1200,
+      "imageHeight": 675,
+      "thumbWidth": 400,
+      "imageAlt": "Speaker Johnson takes Jake Tapper on historic Capitol tour",
+      "imageCredit": null,
+      "live": false
+    },
+    {
       "id": "us-passes-bill-to-ban-prediction-market-bets-on-death-and-war",
       "section": "tech",
       "topics": [],
@@ -212425,10 +212465,16 @@
   ],
   "live": [
     {
+      "text": "Speaker Johnson takes Jake Tapper on historic Capitol tour",
+      "at": "2026-12-22T02:08:13Z",
+      "story": "speaker-johnson-takes-jake-tapper-on-historic-capitol-tour",
+      "key": true
+    },
+    {
       "text": "US passes bill to ban prediction market bets on death and war",
       "at": "2026-12-22T01:59:48Z",
       "story": "us-passes-bill-to-ban-prediction-market-bets-on-death-and-war",
-      "key": true
+      "key": false
     },
     {
       "text": "Poland detains four suspected of Russia-linked arson plots",
@@ -212459,16 +212505,14 @@
       "at": "2026-12-22T00:48:32Z",
       "story": "new-york-city-parents-get-a-free-night-off-just-before-the-holidays",
       "key": false
-    },
-    {
-      "text": "One rushed and one overturned - Aston Villa's red card chaos",
-      "at": "2026-12-22T00:06:14Z",
-      "story": "one-rushed-and-one-overturned-aston-villa-s-red-card-chaos",
-      "key": false
     }
   ],
   "liveQueued": [],
   "ticker": [
+    {
+      "text": "Speaker Johnson takes Jake Tapper on historic Capitol tour",
+      "story": "speaker-johnson-takes-jake-tapper-on-historic-capitol-tour"
+    },
     {
       "text": "US passes bill to ban prediction market bets on death and war",
       "story": "us-passes-bill-to-ban-prediction-market-bets-on-death-and-war"
@@ -212484,10 +212528,6 @@
     {
       "text": "Rain and wind forecast ahead of mild Christmas Day",
       "story": "rain-and-wind-forecast-ahead-of-mild-christmas-day"
-    },
-    {
-      "text": "What we know about alleged spy Alice Huang’s husband & the “brains” behind plot",
-      "story": "what-we-know-about-alleged-spy-alice-huangs-husband-the-brains-behind-plot"
     }
   ]
 }
