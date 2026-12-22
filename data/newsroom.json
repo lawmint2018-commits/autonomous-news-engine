@@ -13,6 +13,65 @@
   },
   "stories": [
     {
+      "id": "a-very-human-problem-is-supercharging-ai-cyberattacks",
+      "section": "ai",
+      "topics": [],
+      "major": true,
+      "title": "A very human problem is supercharging AI cyberattacks",
+      "dek": "A very human problem is supercharging cyberattacks.",
+      "author": "usnews7-newsroom",
+      "author_name": "USNews7 Newsroom",
+      "mode": "R",
+      "published": "2026-12-22T10:00:21Z",
+      "readMins": 4,
+      "summary": [
+        "A very human problem is supercharging cyberattacks.",
+        "The stakes are personal and institutional at once.",
+        "AI has let attackers cast a much wider phishing net."
+      ],
+      "body": [
+        "A very human problem is supercharging cyberattacks. Simple prompts can now automate expert-level attacks at extraordinarily low cost, widening the gap between attackers and defenders. Organizations were already wrestling with attacks that were more numerous and more sophisticated, and AI has only intensified that pressure. Security teams are scrambling to get ahead, yet a persistent and active threat keeps getting in their way: people themselves.",
+        {
+          "type": "h",
+          "text": "Why it matters"
+        },
+        "The stakes are personal and institutional at once. Because people remain trusting and often hand over credentials to the wrong hands, attackers can skip the hard work of hunting for hidden keys or files and simply ask to be let in. That matters for the organizations named in the reporting, including Carnegie Mellon University, where computer science professor Lujo Bauer studies these weaknesses, and for the many companies whose staff face tailored scams. The source describes a continuing vulnerability that organizations struggle to defend against, not a hypothetical one.",
+        {
+          "type": "h",
+          "text": "More lures, more phish"
+        },
+        "AI has let attackers cast a much wider phishing net. Scams are most effective when tailored to particular people, and now attackers can quickly launch convincing, individually tailored scams against entire networks. Voice-based phishing tools have proven able to capture unsuspecting people’s credentials in under 60 seconds, according to a November report from cyberdefense company SOCRadar. A September Gartner report found more than 40% of cybersecurity leaders said their companies had encountered social engineering incidents involving deepfake audio calls, and more than a third through video calls.",
+        "Once inside, AI agents can move laterally through systems until they find something interesting or lucrative, a process that can take as little as 27 seconds, according to a new threat report from security company CrowdStrike. Madhu Shashanka, co-founder and chief scientist of Concentric AI, an AI security company, noted that when agents have phished credentials, moving across internal resources is not always difficult. Many companies give employees more access than they need, creating lasting security weaknesses.",
+        {
+          "type": "h",
+          "text": "Opening the front door"
+        },
+        "Getting into systems has become more trivial with AI, though figuring out where to look and how to decipher stolen information can still be hard. That is why social engineering remains a critical tool for attackers alongside traditional hacks, and an ongoing vulnerability organizations struggle to defend against. IBM found in June that one in four malicious data breaches was AI-enabled, and most of those combined deepfake impersonations with AI-enabled malware.",
+        "IBM’s X-Force Red team found in 2023 that human attackers were only slightly better than AI agents at phishing, by the narrowest of margins. Researchers took 5 minutes to create an AI phishing agent, compared with 16 hours of human work to execute a successful phishing attack. That was three years ago. Today most phishing attacks have become AI-generated, and tools are increasingly adept at writing them realistically, said Mehran Farimani, CEO of security company RapidFort. The old signs of forgery, such as obvious spelling mistakes, weird email addresses and bad formatting, are gone.",
+        "Neil Thompson, an Innovation Scholar at MIT’s Computer Science and Artificial Intelligence Lab, said it used to be that a link to a convincing-looking website could be assumed to be too expensive for attackers to make. “Now, with AI, it’s pretty trivial to build.”",
+        {
+          "type": "h",
+          "text": "Gaining the upper hand"
+        },
+        "People being weak links does not mean all hope is lost. When new tools arrive, the cybersecurity scale tends to tip first toward the bad guys, because attacking is easier than defending. Thompson said the good guys have a lot more to defend and only one thing has to fail. But experts expect the scales to tip the other way in the coming months and years. The good guys also have AI hacking tools and more resources to find and patch problems.",
+        "Rewriting software may involve a very long list of fixes, but what once might have taken perhaps 100,000 coding hours now seems more manageable with AI, Thompson noted. AI companies also have an incentive to build secure, self-monitoring systems that keep their tools out of the headlines for the wrong reasons. Corporate IT departments are already developing better defenses against AI-assisted social engineering. Some organizations are launching email-generated links in secure browsers disconnected from the rest of the network, and Thompson said people’s behavior will grow more cautious as they learn more about sophisticated attacks.",
+        "Nothing is foolproof, but new defense strategies should help organizations cope with this wave of attacks. Thompson said that if the only way to develop security were to be 100% secure all the time, “we’re pretty doomed.” The good news, he said, is that is not the case.",
+        {
+          "type": "h",
+          "text": "What happens next"
+        },
+        "No specific next step or timeline is stated in the source. What remains to come is the broader expectation, drawn from the reporting, that the scales will tip back toward defenders in the coming months and years as defenders gain access to AI hacking tools and more resources to find and patch problems. Corporate IT departments are already working on better solutions, and Thompson said people’s behavior will grow more cautious as they learn more about sophisticated social engineering attacks. Whether those efforts are enough is not settled."
+      ],
+      "image": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-human-problem-10b3dfd8bddca091.jpg",
+      "imageThumb": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-human-problem-10b3dfd8bddca091-thumb.jpg",
+      "imageWidth": 1200,
+      "imageHeight": 800,
+      "thumbWidth": 400,
+      "imageAlt": "A very human problem is supercharging AI cyberattacks",
+      "imageCredit": null,
+      "live": false
+    },
+    {
       "id": "canadian-firm-declares-force-majeure-at-pakistan-mine-after-deadly-attack",
       "section": "world",
       "topics": [],
@@ -214935,10 +214994,16 @@
   ],
   "live": [
     {
+      "text": "A very human problem is supercharging AI cyberattacks",
+      "at": "2026-12-22T10:00:21Z",
+      "story": "a-very-human-problem-is-supercharging-ai-cyberattacks",
+      "key": true
+    },
+    {
       "text": "Canadian firm declares force majeure at Pakistan mine after deadly attack",
       "at": "2026-12-22T09:51:07Z",
       "story": "canadian-firm-declares-force-majeure-at-pakistan-mine-after-deadly-attack",
-      "key": true
+      "key": false
     },
     {
       "text": "Hundreds of flights cancelled as storm disrupts pre-Christmas travel in US",
@@ -214969,16 +215034,14 @@
       "at": "2026-12-22T09:00:03Z",
       "story": "mps-call-in-royal-mail-bosses-to-address-national-scandal-of-very-late",
       "key": false
-    },
-    {
-      "text": "Nitrogen dioxide pollution from vehicles has halved across western Europe, study shows",
-      "at": "2026-12-22T09:00:02Z",
-      "story": "nitrogen-dioxide-pollution-from-vehicles-has-halved-across-western-europe-study",
-      "key": false
     }
   ],
   "liveQueued": [],
   "ticker": [
+    {
+      "text": "A very human problem is supercharging AI cyberattacks",
+      "story": "a-very-human-problem-is-supercharging-ai-cyberattacks"
+    },
     {
       "text": "Canadian firm declares force majeure at Pakistan mine after deadly attack",
       "story": "canadian-firm-declares-force-majeure-at-pakistan-mine-after-deadly-attack"
@@ -214994,10 +215057,6 @@
     {
       "text": "Singapore jails man who punched passenger for reclining seat on flight",
       "story": "singapore-jails-man-who-punched-passenger-for-reclining-seat-on-flight"
-    },
-    {
-      "text": "The horror movie of the year is here — and it’s totally real",
-      "story": "the-horror-movie-of-the-year-is-here-and-its-totally-real"
     }
   ]
 }
