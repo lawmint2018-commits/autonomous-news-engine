@@ -1,32 +1,32 @@
 {
-  "discovered": 7,
+  "discovered": 2,
   "dry_run": false,
-  "duration_s": 99.016,
+  "duration_s": 168.338,
   "errors": {},
-  "extracted": 0,
-  "finished_at": "2026-12-22T21:49:57+00:00",
+  "extracted": 1,
+  "finished_at": "2026-12-22T22:02:00+00:00",
   "health": {
-    "checked_at": "2026-12-22T21:49:56Z",
+    "checked_at": "2026-12-22T22:02:00Z",
     "checks": {
       "database": {
         "integrity": "ok",
         "ok": true,
-        "size_bytes": 79548416,
+        "size_bytes": 79564800,
         "tables": 19
       },
       "disk": {
-        "free_mb": 85076.46,
+        "free_mb": 85085.17,
         "ok": true
       },
       "images": {
-        "count": 842,
-        "dir_size_mb": 756.499,
+        "count": 843,
+        "dir_size_mb": 756.995,
         "ok": true
       },
       "publishing": {
         "last_deploy_at": "2026-12-22T20:34:34.694151+00:00",
         "ok": true,
-        "published_total": 4930
+        "published_total": 4933
       },
       "queue": {
         "failed": 287,
@@ -37,7 +37,7 @@
       },
       "scheduler": {
         "age_min": 0.01,
-        "last_cycle_at": "2026-12-22T21:49:56Z",
+        "last_cycle_at": "2026-12-22T22:02:00Z",
         "ok": true
       },
       "sources": {
@@ -55,18 +55,18 @@
   "image_rescued": 0,
   "jobs_failed": 0,
   "migrations_applied": [],
-  "newest_story_latency_s": 1196.7,
-  "published": 0,
+  "newest_story_latency_s": 1027.4,
+  "published": 3,
   "refused": 2,
   "retired": 0,
-  "retired_extracted": 1,
+  "retired_extracted": 0,
   "retired_old": 0,
   "rewritten": 0,
-  "rewritten_fresh": 0,
-  "sources_checked": 8,
-  "sources_failed": 0,
-  "sources_ok": 8,
-  "started_at": "2026-12-22T21:48:18+00:00",
+  "rewritten_fresh": 2,
+  "sources_checked": 33,
+  "sources_failed": 2,
+  "sources_ok": 31,
+  "started_at": "2026-12-22T21:59:12+00:00",
   "steps": {
     "image_rescue": {
       "attempted": 2,
@@ -79,26 +79,26 @@
       "status": "ok"
     },
     "jobs": {
-      "claimed": 0,
-      "completed": 0,
+      "claimed": 1,
+      "completed": 1,
       "failed": 0,
       "recovered": 0,
       "status": "ok"
     },
     "monitor": {
-      "discovered": 7,
-      "jobs_enqueued": 0,
-      "sources_checked": 8,
-      "sources_failed": 0,
-      "sources_ok": 8,
+      "discovered": 2,
+      "jobs_enqueued": 1,
+      "sources_checked": 33,
+      "sources_failed": 2,
+      "sources_ok": 31,
       "status": "ok"
     },
     "publish": {
       "failed": 0,
-      "held_for_rewrite": 109,
-      "published": 0,
+      "held_for_rewrite": 108,
+      "published": 3,
       "refused": 2,
-      "skipped_no_image": 60,
+      "skipped_no_image": 59,
       "status": "ok"
     },
     "retire": {
@@ -108,7 +108,7 @@
       "status": "ok"
     },
     "retire_old": {
-      "retired_extracted": 1,
+      "retired_extracted": 0,
       "retired_old": 0,
       "slugs": [],
       "status": "ok"
@@ -117,33 +117,33 @@
       "attempted": 3,
       "by_kind": {
         "commons": 0,
-        "feed": 0,
+        "feed": 2,
         "openverse": 0
       },
       "by_source": {
-        "Al Jazeera": 3
+        "Al Jazeera": 1,
+        "BBC News": 1,
+        "The Guardian World": 1
       },
-      "done": 0,
-      "duration_s": 21.05,
+      "done": 2,
+      "duration_s": 61.89,
       "errors": [
-        "12398: source text too short (80 words)",
-        "12397: source text too short (84 words)",
-        "12399: source text too short (62 words)"
+        "12396: source text too short (68 words)"
       ],
-      "failed": 3,
+      "failed": 1,
       "image_pending": 0,
       "job_durations_s": [
-        0.64,
-        20.56,
-        20.58
+        0.56,
+        13.41,
+        61.3
       ],
-      "max_job_s": 20.58,
+      "max_job_s": 61.3,
       "pace_cap": 3,
-      "pace_capped": 1954,
+      "pace_capped": 1955,
       "status": "ok"
     },
     "sitegen": {
-      "articles": 4923,
+      "articles": 4926,
       "gate_excluded": [
         "americas-game-president-trump-saved-the-date-for-the-rivalry-that-stands-above",
         "celebrity-backed-protesters-march-to-protect-adelaide-parklands-as-motogp-tree",
@@ -153,22 +153,22 @@
         "nasa-leaders-gene-kranz-to-discuss-moon-base-mission-control",
         "what-really-makes-people-happy-after-analysing-1m-data-points-these-researchers"
       ],
-      "pages": 5045,
+      "pages": 5048,
       "status": "ok"
     }
   },
   "storage": {
     "db_path": "data/ane.db",
-    "db_size_bytes": 79548416,
-    "db_size_mb": 75.863,
-    "disk_free_bytes": 89209151488,
-    "disk_free_mb": 85076.48,
+    "db_size_bytes": 79564800,
+    "db_size_mb": 75.879,
+    "disk_free_bytes": 89218285568,
+    "disk_free_mb": 85085.19,
     "disk_free_warn_mb": 500,
     "disk_total_bytes": 154993672192,
-    "images_count": 11360,
+    "images_count": 11366,
     "images_dir": "/home/runner/work/autonomous-news-engine/autonomous-news-engine/storage/images",
-    "images_size_bytes": 793247049,
-    "images_size_mb": 756.499,
+    "images_size_bytes": 793766930,
+    "images_size_mb": 756.995,
     "ok": true
   },
   "temp_cleaned": {
