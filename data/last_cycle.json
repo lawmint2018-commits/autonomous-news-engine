@@ -1,32 +1,32 @@
 {
-  "discovered": 20,
+  "discovered": 2,
   "dry_run": false,
-  "duration_s": 149.746,
+  "duration_s": 138.344,
   "errors": {},
-  "extracted": 3,
-  "finished_at": "2026-12-22T20:16:45+00:00",
+  "extracted": 0,
+  "finished_at": "2026-12-22T20:26:40+00:00",
   "health": {
-    "checked_at": "2026-12-22T20:16:45Z",
+    "checked_at": "2026-12-22T20:26:40Z",
     "checks": {
       "database": {
         "integrity": "ok",
         "ok": true,
-        "size_bytes": 79015936,
+        "size_bytes": 79130624,
         "tables": 19
       },
       "disk": {
-        "free_mb": 85095.43,
+        "free_mb": 85091.31,
         "ok": true
       },
       "images": {
         "count": 840,
-        "dir_size_mb": 754.451,
+        "dir_size_mb": 754.627,
         "ok": true
       },
       "publishing": {
         "last_deploy_at": "2026-12-22T18:56:05.242058+00:00",
         "ok": true,
-        "published_total": 4914
+        "published_total": 4916
       },
       "queue": {
         "failed": 279,
@@ -36,8 +36,8 @@
         "stuck": 0
       },
       "scheduler": {
-        "age_min": 0.01,
-        "last_cycle_at": "2026-12-22T20:16:45Z",
+        "age_min": 0.0,
+        "last_cycle_at": "2026-12-22T20:26:40Z",
         "ok": true
       },
       "sources": {
@@ -53,20 +53,20 @@
   },
   "health_path": "data/health.json",
   "image_rescued": 0,
-  "jobs_failed": 11,
+  "jobs_failed": 0,
   "migrations_applied": [],
-  "newest_story_latency_s": 790.7,
-  "published": 0,
+  "newest_story_latency_s": 1385.0,
+  "published": 2,
   "refused": 2,
   "retired": 0,
   "retired_extracted": 0,
   "retired_old": 0,
   "rewritten": 0,
-  "rewritten_fresh": 1,
-  "sources_checked": 33,
-  "sources_failed": 2,
-  "sources_ok": 31,
-  "started_at": "2026-12-22T20:14:16+00:00",
+  "rewritten_fresh": 2,
+  "sources_checked": 8,
+  "sources_failed": 0,
+  "sources_ok": 8,
+  "started_at": "2026-12-22T20:24:21+00:00",
   "steps": {
     "image_rescue": {
       "attempted": 2,
@@ -79,24 +79,24 @@
       "status": "ok"
     },
     "jobs": {
-      "claimed": 14,
-      "completed": 3,
-      "failed": 11,
+      "claimed": 0,
+      "completed": 0,
+      "failed": 0,
       "recovered": 0,
       "status": "ok"
     },
     "monitor": {
-      "discovered": 20,
-      "jobs_enqueued": 14,
-      "sources_checked": 33,
-      "sources_failed": 2,
-      "sources_ok": 31,
+      "discovered": 2,
+      "jobs_enqueued": 0,
+      "sources_checked": 8,
+      "sources_failed": 0,
+      "sources_ok": 8,
       "status": "ok"
     },
     "publish": {
       "failed": 0,
       "held_for_rewrite": 104,
-      "published": 0,
+      "published": 2,
       "refused": 2,
       "skipped_no_image": 58,
       "status": "ok"
@@ -117,32 +117,33 @@
       "attempted": 3,
       "by_kind": {
         "commons": 0,
-        "feed": 1,
+        "feed": 2,
         "openverse": 0
       },
       "by_source": {
-        "Al Jazeera": 3
+        "Al Jazeera": 1,
+        "The Guardian US": 1,
+        "The Guardian World": 1
       },
-      "done": 1,
-      "duration_s": 16.92,
+      "done": 2,
+      "duration_s": 61.41,
       "errors": [
-        "12361: source text too short (81 words)",
-        "12360: source text too short (170 words)"
+        "12358: source text too short (97 words)"
       ],
-      "failed": 2,
+      "failed": 1,
       "image_pending": 0,
       "job_durations_s": [
-        10.37,
-        16.45,
-        16.6
+        0.62,
+        6.13,
+        60.96
       ],
-      "max_job_s": 16.6,
+      "max_job_s": 60.96,
       "pace_cap": 3,
-      "pace_capped": 1951,
+      "pace_capped": 1952,
       "status": "ok"
     },
     "sitegen": {
-      "articles": 4907,
+      "articles": 4909,
       "gate_excluded": [
         "americas-game-president-trump-saved-the-date-for-the-rivalry-that-stands-above",
         "celebrity-backed-protesters-march-to-protect-adelaide-parklands-as-motogp-tree",
@@ -152,22 +153,22 @@
         "nasa-leaders-gene-kranz-to-discuss-moon-base-mission-control",
         "what-really-makes-people-happy-after-analysing-1m-data-points-these-researchers"
       ],
-      "pages": 5029,
+      "pages": 5031,
       "status": "ok"
     }
   },
   "storage": {
     "db_path": "data/ane.db",
-    "db_size_bytes": 79015936,
-    "db_size_mb": 75.355,
-    "disk_free_bytes": 89229037568,
-    "disk_free_mb": 85095.44,
+    "db_size_bytes": 79130624,
+    "db_size_mb": 75.465,
+    "disk_free_bytes": 89224720384,
+    "disk_free_mb": 85091.32,
     "disk_free_warn_mb": 500,
     "disk_total_bytes": 154993672192,
-    "images_count": 11322,
+    "images_count": 11326,
     "images_dir": "/home/runner/work/autonomous-news-engine/autonomous-news-engine/storage/images",
-    "images_size_bytes": 791099184,
-    "images_size_mb": 754.451,
+    "images_size_bytes": 791283659,
+    "images_size_mb": 754.627,
     "ok": true
   },
   "temp_cleaned": {
