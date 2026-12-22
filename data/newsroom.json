@@ -13,6 +13,45 @@
   },
   "stories": [
     {
+      "id": "us-passes-bill-to-ban-prediction-market-bets-on-death-and-war",
+      "section": "tech",
+      "topics": [],
+      "major": true,
+      "title": "US passes bill to ban prediction market bets on death and war",
+      "dek": "Congress has approved legislation aimed at stopping federally regulated prediction markets from letting users wager on deaths, wars and similar events.",
+      "author": "usnews7-newsroom",
+      "author_name": "USNews7 Newsroom",
+      "mode": "R",
+      "published": "2026-12-22T01:59:48Z",
+      "readMins": 1,
+      "summary": [
+        "Congress has approved legislation aimed at stopping federally regulated prediction markets from letting users wager on deaths, wars and similar events.",
+        "The bill targets platforms such as Kalshi and Polymarket, where users bet on real-world events.",
+        "The legislation still needs Trump’s signature before it takes effect, so the next step is his decision."
+      ],
+      "body": [
+        "Congress has approved legislation aimed at stopping federally regulated prediction markets from letting users wager on deaths, wars and similar events. The measure, called the Death Bets Act, must still be signed by President Donald Trump to become law. It would apply to companies overseen by the US Commodity Futures Trading Commission, or CFTC.",
+        {
+          "type": "h",
+          "text": "Why it matters"
+        },
+        "The bill targets platforms such as Kalshi and Polymarket, where users bet on real-world events. Lawmakers say the concern is that people can profit from outcomes tied to a person’s death, including military operations and other violent or controversial events. The proposal already passed the Senate unanimously in November, with support from both parties, before the House cleared it on Monday. Supporters argue there is no justification for gambling on lives, or for any public benefit such a market might produce. The push comes as prediction markets have grown sharply, handling tens of billions of dollars in trades, and as bets on conflicts have fuelled debate over how the industry should be regulated.",
+        {
+          "type": "h",
+          "text": "What happens next"
+        },
+        "The legislation still needs Trump’s signature before it takes effect, so the next step is his decision. The bill would impose an outright ban on specific forms of betting, rather than relying only on the CFTC’s existing power to block bets it deems contrary to the public interest. Those banned contracts include ties to terrorism, assassination, war, a US military operation or similar activity, as well as events reasonably expected to depend on someone’s death. The White House, the CFTC and the major platforms have been contacted for comment, and no response is reported in the source."
+      ],
+      "image": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-passes-bill-488d1fd1983e6158.jpg",
+      "imageThumb": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-passes-bill-488d1fd1983e6158-thumb.jpg",
+      "imageWidth": 1024,
+      "imageHeight": 576,
+      "thumbWidth": 400,
+      "imageAlt": "US passes bill to ban prediction market bets on death and war",
+      "imageCredit": null,
+      "live": false
+    },
+    {
       "id": "poland-detains-four-suspected-of-russia-linked-arson-plots",
       "section": "world",
       "topics": [
@@ -212386,10 +212425,16 @@
   ],
   "live": [
     {
+      "text": "US passes bill to ban prediction market bets on death and war",
+      "at": "2026-12-22T01:59:48Z",
+      "story": "us-passes-bill-to-ban-prediction-market-bets-on-death-and-war",
+      "key": true
+    },
+    {
       "text": "Poland detains four suspected of Russia-linked arson plots",
       "at": "2026-12-22T01:12:23Z",
       "story": "poland-detains-four-suspected-of-russia-linked-arson-plots",
-      "key": true
+      "key": false
     },
     {
       "text": "Buffalo grocery store shooter convicted in federal racial hate crimes",
@@ -212420,16 +212465,14 @@
       "at": "2026-12-22T00:06:14Z",
       "story": "one-rushed-and-one-overturned-aston-villa-s-red-card-chaos",
       "key": false
-    },
-    {
-      "text": "Curiosity Blog, Sols 5104-5110: Imaging Sedimentological Features at ‘Valle Grande’",
-      "at": "2026-12-21T23:43:48Z",
-      "story": "curiosity-blog-sols-5104-5110-imaging-sedimentological-features-at-valle-grande",
-      "key": false
     }
   ],
   "liveQueued": [],
   "ticker": [
+    {
+      "text": "US passes bill to ban prediction market bets on death and war",
+      "story": "us-passes-bill-to-ban-prediction-market-bets-on-death-and-war"
+    },
     {
       "text": "Poland detains four suspected of Russia-linked arson plots",
       "story": "poland-detains-four-suspected-of-russia-linked-arson-plots"
@@ -212445,10 +212488,6 @@
     {
       "text": "What we know about alleged spy Alice Huang’s husband & the “brains” behind plot",
       "story": "what-we-know-about-alleged-spy-alice-huangs-husband-the-brains-behind-plot"
-    },
-    {
-      "text": "New York City parents get a free night off just before the holidays",
-      "story": "new-york-city-parents-get-a-free-night-off-just-before-the-holidays"
     }
   ]
 }
