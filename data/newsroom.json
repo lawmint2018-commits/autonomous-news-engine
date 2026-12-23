@@ -13,6 +13,46 @@
   },
   "stories": [
     {
+      "id": "us-homeland-security-orders-somali-refugees-to-leave-country-or-be-deported",
+      "section": "world",
+      "topics": [],
+      "major": true,
+      "title": "US homeland security orders Somali refugees to leave country or be deported",
+      "dek": "The US Department of Homeland Security has issued an order for Somali refugees to leave the country by February 15 or face deportation.",
+      "author": "usnews7-newsroom",
+      "author_name": "USNews7 Newsroom",
+      "mode": "R",
+      "published": "2026-12-23T00:55:17Z",
+      "readMins": 2,
+      "summary": [
+        "The US Department of Homeland Security has issued an order for Somali refugees to leave the country by February 15 or face deportation.",
+        "The order has significant implications for Somali refugees who have been living in the US, many of whom have been admitted as refugees since 1991.",
+        "The decision to deport Somali refugees is part of a broader trend of criticism and hostility towards Somali immigrants from the administration."
+      ],
+      "body": [
+        "The US Department of Homeland Security has issued an order for Somali refugees to leave the country by February 15 or face deportation. This move gives Somali nationals with refugee status a limited time to self-deport, with incentives including $3,000 and a free flight home, or they will be removed from the country. The Department of Homeland Security's decision affects thousands of Somali refugees who have not acquired permanent residence status in the US. The homeland security secretary has made it clear that those who do not comply will be deported immediately. The security of the country is cited as a major concern, with the administration claiming that Somali refugees pose a potential national security threat.",
+        {
+          "type": "h",
+          "text": "Why it matters"
+        },
+        "The order has significant implications for Somali refugees who have been living in the US, many of whom have been admitted as refugees since 1991. The US has a long history of providing a safe haven for refugees fleeing persecution in their home countries, and this decision marks a significant shift in that policy. The move has been criticized for being discriminatory and violating the rights of Somali refugees to due process and equal protection under the law.",
+        "The decision to deport Somali refugees is part of a broader trend of criticism and hostility towards Somali immigrants from the administration. The country's security concerns are cited as a reason for the deportation order, with the administration claiming that Somalia poses a persistent terrorist threat. However, advocacy groups argue that this decision is racist and violates the country's commitment to protecting refugees.",
+        {
+          "type": "h",
+          "text": "What happens next"
+        },
+        "The order has been met with resistance from advocacy groups, who have filed a lawsuit to block its implementation. The lawsuit argues that the state department's directive violates Somali refugees' rights to due process and equal protection under the law. The outcome of the lawsuit is still uncertain, and it remains to be seen how the situation will unfold. For now, the fate of thousands of Somali refugees hangs in the balance, as they await a decision on their future in the US."
+      ],
+      "image": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-homeland-security-f8ebccb2b6b96e84.jpg",
+      "imageThumb": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-homeland-security-f8ebccb2b6b96e84-thumb.jpg",
+      "imageWidth": 700,
+      "imageHeight": 560,
+      "thumbWidth": 400,
+      "imageAlt": "US homeland security orders Somali refugees to leave country or be deported",
+      "imageCredit": null,
+      "live": false
+    },
+    {
       "id": "chile-charges-anglo-american-executives-over-copper-mine-river-spill",
       "section": "us",
       "topics": [],
@@ -505,7 +545,7 @@
         "iran-israel"
       ],
       "major": true,
-      "title": "Donald Trump greets Israeli prime minister Gadi Eisenkot with warm words",
+      "title": "Trump says ‘no immediate plan’ for Iran action after first meeting with Eisenkot",
       "dek": "Donald Trump has welcomed Israeli prime minister Gadi Eisenkot to Mar-a-Lago for their first meeting since Benjamin Netanyahu was removed in an election defeat, a result that could point to a different direction on Israeli policy toward Iran, Gaza and violence in the West Bank.",
       "author": "usnews7-newsroom",
       "author_name": "USNews7 Newsroom",
@@ -542,7 +582,7 @@
       "imageWidth": 700,
       "imageHeight": 560,
       "thumbWidth": 400,
-      "imageAlt": "Donald Trump greets Israeli prime minister Gadi Eisenkot with warm words",
+      "imageAlt": "Trump says ‘no immediate plan’ for Iran action after first meeting with Eisenkot",
       "imageCredit": null,
       "live": false
     },
@@ -221251,10 +221291,16 @@
   ],
   "live": [
     {
+      "text": "US homeland security orders Somali refugees to leave country or be deported",
+      "at": "2026-12-23T00:55:17Z",
+      "story": "us-homeland-security-orders-somali-refugees-to-leave-country-or-be-deported",
+      "key": true
+    },
+    {
       "text": "Chile charges Anglo American executives over copper mine river spill",
       "at": "2026-12-23T00:44:34Z",
       "story": "chile-charges-anglo-american-executives-over-copper-mine-river-spill",
-      "key": true
+      "key": false
     },
     {
       "text": "IMF approves $2bn loan for Senegal as Olympic workers await pay",
@@ -221285,16 +221331,14 @@
       "at": "2026-12-23T00:10:34Z",
       "story": "meteor-showers-and-a-double-rainbow-your-most-stunning-weather-photos-of-2026",
       "key": false
-    },
-    {
-      "text": "Judge sides with Amazon, Uber and Instacart over New York City law about deactivating drivers",
-      "at": "2026-12-22T23:42:52Z",
-      "story": "judge-sides-with-amazon-uber-and-instacart-over-new-york-city-law-about",
-      "key": false
     }
   ],
   "liveQueued": [],
   "ticker": [
+    {
+      "text": "US homeland security orders Somali refugees to leave country or be deported",
+      "story": "us-homeland-security-orders-somali-refugees-to-leave-country-or-be-deported"
+    },
     {
       "text": "Chile charges Anglo American executives over copper mine river spill",
       "story": "chile-charges-anglo-american-executives-over-copper-mine-river-spill"
@@ -221310,10 +221354,6 @@
     {
       "text": "Russia pounds Ukraine’s Kyiv, Zaporizhzhia ahead of Christmas ceasefire",
       "story": "russia-pounds-ukraines-kyiv-zaporizhzhia-ahead-of-christmas-ceasefire"
-    },
-    {
-      "text": "PM may moderate plan to trim police forces in England and Wales, senior chiefs fear",
-      "story": "burnham-may-temper-plan-to-cut-number-of-police-forces-in-england-and-wales"
     }
   ]
 }
