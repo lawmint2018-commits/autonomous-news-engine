@@ -13,6 +13,46 @@
   },
   "stories": [
     {
+      "id": "us-military-kills-two-people-in-strike-on-alleged-drug-boat-in-caribbean",
+      "section": "world",
+      "topics": [],
+      "major": true,
+      "title": "US military kills two people in strike on alleged drug boat in Caribbean",
+      "dek": "A recent military operation in the Caribbean has resulted in the deaths of two people, after the US military launched a strike on a boat suspected of being involved in the drug trade.",
+      "author": "usnews7-newsroom",
+      "author_name": "USNews7 Newsroom",
+      "mode": "R",
+      "published": "2026-12-23T06:49:52Z",
+      "readMins": 2,
+      "summary": [
+        "A recent military operation in the Caribbean has resulted in the deaths of two people, after the US military launched a strike on a boat suspected of being involved in the drug trade.",
+        "The US military's campaign against alleged drug trafficking boats has sparked controversy, with human rights groups condemning the strikes as extrajudicial killings.",
+        "The US military's actions have been criticized by several Democratic lawmakers, rights groups, and legal experts, who argue that the strikes are unlawful under international human rights law and the international law of the sea."
+      ],
+      "body": [
+        "A recent military operation in the Caribbean has resulted in the deaths of two people, after the US military launched a strike on a boat suspected of being involved in the drug trade. The alleged drug boat was reportedly traveling on a route commonly used by traffickers, and intelligence had linked it to the drug trade. The US military has confirmed that the operation was successful in killing two individuals, who they described as \"narco-terrorists\". However, the identities of the deceased and any evidence of drugs on board the boat have not been released.",
+        {
+          "type": "h",
+          "text": "Why it matters"
+        },
+        "The US military's campaign against alleged drug trafficking boats has sparked controversy, with human rights groups condemning the strikes as extrajudicial killings. The fact that survivors and relatives of those targeted have described the individuals on board as fishermen and informal workers, rather than drug traffickers, has raised concerns about the legitimacy of the strikes. The US administration has justified the strikes by arguing that they are part of an armed conflict with drug cartels, but many have disagreed, arguing that smuggling is a crime, not an act of war.",
+        "The US military's actions have been criticized by several Democratic lawmakers, rights groups, and legal experts, who argue that the strikes are unlawful under international human rights law and the international law of the sea. A UN expert has even labeled the strikes a crime against humanity. The controversy surrounding the strikes has led to legal action, with relatives of those killed and survivors of the attacks taking the US administration to court.",
+        {
+          "type": "h",
+          "text": "What happens next"
+        },
+        "The outcome of the legal challenges to the US military's campaign against alleged drug trafficking boats remains to be seen. The fact that the US administration has continued to carry out strikes, despite criticism and legal challenges, suggests that they are unlikely to change their approach in the near future. However, the ongoing legal action and criticism from human rights groups and lawmakers may eventually lead to a re-evaluation of the US military's strategy. For now, the situation remains unresolved, with many awaiting a decision or response from the US administration."
+      ],
+      "image": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-military-kills-895ab406a2c956f8.jpg",
+      "imageThumb": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-military-kills-895ab406a2c956f8-thumb.jpg",
+      "imageWidth": 1280,
+      "imageHeight": 1046,
+      "thumbWidth": 400,
+      "imageAlt": "25 April 2017 - LGBT Movement (34385845005)",
+      "imageCredit": "\"25 April 2017 - LGBT Movement (34385845005)\" by Pedro Ribeiro Simões from Lisboa, Portugal is licensed under CC BY 2.0. To view a copy of this license, visit https://creativecommons.org/licenses/by/2.0/.",
+      "live": false
+    },
+    {
       "id": "syria-wants-assad-regime-to-face-justice-but-returns-from-russia-unlikely",
       "section": "world",
       "topics": [],
@@ -3714,7 +3754,7 @@
       "section": "world",
       "topics": [],
       "major": true,
-      "title": "After the heatwave come the storms: Sydney battered by damaging winds and heavy rain",
+      "title": "After the heatwave came the storms: Sydney battered by damaging winds and heavy rain",
       "dek": "A cool change is bringing some relief to firefighters in Victoria and Tasmania after a heatwave sparked bushfires across south-east Australia.",
       "author": "usnews7-newsroom",
       "author_name": "USNews7 Newsroom",
@@ -3744,7 +3784,7 @@
       "imageWidth": 700,
       "imageHeight": 560,
       "thumbWidth": 400,
-      "imageAlt": "After the heatwave come the storms: Sydney battered by damaging winds and heavy rain",
+      "imageAlt": "After the heatwave came the storms: Sydney battered by damaging winds and heavy rain",
       "imageCredit": null,
       "live": false
     },
@@ -223410,10 +223450,16 @@
   ],
   "live": [
     {
+      "text": "US military kills two people in strike on alleged drug boat in Caribbean",
+      "at": "2026-12-23T06:49:52Z",
+      "story": "us-military-kills-two-people-in-strike-on-alleged-drug-boat-in-caribbean",
+      "key": true
+    },
+    {
       "text": "Syria wants Assad regime to face justice, but returns from Russia unlikely",
       "at": "2026-12-23T06:18:09Z",
       "story": "syria-wants-assad-regime-to-face-justice-but-returns-from-russia-unlikely",
-      "key": true
+      "key": false
     },
     {
       "text": "Trump's latest plans to revamp Washington could hinge on special New Year's Eve meeting",
@@ -223444,16 +223490,14 @@
       "at": "2026-12-23T06:00:05Z",
       "story": "mistletoe-claims-world-record-for-its-super-sized-genome",
       "key": false
-    },
-    {
-      "text": "Family of 25-year-old Colombian man fatally shot by ICE calls for greater accountability after officer involved is fired",
-      "at": "2026-12-23T05:27:01Z",
-      "story": "family-of-25-year-old-colombian-man-fatally-shot-by-ice-calls-for-greater",
-      "key": false
     }
   ],
   "liveQueued": [],
   "ticker": [
+    {
+      "text": "US military kills two people in strike on alleged drug boat in Caribbean",
+      "story": "us-military-kills-two-people-in-strike-on-alleged-drug-boat-in-caribbean"
+    },
     {
       "text": "Syria wants Assad regime to face justice, but returns from Russia unlikely",
       "story": "syria-wants-assad-regime-to-face-justice-but-returns-from-russia-unlikely"
@@ -223469,10 +223513,6 @@
     {
       "text": "A 3.7bn-year-old continental core in Botswana is rewriting plate tectonics",
       "story": "a-3-7bn-year-old-continental-core-in-botswana-is-rewriting-plate-tectonics"
-    },
-    {
-      "text": "Survivors of England’s forced adoption scandal launch charity to ensure it is not forgotten",
-      "story": "survivors-of-englands-forced-adoption-scandal-launch-charity-to-ensure-it-is"
     }
   ]
 }
