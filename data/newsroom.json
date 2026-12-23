@@ -13,6 +13,48 @@
   },
   "stories": [
     {
+      "id": "oil-price-falls-after-trump-says-no-immediate-plans-for-strikes-on-iran",
+      "section": "business",
+      "topics": [
+        "iran-us"
+      ],
+      "major": true,
+      "title": "Oil price falls after Trump says no immediate plans for strikes on Iran",
+      "dek": "Oil prices have dropped after Donald Trump said there are no immediate plans for US military action against Iran.",
+      "author": "usnews7-newsroom",
+      "author_name": "USNews7 Newsroom",
+      "mode": "R",
+      "published": "2026-12-23T14:22:17Z",
+      "readMins": 1,
+      "summary": [
+        "Oil prices have dropped after Donald Trump said there are no immediate plans for US military action against Iran.",
+        "Trump's remarks came while the new Israeli prime minister, Gadi Eisenkot, visited Mar-a-Lago.",
+        "The comments matter because shipping through the Strait of Hormuz remains a crucial channel for world energy."
+      ],
+      "body": [
+        "Oil prices have dropped after Donald Trump said there are no immediate plans for US military action against Iran. Brent crude slipped 3.6% in Wednesday morning trading to $90.51 a barrel, bringing an end to a five-day climb that had lifted the benchmark from $83.10 a week earlier. The move came as forecasts pointed to another slide in 2027.",
+        "Trump's remarks came while the new Israeli prime minister, Gadi Eisenkot, visited Mar-a-Lago. The two leaders, he said, had not discussed stepping up combat operations against Tehran, which eased fears of fresh action soon. “There is no immediate plan, we’re not looking for anything immediate,” the US president said. “Iran is doing very poorly … We have no immediate plan at all.”",
+        {
+          "type": "h",
+          "text": "Why it matters"
+        },
+        "The comments matter because shipping through the Strait of Hormuz remains a crucial channel for world energy. Before the US and Israel attacked Iran on 28 February, about a fifth of the world's oil and gas passed through that lane. The route had been practically closed to tankers late in April, when the global oil price peaked at $126 a barrel. Since then, producers have found other ways to move fuel out of the Middle East, including pipeline exports and ship-to-ship transfers, and those workarounds have helped limit the damage to prices.",
+        {
+          "type": "h",
+          "text": "What happens next"
+        },
+        "Further direction for the market depends on forecasts rather than a stated decision. Goldman Sachs expects Brent to average $88 a barrel next year, easing to $78 by next December, and sees the risk of supply disruption continuing into 2027 alongside “increasing market adaptation.” Morgan Stanley also expects prices to fall, with Brent dropping each quarter from $95 in the first three months to $75 by the final quarter. No new date or decision on military action was given."
+      ],
+      "image": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-price-falls-29a51894715f02d8.jpg",
+      "imageThumb": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-price-falls-29a51894715f02d8-thumb.jpg",
+      "imageWidth": 700,
+      "imageHeight": 560,
+      "thumbWidth": 400,
+      "imageAlt": "Oil price falls after Trump says no immediate plans for strikes on Iran",
+      "imageCredit": null,
+      "live": false
+    },
+    {
       "id": "man-citys-maresca-defends-under-fire-donnarumma-as-newcastle-trip-looms",
       "section": "sports",
       "topics": [],
@@ -227,7 +269,7 @@
       "section": "business",
       "topics": [],
       "major": true,
-      "title": "Home Bargains pays out nearly £60m to one of wealthiest families in Britain",
+      "title": "Home Bargains pays out near £60m dividend to one of Britain’s richest families",
       "dek": "The Morris family, one of the wealthiest in Britain, has received a dividend of nearly £60 million from their discount retail chain, Home Bargains.",
       "author": "usnews7-newsroom",
       "author_name": "USNews7 Newsroom",
@@ -258,7 +300,7 @@
       "imageWidth": 700,
       "imageHeight": 560,
       "thumbWidth": 400,
-      "imageAlt": "Home Bargains pays out nearly £60m to one of wealthiest families in Britain",
+      "imageAlt": "Home Bargains pays out near £60m dividend to one of Britain’s richest families",
       "imageCredit": null,
       "live": false
     },
@@ -226406,10 +226448,16 @@
   ],
   "live": [
     {
+      "text": "Oil price falls after Trump says no immediate plans for strikes on Iran",
+      "at": "2026-12-23T14:22:17Z",
+      "story": "oil-price-falls-after-trump-says-no-immediate-plans-for-strikes-on-iran",
+      "key": true
+    },
+    {
       "text": "Man City’s Maresca defends under-fire Donnarumma as Newcastle trip looms",
       "at": "2026-12-23T14:03:45Z",
       "story": "man-citys-maresca-defends-under-fire-donnarumma-as-newcastle-trip-looms",
-      "key": true
+      "key": false
     },
     {
       "text": "A supermoon will light up the night sky on Christmas Eve – here’s the best time to view it in Australia",
@@ -226430,7 +226478,7 @@
       "key": false
     },
     {
-      "text": "Home Bargains pays out nearly £60m to one of wealthiest families in Britain",
+      "text": "Home Bargains pays out near £60m dividend to one of Britain’s richest families",
       "at": "2026-12-23T13:28:20Z",
       "story": "home-bargains-pays-out-nearly-60m-to-one-of-wealthiest-families-in-britain",
       "key": false
@@ -226440,16 +226488,14 @@
       "at": "2026-12-23T13:10:46Z",
       "story": "cooper-flagg-leads-mavericks-past-warriors-as-stephen-curry-misses-out",
       "key": false
-    },
-    {
-      "text": "Japan’s Akira Santillan given record seven-year tennis doping ban",
-      "at": "2026-12-23T13:10:37Z",
-      "story": "japans-akira-santillan-given-record-seven-year-tennis-doping-ban",
-      "key": false
     }
   ],
   "liveQueued": [],
   "ticker": [
+    {
+      "text": "Oil price falls after Trump says no immediate plans for strikes on Iran",
+      "story": "oil-price-falls-after-trump-says-no-immediate-plans-for-strikes-on-iran"
+    },
     {
       "text": "Man City’s Maresca defends under-fire Donnarumma as Newcastle trip looms",
       "story": "man-citys-maresca-defends-under-fire-donnarumma-as-newcastle-trip-looms"
@@ -226465,10 +226511,6 @@
     {
       "text": "Cole Palmer’s home burgled during Chelsea’s defeat by Aston Villa",
       "story": "cole-palmers-home-burgled-during-chelseas-defeat-by-aston-villa"
-    },
-    {
-      "text": "Home Bargains pays out nearly £60m to one of wealthiest families in Britain",
-      "story": "home-bargains-pays-out-nearly-60m-to-one-of-wealthiest-families-in-britain"
     }
   ]
 }
