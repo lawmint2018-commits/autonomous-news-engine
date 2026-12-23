@@ -13,6 +13,49 @@
   },
   "stories": [
     {
+      "id": "russia-pounds-ukraines-kyiv-zaporizhzhia-ahead-of-christmas-ceasefire",
+      "section": "world",
+      "topics": [
+        "ukraine-russia"
+      ],
+      "major": true,
+      "title": "Russia pounds Ukraine’s Kyiv, Zaporizhzhia ahead of Christmas ceasefire",
+      "dek": "Russian forces launched a ballistic missile attack on Kyiv on Tuesday evening, killing at least one person and cutting power and heating across parts of the capital as winter arrived.",
+      "author": "usnews7-newsroom",
+      "author_name": "USNews7 Newsroom",
+      "mode": "R",
+      "published": "2026-12-23T00:18:25Z",
+      "readMins": 2,
+      "summary": [
+        "Russian forces launched a ballistic missile attack on Kyiv on Tuesday evening, killing at least one person and cutting power and heating across parts of the capital as winter arrived.",
+        "Kyiv’s mayor, Vitali Klitschko, said the body of one person was discovered in the courtyard of a badly damaged apartment block.",
+        "Zaporizhzhia’s emergency service reported at least six dead and nine wounded, a child among them, after strikes it said had lasted nearly three hours."
+      ],
+      "body": [
+        "Russian forces launched a ballistic missile attack on Kyiv on Tuesday evening, killing at least one person and cutting power and heating across parts of the capital as winter arrived. Officials said the same campaign of strikes hit the southeastern city of Zaporizhzhia, where at least six people died. The attacks came less than two days before Russia and Ukraine are scheduled to start the first of three truces tied to Christmas and the New Year, and both sides have promised to honour them.",
+        "Kyiv’s mayor, Vitali Klitschko, said the body of one person was discovered in the courtyard of a badly damaged apartment block. Fourteen people were hurt, including at least eight who were taken to hospital, he said. Rescue teams worked to reach at least one family trapped inside their flat, and a school was also struck. Klitschko posted on social media that several infrastructure sites in the city had been damaged, with electricity, heating and water disrupted on the left bank and in some other districts.",
+        "Zaporizhzhia’s emergency service reported at least six dead and nine wounded, a child among them, after strikes it said had lasted nearly three hours. Two residential buildings, a Red Cross building, five cars and a shop were among the damaged property. President Volodymyr Zelenskyy condemned the attacks, saying Moscow wants to split the city in two and take out its bridges. He described the situation there as very difficult and called Zaporizhzhia the most important issue today. The city, which had a pre-war population of 700,000, has faced heavier strikes this month; attacks on two buses on December 11 killed at least 25 people.",
+        {
+          "type": "h",
+          "text": "Why it matters"
+        },
+        "The strikes land on civilians and essential services in two cities already at the centre of the war, with damage to homes, a school, a Red Cross building and utilities affecting daily life as winter sets in. The dead and wounded include a child in Zaporizhzhia, and Kyiv’s mayor described trapped residents and a badly damaged block. The truce timetable matters because both sides have pledged to observe the pauses, making the attacks a test of that commitment before the holiday period.",
+        {
+          "type": "h",
+          "text": "What happens next"
+        },
+        "The first three-day ceasefire is due to begin at 12:01am Moscow time on Thursday, equal to 21:01 GMT on Wednesday. Further truces are planned for New Year and for January 6-8 for Orthodox Christmas. Zelenskyy said Kyiv was counting on 700 more Ukrainians coming back from Russian captivity soon, after more than 2,000 prisoners of war were returned earlier this month in a two-phase exchange. That swap is one of the few concrete outcomes of US-led peace efforts, which have otherwise struggled."
+      ],
+      "image": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-russia-pounds-d213fd07bbff1f71.jpg",
+      "imageThumb": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-russia-pounds-d213fd07bbff1f71-thumb.jpg",
+      "imageWidth": 1280,
+      "imageHeight": 960,
+      "thumbWidth": 400,
+      "imageAlt": "Russia pounds Ukraine’s Kyiv, Zaporizhzhia ahead of Christmas ceasefire",
+      "imageCredit": null,
+      "live": false
+    },
+    {
       "id": "burnham-may-temper-plan-to-cut-number-of-police-forces-in-england-and-wales",
       "section": "politics",
       "topics": [],
@@ -2752,7 +2795,7 @@
       "section": "politics",
       "topics": [],
       "major": true,
-      "title": "Trump says he’s turning Red Cross HQ into a White House extension — raising concerns even among GOP allies",
+      "title": "Trump says he doesn’t know if admin ‘will be able’ to sell Red Cross HQ after deal sparks blowback",
       "dek": "President Donald Trump has announced that the American Red Cross’s historic headquarters is being sold to his library’s foundation so the buildings can become an extension of the White House complex.",
       "author": "usnews7-newsroom",
       "author_name": "USNews7 Newsroom",
@@ -2782,7 +2825,7 @@
       "imageWidth": 1200,
       "imageHeight": 800,
       "thumbWidth": 400,
-      "imageAlt": "Trump says he’s turning Red Cross HQ into a White House extension — raising concerns even among GOP allies",
+      "imageAlt": "Trump says he doesn’t know if admin ‘will be able’ to sell Red Cross HQ after deal sparks blowback",
       "imageCredit": null,
       "live": false
     },
@@ -221087,10 +221130,16 @@
   ],
   "live": [
     {
+      "text": "Russia pounds Ukraine’s Kyiv, Zaporizhzhia ahead of Christmas ceasefire",
+      "at": "2026-12-23T00:18:25Z",
+      "story": "russia-pounds-ukraines-kyiv-zaporizhzhia-ahead-of-christmas-ceasefire",
+      "key": true
+    },
+    {
       "text": "Burnham may temper plan to cut number of police forces in England and Wales, senior chiefs fear",
       "at": "2026-12-23T00:14:09Z",
       "story": "burnham-may-temper-plan-to-cut-number-of-police-forces-in-england-and-wales",
-      "key": true
+      "key": false
     },
     {
       "text": "Meteor showers and a double rainbow - your most stunning weather photos of 2026",
@@ -221121,16 +221170,14 @@
       "at": "2026-12-22T23:01:12Z",
       "story": "why-the-broadway-play-downstate-is-sparking-debate-over-justice-and-forgiveness",
       "key": false
-    },
-    {
-      "text": "‘A win for patients’: pregnancy loss medication could soon be listed on PBS, helping thousands of women",
-      "at": "2026-12-22T23:00:15Z",
-      "story": "a-win-for-patients-pregnancy-loss-medication-could-soon-be-listed-on-pbs",
-      "key": false
     }
   ],
   "liveQueued": [],
   "ticker": [
+    {
+      "text": "Russia pounds Ukraine’s Kyiv, Zaporizhzhia ahead of Christmas ceasefire",
+      "story": "russia-pounds-ukraines-kyiv-zaporizhzhia-ahead-of-christmas-ceasefire"
+    },
     {
       "text": "Burnham may temper plan to cut number of police forces in England and Wales, senior chiefs fear",
       "story": "burnham-may-temper-plan-to-cut-number-of-police-forces-in-england-and-wales"
@@ -221146,10 +221193,6 @@
     {
       "text": "Bucks fire GM Jon Horst, days after NBA penalized the team for salary cap circumvention scheme",
       "story": "bucks-fire-gm-jon-horst-days-after-nba-penalized-the-team-for-salary-cap"
-    },
-    {
-      "text": "President Trump meets with new Israeli Prime Minister Eisenkot",
-      "story": "president-trump-meets-with-new-israeli-prime-minister-eisenkot"
     }
   ]
 }
