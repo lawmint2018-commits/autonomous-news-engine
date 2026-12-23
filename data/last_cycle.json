@@ -1,32 +1,32 @@
 {
   "discovered": 1,
   "dry_run": false,
-  "duration_s": 200.915,
+  "duration_s": 153.339,
   "errors": {},
   "extracted": 0,
-  "finished_at": "2026-12-23T04:28:05+00:00",
+  "finished_at": "2026-12-23T04:38:15+00:00",
   "health": {
-    "checked_at": "2026-12-23T04:28:05Z",
+    "checked_at": "2026-12-23T04:38:15Z",
     "checks": {
       "database": {
         "integrity": "ok",
         "ok": true,
-        "size_bytes": 80613376,
+        "size_bytes": 80637952,
         "tables": 19
       },
       "disk": {
-        "free_mb": 85017.26,
+        "free_mb": 88550.02,
         "ok": true
       },
       "images": {
         "count": 847,
-        "dir_size_mb": 764.78,
+        "dir_size_mb": 765.122,
         "ok": true
       },
       "publishing": {
         "last_deploy_at": "2026-12-23T03:05:00.128586+00:00",
         "ok": true,
-        "published_total": 4986
+        "published_total": 4987
       },
       "queue": {
         "failed": 315,
@@ -37,7 +37,7 @@
       },
       "scheduler": {
         "age_min": 0.0,
-        "last_cycle_at": "2026-12-23T04:28:05Z",
+        "last_cycle_at": "2026-12-23T04:38:15Z",
         "ok": true
       },
       "sources": {
@@ -55,18 +55,18 @@
   "image_rescued": 0,
   "jobs_failed": 0,
   "migrations_applied": [],
-  "newest_story_latency_s": 1008.0,
-  "published": 3,
+  "newest_story_latency_s": 1618.0,
+  "published": 1,
   "refused": 4,
   "retired": 0,
   "retired_extracted": 0,
   "retired_old": 0,
   "rewritten": 0,
   "rewritten_fresh": 3,
-  "sources_checked": 8,
-  "sources_failed": 0,
-  "sources_ok": 8,
-  "started_at": "2026-12-23T04:24:44+00:00",
+  "sources_checked": 33,
+  "sources_failed": 2,
+  "sources_ok": 31,
+  "started_at": "2026-12-23T04:35:41+00:00",
   "steps": {
     "image_rescue": {
       "attempted": 2,
@@ -88,15 +88,15 @@
     "monitor": {
       "discovered": 1,
       "jobs_enqueued": 0,
-      "sources_checked": 8,
-      "sources_failed": 0,
-      "sources_ok": 8,
+      "sources_checked": 33,
+      "sources_failed": 2,
+      "sources_ok": 31,
       "status": "ok"
     },
     "publish": {
       "failed": 0,
-      "held_for_rewrite": 93,
-      "published": 3,
+      "held_for_rewrite": 92,
+      "published": 1,
       "refused": 4,
       "skipped_no_image": 52,
       "status": "ok"
@@ -124,22 +124,22 @@
         "BBC News": 3
       },
       "done": 3,
-      "duration_s": 104.25,
+      "duration_s": 73.86,
       "errors": [],
       "failed": 0,
       "image_pending": 0,
       "job_durations_s": [
-        14.37,
-        73.42,
-        103.48
+        8.62,
+        40.51,
+        73.44
       ],
-      "max_job_s": 103.48,
+      "max_job_s": 73.44,
       "pace_cap": 3,
-      "pace_capped": 1980,
+      "pace_capped": 1978,
       "status": "ok"
     },
     "sitegen": {
-      "articles": 4979,
+      "articles": 4980,
       "gate_excluded": [
         "americas-game-president-trump-saved-the-date-for-the-rivalry-that-stands-above",
         "celebrity-backed-protesters-march-to-protect-adelaide-parklands-as-motogp-tree",
@@ -149,22 +149,22 @@
         "nasa-leaders-gene-kranz-to-discuss-moon-base-mission-control",
         "what-really-makes-people-happy-after-analysing-1m-data-points-these-researchers"
       ],
-      "pages": 5101,
+      "pages": 5102,
       "status": "ok"
     }
   },
   "storage": {
     "db_path": "data/ane.db",
-    "db_size_bytes": 80613376,
-    "db_size_mb": 76.879,
-    "disk_free_bytes": 89147088896,
-    "disk_free_mb": 85017.29,
+    "db_size_bytes": 80637952,
+    "db_size_mb": 76.902,
+    "disk_free_bytes": 92851445760,
+    "disk_free_mb": 88550.04,
     "disk_free_warn_mb": 500,
     "disk_total_bytes": 154993672192,
-    "images_count": 11476,
+    "images_count": 11482,
     "images_dir": "/home/runner/work/autonomous-news-engine/autonomous-news-engine/storage/images",
-    "images_size_bytes": 801930238,
-    "images_size_mb": 764.78,
+    "images_size_bytes": 802289025,
+    "images_size_mb": 765.122,
     "ok": true
   },
   "temp_cleaned": {
