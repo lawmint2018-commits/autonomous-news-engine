@@ -1,35 +1,35 @@
 {
-  "discovered": 3,
+  "discovered": 20,
   "dry_run": false,
-  "duration_s": 206.248,
+  "duration_s": 200.736,
   "errors": {},
-  "extracted": 1,
-  "finished_at": "2026-12-23T23:05:13+00:00",
+  "extracted": 0,
+  "finished_at": "2026-12-23T23:25:08+00:00",
   "health": {
-    "checked_at": "2026-12-23T23:05:13Z",
+    "checked_at": "2026-12-23T23:25:08Z",
     "checks": {
       "database": {
         "integrity": "ok",
         "ok": true,
-        "size_bytes": 83611648,
+        "size_bytes": 83705856,
         "tables": 19
       },
       "disk": {
-        "free_mb": 84902.84,
+        "free_mb": 88487.04,
         "ok": true
       },
       "images": {
         "count": 864,
-        "dir_size_mb": 792.599,
+        "dir_size_mb": 792.823,
         "ok": true
       },
       "publishing": {
         "last_deploy_at": "2026-12-23T21:47:26.224671+00:00",
         "ok": true,
-        "published_total": 5163
+        "published_total": 5166
       },
       "queue": {
-        "failed": 347,
+        "failed": 361,
         "ok": true,
         "pending": 0,
         "processing": 0,
@@ -37,7 +37,7 @@
       },
       "scheduler": {
         "age_min": 0.01,
-        "last_cycle_at": "2026-12-23T23:05:13Z",
+        "last_cycle_at": "2026-12-23T23:25:08Z",
         "ok": true
       },
       "sources": {
@@ -53,10 +53,10 @@
   },
   "health_path": "data/health.json",
   "image_rescued": 0,
-  "jobs_failed": 1,
+  "jobs_failed": 14,
   "migrations_applied": [],
-  "newest_story_latency_s": 560.7,
-  "published": 4,
+  "newest_story_latency_s": 890.1,
+  "published": 3,
   "refused": 1,
   "retired": 0,
   "retired_extracted": 0,
@@ -66,7 +66,7 @@
   "sources_checked": 33,
   "sources_failed": 2,
   "sources_ok": 31,
-  "started_at": "2026-12-23T23:01:47+00:00",
+  "started_at": "2026-12-23T23:21:48+00:00",
   "steps": {
     "image_rescue": {
       "attempted": 2,
@@ -79,15 +79,15 @@
       "status": "ok"
     },
     "jobs": {
-      "claimed": 2,
-      "completed": 1,
-      "failed": 1,
+      "claimed": 14,
+      "completed": 0,
+      "failed": 14,
       "recovered": 0,
       "status": "ok"
     },
     "monitor": {
-      "discovered": 3,
-      "jobs_enqueued": 2,
+      "discovered": 20,
+      "jobs_enqueued": 14,
       "sources_checked": 33,
       "sources_failed": 2,
       "sources_ok": 31,
@@ -95,8 +95,8 @@
     },
     "publish": {
       "failed": 0,
-      "held_for_rewrite": 97,
-      "published": 4,
+      "held_for_rewrite": 101,
+      "published": 3,
       "refused": 1,
       "skipped_no_image": 51,
       "status": "ok"
@@ -121,26 +121,27 @@
         "openverse": 0
       },
       "by_source": {
-        "BBC Technology": 1,
-        "CNN Top Stories": 2
+        "CNN Top Stories": 1,
+        "The Guardian US": 1,
+        "The Guardian World": 1
       },
       "done": 3,
-      "duration_s": 105.74,
+      "duration_s": 72.97,
       "errors": [],
       "failed": 0,
       "image_pending": 0,
       "job_durations_s": [
-        6.85,
-        73.57,
-        105.19
+        7.31,
+        44.88,
+        72.53
       ],
-      "max_job_s": 105.19,
+      "max_job_s": 72.53,
       "pace_cap": 3,
-      "pace_capped": 2085,
+      "pace_capped": 2089,
       "status": "ok"
     },
     "sitegen": {
-      "articles": 5156,
+      "articles": 5159,
       "gate_excluded": [
         "americas-game-president-trump-saved-the-date-for-the-rivalry-that-stands-above",
         "celebrity-backed-protesters-march-to-protect-adelaide-parklands-as-motogp-tree",
@@ -150,22 +151,22 @@
         "nasa-leaders-gene-kranz-to-discuss-moon-base-mission-control",
         "what-really-makes-people-happy-after-analysing-1m-data-points-these-researchers"
       ],
-      "pages": 5283,
+      "pages": 5288,
       "status": "ok"
     }
   },
   "storage": {
     "db_path": "data/ane.db",
-    "db_size_bytes": 83611648,
-    "db_size_mb": 79.738,
-    "disk_free_bytes": 89027100672,
-    "disk_free_mb": 84902.86,
+    "db_size_bytes": 83705856,
+    "db_size_mb": 79.828,
+    "disk_free_bytes": 92785405952,
+    "disk_free_mb": 88487.06,
     "disk_free_warn_mb": 500,
     "disk_total_bytes": 154993672192,
-    "images_count": 11842,
+    "images_count": 11848,
     "images_dir": "/home/runner/work/autonomous-news-engine/autonomous-news-engine/storage/images",
-    "images_size_bytes": 831100810,
-    "images_size_mb": 792.599,
+    "images_size_bytes": 831335239,
+    "images_size_mb": 792.823,
     "ok": true
   },
   "temp_cleaned": {
