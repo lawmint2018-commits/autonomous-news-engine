@@ -13,11 +13,51 @@
   },
   "stories": [
     {
+      "id": "the-night-of-football-violence-outside-villa-park-that-took-three-years-to",
+      "section": "sports",
+      "topics": [],
+      "major": true,
+      "title": "The night of football violence outside Villa Park that took three years to unpick",
+      "dek": "On the night of November 30, 2023, a European football match at Villa Park in Birmingham descended into chaos, leaving officers with memories of one of the most violent nights of their careers.",
+      "author": "usnews7-newsroom",
+      "author_name": "USNews7 Newsroom",
+      "mode": "R",
+      "published": "2026-12-23T01:39:26Z",
+      "readMins": 1,
+      "summary": [
+        "On the night of November 30, 2023, a European football match at Villa Park in Birmingham descended into chaos, leaving officers with memories of one of the most violent nights of their careers.",
+        "The violence began as fans of the visiting team, Legia Warsaw, gathered in a coach park to collect their tickets.",
+        "The incident outside Villa Park is significant due to the severity of the violence and the lengthy investigation that followed."
+      ],
+      "body": [
+        "On the night of November 30, 2023, a European football match at Villa Park in Birmingham descended into chaos, leaving officers with memories of one of the most violent nights of their careers. The trouble outside the stadium saw 300 officers from multiple forces deployed to manage the unrest. Among them, PC Andy Forbes found himself engulfed in flames after a flare landed on his chest, while PC Paul King and his police dog Gus were also targeted by the crowd.",
+        "The violence began as fans of the visiting team, Legia Warsaw, gathered in a coach park to collect their tickets. Tensions escalated quickly, leading to what Superintendent Tim Robinson described as a \"coordinated\" attack on police officers. The disorder lasted for 90 minutes, with officers facing what they described as some of the worst violence they had ever encountered.",
+        {
+          "type": "h",
+          "text": "Why it matters"
+        },
+        "The incident outside Villa Park is significant due to the severity of the violence and the lengthy investigation that followed. It highlighted ongoing concerns about football-related disorder and the challenges faced by police in managing such events. The attack on officers and their animals also underscored the risks they take to maintain public safety during high-profile matches.",
+        {
+          "type": "h",
+          "text": "What happens next"
+        },
+        "After a three-year investigation, the legal process has concluded with the identification and prosecution of those responsible for the violence. The story serves as a reminder of the dedication and resilience of police officers and their animals in the face of such challenges. For Gus, the police dog, the incident marked the start of a new role as a firearms support dog, showcasing the adaptability and bravery of these animals in their line of duty."
+      ],
+      "image": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-night-football-62971cefd74de176.jpg",
+      "imageThumb": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-night-football-62971cefd74de176-thumb.jpg",
+      "imageWidth": 1024,
+      "imageHeight": 576,
+      "thumbWidth": 400,
+      "imageAlt": "The night of football violence outside Villa Park that took three years to unpick",
+      "imageCredit": null,
+      "live": false
+    },
+    {
       "id": "ncaa-says-new-law-clears-way-for-disputed-athletes-to-play-a-fifth-year",
       "section": "world",
       "topics": [],
       "major": true,
-      "title": "NCAA says new law clears way for disputed athletes to play a fifth year",
+      "title": "NCAA says new law clears way for athletes to play a fifth year and perhaps end spate of lawsuits",
       "dek": "The National Collegiate Athletic Association has announced that a new law will pave the way for disputed athletes to play a fifth year, bringing an end to months of uncertainty in college athletics.",
       "author": "usnews7-newsroom",
       "author_name": "USNews7 Newsroom",
@@ -47,7 +87,7 @@
       "imageWidth": 1200,
       "imageHeight": 800,
       "thumbWidth": 400,
-      "imageAlt": "NCAA says new law clears way for disputed athletes to play a fifth year",
+      "imageAlt": "NCAA says new law clears way for athletes to play a fifth year and perhaps end spate of lawsuits",
       "imageCredit": null,
       "live": false
     },
@@ -221576,10 +221616,16 @@
   ],
   "live": [
     {
-      "text": "NCAA says new law clears way for disputed athletes to play a fifth year",
+      "text": "The night of football violence outside Villa Park that took three years to unpick",
+      "at": "2026-12-23T01:39:26Z",
+      "story": "the-night-of-football-violence-outside-villa-park-that-took-three-years-to",
+      "key": true
+    },
+    {
+      "text": "NCAA says new law clears way for athletes to play a fifth year and perhaps end spate of lawsuits",
       "at": "2026-12-23T01:30:20Z",
       "story": "ncaa-says-new-law-clears-way-for-disputed-athletes-to-play-a-fifth-year",
-      "key": true
+      "key": false
     },
     {
       "text": "Lawmaker on Trump Trying to Buy Red Cross Complex & other vanity projects: “most insecure man in our country”",
@@ -221610,18 +221656,16 @@
       "at": "2026-12-23T01:07:54Z",
       "story": "former-oakland-mayor-sheng-thao-found-guilty-of-bribery",
       "key": false
-    },
-    {
-      "text": "US homeland security orders Somali refugees to leave country or be deported",
-      "at": "2026-12-23T00:55:17Z",
-      "story": "us-homeland-security-orders-somali-refugees-to-leave-country-or-be-deported",
-      "key": false
     }
   ],
   "liveQueued": [],
   "ticker": [
     {
-      "text": "NCAA says new law clears way for disputed athletes to play a fifth year",
+      "text": "The night of football violence outside Villa Park that took three years to unpick",
+      "story": "the-night-of-football-violence-outside-villa-park-that-took-three-years-to"
+    },
+    {
+      "text": "NCAA says new law clears way for athletes to play a fifth year and perhaps end spate of lawsuits",
       "story": "ncaa-says-new-law-clears-way-for-disputed-athletes-to-play-a-fifth-year"
     },
     {
@@ -221635,10 +221679,6 @@
     {
       "text": "Las Vegas expansion team to join NBA for 2029-30 season after unanimous vote",
       "story": "las-vegas-expansion-team-to-join-nba-for-2029-30-season-after-unanimous-vote"
-    },
-    {
-      "text": "Lebanon’s ex-PM among more than 50 accused of murder over Beirut blast",
-      "story": "lebanons-ex-pm-among-more-than-50-accused-of-murder-over-beirut-blast"
     }
   ]
 }
