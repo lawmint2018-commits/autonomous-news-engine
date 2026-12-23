@@ -13,6 +13,47 @@
   },
   "stories": [
     {
+      "id": "winter-storm-brings-tornadoes-blizzard-warnings-and-wind-alerts-across-us",
+      "section": "world",
+      "topics": [],
+      "major": true,
+      "title": "Winter storm brings tornadoes, blizzard warnings and wind alerts across US",
+      "dek": "A sprawling winter storm is set to strengthen across the United States on Wednesday, even as millions of Americans head out for holiday travel.",
+      "author": "usnews7-newsroom",
+      "author_name": "USNews7 Newsroom",
+      "mode": "R",
+      "published": "2026-12-23T19:13:29Z",
+      "readMins": 2,
+      "summary": [
+        "A sprawling winter storm is set to strengthen across the United States on Wednesday, even as millions of Americans head out for holiday travel.",
+        "Storm reports stretched from Texas to Missouri — 80 of them — including tornado reports, with wind gusts reaching 90 mph and hail close to 3 inches across.",
+        "Widespread warnings are in place."
+      ],
+      "body": [
+        "A sprawling winter storm is set to strengthen across the United States on Wednesday, even as millions of Americans head out for holiday travel. The system has already spawned tornadoes in the South, and at least one person has been killed in Texas, where 26,106 homes and businesses lost power as of noon, according to PowerOutage.us.",
+        "Storm reports stretched from Texas to Missouri — 80 of them — including tornado reports, with wind gusts reaching 90 mph and hail close to 3 inches across.",
+        "Widespread warnings are in place. Some 70 million people from the Plains to the East Coast are under wind alerts, 64 million from the Florida Panhandle to northern Maine are under flood alerts, and 19 million from western Oklahoma to northern Minnesota are under winter weather alerts. Blizzard warnings cover parts of Iowa and Minnesota, while another 47 million face a severe weather alert in the Ohio Valley, the Midwest, the Southeast and the Gulf Coast.",
+        {
+          "type": "h",
+          "text": "Why it matters"
+        },
+        "The storm arrives as millions of people travel for the holidays, putting families, emergency crews and transport networks on edge. In Texas, the tornadoes and widespread power outages hit homes and businesses directly, while in New York City officials have activated a Flash Flood Emergency Plan, clearing rain catch basins and storm drains ahead of heavy rain. The city’s sewer system typically floods into the harbor after just one-twentieth to one-tenth of an inch of rapid rainfall. New Jersey has declared a statewide emergency, with state employees told to work remotely the following day and residents urged to avoid travel.",
+        {
+          "type": "h",
+          "text": "What happens next"
+        },
+        "Forecasters expect heavy rain and strong winds to move into New York City Wednesday night and continue through Thursday morning, with between 2 and 4 inches of rain forecast from New Jersey to central Maine on Christmas Eve and as much as 6 inches possible in parts of the New York metropolitan area. In the Midwest, the National Weather Service has described travel as very dangerous if not impossible, forecasting snowfall rates of up to 2 inches an hour and winds reaching 50 mph. Heavy snow has already forced more than 200 miles of interstate highways in Iowa to close. On the West Coast, more than 53,000 homes and businesses in Washington state remained without power early Wednesday, three days after heavy snow paralyzed much of the Seattle area."
+      ],
+      "image": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-winter-storm-ee29f4c0f8f87b46.jpg",
+      "imageThumb": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-winter-storm-ee29f4c0f8f87b46-thumb.jpg",
+      "imageWidth": 1280,
+      "imageHeight": 1053,
+      "thumbWidth": 400,
+      "imageAlt": "Early February 2022 North American winter storm 2022-02-03",
+      "imageCredit": "\"Early February 2022 North American winter storm 2022-02-03\" by National Oceanic and Atmospheric Administration is licensed under CC BY-SA 4.0. To view a copy of this license, visit https://creativecommons.org/licenses/by-sa/4.0/.",
+      "live": false
+    },
+    {
       "id": "englands-ollie-robinson-named-crickets-world-number-one-test-bowler",
       "section": "sports",
       "topics": [],
@@ -228486,10 +228527,16 @@
   ],
   "live": [
     {
+      "text": "Winter storm brings tornadoes, blizzard warnings and wind alerts across US",
+      "at": "2026-12-23T19:13:29Z",
+      "story": "winter-storm-brings-tornadoes-blizzard-warnings-and-wind-alerts-across-us",
+      "key": true
+    },
+    {
       "text": "England’s Ollie Robinson named cricket’s world number one Test bowler",
       "at": "2026-12-23T19:01:05Z",
       "story": "englands-ollie-robinson-named-crickets-world-number-one-test-bowler",
-      "key": true
+      "key": false
     },
     {
       "text": "World’s richest man Elon Musk increases his wealth by $203bn in 2026",
@@ -228520,16 +228567,14 @@
       "at": "2026-12-23T18:27:54Z",
       "story": "greek-pm-s-nephew-briefly-detained-over-refusal-to-testify-in-wiretap-scandal",
       "key": false
-    },
-    {
-      "text": "More than 100 MPs earn total of £8m from second jobs and freelance work",
-      "at": "2026-12-23T18:00:38Z",
-      "story": "more-than-100-mps-earn-total-of-8m-from-second-jobs-and-freelance-work",
-      "key": false
     }
   ],
   "liveQueued": [],
   "ticker": [
+    {
+      "text": "Winter storm brings tornadoes, blizzard warnings and wind alerts across US",
+      "story": "winter-storm-brings-tornadoes-blizzard-warnings-and-wind-alerts-across-us"
+    },
     {
       "text": "England’s Ollie Robinson named cricket’s world number one Test bowler",
       "story": "englands-ollie-robinson-named-crickets-world-number-one-test-bowler"
@@ -228545,10 +228590,6 @@
     {
       "text": "Six people arrested in Panama over deaths of two American women",
       "story": "six-people-arrested-in-panama-over-deaths-of-two-american-women"
-    },
-    {
-      "text": "IBU ban on Russian athletes remains in place after CAS ruling",
-      "story": "ibu-ban-on-russian-athletes-remains-in-place-after-cas-ruling"
     }
   ]
 }
