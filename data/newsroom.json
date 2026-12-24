@@ -13,6 +13,46 @@
   },
   "stories": [
     {
+      "id": "trump-says-he-will-approve-crackdown-on-chinese-access-to-advanced-ai-chips",
+      "section": "ai",
+      "topics": [],
+      "major": true,
+      "title": "Trump says he will approve crackdown on Chinese access to advanced AI chips",
+      "dek": "Former President Donald Trump declared on Thursday that he would endorse a proposal to limit China's access to high-end American semiconductor technology and would sign new U.S. restrictions on the export of AI chips and chip manufacturing equipment.",
+      "author": "usnews7-newsroom",
+      "author_name": "USNews7 Newsroom",
+      "mode": "R",
+      "published": "2026-12-24T21:41:34Z",
+      "readMins": 1,
+      "summary": [
+        "Former President Donald Trump declared on Thursday that he would endorse a proposal to limit China's access to high-end American semiconductor technology and would sign new U.S. restrictions on the export of AI chips and chip manufacturing equipment.",
+        "The new legislation grants Congress authority over the export of advanced chips and introduces new regulations for businesses to monitor their chip shipments to prevent smuggling.",
+        "The next steps are for Trump to sign the legislation into law, which he indicated he would do soon."
+      ],
+      "body": [
+        "Former President Donald Trump declared on Thursday that he would endorse a proposal to limit China's access to high-end American semiconductor technology and would sign new U.S. restrictions on the export of AI chips and chip manufacturing equipment. The new regulations, which had received unanimous approval from Congress, were spurred by a recent scandal involving Jensen Huang, CEO of Nvidia, a leading company in AI chips.",
+        {
+          "type": "h",
+          "text": "Why it matters"
+        },
+        "The new legislation grants Congress authority over the export of advanced chips and introduces new regulations for businesses to monitor their chip shipments to prevent smuggling. It also urges U.S. allies to restrict the sale of chipmaking equipment, as China has been able to obtain restricted U.S. products through third countries. Despite the bill's overwhelming approval, some experts warn it could escalate tensions with Beijing and the European Union. China has already warned it will respond to the new bill, accusing the U.S. of misusing export controls and overreaching on national security.",
+        {
+          "type": "h",
+          "text": "What happens next"
+        },
+        "The next steps are for Trump to sign the legislation into law, which he indicated he would do soon. Meanwhile, the European Union has stated it is prepared to take \"necessary steps\" to protect its interests, although it has not specified what those steps might be. The situation remains fluid, with potential implications for U.S.-China relations and global trade in advanced technology.",
+        "Trump also mentioned that he would decide in the \"next couple of weeks\" whether to initiate any military operations against Cuba, amidst growing discussions in Washington about possible action against the Caribbean island, which is facing severe economic challenges. However, his response was typically ambiguous, suggesting that any military action is not immediately imminent."
+      ],
+      "image": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-trump-says-847fbfae63da1e9b.jpg",
+      "imageThumb": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-trump-says-847fbfae63da1e9b-thumb.jpg",
+      "imageWidth": 700,
+      "imageHeight": 560,
+      "thumbWidth": 400,
+      "imageAlt": "Trump says he will approve crackdown on Chinese access to advanced AI chips",
+      "imageCredit": null,
+      "live": false
+    },
+    {
       "id": "pope-leo-leads-midnight-mass-at-the-vatican",
       "section": "world",
       "topics": [],
@@ -238205,10 +238245,16 @@
   ],
   "live": [
     {
+      "text": "Trump says he will approve crackdown on Chinese access to advanced AI chips",
+      "at": "2026-12-24T21:41:34Z",
+      "story": "trump-says-he-will-approve-crackdown-on-chinese-access-to-advanced-ai-chips",
+      "key": true
+    },
+    {
       "text": "Pope Leo leads midnight mass at the Vatican",
       "at": "2026-12-24T21:41:08Z",
       "story": "pope-leo-leads-midnight-mass-at-the-vatican",
-      "key": true
+      "key": false
     },
     {
       "text": "Thousands gather in Bethlehem’s Manger Square on Christmas Eve",
@@ -238239,16 +238285,14 @@
       "at": "2026-12-24T20:47:19Z",
       "story": "pedestrian-18-dies-after-being-hit-by-marked-police-car-in-south-london",
       "key": false
-    },
-    {
-      "text": "Explosion hits vehicles in former Kataib Hezbollah stronghold in Iraq",
-      "at": "2026-12-24T19:36:19Z",
-      "story": "drone-strikes-hit-vehicles-in-former-kataib-hezbollah-stronghold-in-iraq",
-      "key": false
     }
   ],
   "liveQueued": [],
   "ticker": [
+    {
+      "text": "Trump says he will approve crackdown on Chinese access to advanced AI chips",
+      "story": "trump-says-he-will-approve-crackdown-on-chinese-access-to-advanced-ai-chips"
+    },
     {
       "text": "Pope Leo leads midnight mass at the Vatican",
       "story": "pope-leo-leads-midnight-mass-at-the-vatican"
@@ -238264,10 +238308,6 @@
     {
       "text": "'We're on constant combat alert': Uneasy Christmas near Ukraine front line as ceasefire begins",
       "story": "we-re-on-constant-combat-alert-uneasy-christmas-near-ukraine-front-line-as"
-    },
-    {
-      "text": "Christmas Eve spacewalk disrupted by 'finicky' connector on International Space Station",
-      "story": "christmas-eve-spacewalk-disrupted-by-finicky-connector-on-international-space"
     }
   ]
 }
