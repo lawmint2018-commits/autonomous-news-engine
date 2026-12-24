@@ -1,32 +1,32 @@
 {
-  "discovered": 6,
+  "discovered": 2,
   "dry_run": false,
-  "duration_s": 129.618,
+  "duration_s": 170.414,
   "errors": {},
   "extracted": 0,
-  "finished_at": "2026-12-24T04:12:21+00:00",
+  "finished_at": "2026-12-24T04:21:53+00:00",
   "health": {
-    "checked_at": "2026-12-24T04:12:20Z",
+    "checked_at": "2026-12-24T04:21:53Z",
     "checks": {
       "database": {
         "integrity": "ok",
         "ok": true,
-        "size_bytes": 84459520,
+        "size_bytes": 84488192,
         "tables": 19
       },
       "disk": {
-        "free_mb": 84876.4,
+        "free_mb": 84868.96,
         "ok": true
       },
       "images": {
         "count": 868,
-        "dir_size_mb": 797.553,
+        "dir_size_mb": 797.942,
         "ok": true
       },
       "publishing": {
         "last_deploy_at": "2026-12-22T00:00:00+00:00",
         "ok": true,
-        "published_total": 5196
+        "published_total": 5199
       },
       "queue": {
         "failed": 380,
@@ -37,7 +37,7 @@
       },
       "scheduler": {
         "age_min": 0.01,
-        "last_cycle_at": "2026-12-24T04:12:20Z",
+        "last_cycle_at": "2026-12-24T04:21:53Z",
         "ok": true
       },
       "sources": {
@@ -53,20 +53,20 @@
   },
   "health_path": "data/health.json",
   "image_rescued": 0,
-  "jobs_failed": 2,
+  "jobs_failed": 0,
   "migrations_applied": [],
-  "newest_story_latency_s": 1185.7,
-  "published": 1,
+  "newest_story_latency_s": 704.4,
+  "published": 3,
   "refused": 1,
   "retired": 0,
   "retired_extracted": 0,
   "retired_old": 0,
   "rewritten": 0,
-  "rewritten_fresh": 1,
-  "sources_checked": 33,
-  "sources_failed": 2,
-  "sources_ok": 31,
-  "started_at": "2026-12-24T04:10:11+00:00",
+  "rewritten_fresh": 3,
+  "sources_checked": 8,
+  "sources_failed": 0,
+  "sources_ok": 8,
+  "started_at": "2026-12-24T04:19:03+00:00",
   "steps": {
     "image_rescue": {
       "attempted": 2,
@@ -79,24 +79,24 @@
       "status": "ok"
     },
     "jobs": {
-      "claimed": 2,
+      "claimed": 0,
       "completed": 0,
-      "failed": 2,
+      "failed": 0,
       "recovered": 0,
       "status": "ok"
     },
     "monitor": {
-      "discovered": 6,
-      "jobs_enqueued": 2,
-      "sources_checked": 33,
-      "sources_failed": 2,
-      "sources_ok": 31,
+      "discovered": 2,
+      "jobs_enqueued": 0,
+      "sources_checked": 8,
+      "sources_failed": 0,
+      "sources_ok": 8,
       "status": "ok"
     },
     "publish": {
       "failed": 0,
-      "held_for_rewrite": 95,
-      "published": 1,
+      "held_for_rewrite": 94,
+      "published": 3,
       "refused": 1,
       "skipped_no_image": 51,
       "status": "ok"
@@ -117,33 +117,31 @@
       "attempted": 3,
       "by_kind": {
         "commons": 0,
-        "feed": 1,
+        "feed": 3,
         "openverse": 0
       },
       "by_source": {
-        "Al Jazeera": 2,
-        "BBC World": 1
+        "Al Jazeera": 1,
+        "BBC News": 1,
+        "The Guardian World": 1
       },
-      "done": 1,
-      "duration_s": 19.18,
-      "errors": [
-        "12963: source text too short (59 words)",
-        "12964: source text too short (66 words)"
-      ],
-      "failed": 2,
+      "done": 3,
+      "duration_s": 104.69,
+      "errors": [],
+      "failed": 0,
       "image_pending": 0,
       "job_durations_s": [
-        9.67,
-        18.68,
-        18.68
+        40.0,
+        72.24,
+        104.34
       ],
-      "max_job_s": 18.68,
+      "max_job_s": 104.34,
       "pace_cap": 3,
-      "pace_capped": 2092,
+      "pace_capped": 2093,
       "status": "ok"
     },
     "sitegen": {
-      "articles": 5189,
+      "articles": 5192,
       "gate_excluded": [
         "americas-game-president-trump-saved-the-date-for-the-rivalry-that-stands-above",
         "celebrity-backed-protesters-march-to-protect-adelaide-parklands-as-motogp-tree",
@@ -153,22 +151,22 @@
         "nasa-leaders-gene-kranz-to-discuss-moon-base-mission-control",
         "what-really-makes-people-happy-after-analysing-1m-data-points-these-researchers"
       ],
-      "pages": 5318,
+      "pages": 5321,
       "status": "ok"
     }
   },
   "storage": {
     "db_path": "data/ane.db",
-    "db_size_bytes": 84459520,
-    "db_size_mb": 80.547,
-    "disk_free_bytes": 88999370752,
-    "disk_free_mb": 84876.41,
+    "db_size_bytes": 84488192,
+    "db_size_mb": 80.574,
+    "disk_free_bytes": 88991571968,
+    "disk_free_mb": 84868.98,
     "disk_free_warn_mb": 500,
     "disk_total_bytes": 154993672192,
-    "images_count": 11918,
+    "images_count": 11924,
     "images_dir": "/home/runner/work/autonomous-news-engine/autonomous-news-engine/storage/images",
-    "images_size_bytes": 836294986,
-    "images_size_mb": 797.553,
+    "images_size_bytes": 836703231,
+    "images_size_mb": 797.942,
     "ok": true
   },
   "temp_cleaned": {
