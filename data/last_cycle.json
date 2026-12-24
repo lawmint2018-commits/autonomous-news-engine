@@ -1,26 +1,26 @@
 {
-  "discovered": 3,
+  "discovered": 0,
   "dry_run": false,
-  "duration_s": 244.411,
+  "duration_s": 221.124,
   "errors": {},
   "extracted": 0,
-  "finished_at": "2026-12-24T05:52:44+00:00",
+  "finished_at": "2026-12-24T06:05:43+00:00",
   "health": {
-    "checked_at": "2026-12-24T05:52:44Z",
+    "checked_at": "2026-12-24T06:05:42Z",
     "checks": {
       "database": {
         "integrity": "ok",
         "ok": true,
-        "size_bytes": 84615168,
+        "size_bytes": 84639744,
         "tables": 19
       },
       "disk": {
-        "free_mb": 84933.09,
+        "free_mb": 84900.84,
         "ok": true
       },
       "images": {
         "count": 868,
-        "dir_size_mb": 800.421,
+        "dir_size_mb": 800.651,
         "ok": true
       },
       "publishing": {
@@ -36,8 +36,8 @@
         "stuck": 0
       },
       "scheduler": {
-        "age_min": 0.0,
-        "last_cycle_at": "2026-12-24T05:52:44Z",
+        "age_min": 0.02,
+        "last_cycle_at": "2026-12-24T06:05:42Z",
         "ok": true
       },
       "sources": {
@@ -55,18 +55,18 @@
   "image_rescued": 0,
   "jobs_failed": 0,
   "migrations_applied": [],
-  "newest_story_latency_s": 460.0,
-  "published": 3,
+  "newest_story_latency_s": 1238.7,
+  "published": 0,
   "refused": 1,
   "retired": 0,
   "retired_extracted": 0,
   "retired_old": 0,
   "rewritten": 0,
-  "rewritten_fresh": 3,
-  "sources_checked": 33,
-  "sources_failed": 2,
-  "sources_ok": 31,
-  "started_at": "2026-12-24T05:48:39+00:00",
+  "rewritten_fresh": 2,
+  "sources_checked": 8,
+  "sources_failed": 0,
+  "sources_ok": 8,
+  "started_at": "2026-12-24T06:02:02+00:00",
   "steps": {
     "image_rescue": {
       "attempted": 2,
@@ -86,17 +86,17 @@
       "status": "ok"
     },
     "monitor": {
-      "discovered": 3,
+      "discovered": 0,
       "jobs_enqueued": 0,
-      "sources_checked": 33,
-      "sources_failed": 2,
-      "sources_ok": 31,
+      "sources_checked": 8,
+      "sources_failed": 0,
+      "sources_ok": 8,
       "status": "ok"
     },
     "publish": {
       "failed": 0,
       "held_for_rewrite": 95,
-      "published": 3,
+      "published": 0,
       "refused": 1,
       "skipped_no_image": 51,
       "status": "ok"
@@ -117,27 +117,28 @@
       "attempted": 3,
       "by_kind": {
         "commons": 0,
-        "feed": 3,
+        "feed": 2,
         "openverse": 0
       },
       "by_source": {
-        "Al Jazeera": 1,
-        "CNN Top Stories": 1,
-        "The Guardian World": 1
+        "BBC News": 1,
+        "CNN Top Stories": 2
       },
-      "done": 3,
-      "duration_s": 98.96,
-      "errors": [],
-      "failed": 0,
+      "done": 2,
+      "duration_s": 122.61,
+      "errors": [
+        "12673: ovh-mistral validation: banned phrase: 'moreover'; opening paragraph lacks title key terms (found ['nicknames'], need >= 2 of ['lost', 'nicknames', 'brazilians', 'dropping', 'them']) | ovh-mistral: ovh-mistral HTTP 429: {'message': 'API rate limit exceeded', 'request_id': '2fa520204caf872e928556758819707c'} | ovh-qwen: ovh-qwen HTTP 429: {'message': 'API rate limit exceeded', 'request_id': '2897a1513ce2c55b6304d815a7676a34'} | ovh-llama: ovh-llama HTTP 429: {'message': 'API rate limit exceeded',"
+      ],
+      "failed": 1,
       "image_pending": 0,
       "job_durations_s": [
-        33.96,
-        63.73,
-        98.56
+        42.04,
+        104.75,
+        121.8
       ],
-      "max_job_s": 98.56,
+      "max_job_s": 121.8,
       "pace_cap": 3,
-      "pace_capped": 2086,
+      "pace_capped": 2083,
       "status": "ok"
     },
     "sitegen": {
@@ -157,16 +158,16 @@
   },
   "storage": {
     "db_path": "data/ane.db",
-    "db_size_bytes": 84615168,
-    "db_size_mb": 80.695,
-    "disk_free_bytes": 89058820096,
-    "disk_free_mb": 84933.11,
+    "db_size_bytes": 84639744,
+    "db_size_mb": 80.719,
+    "disk_free_bytes": 89024995328,
+    "disk_free_mb": 84900.85,
     "disk_free_warn_mb": 500,
     "disk_total_bytes": 154993672192,
-    "images_count": 11958,
+    "images_count": 11962,
     "images_dir": "/home/runner/work/autonomous-news-engine/autonomous-news-engine/storage/images",
-    "images_size_bytes": 839301774,
-    "images_size_mb": 800.421,
+    "images_size_bytes": 839543402,
+    "images_size_mb": 800.651,
     "ok": true
   },
   "temp_cleaned": {
