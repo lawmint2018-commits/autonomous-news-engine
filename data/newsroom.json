@@ -13,6 +13,45 @@
   },
   "stories": [
     {
+      "id": "winter-storm-wallops-the-northeast-wiping-out-power-and-stranding-holiday",
+      "section": "us",
+      "topics": [],
+      "major": true,
+      "title": "Winter storm wallops the Northeast, wiping out power and stranding holiday travelers nationwide",
+      "dek": "A powerful winter storm that has been wreaking havoc across the country has now set its sights on the Northeast, causing widespread disruption and stranding holiday travelers.",
+      "author": "usnews7-newsroom",
+      "author_name": "USNews7 Newsroom",
+      "mode": "R",
+      "published": "2026-12-24T21:56:13Z",
+      "readMins": 1,
+      "summary": [
+        "A powerful winter storm that has been wreaking havoc across the country has now set its sights on the Northeast, causing widespread disruption and stranding holiday travelers.",
+        "The winter storm is causing significant disruption to travel plans, with over 5,700 flights delayed and more than 600 cancelled as of Thursday afternoon.",
+        "The storm is expected to continue moving through the Mid-Atlantic and Northeast, with a powerful cold front following close behind."
+      ],
+      "body": [
+        "A powerful winter storm that has been wreaking havoc across the country has now set its sights on the Northeast, causing widespread disruption and stranding holiday travelers. The storm, which has already dumped heavy snow in the Seattle area, spawned a tornado in Texas, and caused numerous accidents in Minnesota, is now bringing heavy rain to the Northeast, with more snow on the way.",
+        {
+          "type": "h",
+          "text": "Why it matters"
+        },
+        "The winter storm is causing significant disruption to travel plans, with over 5,700 flights delayed and more than 600 cancelled as of Thursday afternoon. The storm is also causing power outages, with nearly a quarter of a million homes and businesses in the US without electricity. The heavy rain is also expected to cause significant flash flooding and even catastrophic river flooding in parts of New England. Cities like Hartford, Providence, and Portland are particularly at risk, with a Level 3 of 4 risk of flooding.",
+        {
+          "type": "h",
+          "text": "What happens next"
+        },
+        "The storm is expected to continue moving through the Mid-Atlantic and Northeast, with a powerful cold front following close behind. This will cause temperatures to plummet and some of the rain to turn to snow. The storm is also expected to cause travel woes, with dangerous road conditions and delayed flights. The forecast for tonight and Christmas Day includes strong winds and potentially icy patches as temperatures fall to near or just below freezing Christmas morning. Some locations could see a significant drop in temperatures from Thursday afternoon through Friday at midday."
+      ],
+      "image": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-winter-storm-701e3f3e78798fb4.jpg",
+      "imageThumb": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-winter-storm-701e3f3e78798fb4-thumb.jpg",
+      "imageWidth": 1200,
+      "imageHeight": 800,
+      "thumbWidth": 400,
+      "imageAlt": "Winter storm wallops the Northeast, wiping out power and stranding holiday travelers nationwide",
+      "imageCredit": null,
+      "live": false
+    },
+    {
       "id": "trump-says-he-will-approve-crackdown-on-chinese-access-to-advanced-ai-chips",
       "section": "ai",
       "topics": [],
@@ -238245,10 +238284,16 @@
   ],
   "live": [
     {
+      "text": "Winter storm wallops the Northeast, wiping out power and stranding holiday travelers nationwide",
+      "at": "2026-12-24T21:56:13Z",
+      "story": "winter-storm-wallops-the-northeast-wiping-out-power-and-stranding-holiday",
+      "key": true
+    },
+    {
       "text": "Trump says he will approve crackdown on Chinese access to advanced AI chips",
       "at": "2026-12-24T21:41:34Z",
       "story": "trump-says-he-will-approve-crackdown-on-chinese-access-to-advanced-ai-chips",
-      "key": true
+      "key": false
     },
     {
       "text": "Pope Leo leads midnight mass at the Vatican",
@@ -238279,16 +238324,14 @@
       "at": "2026-12-24T20:54:43Z",
       "story": "christmas-eve-spacewalk-disrupted-by-finicky-connector-on-international-space",
       "key": false
-    },
-    {
-      "text": "Pedestrian, 18, dies after being hit by marked police car in south London",
-      "at": "2026-12-24T20:47:19Z",
-      "story": "pedestrian-18-dies-after-being-hit-by-marked-police-car-in-south-london",
-      "key": false
     }
   ],
   "liveQueued": [],
   "ticker": [
+    {
+      "text": "Winter storm wallops the Northeast, wiping out power and stranding holiday travelers nationwide",
+      "story": "winter-storm-wallops-the-northeast-wiping-out-power-and-stranding-holiday"
+    },
     {
       "text": "Trump says he will approve crackdown on Chinese access to advanced AI chips",
       "story": "trump-says-he-will-approve-crackdown-on-chinese-access-to-advanced-ai-chips"
@@ -238304,10 +238347,6 @@
     {
       "text": "Christmas Eve storms bring flight chaos and flood warnings to US",
       "story": "thousands-of-us-flights-delayed-by-christmas-eve-storm"
-    },
-    {
-      "text": "'We're on constant combat alert': Uneasy Christmas near Ukraine front line as ceasefire begins",
-      "story": "we-re-on-constant-combat-alert-uneasy-christmas-near-ukraine-front-line-as"
     }
   ]
 }
