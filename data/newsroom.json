@@ -13,6 +13,46 @@
   },
   "stories": [
     {
+      "id": "australian-mainland-set-for-first-white-christmas-in-20-years",
+      "section": "world",
+      "topics": [],
+      "major": true,
+      "title": "Australian mainland set for first white Christmas in 20 years",
+      "dek": "A rare snowfall has hit parts of south-eastern Australia, bringing the possibility of the mainland's first white Christmas in 20 years.",
+      "author": "usnews7-newsroom",
+      "author_name": "USNews7 Newsroom",
+      "mode": "R",
+      "published": "2026-12-24T11:29:05Z",
+      "readMins": 2,
+      "summary": [
+        "A rare snowfall has hit parts of south-eastern Australia, bringing the possibility of the mainland's first white Christmas in 20 years.",
+        "The prospect of a white Christmas is significant for the people of Australia, particularly those living in the mountains.",
+        "The snowfall is also notable because it is currently summertime in Australia, with temperatures often reaching the 30s."
+      ],
+      "body": [
+        "A rare snowfall has hit parts of south-eastern Australia, bringing the possibility of the mainland's first white Christmas in 20 years. The Australian mainland has not seen a white Christmas since 2006, but this could change if the snow continues to fall on Christmas Day. The Snowy Mountains in New South Wales received a brief but heavy snowfall on Thursday, with large flakes falling from the sky and leaving a shallow blanket of snow on the ground. This unexpected weather event has come just days after a summer heatwave, and has raised hopes that the mainland could experience a white Christmas for the first time in two decades.",
+        {
+          "type": "h",
+          "text": "Why it matters"
+        },
+        "The prospect of a white Christmas is significant for the people of Australia, particularly those living in the mountains. While snow is not uncommon in the highest mountains at this time of year, it is still a rare and exciting event for many. The snowfall has also brought a festive atmosphere to the region, with many people enjoying the unusual weather. For those who have traveled to the mountains for the holidays, the snow is a welcome surprise, and has added to the excitement of the season.",
+        "The snowfall is also notable because it is currently summertime in Australia, with temperatures often reaching the 30s. However, the highest mountains are capable of producing snow at this time of year, and the recent snowfall has brought a touch of winter to the region. The southern island state of Tasmania experienced a white Christmas last year, and now the mainland may follow suit.",
+        {
+          "type": "h",
+          "text": "What happens next"
+        },
+        "If the snow continues to fall on Christmas Day, it will be a historic event for the mainland. The town of Charlotte Pass has already received a significant amount of snow, and the slopes manager at the local snow resort has described it as an \"absolute dumping\". The weather forecast suggests that Sydney could experience one of its coldest Christmases for years, with hazardous conditions expected at Bondi Beach, a popular spot for Christmas Day swimming."
+      ],
+      "image": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-australian-mainland-5479062b40f487a8.jpg",
+      "imageThumb": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-australian-mainland-5479062b40f487a8-thumb.jpg",
+      "imageWidth": 1024,
+      "imageHeight": 576,
+      "thumbWidth": 400,
+      "imageAlt": "Australian mainland set for first white Christmas in 20 years",
+      "imageCredit": null,
+      "live": false
+    },
+    {
       "id": "is-trumps-cut-price-deal-to-snaffle-a-washington-landmark-a-grift-too-far",
       "section": "politics",
       "topics": [],
@@ -1358,7 +1398,7 @@
       "section": "world",
       "topics": [],
       "major": true,
-      "title": "Bomb kills at least 18 people at funeral ceremony in northwestern Pakistan",
+      "title": "Bomb kills at least 27 people at funeral ceremony in northwestern Pakistan",
       "dek": "A bomb detonated at a funeral ceremony in northwestern Pakistan, leaving at least 12 people dead and more than 30 injured.",
       "author": "usnews7-newsroom",
       "author_name": "USNews7 Newsroom",
@@ -1388,7 +1428,7 @@
       "imageWidth": 1280,
       "imageHeight": 960,
       "thumbWidth": 400,
-      "imageAlt": "Bomb kills at least 18 people at funeral ceremony in northwestern Pakistan",
+      "imageAlt": "Bomb kills at least 27 people at funeral ceremony in northwestern Pakistan",
       "imageCredit": null,
       "live": false
     },
@@ -234063,10 +234103,16 @@
   ],
   "live": [
     {
+      "text": "Australian mainland set for first white Christmas in 20 years",
+      "at": "2026-12-24T11:29:05Z",
+      "story": "australian-mainland-set-for-first-white-christmas-in-20-years",
+      "key": true
+    },
+    {
       "text": "Is Trump’s cut-price deal to snaffle a Washington landmark a grift too far?",
       "at": "2026-12-24T11:00:05Z",
       "story": "is-trumps-cut-price-deal-to-snaffle-a-washington-landmark-a-grift-too-far",
-      "key": true
+      "key": false
     },
     {
       "text": "Charity plans to restore Devon rainforest ‘where wildlife doesn’t just survive but thrives’",
@@ -234097,16 +234143,14 @@
       "at": "2026-12-24T10:28:57Z",
       "story": "israeli-military-data-shows-it-has-held-back-vital-aid-to-gaza-in-breach-of",
       "key": false
-    },
-    {
-      "text": "Norwich to appoint Tomasson as interim head coach",
-      "at": "2026-12-24T10:25:37Z",
-      "story": "norwich-to-appoint-tomasson-as-interim-head-coach",
-      "key": false
     }
   ],
   "liveQueued": [],
   "ticker": [
+    {
+      "text": "Australian mainland set for first white Christmas in 20 years",
+      "story": "australian-mainland-set-for-first-white-christmas-in-20-years"
+    },
     {
       "text": "Is Trump’s cut-price deal to snaffle a Washington landmark a grift too far?",
       "story": "is-trumps-cut-price-deal-to-snaffle-a-washington-landmark-a-grift-too-far"
@@ -234122,10 +234166,6 @@
     {
       "text": "Israeli strike kills two in Gaza as children’s hospital generator fails",
       "story": "israeli-strike-kills-two-in-gaza-as-childrens-hospital-generator-fails"
-    },
-    {
-      "text": "Russia-Ukraine ceasefire begins. History suggests these deals rarely hold",
-      "story": "russia-ukraine-ceasefire-begins-history-suggests-these-deals-rarely-hold"
     }
   ]
 }
