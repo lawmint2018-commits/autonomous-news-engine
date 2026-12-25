@@ -1,26 +1,26 @@
 {
   "discovered": 0,
   "dry_run": false,
-  "duration_s": 116.397,
+  "duration_s": 211.591,
   "errors": {},
   "extracted": 0,
-  "finished_at": "2026-12-25T19:42:53+00:00",
+  "finished_at": "2026-12-25T19:56:21+00:00",
   "health": {
-    "checked_at": "2026-12-25T19:42:53Z",
+    "checked_at": "2026-12-25T19:56:20Z",
     "checks": {
       "database": {
         "integrity": "ok",
         "ok": true,
-        "size_bytes": 88588288,
+        "size_bytes": 88596480,
         "tables": 19
       },
       "disk": {
-        "free_mb": 88200.49,
+        "free_mb": 84683.37,
         "ok": true
       },
       "images": {
         "count": 878,
-        "dir_size_mb": 854.269,
+        "dir_size_mb": 854.433,
         "ok": true
       },
       "publishing": {
@@ -36,8 +36,8 @@
         "stuck": 0
       },
       "scheduler": {
-        "age_min": 0.01,
-        "last_cycle_at": "2026-12-25T19:42:53Z",
+        "age_min": 0.02,
+        "last_cycle_at": "2026-12-25T19:56:20Z",
         "ok": true
       },
       "sources": {
@@ -55,18 +55,18 @@
   "image_rescued": 0,
   "jobs_failed": 0,
   "migrations_applied": [],
-  "newest_story_latency_s": 1617.5,
+  "newest_story_latency_s": 2424.8,
   "published": 0,
   "refused": 1,
   "retired": 0,
   "retired_extracted": 0,
   "retired_old": 0,
   "rewritten": 0,
-  "rewritten_fresh": 1,
-  "sources_checked": 8,
-  "sources_failed": 0,
-  "sources_ok": 8,
-  "started_at": "2026-12-25T19:40:57+00:00",
+  "rewritten_fresh": 3,
+  "sources_checked": 33,
+  "sources_failed": 2,
+  "sources_ok": 31,
+  "started_at": "2026-12-25T19:52:49+00:00",
   "steps": {
     "image_rescue": {
       "attempted": 2,
@@ -88,9 +88,9 @@
     "monitor": {
       "discovered": 0,
       "jobs_enqueued": 0,
-      "sources_checked": 8,
-      "sources_failed": 0,
-      "sources_ok": 8,
+      "sources_checked": 33,
+      "sources_failed": 2,
+      "sources_ok": 31,
       "status": "ok"
     },
     "publish": {
@@ -117,29 +117,25 @@
       "attempted": 3,
       "by_kind": {
         "commons": 0,
-        "feed": 1,
-        "openverse": 0
+        "feed": 2,
+        "openverse": 1
       },
       "by_source": {
-        "BBC News": 2,
-        "CNN Top Stories": 1
+        "CNN Top Stories": 3
       },
-      "done": 1,
-      "duration_s": 40.92,
-      "errors": [
-        "11612: source text too short (194 words)",
-        "11617: ovh-mistral: ovh-mistral HTTP 429: {'message': 'API rate limit exceeded', 'request_id': '7de42f0e44bedf4b6ebfed7b52a1b84b'} | ovh-qwen: ovh-qwen HTTP 429: {'message': 'API rate limit exceeded', 'request_id': '5abb0b68ddf318546da09236ff390f7d'} | ovh-llama: ovh-llama HTTP 429: {'message': 'API rate limit exceeded', 'request_id': '2f885741e6ad4b6a11e0450e46260420'} | kilo-glm: kilo-glm HTTP 404: {'error': 'The requested model is currently unavailable. Please choose a different model.', 'error_type"
-      ],
-      "failed": 2,
+      "done": 3,
+      "duration_s": 109.63,
+      "errors": [],
+      "failed": 0,
       "image_pending": 0,
       "job_durations_s": [
-        1.8,
-        12.62,
-        40.48
+        12.76,
+        71.54,
+        109.01
       ],
-      "max_job_s": 40.48,
+      "max_job_s": 109.01,
       "pace_cap": 3,
-      "pace_capped": 2137,
+      "pace_capped": 2136,
       "status": "ok"
     },
     "sitegen": {
@@ -159,16 +155,16 @@
   },
   "storage": {
     "db_path": "data/ane.db",
-    "db_size_bytes": 88588288,
-    "db_size_mb": 84.484,
-    "disk_free_bytes": 92484952064,
-    "disk_free_mb": 88200.52,
+    "db_size_bytes": 88596480,
+    "db_size_mb": 84.492,
+    "disk_free_bytes": 88796966912,
+    "disk_free_mb": 84683.39,
     "disk_free_warn_mb": 500,
     "disk_total_bytes": 154993672192,
-    "images_count": 12666,
+    "images_count": 12670,
     "images_dir": "/home/runner/work/autonomous-news-engine/autonomous-news-engine/storage/images",
-    "images_size_bytes": 895766423,
-    "images_size_mb": 854.269,
+    "images_size_bytes": 895938386,
+    "images_size_mb": 854.433,
     "ok": true
   },
   "temp_cleaned": {
