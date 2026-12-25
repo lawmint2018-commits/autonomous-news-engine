@@ -1,32 +1,32 @@
 {
   "discovered": 4,
   "dry_run": false,
-  "duration_s": 207.755,
+  "duration_s": 199.47,
   "errors": {},
   "extracted": 0,
-  "finished_at": "2026-12-25T08:20:52+00:00",
+  "finished_at": "2026-12-25T08:34:05+00:00",
   "health": {
-    "checked_at": "2026-12-25T08:20:52Z",
+    "checked_at": "2026-12-25T08:34:05Z",
     "checks": {
       "database": {
         "integrity": "ok",
         "ok": true,
-        "size_bytes": 87535616,
+        "size_bytes": 87560192,
         "tables": 19
       },
       "disk": {
-        "free_mb": 84780.67,
+        "free_mb": 84770.23,
         "ok": true
       },
       "images": {
         "count": 876,
-        "dir_size_mb": 837.063,
+        "dir_size_mb": 837.273,
         "ok": true
       },
       "publishing": {
-        "last_deploy_at": "2026-12-25T06:22:46.486989+00:00",
+        "last_deploy_at": "2026-12-25T08:17:25.898841+00:00",
         "ok": true,
-        "published_total": 5405
+        "published_total": 5407
       },
       "queue": {
         "failed": 388,
@@ -36,8 +36,8 @@
         "stuck": 0
       },
       "scheduler": {
-        "age_min": 0.0,
-        "last_cycle_at": "2026-12-25T08:20:52Z",
+        "age_min": 0.01,
+        "last_cycle_at": "2026-12-25T08:34:05Z",
         "ok": true
       },
       "sources": {
@@ -55,18 +55,18 @@
   "image_rescued": 0,
   "jobs_failed": 0,
   "migrations_applied": [],
-  "newest_story_latency_s": 874.1,
-  "published": 3,
+  "newest_story_latency_s": 1215.4,
+  "published": 2,
   "refused": 1,
   "retired": 0,
   "retired_extracted": 0,
   "retired_old": 0,
   "rewritten": 0,
-  "rewritten_fresh": 3,
-  "sources_checked": 8,
-  "sources_failed": 0,
-  "sources_ok": 8,
-  "started_at": "2026-12-25T08:17:24+00:00",
+  "rewritten_fresh": 2,
+  "sources_checked": 33,
+  "sources_failed": 2,
+  "sources_ok": 31,
+  "started_at": "2026-12-25T08:30:46+00:00",
   "steps": {
     "image_rescue": {
       "attempted": 2,
@@ -88,15 +88,15 @@
     "monitor": {
       "discovered": 4,
       "jobs_enqueued": 0,
-      "sources_checked": 8,
-      "sources_failed": 0,
-      "sources_ok": 8,
+      "sources_checked": 33,
+      "sources_failed": 2,
+      "sources_ok": 31,
       "status": "ok"
     },
     "publish": {
       "failed": 0,
-      "held_for_rewrite": 94,
-      "published": 3,
+      "held_for_rewrite": 95,
+      "published": 2,
       "refused": 1,
       "skipped_no_image": 51,
       "status": "ok"
@@ -118,29 +118,32 @@
       "by_kind": {
         "commons": 0,
         "feed": 2,
-        "openverse": 1
+        "openverse": 0
       },
       "by_source": {
-        "Al Jazeera": 2,
-        "The Guardian World": 1
+        "Al Jazeera": 1,
+        "BBC News": 1,
+        "The Guardian US": 1
       },
-      "done": 3,
-      "duration_s": 124.66,
-      "errors": [],
-      "failed": 0,
+      "done": 2,
+      "duration_s": 93.73,
+      "errors": [
+        "13311: ovh-mistral: ovh-mistral HTTP 429: {'message': 'API rate limit exceeded', 'request_id': '723e512aed11fa2c3d58cc582c4baf64'} | ovh-qwen: empty reply | ovh-llama: ovh-llama HTTP 429: {'message': 'API rate limit exceeded', 'request_id': 'dc6cc04d35f15117cc8a434238c19232'} | kilo-glm: kilo-glm HTTP 404: {'error': 'The requested model is currently unavailable. Please choose a different model.', 'error_type': 'unavailable_model', 'message': 'The requested model is currently unavailable. Please choose "
+      ],
+      "failed": 1,
       "image_pending": 0,
       "job_durations_s": [
-        69.82,
-        94.08,
-        124.16
+        59.73,
+        72.63,
+        93.12
       ],
-      "max_job_s": 124.16,
+      "max_job_s": 93.12,
       "pace_cap": 3,
-      "pace_capped": 2143,
+      "pace_capped": 2144,
       "status": "ok"
     },
     "sitegen": {
-      "articles": 5398,
+      "articles": 5400,
       "gate_excluded": [
         "americas-game-president-trump-saved-the-date-for-the-rivalry-that-stands-above",
         "celebrity-backed-protesters-march-to-protect-adelaide-parklands-as-motogp-tree",
@@ -150,22 +153,22 @@
         "nasa-leaders-gene-kranz-to-discuss-moon-base-mission-control",
         "what-really-makes-people-happy-after-analysing-1m-data-points-these-researchers"
       ],
-      "pages": 5531,
+      "pages": 5533,
       "status": "ok"
     }
   },
   "storage": {
     "db_path": "data/ane.db",
-    "db_size_bytes": 87535616,
-    "db_size_mb": 83.48,
-    "disk_free_bytes": 88898990080,
-    "disk_free_mb": 84780.68,
+    "db_size_bytes": 87560192,
+    "db_size_mb": 83.504,
+    "disk_free_bytes": 88888057856,
+    "disk_free_mb": 84770.26,
     "disk_free_warn_mb": 500,
     "disk_total_bytes": 154993672192,
-    "images_count": 12448,
+    "images_count": 12452,
     "images_dir": "/home/runner/work/autonomous-news-engine/autonomous-news-engine/storage/images",
-    "images_size_bytes": 877724087,
-    "images_size_mb": 837.063,
+    "images_size_bytes": 877944065,
+    "images_size_mb": 837.273,
     "ok": true
   },
   "temp_cleaned": {
