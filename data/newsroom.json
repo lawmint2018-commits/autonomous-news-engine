@@ -13,6 +13,46 @@
   },
   "stories": [
     {
+      "id": "suspected-ai-hack-compromises-data-of-860-000-travellers-to-south-korea",
+      "section": "ai",
+      "topics": [],
+      "major": true,
+      "title": "Suspected AI hack compromises data of 860,000 travellers to South Korea",
+      "dek": "A suspected hack targeting South Korea’s border control portal compromises the personal data of roughly 860,000 travellers.",
+      "author": "usnews7-newsroom",
+      "author_name": "USNews7 Newsroom",
+      "mode": "R",
+      "published": "2026-12-25T16:09:27Z",
+      "readMins": 1,
+      "summary": [
+        "A suspected hack targeting South Korea’s border control portal compromises the personal data of roughly 860,000 travellers.",
+        "The compromised files reportedly contain names, birth dates, partial passport identifiers, customs form submissions, family group sizes, and crew designations.",
+        "This breach highlights the growing vulnerability of national entry systems to automated digital threats."
+      ],
+      "body": [
+        "A suspected hack targeting South Korea’s border control portal compromises the personal data of roughly 860,000 travellers. Officials at the national customs service reported that unauthorized access to their digital declaration platform was spotted midweek, prompting immediate emergency shutdowns to contain the intrusion. Investigators are currently piecing together the exact method and full scope of the breach, though they have confirmed that sensitive visitor information was exposed.",
+        "The compromised files reportedly contain names, birth dates, partial passport identifiers, customs form submissions, family group sizes, and crew designations. While no group has claimed responsibility for the intrusion, authorities flagged artificial intelligence as a likely tool in the operation, even though they have not yet detailed how that technology was deployed. The incident adds to a growing list of digital threats facing the nation, following recent strikes on financial institutions, government ministries, and public utilities.",
+        {
+          "type": "h",
+          "text": "Why it matters"
+        },
+        "This breach highlights the growing vulnerability of national entry systems to automated digital threats. As cybercriminals leverage machine learning to execute complex, multi-step intrusions with little human oversight, the speed and scale of these operations have increased dramatically. For the affected visitors and the agencies responsible for border security, the exposure underscores how quickly automated tools can bypass traditional defenses, leaving large volumes of sensitive information at risk during high-traffic travel periods.",
+        {
+          "type": "h",
+          "text": "What happens next"
+        },
+        "Officials plan to contact every individual whose information may have been exposed and will request a coordinated security review from the country’s intelligence and cyber defense agencies. Meanwhile, national security offices are ramping up defensive measures across government departments, military units, and private companies to guard against further intrusions during the upcoming holiday season. Enhanced monitoring systems are already tracking suspicious login patterns and credential reuse attempts, though the full investigation into the attack’s origin and technical execution remains ongoing."
+      ],
+      "image": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-suspected-hack-5769fe6b5b9e9e5e.jpg",
+      "imageThumb": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-suspected-hack-5769fe6b5b9e9e5e-thumb.jpg",
+      "imageWidth": 1200,
+      "imageHeight": 675,
+      "thumbWidth": 400,
+      "imageAlt": "Suspected AI hack compromises data of 860,000 travellers to South Korea",
+      "imageCredit": null,
+      "live": false
+    },
+    {
       "id": "pope-leo-prays-for-children-in-ukraine-gaza-and-sudan-in-christmas-blessing",
       "section": "world",
       "topics": [],
@@ -243158,10 +243198,16 @@
   ],
   "live": [
     {
+      "text": "Suspected AI hack compromises data of 860,000 travellers to South Korea",
+      "at": "2026-12-25T16:09:27Z",
+      "story": "suspected-ai-hack-compromises-data-of-860-000-travellers-to-south-korea",
+      "key": true
+    },
+    {
       "text": "Pope Leo prays for children in Ukraine, Gaza and Sudan in Christmas blessing",
       "at": "2026-12-25T16:09:00Z",
       "story": "pope-leo-prays-for-children-in-ukraine-gaza-and-sudan-in-christmas-blessing",
-      "key": true
+      "key": false
     },
     {
       "text": "Vomiting and elation: the dangerous, pulse-racing thrill of Great Lakes sailing",
@@ -243192,16 +243238,14 @@
       "at": "2026-12-25T15:02:20Z",
       "story": "supply-chain-chaos-china-warns-us-against-signing-export-bill",
       "key": false
-    },
-    {
-      "text": "Potent US storm knocks out power for hundreds of thousands",
-      "at": "2026-12-25T15:00:48Z",
-      "story": "potent-us-storm-knocks-out-power-for-hundreds-of-thousands",
-      "key": false
     }
   ],
   "liveQueued": [],
   "ticker": [
+    {
+      "text": "Suspected AI hack compromises data of 860,000 travellers to South Korea",
+      "story": "suspected-ai-hack-compromises-data-of-860-000-travellers-to-south-korea"
+    },
     {
       "text": "Pope Leo prays for children in Ukraine, Gaza and Sudan in Christmas blessing",
       "story": "pope-leo-prays-for-children-in-ukraine-gaza-and-sudan-in-christmas-blessing"
@@ -243217,10 +243261,6 @@
     {
       "text": "King’s Christmas address warns against letting ‘white heat’ of AI eclipse ‘light of humanity’",
       "story": "kings-christmas-address-warns-against-letting-white-heat-of-ai-eclipse-light-of"
-    },
-    {
-      "text": "Technology must never eclipse light of humanity, King says in Christmas broadcast",
-      "story": "technology-must-never-eclipse-light-of-humanity-king-says-in-christmas-broadcast"
     }
   ]
 }
