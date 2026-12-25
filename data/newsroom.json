@@ -13,6 +13,45 @@
   },
   "stories": [
     {
+      "id": "the-best-year-in-1986-my-lab-made-a-discovery-that-would-change-our",
+      "section": "science",
+      "topics": [],
+      "major": true,
+      "title": "The best year: In 1986, my lab made a discovery that would change our understanding of life | Paul Nurse",
+      "dek": "The best year in my scientific life was 1986, when my lab made a discovery that changed our understanding of life.",
+      "author": "usnews7-newsroom",
+      "author_name": "USNews7 Newsroom",
+      "mode": "R",
+      "published": "2026-12-25T06:00:45Z",
+      "readMins": 1,
+      "summary": [
+        "The best year in my scientific life was 1986, when my lab made a discovery that changed our understanding of life.",
+        "The result reached far beyond the yeast in my plates.",
+        "The source does not set out a specific next step or timeline for this work."
+      ],
+      "body": [
+        "The best year in my scientific life was 1986, when my lab made a discovery that changed our understanding of life. I had spent more than a decade studying how cells divide, using yeast because the process is far simpler to follow in a basic organism than in a human one. That year, unexpectedly, we showed that human cells control their division in much the same way as yeast cells do. Because the two organisms are so distantly related, the finding suggested that the fundamental mechanism behind cell division may be shared across much of the life around us.",
+        {
+          "type": "h",
+          "text": "Why it matters"
+        },
+        "The result reached far beyond the yeast in my plates. By linking a gene first identified in yeast to its human counterpart, it pointed to a common system for controlling cell division across a wide range of living things. That insight helped shape later thinking about how simple organisms can shed light on human genes and diseases, including cancer, and about the treatment of serious human illness.",
+        {
+          "type": "h",
+          "text": "What happens next"
+        },
+        "The source does not set out a specific next step or timeline for this work. What remains is the wider research that followed, building on the finding that CDKs are found in all life except bacteria and sit at the centre of a universal mechanism controlling cell division. Further study of those genes and the diseases connected to them was left to follow."
+      ],
+      "image": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-best-year-145385aade7739a0.jpg",
+      "imageThumb": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-best-year-145385aade7739a0-thumb.jpg",
+      "imageWidth": 1280,
+      "imageHeight": 1687,
+      "thumbWidth": 400,
+      "imageAlt": "Sir Paul Maxime Nurse, PRS (born 25 January 1949) is a British biochemist and Nobel laureate.",
+      "imageCredit": "Photo: Not specified in the submission, CC BY-SA 3.0",
+      "live": false
+    },
+    {
       "id": "khartoums-christians-look-to-church-for-hope-after-years-of-sudan-war",
       "section": "world",
       "topics": [],
@@ -239653,10 +239692,16 @@
   ],
   "live": [
     {
+      "text": "The best year: In 1986, my lab made a discovery that would change our understanding of life | Paul Nurse",
+      "at": "2026-12-25T06:00:45Z",
+      "story": "the-best-year-in-1986-my-lab-made-a-discovery-that-would-change-our",
+      "key": true
+    },
+    {
       "text": "Khartoum’s Christians look to church for hope after years of Sudan war",
       "at": "2026-12-25T05:28:55Z",
       "story": "khartoums-christians-look-to-church-for-hope-after-years-of-sudan-war",
-      "key": true
+      "key": false
     },
     {
       "text": "Rare all-white panda in China makes ‘amazing’ survival into adulthood",
@@ -239687,16 +239732,14 @@
       "at": "2026-12-25T04:52:42Z",
       "story": "china-accuses-us-of-weaponising-trade-as-trump-to-sign-chip-export-bill",
       "key": false
-    },
-    {
-      "text": "Japan to boost support for US military bases by 50%",
-      "at": "2026-12-25T04:50:06Z",
-      "story": "japan-to-boost-support-for-us-military-bases-by-50",
-      "key": false
     }
   ],
   "liveQueued": [],
   "ticker": [
+    {
+      "text": "The best year: In 1986, my lab made a discovery that would change our understanding of life | Paul Nurse",
+      "story": "the-best-year-in-1986-my-lab-made-a-discovery-that-would-change-our"
+    },
     {
       "text": "Khartoum’s Christians look to church for hope after years of Sudan war",
       "story": "khartoums-christians-look-to-church-for-hope-after-years-of-sudan-war"
@@ -239712,10 +239755,6 @@
     {
       "text": "No money, no homes, no hope: Nepal flood survivors despair at slow progress",
       "story": "no-money-no-homes-no-hope-nepal-flood-survivors-despair-at-slow-progress"
-    },
-    {
-      "text": "OpenAI reveals details about ‘wedding’ organised by its AI agents",
-      "story": "openai-reveals-details-about-wedding-organised-by-its-ai-agents"
     }
   ]
 }
