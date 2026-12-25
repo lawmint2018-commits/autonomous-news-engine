@@ -1,26 +1,26 @@
 {
-  "discovered": 0,
+  "discovered": 1,
   "dry_run": false,
-  "duration_s": 238.624,
+  "duration_s": 188.159,
   "errors": {},
   "extracted": 0,
-  "finished_at": "2026-12-25T04:04:54+00:00",
+  "finished_at": "2026-12-25T04:17:41+00:00",
   "health": {
-    "checked_at": "2026-12-25T04:04:53Z",
+    "checked_at": "2026-12-25T04:17:40Z",
     "checks": {
       "database": {
         "integrity": "ok",
         "ok": true,
-        "size_bytes": 87195648,
+        "size_bytes": 87203840,
         "tables": 19
       },
       "disk": {
-        "free_mb": 84764.31,
+        "free_mb": 84796.88,
         "ok": true
       },
       "images": {
         "count": 876,
-        "dir_size_mb": 830.357,
+        "dir_size_mb": 830.552,
         "ok": true
       },
       "publishing": {
@@ -37,7 +37,7 @@
       },
       "scheduler": {
         "age_min": 0.01,
-        "last_cycle_at": "2026-12-25T04:04:53Z",
+        "last_cycle_at": "2026-12-25T04:17:40Z",
         "ok": true
       },
       "sources": {
@@ -55,18 +55,18 @@
   "image_rescued": 0,
   "jobs_failed": 0,
   "migrations_applied": [],
-  "newest_story_latency_s": 2000.7,
+  "newest_story_latency_s": 2767.7,
   "published": 0,
   "refused": 1,
   "retired": 0,
   "retired_extracted": 0,
   "retired_old": 0,
   "rewritten": 0,
-  "rewritten_fresh": 1,
-  "sources_checked": 8,
-  "sources_failed": 0,
-  "sources_ok": 8,
-  "started_at": "2026-12-25T04:00:55+00:00",
+  "rewritten_fresh": 2,
+  "sources_checked": 33,
+  "sources_failed": 2,
+  "sources_ok": 31,
+  "started_at": "2026-12-25T04:14:32+00:00",
   "steps": {
     "image_rescue": {
       "attempted": 2,
@@ -86,16 +86,16 @@
       "status": "ok"
     },
     "monitor": {
-      "discovered": 0,
+      "discovered": 1,
       "jobs_enqueued": 0,
-      "sources_checked": 8,
-      "sources_failed": 0,
-      "sources_ok": 8,
+      "sources_checked": 33,
+      "sources_failed": 2,
+      "sources_ok": 31,
       "status": "ok"
     },
     "publish": {
       "failed": 0,
-      "held_for_rewrite": 96,
+      "held_for_rewrite": 97,
       "published": 0,
       "refused": 1,
       "skipped_no_image": 51,
@@ -117,26 +117,28 @@
       "attempted": 3,
       "by_kind": {
         "commons": 0,
-        "feed": 1,
+        "feed": 2,
         "openverse": 0
       },
       "by_source": {
+        "Al Jazeera": 1,
         "BBC News": 2
       },
-      "done": 1,
-      "duration_s": 150.0,
+      "done": 2,
+      "duration_s": 77.91,
       "errors": [
-        "12591: ovh-mistral validation: too short (133 shipped words, need 200) | ovh-mistral: ovh-mistral HTTP 429: {'message': 'API rate limit exceeded', 'request_id': '25fc105ad4e6532d5567042eb6067e59'} | ovh-qwen: ovh-qwen HTTP 429: {'message': 'API rate limit exceeded', 'request_id': '646e5123ee511d6300763e33ac2ea61e'} | ovh-llama: ovh-llama HTTP 429: {'message': 'API rate limit exceeded', 'request_id': '5241ea66a98daf403a08674c61d48c0c'} | kilo-glm: kilo-glm HTTP 404: {'error': 'The requested model is cur"
+        "13268: source text too short (65 words)"
       ],
       "failed": 1,
       "image_pending": 0,
       "job_durations_s": [
-        97.35,
-        133.46
+        0.75,
+        7.16,
+        77.07
       ],
-      "max_job_s": 133.46,
+      "max_job_s": 77.07,
       "pace_cap": 3,
-      "pace_capped": 2145,
+      "pace_capped": 2144,
       "status": "ok"
     },
     "sitegen": {
@@ -156,16 +158,16 @@
   },
   "storage": {
     "db_path": "data/ane.db",
-    "db_size_bytes": 87195648,
-    "db_size_mb": 83.156,
-    "disk_free_bytes": 88881840128,
-    "disk_free_mb": 84764.33,
+    "db_size_bytes": 87203840,
+    "db_size_mb": 83.164,
+    "disk_free_bytes": 88916000768,
+    "disk_free_mb": 84796.91,
     "disk_free_warn_mb": 500,
     "disk_total_bytes": 154993672192,
-    "images_count": 12364,
+    "images_count": 12368,
     "images_dir": "/home/runner/work/autonomous-news-engine/autonomous-news-engine/storage/images",
-    "images_size_bytes": 870692609,
-    "images_size_mb": 830.357,
+    "images_size_bytes": 870896656,
+    "images_size_mb": 830.552,
     "ok": true
   },
   "temp_cleaned": {
