@@ -13,6 +13,45 @@
   },
   "stories": [
     {
+      "id": "brazil-swelters-on-christmas-day-as-rio-hits-its-highest-heat-alert",
+      "section": "world",
+      "topics": [],
+      "major": true,
+      "title": "Brazil swelters on Christmas Day as Rio hits its highest heat alert",
+      "dek": "Sao Paulo, the country’s most populous city, is also under heat alert, recording the highest temperature in three years.",
+      "author": "usnews7-newsroom",
+      "author_name": "USNews7 Newsroom",
+      "mode": "R",
+      "published": "2026-12-25T23:08:46Z",
+      "readMins": 2,
+      "summary": [
+        "Sao Paulo, the country’s most populous city, is also under heat alert, recording the highest temperature in three years.",
+        "The heat alert represents the most severe classification Rio’s system has ever issued.",
+        "Local authorities have indicated that the heat will likely begin to ease on Sunday, though they noted it is possible that temperatures could reach new highs for the year before that occurs."
+      ],
+      "body": [
+        "Sao Paulo, the country’s most populous city, is also under heat alert, recording the highest temperature in three years. Rio de Janeiro is spending Christmas under the highest heat alert it has ever issued, as a heatwave bakes much of the nation. Temperatures in Rio reached 36.7 degrees Celsius at midday on Friday, the national weather service reported. The city’s forecast called for a high of 41C, but the heat index could climb to 44C, feeling even more intense. Sao Paulo matched the heat with 33.4C, its hottest reading in three years, and also flies a heat alert. Local authorities warned there is even a possibility that temperatures could hit new highs for the year before the heat begins to ease on Sunday.",
+        {
+          "type": "h",
+          "text": "Why it matters"
+        },
+        "The heat alert represents the most severe classification Rio’s system has ever issued. Reaching the top of its five-step scale means a heat index above 44C for at least two hours a day, with extreme conditions expected for at least three days. The city has responded by suspending outdoor activities and opening 76 cooling points in public spaces. Health officials report that since the heatwave began on Saturday, more than four thousand people have sought treatment for complications possibly related to the heat. The situation reflects a broader pattern, as the national weather service issued its highest warning for Christmas Day across 16 states and the Federal District, with temperatures forecast to run more than 5C above average.",
+        {
+          "type": "h",
+          "text": "What happens next"
+        },
+        "Local authorities have indicated that the heat will likely begin to ease on Sunday, though they noted it is possible that temperatures could reach new highs for the year before that occurs. The heatwave’s duration and the speed of the cooldown remain uncertain, as the national forecast centers on the continuing influence of El Nino and broader warming trends. Brazilian media reported that cooling centers will remain open, and health departments are monitoring the surge in heat-related complaints as the holiday period continues."
+      ],
+      "image": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-brazil-swelters-83c8a4380963b7e3.jpg",
+      "imageThumb": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-brazil-swelters-83c8a4380963b7e3-thumb.jpg",
+      "imageWidth": 1280,
+      "imageHeight": 960,
+      "thumbWidth": 400,
+      "imageAlt": "Brazil swelters on Christmas Day as Rio hits its highest heat alert",
+      "imageCredit": null,
+      "live": false
+    },
+    {
       "id": "iran-threatens-us-ai-infrastructure-if-war-resumes-what-is-at-stake",
       "section": "ai",
       "topics": [
@@ -180,7 +219,7 @@
         "ukraine-russia"
       ],
       "major": true,
-      "title": "Christmas truce between Russia and Ukraine ends with no reports of major strikes",
+      "title": "Russia launches missile attack on Kyiv after Christmas ceasefire expires",
       "dek": "A two-day Christmas ceasefire between Russia and Ukraine has come to an end, and neither side has reported any major strikes during the pause.",
       "author": "usnews7-newsroom",
       "author_name": "USNews7 Newsroom",
@@ -212,7 +251,7 @@
       "imageWidth": 1024,
       "imageHeight": 576,
       "thumbWidth": 400,
-      "imageAlt": "Christmas truce between Russia and Ukraine ends with no reports of major strikes",
+      "imageAlt": "Russia launches missile attack on Kyiv after Christmas ceasefire expires",
       "imageCredit": null,
       "live": false
     },
@@ -244286,10 +244325,16 @@
   ],
   "live": [
     {
+      "text": "Brazil swelters on Christmas Day as Rio hits its highest heat alert",
+      "at": "2026-12-25T23:08:46Z",
+      "story": "brazil-swelters-on-christmas-day-as-rio-hits-its-highest-heat-alert",
+      "key": true
+    },
+    {
       "text": "Iran threatens US AI infrastructure if war resumes. What is at stake?",
       "at": "2026-12-25T22:13:39Z",
       "story": "iran-threatens-us-ai-infrastructure-if-war-resumes-what-is-at-stake",
-      "key": true
+      "key": false
     },
     {
       "text": "Swift’s second-half double lifts Bears past Packers to clinch playoff berth",
@@ -244304,7 +244349,7 @@
       "key": false
     },
     {
-      "text": "Christmas truce between Russia and Ukraine ends with no reports of major strikes",
+      "text": "Russia launches missile attack on Kyiv after Christmas ceasefire expires",
       "at": "2026-12-25T21:14:34Z",
       "story": "christmas-truce-between-russia-and-ukraine-ends-with-no-reports-of-major-strikes",
       "key": false
@@ -244320,16 +244365,14 @@
       "at": "2026-12-25T20:12:36Z",
       "story": "new-york-governor-extends-moratorium-on-datacenters-until-end-of-2027",
       "key": false
-    },
-    {
-      "text": "Wembanyama scores 41 as Spurs edge Knicks while Celtics rout Heat on Christmas Day",
-      "at": "2026-12-25T20:12:19Z",
-      "story": "wembanyama-pours-in-41-as-spurs-edge-knicks-in-christmas-day-nba-finals-rematch",
-      "key": false
     }
   ],
   "liveQueued": [],
   "ticker": [
+    {
+      "text": "Brazil swelters on Christmas Day as Rio hits its highest heat alert",
+      "story": "brazil-swelters-on-christmas-day-as-rio-hits-its-highest-heat-alert"
+    },
     {
       "text": "Iran threatens US AI infrastructure if war resumes. What is at stake?",
       "story": "iran-threatens-us-ai-infrastructure-if-war-resumes-what-is-at-stake"
@@ -244343,12 +244386,8 @@
       "story": "build-your-o-p-career-with-a-strong-residency-at-va"
     },
     {
-      "text": "Christmas truce between Russia and Ukraine ends with no reports of major strikes",
+      "text": "Russia launches missile attack on Kyiv after Christmas ceasefire expires",
       "story": "christmas-truce-between-russia-and-ukraine-ends-with-no-reports-of-major-strikes"
-    },
-    {
-      "text": "Bruce Willis' wife calls for US dementia registry",
-      "story": "bruce-willis-wife-calls-for-us-dementia-registry"
     }
   ]
 }
