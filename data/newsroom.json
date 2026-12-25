@@ -13,6 +13,46 @@
   },
   "stories": [
     {
+      "id": "japan-to-boost-support-for-us-military-bases-by-50",
+      "section": "politics",
+      "topics": [],
+      "major": true,
+      "title": "Japan to boost support for US military bases by 50%",
+      "dek": "Japan plans to raise its financial support for the large US military presence in the country by more than 50% over the next five years, bringing the amount to $10.25 billion, the government announced Friday.",
+      "author": "usnews7-newsroom",
+      "author_name": "USNews7 Newsroom",
+      "mode": "R",
+      "published": "2026-12-25T04:50:06Z",
+      "readMins": 2,
+      "summary": [
+        "Japan plans to raise its financial support for the large US military presence in the country by more than 50% over the next five years, bringing the amount to $10.25 billion, the government announced Friday.",
+        "Those installations are among the most important US bases in Asia, and they sit at the center of Washington’s effort to forward-deploy forces and deter possible aggression from China, North Korea and Russia.",
+        "Much of the new money is meant to cover wages for more than 25,000 Japanese workers and to fund some construction, maintenance and utilities across the network of US bases."
+      ],
+      "body": [
+        "Japan plans to raise its financial support for the large US military presence in the country by more than 50% over the next five years, bringing the amount to $10.25 billion, the government announced Friday. The move expands Tokyo’s role in covering costs tied to the biggest overseas American troop deployment in the world, which is based at sites including Kadena Air Base in Okinawa and Yokosuka Naval Base on Honshu.",
+        {
+          "type": "h",
+          "text": "Why it matters"
+        },
+        "Those installations are among the most important US bases in Asia, and they sit at the center of Washington’s effort to forward-deploy forces and deter possible aggression from China, North Korea and Russia. Japan has long served as a key staging and support point for US military activity in the region, including during the Korean and Vietnam wars. The wider arrangement also reflects a shift in the burden-sharing debate: the increased Japanese payments are seen as a win for the Trump administration, which has pressed allies to carry more of the cost of the US military presence on their soil and to raise overall defense spending.",
+        {
+          "type": "h",
+          "text": "What happens next"
+        },
+        "Much of the new money is meant to cover wages for more than 25,000 Japanese workers and to fund some construction, maintenance and utilities across the network of US bases. Payroll for the more than 53,000 US troops and Defense Department civilians on those bases, along with equipment and operations costs, remains the responsibility of Washington. The five-year plan was approved alongside a broader push by Prime Minister Sanae Takaichi’s government to increase Japan’s overall defense spending by 50%, with new emphasis on weapons stockpiles and developing abilities in drones and artificial intelligence. That defense budget will go to the Diet, the country’s parliament, during next year’s regular session, with the government aiming to secure passage by the end of March 2027.",
+        "The base spending plan follows an earlier announcement this month of Japan’s first revamp of its national security strategy in four years, in which Tokyo said the Japan-U.S. Alliance has become stronger than ever before. That document also noted that Washington has taken the position that the days of the United States alone contributing to propping up the entire world order are over. The base network is a legacy of Japan’s 1945 defeat in World War II, when American occupation troops deployed around the country, at one point numbering more than 400,000."
+      ],
+      "image": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-japan-boost-c680aca68c2c54ac.jpg",
+      "imageThumb": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-japan-boost-c680aca68c2c54ac-thumb.jpg",
+      "imageWidth": 1200,
+      "imageHeight": 800,
+      "thumbWidth": 400,
+      "imageAlt": "Japan to boost support for US military bases by 50%",
+      "imageCredit": null,
+      "live": false
+    },
+    {
       "id": "trinidad-and-tobago-downgrades-ties-with-cuba-as-us-tensions-mount",
       "section": "world",
       "topics": [],
@@ -305,7 +345,7 @@
       "section": "world",
       "topics": [],
       "major": true,
-      "title": "Royal Family to attend traditional Christmas service at Sandringham",
+      "title": "Royal Family to attend traditional service at Sandringham",
       "dek": "The Royal Family will gather at Sandringham for its traditional Christmas celebration, with King Charles III and Queen Camilla set to attend a service at St Mary Magdalene Church on the Norfolk estate.",
       "author": "usnews7-newsroom",
       "author_name": "USNews7 Newsroom",
@@ -239304,10 +239344,16 @@
   ],
   "live": [
     {
+      "text": "Japan to boost support for US military bases by 50%",
+      "at": "2026-12-25T04:50:06Z",
+      "story": "japan-to-boost-support-for-us-military-bases-by-50",
+      "key": true
+    },
+    {
       "text": "Trinidad and Tobago downgrades ties with Cuba as US tensions mount",
       "at": "2026-12-25T04:16:29Z",
       "story": "trinidad-and-tobago-downgrades-ties-with-cuba-as-us-tensions-mount",
-      "key": true
+      "key": false
     },
     {
       "text": "Floods kill at least 115 in DR Congo’s capital, affecting 5,600 households",
@@ -239338,16 +239384,14 @@
       "at": "2026-12-25T02:05:23Z",
       "story": "a-huge-dinner-secret-santa-and-penguins-how-i-m-spending-christmas-in-antarctica",
       "key": false
-    },
-    {
-      "text": "Royal Family to attend traditional Christmas service at Sandringham",
-      "at": "2026-12-25T01:59:32Z",
-      "story": "royal-family-to-attend-traditional-christmas-service-at-sandringham",
-      "key": false
     }
   ],
   "liveQueued": [],
   "ticker": [
+    {
+      "text": "Japan to boost support for US military bases by 50%",
+      "story": "japan-to-boost-support-for-us-military-bases-by-50"
+    },
     {
       "text": "Trinidad and Tobago downgrades ties with Cuba as US tensions mount",
       "story": "trinidad-and-tobago-downgrades-ties-with-cuba-as-us-tensions-mount"
@@ -239363,10 +239407,6 @@
     {
       "text": "Eisenkot talks with top US Democrats, seeks ‘broad’ support for Israel",
       "story": "eisenkot-talks-with-top-us-democrats-seeks-broad-support-for-israel"
-    },
-    {
-      "text": "Karl-Anthony Towns agrees to $220m extension with struggling champion New York Knicks",
-      "story": "karl-anthony-towns-agrees-to-220m-extension-with-struggling-champion-new-york"
     }
   ]
 }
