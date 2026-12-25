@@ -13,6 +13,47 @@
   },
   "stories": [
     {
+      "id": "trump-says-rubio-talks-to-cuba-a-lot-calls-island-a-failed-nation",
+      "section": "politics",
+      "topics": [],
+      "major": true,
+      "title": "Trump says Rubio talks to Cuba ‘a lot’, calls island a ‘failed nation’",
+      "dek": "President Donald Trump said his secretary of state, Marco Rubio, has been in frequent contact with Cuba, as Washington increases pressure on Havana and presses for its government to give up power.",
+      "author": "usnews7-newsroom",
+      "author_name": "USNews7 Newsroom",
+      "mode": "R",
+      "published": "2026-12-25T00:21:25Z",
+      "readMins": 2,
+      "summary": [
+        "President Donald Trump said his secretary of state, Marco Rubio, has been in frequent contact with Cuba, as Washington increases pressure on Havana and presses for its government to give up power.",
+        "Rubio, who is Cuban American, is Washington’s top diplomat.",
+        "Concerns about possible US military action against Cuba have grown in recent days."
+      ],
+      "body": [
+        "President Donald Trump said his secretary of state, Marco Rubio, has been in frequent contact with Cuba, as Washington increases pressure on Havana and presses for its government to give up power. Speaking to reporters on Christmas Eve at his Mar-a-Lago estate in Florida, the US president did not rule out regime change and described the Caribbean island as a “failed nation” in a “very weakened state.”",
+        "Rubio, who is Cuban American, is Washington’s top diplomat. Trump said the two have been talking and that Rubio understands the country’s language and its mood. “We talked to Cuba, and Marco has been speaking to Cuba a lot,” he said, adding that Rubio “speaks the language” in more than one sense.",
+        "Concerns about possible US military action against Cuba have grown in recent days. The US Southern Command said its troops would carry out a series of maritime and amphibious training exercises in the Caribbean, including near Cuba and the US naval base at Guantanamo Bay. Earlier, Trump said that he would decide in the “next couple of weeks” whether military operations against Cuba were necessary.",
+        {
+          "type": "h",
+          "text": "Why it matters"
+        },
+        "The remarks come as Havana faces severe strain. The United Nations has warned that Cuba is in a “fuel emergency,” with mounting pressure on its healthcare system and nationwide blackouts. Cuba’s top diplomat in Washington, Lianys Torres Rivera, said in an interview with that the island was “not a threat” to the US and remained open to dialogue despite ongoing sanctions and a fuel blockade. She said Cuba does not want the US to have weapons or a military that poses any threat, even a small one.",
+        {
+          "type": "h",
+          "text": "What happens next"
+        },
+        "Trump said he would decide in the “next couple of weeks” whether launching military operations against Cuba was necessary. He also said, when asked whether regime change was the goal, “We’ll see what happens.” No specific date or final decision was given."
+      ],
+      "image": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-trump-says-509cac7277b83de9.jpg",
+      "imageThumb": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-trump-says-509cac7277b83de9-thumb.jpg",
+      "imageWidth": 1280,
+      "imageHeight": 960,
+      "thumbWidth": 400,
+      "imageAlt": "Trump says Rubio talks to Cuba ‘a lot’, calls island a ‘failed nation’",
+      "imageCredit": null,
+      "live": false
+    },
+    {
       "id": "what-it-s-like-to-work-the-christmas-shift-by-those-on-the-nhs-front-line",
       "section": "health",
       "topics": [],
@@ -102,7 +143,7 @@
       "section": "world",
       "topics": [],
       "major": true,
-      "title": "Christmas Day warnings issued to avoid dangerous surf on NSW beaches amid windy, wet weather",
+      "title": "‘People should stay well away’: strong winds, dangerous surf and high tides usher in a wet Christmas for south-east Australia",
       "dek": "Christmas Day has brought a mix of wild weather across Australia, with dangerous conditions prompting warnings to avoid certain New South Wales beaches.",
       "author": "usnews7-newsroom",
       "author_name": "USNews7 Newsroom",
@@ -132,7 +173,7 @@
       "imageWidth": 700,
       "imageHeight": 560,
       "thumbWidth": 400,
-      "imageAlt": "Christmas Day warnings issued to avoid dangerous surf on NSW beaches amid windy, wet weather",
+      "imageAlt": "‘People should stay well away’: strong winds, dangerous surf and high tides usher in a wet Christmas for south-east Australia",
       "imageCredit": null,
       "live": false
     },
@@ -5049,7 +5090,7 @@
       "section": "world",
       "topics": [],
       "major": true,
-      "title": "Warning for Christmas Day swims as large waves and high tides forecast",
+      "title": "Warning for festive swims as large waves and high tides forecast",
       "dek": "Festive sea swims are expected to draw crowds across the UK on Christmas Day, but officials are warning that the weather could make the water far too dangerous for some people to enter.",
       "author": "usnews7-newsroom",
       "author_name": "USNews7 Newsroom",
@@ -5081,7 +5122,7 @@
       "imageWidth": 1024,
       "imageHeight": 575,
       "thumbWidth": 400,
-      "imageAlt": "Warning for Christmas Day swims as large waves and high tides forecast",
+      "imageAlt": "Warning for festive swims as large waves and high tides forecast",
       "imageCredit": null,
       "live": false
     },
@@ -238693,10 +238734,16 @@
   ],
   "live": [
     {
+      "text": "Trump says Rubio talks to Cuba ‘a lot’, calls island a ‘failed nation’",
+      "at": "2026-12-25T00:21:25Z",
+      "story": "trump-says-rubio-talks-to-cuba-a-lot-calls-island-a-failed-nation",
+      "key": true
+    },
+    {
       "text": "What it's like to work the Christmas shift - by those on the NHS front line",
       "at": "2026-12-25T00:06:55Z",
       "story": "what-it-s-like-to-work-the-christmas-shift-by-those-on-the-nhs-front-line",
-      "key": true
+      "key": false
     },
     {
       "text": "ICE must disclose location of detainees subject to final removal, judge rules",
@@ -238705,7 +238752,7 @@
       "key": false
     },
     {
-      "text": "Christmas Day warnings issued to avoid dangerous surf on NSW beaches amid windy, wet weather",
+      "text": "‘People should stay well away’: strong winds, dangerous surf and high tides usher in a wet Christmas for south-east Australia",
       "at": "2026-12-24T23:39:50Z",
       "story": "christmas-day-warnings-issued-to-avoid-dangerous-surf-on-nsw-beaches-amid-windy",
       "key": false
@@ -238727,16 +238774,14 @@
       "at": "2026-12-24T23:25:20Z",
       "story": "jake-pauls-boxing-career-at-a-crossroads-after-brutal-knockout-by-cedric-doumbe",
       "key": false
-    },
-    {
-      "text": "“What kind of Christmas can we have?” Venezuelans still search for remains of victims six months after double earthquake",
-      "at": "2026-12-24T23:17:01Z",
-      "story": "what-kind-of-christmas-can-we-have-venezuelans-still-search-for-remains-of",
-      "key": false
     }
   ],
   "liveQueued": [],
   "ticker": [
+    {
+      "text": "Trump says Rubio talks to Cuba ‘a lot’, calls island a ‘failed nation’",
+      "story": "trump-says-rubio-talks-to-cuba-a-lot-calls-island-a-failed-nation"
+    },
     {
       "text": "What it's like to work the Christmas shift - by those on the NHS front line",
       "story": "what-it-s-like-to-work-the-christmas-shift-by-those-on-the-nhs-front-line"
@@ -238746,16 +238791,12 @@
       "story": "ice-must-disclose-location-of-detainees-subject-to-final-removal-judge-rules"
     },
     {
-      "text": "Christmas Day warnings issued to avoid dangerous surf on NSW beaches amid windy, wet weather",
+      "text": "‘People should stay well away’: strong winds, dangerous surf and high tides usher in a wet Christmas for south-east Australia",
       "story": "christmas-day-warnings-issued-to-avoid-dangerous-surf-on-nsw-beaches-amid-windy"
     },
     {
       "text": "In call with Macron, Iranian president rejects cyberattack accusations",
       "story": "in-call-with-macron-iranian-president-rejects-cyberattack-accusations"
-    },
-    {
-      "text": "Kate says need for connection ‘never greater’ in Christmas message",
-      "story": "kate-says-need-for-connection-never-greater-in-christmas-message"
     }
   ]
 }
