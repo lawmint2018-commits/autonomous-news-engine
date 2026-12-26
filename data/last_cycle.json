@@ -1,21 +1,21 @@
 {
-  "discovered": 2,
+  "discovered": 3,
   "dry_run": false,
-  "duration_s": 155.315,
+  "duration_s": 264.257,
   "errors": {},
   "extracted": 0,
-  "finished_at": "2026-12-26T04:01:02+00:00",
+  "finished_at": "2026-12-26T04:15:33+00:00",
   "health": {
-    "checked_at": "2026-12-26T04:01:02Z",
+    "checked_at": "2026-12-26T04:15:33Z",
     "checks": {
       "database": {
         "integrity": "ok",
         "ok": true,
-        "size_bytes": 89149440,
+        "size_bytes": 89165824,
         "tables": 19
       },
       "disk": {
-        "free_mb": 84669.99,
+        "free_mb": 84680.43,
         "ok": true
       },
       "images": {
@@ -36,8 +36,8 @@
         "stuck": 0
       },
       "scheduler": {
-        "age_min": 0.01,
-        "last_cycle_at": "2026-12-26T04:01:02Z",
+        "age_min": 0.0,
+        "last_cycle_at": "2026-12-26T04:15:33Z",
         "ok": true
       },
       "sources": {
@@ -55,18 +55,18 @@
   "image_rescued": 0,
   "jobs_failed": 0,
   "migrations_applied": [],
-  "newest_story_latency_s": 1076.4,
-  "published": 2,
+  "newest_story_latency_s": 1947.1,
+  "published": 0,
   "refused": 1,
   "retired": 0,
   "retired_extracted": 0,
   "retired_old": 0,
   "rewritten": 0,
-  "rewritten_fresh": 2,
-  "sources_checked": 8,
-  "sources_failed": 0,
-  "sources_ok": 8,
-  "started_at": "2026-12-26T03:58:27+00:00",
+  "rewritten_fresh": 0,
+  "sources_checked": 33,
+  "sources_failed": 2,
+  "sources_ok": 31,
+  "started_at": "2026-12-26T04:11:09+00:00",
   "steps": {
     "image_rescue": {
       "attempted": 2,
@@ -86,17 +86,17 @@
       "status": "ok"
     },
     "monitor": {
-      "discovered": 2,
+      "discovered": 3,
       "jobs_enqueued": 0,
-      "sources_checked": 8,
-      "sources_failed": 0,
-      "sources_ok": 8,
+      "sources_checked": 33,
+      "sources_failed": 2,
+      "sources_ok": 31,
       "status": "ok"
     },
     "publish": {
       "failed": 0,
-      "held_for_rewrite": 95,
-      "published": 2,
+      "held_for_rewrite": 98,
+      "published": 0,
       "refused": 1,
       "skipped_no_image": 51,
       "status": "ok"
@@ -117,29 +117,28 @@
       "attempted": 3,
       "by_kind": {
         "commons": 0,
-        "feed": 2,
+        "feed": 0,
         "openverse": 0
       },
       "by_source": {
-        "BBC World": 1,
-        "CNN Top Stories": 1,
-        "The Guardian US": 1
+        "Al Jazeera": 1,
+        "CNN Top Stories": 1
       },
-      "done": 2,
-      "duration_s": 69.14,
+      "done": 0,
+      "duration_s": 150.0,
       "errors": [
-        "13471: source text too short (123 words)"
+        "13475: source text too short (70 words)",
+        "13473: ovh-mistral: ovh-mistral HTTP 429: {'message': 'API rate limit exceeded', 'request_id': '6513eb08d91e28537e152525bb924567'} | ovh-qwen: empty reply | ovh-llama validation: too short (182 shipped words, need 200) | ovh-llama: ovh-llama HTTP 429: {'message': 'API rate limit exceeded', 'request_id': '7a1165654d39027fc48fb824a099415c'} | kilo-glm: kilo-glm HTTP 404: {'error': 'The requested model is currently unavailable. Please choose a different model.', 'error_type': 'unavailable_model', 'message"
       ],
-      "failed": 1,
+      "failed": 2,
       "image_pending": 0,
       "job_durations_s": [
-        1.97,
-        7.9,
-        68.65
+        2.09,
+        132.96
       ],
-      "max_job_s": 68.65,
+      "max_job_s": 132.96,
       "pace_cap": 3,
-      "pace_capped": 2116,
+      "pace_capped": 2117,
       "status": "ok"
     },
     "sitegen": {
@@ -159,10 +158,10 @@
   },
   "storage": {
     "db_path": "data/ane.db",
-    "db_size_bytes": 89149440,
-    "db_size_mb": 85.02,
-    "disk_free_bytes": 88782946304,
-    "disk_free_mb": 84670.02,
+    "db_size_bytes": 89165824,
+    "db_size_mb": 85.035,
+    "disk_free_bytes": 88793878528,
+    "disk_free_mb": 84680.44,
     "disk_free_warn_mb": 500,
     "disk_total_bytes": 154993672192,
     "images_count": 12794,
