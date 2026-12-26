@@ -13,6 +13,53 @@
   },
   "stories": [
     {
+      "id": "hezbollah-protests-hit-airport-again-after-christmas-pause-in-beirut",
+      "section": "politics",
+      "topics": [],
+      "major": true,
+      "title": "Hezbollah protests hit airport again after Christmas pause in Beirut",
+      "dek": "Hezbollah supporters have resumed anti-government protests in Lebanon, blocking roads that lead to Beirut airport once more.",
+      "author": "usnews7-newsroom",
+      "author_name": "USNews7 Newsroom",
+      "mode": "R",
+      "published": "2026-12-26T18:27:47Z",
+      "readMins": 2,
+      "summary": [
+        "Hezbollah supporters have resumed anti-government protests in Lebanon, blocking roads that lead to Beirut airport once more.",
+        "The confrontation between the Iran-backed group and the Lebanese government began after authorities moved to disarm Hezbollah, which has rejected that step.",
+        "The disruption has landed during a busy travel period, when large numbers of Lebanese living abroad return home to see relatives."
+      ],
+      "body": [
+        "Hezbollah supporters have resumed anti-government protests in Lebanon, blocking roads that lead to Beirut airport once more. The demonstrations had been paused for two days over Christmas. Passengers at the airport have had to cover the final stretch on foot, hauling their luggage past burning tyres and piles of dirt and rubble placed across the main road.",
+        "The confrontation between the Iran-backed group and the Lebanese government began after authorities moved to disarm Hezbollah, which has rejected that step. It is the latest round in more than three weeks of mobilisation by the group.",
+        "The disruption has landed during a busy travel period, when large numbers of Lebanese living abroad return home to see relatives.",
+        {
+          "type": "h",
+          "text": "Familiar scenes"
+        },
+        "The airport blockage is not new. Similar scenes have repeated through weeks of protests, with traffic and travel disrupted as protesters try to keep key routes closed.",
+        "Tensions have also risen in Khaldeh, a town south of Beirut, where Hezbollah supporters attempted to shut roads. Security forces moved in to restore calm after heavy gunfire was reported.",
+        {
+          "type": "h",
+          "text": "Why it matters"
+        },
+        "The standoff stems from the government's decision, made several weeks ago, to send half a tonne of Hezbollah explosives to a national security court. Hezbollah frames the move as an existential threat and as evidence that the government is yielding to foreign pressure, particularly from the US. It insists it has the right to carry weapons, saying it remains Lebanon's only effective resistance force against Israel, a claim many Lebanese accept. Others are increasingly frustrated, blaming the group for pulling the country back into conflict with Israel and seeing it as serving Iran, its main backer. The burning of a Christmas tree in central Beirut earlier this week caused widespread outrage and became a symbol for those who say Hezbollah puts its own interests ahead of the country's, and who point to Lebanon's mix of religious communities. Hezbollah denied involvement but pulled back from street confrontation on Christmas Eve and Christmas Day. The country's most powerful Christian leader, Maronite Patriarch Bechara Rai, said this week he doubted Hezbollah's Lebanese identity. President Joseph Aoun has urged Hezbollah to resolve the problem through dialogue, without preconditions and within the constitution. No such resolution is visible yet.",
+        {
+          "type": "h",
+          "text": "What happens next"
+        },
+        "No resolution is in sight, and the source names no specific next step, date or decision. For Hezbollah, the aim may be to reshape the political framework set up after the 1975-1990 civil war so that power is shared more evenly among the country's main Christian, Sunni and Shia communities. Both sides would have to compromise, and there is fear that unrest could escalate beyond the point of return before that happens."
+      ],
+      "image": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-hezbollah-protests-e5f9510c7b9668af.jpg",
+      "imageThumb": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-hezbollah-protests-e5f9510c7b9668af-thumb.jpg",
+      "imageWidth": 1024,
+      "imageHeight": 576,
+      "thumbWidth": 400,
+      "imageAlt": "Hezbollah protests hit airport again after Christmas pause in Beirut",
+      "imageCredit": null,
+      "live": false
+    },
+    {
       "id": "brazil-retirement-home-fire-kills-at-least-14-on-christmas-day",
       "section": "world",
       "topics": [],
@@ -249774,10 +249821,16 @@
   ],
   "live": [
     {
+      "text": "Hezbollah protests hit airport again after Christmas pause in Beirut",
+      "at": "2026-12-26T18:27:47Z",
+      "story": "hezbollah-protests-hit-airport-again-after-christmas-pause-in-beirut",
+      "key": true
+    },
+    {
       "text": "Brazil retirement home fire kills at least 14 on Christmas Day",
       "at": "2026-12-26T18:21:28Z",
       "story": "brazil-retirement-home-fire-kills-at-least-14-on-christmas-day",
-      "key": true
+      "key": false
     },
     {
       "text": "Crowd crush kills 21 people waiting for food and Christmas gifts in Nigeria",
@@ -249808,16 +249861,14 @@
       "at": "2026-12-26T17:23:51Z",
       "story": "hull-city-v-liverpool-premier-league-live",
       "key": false
-    },
-    {
-      "text": "Fire crews called after Royal Navy warship HMS Glasgow takes on water",
-      "at": "2026-12-26T16:57:16Z",
-      "story": "fire-crews-called-after-royal-navy-warship-hms-glasgow-takes-on-water",
-      "key": false
     }
   ],
   "liveQueued": [],
   "ticker": [
+    {
+      "text": "Hezbollah protests hit airport again after Christmas pause in Beirut",
+      "story": "hezbollah-protests-hit-airport-again-after-christmas-pause-in-beirut"
+    },
     {
       "text": "Brazil retirement home fire kills at least 14 on Christmas Day",
       "story": "brazil-retirement-home-fire-kills-at-least-14-on-christmas-day"
@@ -249833,10 +249884,6 @@
     {
       "text": "Missile debris kills two women in Riyadh as Yemen fighting intensifies",
       "story": "missile-debris-kills-two-women-in-riyadh-as-yemen-fighting-intensifies"
-    },
-    {
-      "text": "Democrats ramp up pressure on DoJ to release additional Epstein documents",
-      "story": "democrats-ramp-up-pressure-on-doj-to-release-additional-epstein-documents"
     }
   ]
 }
