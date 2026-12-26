@@ -13,6 +13,46 @@
   },
   "stories": [
     {
+      "id": "king-charles-wins-christmas-day-tv-ratings-battle",
+      "section": "sports",
+      "topics": [],
+      "major": true,
+      "title": "King Charles wins Christmas Day TV ratings battle",
+      "dek": "King Charles has emerged victorious in the battle for Christmas Day TV viewers, with his annual address drawing in a sizable audience.",
+      "author": "usnews7-newsroom",
+      "author_name": "USNews7 Newsroom",
+      "mode": "R",
+      "published": "2026-12-26T14:39:09Z",
+      "readMins": 2,
+      "summary": [
+        "King Charles has emerged victorious in the battle for Christmas Day TV viewers, with his annual address drawing in a sizable audience.",
+        "The fact that the king's address was the most watched programme on Christmas Day is significant, as it highlights the enduring appeal of traditional TV viewing on special occasions.",
+        "The Christmas Day TV ratings also provide insight into viewing habits, with traditional TV programmes still drawing in large audiences."
+      ],
+      "body": [
+        "King Charles has emerged victorious in the battle for Christmas Day TV viewers, with his annual address drawing in a sizable audience. The king's speech was the most watched programme in the UK on Christmas Day, with 3.6 million viewers tuning in to hear his words. Michael McIntyre's Christmas Wheel came close to taking the top spot, with 3.5 million viewers, while The Strictly Come Dancing Christmas Special and Call the Midwife: Sisters in Arms also performed well.",
+        {
+          "type": "h",
+          "text": "Why it matters"
+        },
+        "The fact that the king's address was the most watched programme on Christmas Day is significant, as it highlights the enduring appeal of traditional TV viewing on special occasions. The dominance of the top seven spots also underscores the broadcaster's ability to bring people together and provide popular programming. The ratings battle is also important, as it demonstrates the broadcaster's unique ability to attract large audiences and compete with streaming services.",
+        "The Christmas Day TV ratings also provide insight into viewing habits, with traditional TV programmes still drawing in large audiences. The fact that the broadcaster held a 24.1% share of TV viewing on Christmas Day, exceeding all subscription streaming services combined, is a notable achievement. The ratings also highlight the challenges faced by some programmes, such as EastEnders, which saw a decline in viewership compared to previous years.",
+        {
+          "type": "h",
+          "text": "What happens next"
+        },
+        "As the New Year approaches, the broadcaster is looking forward to a range of new programmes, including The Traitors and Doctor Foster. The broadcaster's chief content officer, Kate Phillips, has expressed enthusiasm for the upcoming shows, which are expected to attract large audiences. With the Christmas Day ratings battle now over, attention will turn to the upcoming programmes and how they will perform in the ratings. The success of the Christmas programming will also be closely watched, as the broadcaster continues to compete with streaming services and other broadcasters."
+      ],
+      "image": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-king-charles-0d8f71a39098c786.jpg",
+      "imageThumb": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-king-charles-0d8f71a39098c786-thumb.jpg",
+      "imageWidth": 700,
+      "imageHeight": 560,
+      "thumbWidth": 400,
+      "imageAlt": "King Charles wins Christmas Day TV ratings battle",
+      "imageCredit": null,
+      "live": false
+    },
+    {
       "id": "seven-killed-in-heavy-snowfall-in-indian-kashmir",
       "section": "world",
       "topics": [],
@@ -2187,7 +2227,7 @@
         "sudan-rsf"
       ],
       "major": true,
-      "title": "Sudan says Ethiopian ‘aggression’ through RSF is a ‘declaration of war’",
+      "title": "Sudan says Ethiopia ‘aggression’ through RSF is a ‘declaration of war’",
       "dek": "Sudan has accused Ethiopia of launching a “declaration of war” through attacks carried out by the paramilitary Rapid Support Forces, with the country’s foreign minister calling for outside help to stop the fighting from spreading.",
       "author": "usnews7-newsroom",
       "author_name": "USNews7 Newsroom",
@@ -2222,7 +2262,7 @@
       "imageWidth": 1280,
       "imageHeight": 960,
       "thumbWidth": 400,
-      "imageAlt": "Sudan says Ethiopian ‘aggression’ through RSF is a ‘declaration of war’",
+      "imageAlt": "Sudan says Ethiopia ‘aggression’ through RSF is a ‘declaration of war’",
       "imageCredit": null,
       "live": false
     },
@@ -248524,10 +248564,16 @@
   ],
   "live": [
     {
+      "text": "King Charles wins Christmas Day TV ratings battle",
+      "at": "2026-12-26T14:39:09Z",
+      "story": "king-charles-wins-christmas-day-tv-ratings-battle",
+      "key": true
+    },
+    {
       "text": "Seven killed in heavy snowfall in Indian Kashmir",
       "at": "2026-12-26T14:36:36Z",
       "story": "seven-killed-in-heavy-snowfall-in-indian-kashmir",
-      "key": true
+      "key": false
     },
     {
       "text": "Police investigate nine new allegations against rapist and murderer Simon Levy",
@@ -248558,16 +248604,14 @@
       "at": "2026-12-26T13:00:57Z",
       "story": "what-to-expect-as-serbia-heads-to-key-presidential-election",
       "key": false
-    },
-    {
-      "text": "‘Into the unknown’: Cologne closure to end 100 years of Ford making cars in Germany",
-      "at": "2026-12-26T13:00:23Z",
-      "story": "into-the-unknown-cologne-closure-to-end-100-years-of-ford-making-cars-in-germany",
-      "key": false
     }
   ],
   "liveQueued": [],
   "ticker": [
+    {
+      "text": "King Charles wins Christmas Day TV ratings battle",
+      "story": "king-charles-wins-christmas-day-tv-ratings-battle"
+    },
     {
       "text": "Seven killed in heavy snowfall in Indian Kashmir",
       "story": "seven-killed-in-heavy-snowfall-in-indian-kashmir"
@@ -248583,10 +248627,6 @@
     {
       "text": "Finland accuses Russia of new airspace violation, days after shooting down suspected missile",
       "story": "finland-accuses-russia-of-new-airspace-violation-days-after-shooting-down"
-    },
-    {
-      "text": "Israeli attacks on Gaza kill at least four Palestinians, wound girl",
-      "story": "israeli-attacks-on-gaza-kill-at-least-four-palestinians-wound-girl"
     }
   ]
 }
