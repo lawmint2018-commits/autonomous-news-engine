@@ -13,6 +13,47 @@
   },
   "stories": [
     {
+      "id": "russian-missile-attack-hits-kyiv-after-christmas-truce-ends-says-mayor",
+      "section": "politics",
+      "topics": [
+        "ukraine-russia"
+      ],
+      "major": true,
+      "title": "Russian missile attack hits Kyiv after Christmas truce ends, says mayor",
+      "dek": "A Russian missile strike has targeted Kyiv shortly after the expiration of a 48-hour Christmas truce between Russia and Ukraine.",
+      "author": "usnews7-newsroom",
+      "author_name": "USNews7 Newsroom",
+      "mode": "R",
+      "published": "2026-12-26T01:27:27Z",
+      "readMins": 1,
+      "summary": [
+        "A Russian missile strike has targeted Kyiv shortly after the expiration of a 48-hour Christmas truce between Russia and Ukraine.",
+        "The truce, brokered by the US, was the first of three planned 48-hour pauses during the holiday season.",
+        "Two more 48-hour ceasefires are scheduled, set to begin at 11:01pm Kyiv time on December 30 and January 5. Ukraine had requested an extension of the truce to January 8, but this was rejected by Moscow."
+      ],
+      "body": [
+        "A Russian missile strike has targeted Kyiv shortly after the expiration of a 48-hour Christmas truce between Russia and Ukraine. The attack occurred just an hour after the ceasefire ended at 11:01pm Kyiv time on Friday, according to Mayor Vitali Klitschko. He announced the attack on Telegram, urging residents to take cover. The strike hit an unspecified infrastructure facility, but details about casualties or damage remain unclear.",
+        {
+          "type": "h",
+          "text": "Why it matters"
+        },
+        "The truce, brokered by the US, was the first of three planned 48-hour pauses during the holiday season. It led to a noticeable reduction in large-scale attacks, although both sides reported violations. Ukraine claimed Russian strikes killed two people in the Donetsk region during the truce, while Russia accused Ukraine of over 3,000 breaches, primarily involving drone strikes. The ceasefire's breakdown highlights the ongoing tensions and the fragile nature of the temporary peace efforts.",
+        {
+          "type": "h",
+          "text": "What happens next"
+        },
+        "Two more 48-hour ceasefires are scheduled, set to begin at 11:01pm Kyiv time on December 30 and January 5. Ukraine had requested an extension of the truce to January 8, but this was rejected by Moscow. The Kremlin stated that Russian President Vladimir Putin had not received any concrete proposals to prolong the ceasefire. The next steps in the conflict remain uncertain, with ongoing talks about a permanent end to the war making little progress. Russia continues to demand significant territorial and political concessions, occupying about a fifth of Ukraine. The situation remains volatile, with the potential for further escalation."
+      ],
+      "image": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-russian-missile-4774b37c46e24daa.jpg",
+      "imageThumb": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-russian-missile-4774b37c46e24daa-thumb.jpg",
+      "imageWidth": 1280,
+      "imageHeight": 961,
+      "thumbWidth": 400,
+      "imageAlt": "Destructions in Odesa after Russian attack, 2023-12-29 (15)",
+      "imageCredit": "\"Destructions in Odesa after Russian attack, 2023-12-29 (15)\" by National Guard of Ukraine is licensed under CC BY 4.0. To view a copy of this license, visit https://creativecommons.org/licenses/by/4.0/.",
+      "live": false
+    },
+    {
       "id": "german-voice-actors-who-fear-being-dubbed-out-of-existence-by-ai",
       "section": "ai",
       "topics": [],
@@ -244611,10 +244652,16 @@
   ],
   "live": [
     {
+      "text": "Russian missile attack hits Kyiv after Christmas truce ends, says mayor",
+      "at": "2026-12-26T01:27:27Z",
+      "story": "russian-missile-attack-hits-kyiv-after-christmas-truce-ends-says-mayor",
+      "key": true
+    },
+    {
       "text": "German voice actors who fear being dubbed out of existence by AI",
       "at": "2026-12-26T00:15:05Z",
       "story": "german-voice-actors-who-fear-being-dubbed-out-of-existence-by-ai",
-      "key": true
+      "key": false
     },
     {
       "text": "The ice swimmer who lost her tolerance to cold... and then found it again",
@@ -244645,16 +244692,14 @@
       "at": "2026-12-25T23:50:51Z",
       "story": "the-papers-the-king-and-ai-and-cancer-waiting-time-target-missed",
       "key": false
-    },
-    {
-      "text": "Brazil swelters on Christmas Day as Rio hits its highest heat alert",
-      "at": "2026-12-25T23:08:46Z",
-      "story": "brazil-swelters-on-christmas-day-as-rio-hits-its-highest-heat-alert",
-      "key": false
     }
   ],
   "liveQueued": [],
   "ticker": [
+    {
+      "text": "Russian missile attack hits Kyiv after Christmas truce ends, says mayor",
+      "story": "russian-missile-attack-hits-kyiv-after-christmas-truce-ends-says-mayor"
+    },
     {
       "text": "German voice actors who fear being dubbed out of existence by AI",
       "story": "german-voice-actors-who-fear-being-dubbed-out-of-existence-by-ai"
@@ -244670,10 +244715,6 @@
     {
       "text": "Canada's bet to make Niagara Falls the Las Vegas of the north faces long odds",
       "story": "canada-s-bet-to-make-niagara-falls-the-las-vegas-of-the-north-faces-long-odds"
-    },
-    {
-      "text": "Pro-unification parties agree to form Northern Cyprus government",
-      "story": "pro-unification-parties-agree-to-form-northern-cyprus-government"
     }
   ]
 }
