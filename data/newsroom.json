@@ -13,6 +13,47 @@
   },
   "stories": [
     {
+      "id": "ukraine-accuses-russia-of-firing-north-korean-missiles-at-kyiv-power-plant",
+      "section": "world",
+      "topics": [
+        "ukraine-russia"
+      ],
+      "major": true,
+      "title": "Ukraine accuses Russia of firing North Korean missiles at Kyiv power plant",
+      "dek": "Ukraine’s capital Kyiv was struck by ballistic missiles sourced from North Korea, targeting a critical energy facility.",
+      "author": "usnews7-newsroom",
+      "author_name": "USNews7 Newsroom",
+      "mode": "R",
+      "published": "2026-12-26T18:44:12Z",
+      "readMins": 1,
+      "summary": [
+        "Ukraine’s capital Kyiv was struck by ballistic missiles sourced from North Korea, targeting a critical energy facility.",
+        "The use of foreign-sourced ballistic weapons marks a significant escalation in the conflict’s tactics.",
+        "President Volodymyr Zelenskyy has warned that Moscow is accelerating missile preparations for a larger campaign before the year’s end."
+      ],
+      "body": [
+        "Ukraine’s capital Kyiv was struck by ballistic missiles sourced from North Korea, targeting a critical energy facility. The attack occurred shortly after a 48-hour Christmas ceasefire ended, leaving the city’s power infrastructure compromised. Emergency services confirmed that the strikes resulted in one fatality and hospitalized 13 others, while also disrupting water supplies on both banks of the Dnipro River.",
+        {
+          "type": "h",
+          "text": "Why it matters"
+        },
+        "The use of foreign-sourced ballistic weapons marks a significant escalation in the conflict’s tactics. Intelligence reports indicate that the missiles fired at the Kyiv plant originated from North Korean stockpiles, highlighting expanding military partnerships. This development follows previous accusations of similar weaponry being used against Ukrainian energy sites earlier in the year, and comes as the front lines see intensified activity despite announced pause periods. The strike underscores the difficulty of maintaining consistent energy stability for civilians amid ongoing front-line offensives.",
+        {
+          "type": "h",
+          "text": "What happens next"
+        },
+        "President Volodymyr Zelenskyy has warned that Moscow is accelerating missile preparations for a larger campaign before the year’s end. He suggested that a major attack could occur in the days leading up to New Year’s Day. While two additional 48-hour ceasefire windows have been scheduled—one beginning later this month and another at the start of January—both Moscow and Kyiv have accused each other of violating the initial truce. The coming days will likely determine whether these pause periods hold or if attacks continue across multiple fronts."
+      ],
+      "image": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-ukraine-accuses-f46eaca5cae872a1.jpg",
+      "imageThumb": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-ukraine-accuses-f46eaca5cae872a1-thumb.jpg",
+      "imageWidth": 1280,
+      "imageHeight": 960,
+      "thumbWidth": 400,
+      "imageAlt": "Ukraine accuses Russia of firing North Korean missiles at Kyiv power plant",
+      "imageCredit": null,
+      "live": false
+    },
+    {
       "id": "hezbollah-protests-hit-airport-again-after-christmas-pause-in-beirut",
       "section": "politics",
       "topics": [],
@@ -249821,10 +249862,16 @@
   ],
   "live": [
     {
+      "text": "Ukraine accuses Russia of firing North Korean missiles at Kyiv power plant",
+      "at": "2026-12-26T18:44:12Z",
+      "story": "ukraine-accuses-russia-of-firing-north-korean-missiles-at-kyiv-power-plant",
+      "key": true
+    },
+    {
       "text": "Hezbollah protests hit airport again after Christmas pause in Beirut",
       "at": "2026-12-26T18:27:47Z",
       "story": "hezbollah-protests-hit-airport-again-after-christmas-pause-in-beirut",
-      "key": true
+      "key": false
     },
     {
       "text": "Brazil retirement home fire kills at least 14 on Christmas Day",
@@ -249855,16 +249902,14 @@
       "at": "2026-12-26T17:24:42Z",
       "story": "democrats-ramp-up-pressure-on-doj-to-release-additional-epstein-documents",
       "key": false
-    },
-    {
-      "text": "Hull City v Liverpool: Premier League – live",
-      "at": "2026-12-26T17:23:51Z",
-      "story": "hull-city-v-liverpool-premier-league-live",
-      "key": false
     }
   ],
   "liveQueued": [],
   "ticker": [
+    {
+      "text": "Ukraine accuses Russia of firing North Korean missiles at Kyiv power plant",
+      "story": "ukraine-accuses-russia-of-firing-north-korean-missiles-at-kyiv-power-plant"
+    },
     {
       "text": "Hezbollah protests hit airport again after Christmas pause in Beirut",
       "story": "hezbollah-protests-hit-airport-again-after-christmas-pause-in-beirut"
@@ -249880,10 +249925,6 @@
     {
       "text": "Packers LB Zaire Franklin says his family was threatened after play with Bears RB Kyle Monangai",
       "story": "packers-lb-zaire-franklin-says-his-family-was-threatened-after-play-with-bears"
-    },
-    {
-      "text": "Missile debris kills two women in Riyadh as Yemen fighting intensifies",
-      "story": "missile-debris-kills-two-women-in-riyadh-as-yemen-fighting-intensifies"
     }
   ]
 }
