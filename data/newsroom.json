@@ -13,6 +13,45 @@
   },
   "stories": [
     {
+      "id": "netanyahu-rallies-thousands-against-israels-new-government-in-tel-aviv",
+      "section": "politics",
+      "topics": [],
+      "major": true,
+      "title": "Netanyahu rallies thousands against Israel’s new government in Tel Aviv",
+      "dek": "Former Prime Minister Benjamin Netanyahu took the stage figuratively on Saturday evening, addressing thousands of protesters gathered in Tel Aviv.",
+      "author": "usnews7-newsroom",
+      "author_name": "USNews7 Newsroom",
+      "mode": "R",
+      "published": "2026-12-26T23:26:07Z",
+      "readMins": 1,
+      "summary": [
+        "Former Prime Minister Benjamin Netanyahu took the stage figuratively on Saturday evening, addressing thousands of protesters gathered in Tel Aviv.",
+        "The demonstration represents a significant escalation in political tension within the country.",
+        "The prime minister is scheduled to convene a special National Security Council meeting on Sunday to address the recent violence and incitement."
+      ],
+      "body": [
+        "Former Prime Minister Benjamin Netanyahu took the stage figuratively on Saturday evening, addressing thousands of protesters gathered in Tel Aviv. The rally was convened to voice opposition to Prime Minister Gadi Eisenkot’s new government, which recently secured a parliamentary vote of confidence. Netanyahu, now leading the opposition, addressed the crowd via live video from another location, urging supporters to maintain peaceful demonstrations.",
+        {
+          "type": "h",
+          "text": "Why it matters"
+        },
+        "The demonstration represents a significant escalation in political tension within the country. Eisenkot’s minority government took office just days prior, winning a narrow parliamentary approval. The scale of the protest, drawing thousands to the streets, highlights deep public divisions just one week after a previous rally descended into violence. The presence of far-right figures and the reported chanting of racist slogans has intensified concerns about social cohesion, particularly for Palestinian citizens of Israel who have faced threats in recent weeks. Eisenkot has condemned the violence as racist and has pledged to restore regular security briefings for the opposition leader.",
+        {
+          "type": "h",
+          "text": "What happens next"
+        },
+        "The prime minister is scheduled to convene a special National Security Council meeting on Sunday to address the recent violence and incitement. This meeting comes two days after he announced the restoration of regular security briefings for Netanyahu in his role as opposition leader. Police continue to monitor the situation following the clashes, and the government faces ongoing pressure to address the unrest that has followed the government's formation. The coming days will likely determine whether the opposition can sustain its mobilization or if further confrontations will occur."
+      ],
+      "image": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-netanyahu-rallies-fc5927e88745e7b8.jpg",
+      "imageThumb": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-netanyahu-rallies-fc5927e88745e7b8-thumb.jpg",
+      "imageWidth": 1280,
+      "imageHeight": 960,
+      "thumbWidth": 400,
+      "imageAlt": "File:Demonstration against the housing prices in Haifa 30.7.2011 – Horev Square, Ahuza (34).JPG",
+      "imageCredit": "\"File:Demonstration against the housing prices in Haifa 30.7.2011 – Horev Square, Ahuza (34).JPG\" by Hanay is licensed under CC BY-SA 3.0. To view a copy of this license, visit https://creativecommons.org/licenses/by-sa/3.0.",
+      "live": false
+    },
+    {
       "id": "how-europes-security-organisation-narrowly-avoided-a-breakdown",
       "section": "world",
       "topics": [],
@@ -250701,10 +250740,16 @@
   ],
   "live": [
     {
+      "text": "Netanyahu rallies thousands against Israel’s new government in Tel Aviv",
+      "at": "2026-12-26T23:26:07Z",
+      "story": "netanyahu-rallies-thousands-against-israels-new-government-in-tel-aviv",
+      "key": true
+    },
+    {
       "text": "How Europe’s security organisation narrowly avoided a breakdown",
       "at": "2026-12-26T23:05:52Z",
       "story": "how-europes-security-organisation-narrowly-avoided-a-breakdown",
-      "key": true
+      "key": false
     },
     {
       "text": "US lawmakers sound alarm as Trump hints attack on Cuba could be imminent",
@@ -250735,16 +250780,14 @@
       "at": "2026-12-26T21:51:28Z",
       "story": "israel-hits-military-target-near-beirut-in-worst-breach-of-june-ceasefire",
       "key": false
-    },
-    {
-      "text": "Israel says it targeted Hezbollah military chief in first strike near Beirut since June",
-      "at": "2026-12-26T21:38:24Z",
-      "story": "israel-says-it-targeted-hezbollah-military-chief-in-first-strike-near-beirut",
-      "key": false
     }
   ],
   "liveQueued": [],
   "ticker": [
+    {
+      "text": "Netanyahu rallies thousands against Israel’s new government in Tel Aviv",
+      "story": "netanyahu-rallies-thousands-against-israels-new-government-in-tel-aviv"
+    },
     {
       "text": "How Europe’s security organisation narrowly avoided a breakdown",
       "story": "how-europes-security-organisation-narrowly-avoided-a-breakdown"
@@ -250760,10 +250803,6 @@
     {
       "text": "Who are Manchester United’s top five January transfer window targets?",
       "story": "who-are-manchester-uniteds-top-five-january-transfer-window-targets"
-    },
-    {
-      "text": "Doku earns Manchester City win at Newcastle after another Donnarumma howler",
-      "story": "doku-earns-manchester-city-win-at-newcastle-after-another-donnarumma-howler"
     }
   ]
 }
