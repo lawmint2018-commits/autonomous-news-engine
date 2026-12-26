@@ -13,6 +13,45 @@
   },
   "stories": [
     {
+      "id": "police-investigate-nine-new-allegations-against-rapist-and-murderer-simon-levy",
+      "section": "world",
+      "topics": [],
+      "major": true,
+      "title": "Police investigate nine new allegations against rapist and murderer Simon Levy",
+      "dek": "Police have opened probes into nine further allegations involving Simon Levy, a convicted rapist and murderer, with investigators looking into incidents said to have occurred on London’s public transport.",
+      "author": "usnews7-newsroom",
+      "author_name": "USNews7 Newsroom",
+      "mode": "R",
+      "published": "2026-12-26T13:48:39Z",
+      "readMins": 1,
+      "summary": [
+        "Police have opened probes into nine further allegations involving Simon Levy, a convicted rapist and murderer, with investigators looking into incidents said to have occurred on London’s public transport.",
+        "Levy, 41, received a rare whole-life tariff in August after being convicted of killing grandmother Carmenza Valencia-Trujillo, 53, in March 2025 and Sheryl Wilkins, 39, who had four children, in August 2025.",
+        "No arrests or interviews have taken place in relation to the 2008 incident, while detectives have conducted a voluntary interview with the suspect in the 2021 case."
+      ],
+      "body": [
+        "Police have opened probes into nine further allegations involving Simon Levy, a convicted rapist and murderer, with investigators looking into incidents said to have occurred on London’s public transport. The British Transport Police are examining seven of the claims, including five sexual assaults, indecent exposure and outraging public decency, with the alleged offences said to have taken place on the London rail network between 2005 and 2023. The Metropolitan Police are looking into two separate allegations concerning London buses in Islington and in Hackney/Tower Hamlets.",
+        {
+          "type": "h",
+          "text": "Why it matters"
+        },
+        "Levy, 41, received a rare whole-life tariff in August after being convicted of killing grandmother Carmenza Valencia-Trujillo, 53, in March 2025 and Sheryl Wilkins, 39, who had four children, in August 2025. His sentence put him among just 76 people currently held in jail for the rest of their lives. Police have previously accepted that Wilkins might have been saved had officers and the prosecution service not made errors; she was murdered a day short of her 40th birthday and had 83 marks on her body.",
+        {
+          "type": "h",
+          "text": "What happens next"
+        },
+        "No arrests or interviews have taken place in relation to the 2008 incident, while detectives have conducted a voluntary interview with the suspect in the 2021 case. Investigations into both allegations are continuing. The Met’s appeal for victims to come forward after Levy’s conviction earlier this year led to the two women’s allegations, which are said to relate to incidents in 2008 and 2021."
+      ],
+      "image": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-police-investigate-918e3f4d25db3921.jpg",
+      "imageThumb": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-police-investigate-918e3f4d25db3921-thumb.jpg",
+      "imageWidth": 700,
+      "imageHeight": 560,
+      "thumbWidth": 400,
+      "imageAlt": "Police investigate nine new allegations against rapist and murderer Simon Levy",
+      "imageCredit": null,
+      "live": false
+    },
+    {
       "id": "finland-accuses-russia-of-new-airspace-violation-days-after-shooting-down",
       "section": "politics",
       "topics": [],
@@ -240,7 +279,7 @@
       "section": "politics",
       "topics": [],
       "major": true,
-      "title": "Pakistan shuts Al Jazeera’s Islamabad bureau after taking issue with separatist attack coverage",
+      "title": "Pakistan bans Al Jazeera from operating in country in move that ‘undermines press freedom’",
       "dek": "Pakistan has shut down Islamabad bureau, taking issue with the network's coverage of a recent separatist attack in the country.",
       "author": "usnews7-newsroom",
       "author_name": "USNews7 Newsroom",
@@ -271,7 +310,7 @@
       "imageWidth": 700,
       "imageHeight": 560,
       "thumbWidth": 400,
-      "imageAlt": "Pakistan shuts Al Jazeera’s Islamabad bureau after taking issue with separatist attack coverage",
+      "imageAlt": "Pakistan bans Al Jazeera from operating in country in move that ‘undermines press freedom’",
       "imageCredit": null,
       "live": false
     },
@@ -325,11 +364,9 @@
     {
       "id": "iraq-tightens-security-as-kataib-hezbollah-warns-people-to-avoid-us-embassy",
       "section": "politics",
-      "topics": [
-        "iran-us"
-      ],
+      "topics": [],
       "major": true,
-      "title": "Iraq tightens security as Kataib Hezbollah warns people to avoid US embassy",
+      "title": "Iraq tightens security across Baghdad as Iran-backed fighters issue threats",
       "dek": "Iraq has ordered more security personnel into the capital after the Iran-backed armed group Kataib Hezbollah told residents to stay away from the area around the American embassy in Baghdad.",
       "author": "usnews7-newsroom",
       "author_name": "USNews7 Newsroom",
@@ -362,7 +399,7 @@
       "imageWidth": 1280,
       "imageHeight": 960,
       "thumbWidth": 400,
-      "imageAlt": "Iraq tightens security as Kataib Hezbollah warns people to avoid US embassy",
+      "imageAlt": "Iraq tightens security across Baghdad as Iran-backed fighters issue threats",
       "imageCredit": null,
       "live": false
     },
@@ -248406,10 +248443,16 @@
   ],
   "live": [
     {
+      "text": "Police investigate nine new allegations against rapist and murderer Simon Levy",
+      "at": "2026-12-26T13:48:39Z",
+      "story": "police-investigate-nine-new-allegations-against-rapist-and-murderer-simon-levy",
+      "key": true
+    },
+    {
       "text": "Finland accuses Russia of new airspace violation, days after shooting down suspected missile",
       "at": "2026-12-26T13:21:31Z",
       "story": "finland-accuses-russia-of-new-airspace-violation-days-after-shooting-down",
-      "key": true
+      "key": false
     },
     {
       "text": "Israeli attacks on Gaza kill at least four Palestinians, wound girl",
@@ -248430,7 +248473,7 @@
       "key": false
     },
     {
-      "text": "Pakistan shuts Al Jazeera’s Islamabad bureau after taking issue with separatist attack coverage",
+      "text": "Pakistan bans Al Jazeera from operating in country in move that ‘undermines press freedom’",
       "at": "2026-12-26T12:58:01Z",
       "story": "pakistan-shuts-al-jazeeras-islamabad-bureau-after-taking-issue-with-separatist",
       "key": false
@@ -248440,16 +248483,14 @@
       "at": "2026-12-26T12:40:27Z",
       "story": "visa-executive-working-at-fifa-world-cup-says-hotel-won-t-pay-for-losing-100",
       "key": false
-    },
-    {
-      "text": "Iraq tightens security as Kataib Hezbollah warns people to avoid US embassy",
-      "at": "2026-12-26T12:38:46Z",
-      "story": "iraq-tightens-security-as-kataib-hezbollah-warns-people-to-avoid-us-embassy",
-      "key": false
     }
   ],
   "liveQueued": [],
   "ticker": [
+    {
+      "text": "Police investigate nine new allegations against rapist and murderer Simon Levy",
+      "story": "police-investigate-nine-new-allegations-against-rapist-and-murderer-simon-levy"
+    },
     {
       "text": "Finland accuses Russia of new airspace violation, days after shooting down suspected missile",
       "story": "finland-accuses-russia-of-new-airspace-violation-days-after-shooting-down"
@@ -248465,10 +248506,6 @@
     {
       "text": "‘Into the unknown’: Cologne closure to end 100 years of Ford making cars in Germany",
       "story": "into-the-unknown-cologne-closure-to-end-100-years-of-ford-making-cars-in-germany"
-    },
-    {
-      "text": "Pakistan shuts Al Jazeera’s Islamabad bureau after taking issue with separatist attack coverage",
-      "story": "pakistan-shuts-al-jazeeras-islamabad-bureau-after-taking-issue-with-separatist"
     }
   ]
 }
