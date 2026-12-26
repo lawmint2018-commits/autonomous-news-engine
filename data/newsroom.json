@@ -13,6 +13,48 @@
   },
   "stories": [
     {
+      "id": "kyiv-hit-with-missiles-shortly-after-christmas-ceasefire-ends-says-mayor",
+      "section": "politics",
+      "topics": [
+        "ukraine-russia"
+      ],
+      "major": true,
+      "title": "Kyiv hit with missiles shortly after Christmas ceasefire ends, says mayor",
+      "dek": "Kyiv faced missile strikes shortly after the Christmas ceasefire concluded, according to the city's mayor.",
+      "author": "usnews7-newsroom",
+      "author_name": "USNews7 Newsroom",
+      "mode": "R",
+      "published": "2026-12-26T05:10:34Z",
+      "readMins": 1,
+      "summary": [
+        "Kyiv faced missile strikes shortly after the Christmas ceasefire concluded, according to the city's mayor.",
+        "Initial reports indicated that at least 11 people were hurt in the strikes, which targeted a residential building and essential infrastructure.",
+        "This incident underscores the fragility of ceasefires in the ongoing conflict between Russia and Ukraine."
+      ],
+      "body": [
+        "Kyiv faced missile strikes shortly after the Christmas ceasefire concluded, according to the city's mayor. Vitali Klitschko urged residents to remain in shelters as the Ukrainian capital came under attack just over an hour after the 48-hour truce ended.",
+        "Initial reports indicated that at least 11 people were hurt in the strikes, which targeted a residential building and essential infrastructure. Explosions were heard in the city at 12:05 AM and again at 2:15 AM local time, leading to power and water outages.",
+        {
+          "type": "h",
+          "text": "Why it matters"
+        },
+        "This incident underscores the fragility of ceasefires in the ongoing conflict between Russia and Ukraine. Despite the agreed-upon pause in fighting, both sides reported continued clashes and drone attacks near the front lines. The brief respite during the Christmas truce saw limited adherence, with each country accusing the other of violations. This pattern reflects the broader challenges in achieving lasting peace agreements, as previous attempts have resulted in mixed success and limited concrete outcomes beyond prisoner exchanges.",
+        {
+          "type": "h",
+          "text": "What happens next"
+        },
+        "Two more ceasefires are scheduled, from December 31 to January 2 for New Year's and from January 6 to 8 for Orthodox Christmas. These pauses are expected to follow the same two-day format as the Christmas truce. However, the recent violations raise questions about their effectiveness. The next steps will depend on whether both sides adhere to these upcoming ceasefires and if any further diplomatic efforts are made to extend or solidify the pauses in fighting."
+      ],
+      "image": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-kyiv-missiles-a00fee19998a365d.jpg",
+      "imageThumb": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-kyiv-missiles-a00fee19998a365d-thumb.jpg",
+      "imageWidth": 700,
+      "imageHeight": 560,
+      "thumbWidth": 400,
+      "imageAlt": "Kyiv hit with missiles shortly after Christmas ceasefire ends, says mayor",
+      "imageCredit": null,
+      "live": false
+    },
+    {
       "id": "forget-the-seven-year-itch-20-years-is-the-real-danger-zone-for-a-marriage-but",
       "section": "world",
       "topics": [],
@@ -245321,10 +245363,16 @@
   ],
   "live": [
     {
+      "text": "Kyiv hit with missiles shortly after Christmas ceasefire ends, says mayor",
+      "at": "2026-12-26T05:10:34Z",
+      "story": "kyiv-hit-with-missiles-shortly-after-christmas-ceasefire-ends-says-mayor",
+      "key": true
+    },
+    {
       "text": "Forget the seven-year itch: 20 years is the real danger zone for a marriage. But this advice could help | Philippa Perry",
       "at": "2026-12-26T05:00:12Z",
       "story": "forget-the-seven-year-itch-20-years-is-the-real-danger-zone-for-a-marriage-but",
-      "key": true
+      "key": false
     },
     {
       "text": "Eisenkot to restore regular briefings for opposition head Netanyahu",
@@ -245355,16 +245403,14 @@
       "at": "2026-12-26T03:43:05Z",
       "story": "russian-missiles-and-drones-pummel-ukraine-as-christmas-truce-ends",
       "key": false
-    },
-    {
-      "text": "17 dead in Ecuador after El Nino-linked floods and landslides",
-      "at": "2026-12-26T03:31:11Z",
-      "story": "17-dead-in-ecuador-after-el-nino-linked-floods-and-landslides",
-      "key": false
     }
   ],
   "liveQueued": [],
   "ticker": [
+    {
+      "text": "Kyiv hit with missiles shortly after Christmas ceasefire ends, says mayor",
+      "story": "kyiv-hit-with-missiles-shortly-after-christmas-ceasefire-ends-says-mayor"
+    },
     {
       "text": "Forget the seven-year itch: 20 years is the real danger zone for a marriage. But this advice could help | Philippa Perry",
       "story": "forget-the-seven-year-itch-20-years-is-the-real-danger-zone-for-a-marriage-but"
@@ -245380,10 +245426,6 @@
     {
       "text": "New Zealand wildfire destroys 16 homes, forces hundreds to evacuate",
       "story": "new-zealand-wildfire-destroys-16-homes-forces-hundreds-to-evacuate"
-    },
-    {
-      "text": "More wild weather on way for Australia’s south-east as Queensland braces for cyclone",
-      "story": "more-wild-weather-on-way-for-australias-south-east-as-queensland-braces-for"
     }
   ]
 }
