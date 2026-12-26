@@ -13,6 +13,49 @@
   },
   "stories": [
     {
+      "id": "three-people-die-in-ice-custody-in-december-marking-grim-record",
+      "section": "world",
+      "topics": [],
+      "major": true,
+      "title": "Three people die in ICE custody in December, marking grim record",
+      "dek": "In the final weeks of December, three individuals lost their lives while in the care of US Immigration and Customs Enforcement (ICE), pushing the year's total to a somber high.",
+      "author": "usnews7-newsroom",
+      "author_name": "USNews7 Newsroom",
+      "mode": "R",
+      "published": "2026-12-26T22:44:23Z",
+      "readMins": 2,
+      "summary": [
+        "In the final weeks of December, three individuals lost their lives while in the care of US Immigration and Customs Enforcement (ICE), pushing the year's total to a somber high.",
+        "The first two fatalities were recorded on December 18.",
+        "These tragic events have marked 2026 as the deadliest year on record for US immigration detention, with a total of 33 deaths reported by ICE from January to December 26."
+      ],
+      "body": [
+        "In the final weeks of December, three individuals lost their lives while in the care of US Immigration and Customs Enforcement (ICE), pushing the year's total to a somber high. The deaths, occurring within a span of just four days, have raised serious concerns about conditions within immigration detention facilities.",
+        "The first two fatalities were recorded on December 18. Wilmer Omar Rivera Yáñez, a 45-year-old from Honduras, passed away in a Louisiana medical center while under ICE custody. On the same day, Ricardo Rojas Morales, a 37-year-old Mexican national, died at a hospital in Knoxville, Tennessee. Three days later, Silvestre León Mateo, a 42-year-old from Guatemala, died at a correctional center in Louisiana.",
+        "These tragic events have marked 2026 as the deadliest year on record for US immigration detention, with a total of 33 deaths reported by ICE from January to December 26. Notably, no deaths were recorded in November, making the December incidents particularly stark.",
+        {
+          "type": "h",
+          "text": "Why it matters"
+        },
+        "The rising number of deaths in ICE custody has sparked significant debate and concern. Austin Kocher, a research fellow at the Immigration Lab at American University, noted that this year's death toll is the highest since the agency's formation in 2003. He highlighted that the past two years have seen a substantial increase in fatalities, although inconsistencies in reporting make exact comparisons challenging.",
+        "A report from Human Rights Watch and Physicians for Human Rights found that the mortality rate in ICE custody more than doubled since January 2025, when Donald Trump began his second presidential term. With a few days left in 2026, this year's death toll has already surpassed the previous highest number recorded in 2004.",
+        {
+          "type": "h",
+          "text": "What happens next"
+        },
+        "The causes of death for Rivera Yáñez and León Mateo remain under investigation by ICE. Families of the deceased have expressed concerns about the medical care their loved ones received and have called for justice and transparency. Mexico's foreign ministry has also called for an investigation into Rojas Morales' death and requested access to his medical records.",
+        "As the year comes to a close, the focus will likely remain on the conditions within ICE detention facilities and the policies that have led to this grim record. The Trump administration has defended its practices, stating that death rates in custody are consistent with data from the past decade and that detainees receive proper care. However, the recent spike in deaths has raised questions about the effectiveness and humanity of these measures."
+      ],
+      "image": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-three-people-f6e1d00674522c89.jpg",
+      "imageThumb": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-three-people-f6e1d00674522c89-thumb.jpg",
+      "imageWidth": 700,
+      "imageHeight": 560,
+      "thumbWidth": 400,
+      "imageAlt": "Three people die in ICE custody in December, marking grim record",
+      "imageCredit": null,
+      "live": false
+    },
+    {
       "id": "who-are-manchester-uniteds-top-five-january-transfer-window-targets",
       "section": "sports",
       "topics": [],
@@ -775,7 +818,7 @@
       "section": "politics",
       "topics": [],
       "major": true,
-      "title": "Hezbollah protests hit airport again after Christmas pause in Beirut",
+      "title": "Beirut suspends all flights as protests block roads again after Christmas pause",
       "dek": "Hezbollah supporters have resumed anti-government protests in Lebanon, blocking roads that lead to Beirut airport once more.",
       "author": "usnews7-newsroom",
       "author_name": "USNews7 Newsroom",
@@ -813,7 +856,7 @@
       "imageWidth": 1024,
       "imageHeight": 576,
       "thumbWidth": 400,
-      "imageAlt": "Hezbollah protests hit airport again after Christmas pause in Beirut",
+      "imageAlt": "Beirut suspends all flights as protests block roads again after Christmas pause",
       "imageCredit": null,
       "live": false
     },
@@ -250579,10 +250622,16 @@
   ],
   "live": [
     {
+      "text": "Three people die in ICE custody in December, marking grim record",
+      "at": "2026-12-26T22:44:23Z",
+      "story": "three-people-die-in-ice-custody-in-december-marking-grim-record",
+      "key": true
+    },
+    {
       "text": "Who are Manchester United’s top five January transfer window targets?",
       "at": "2026-12-26T22:19:57Z",
       "story": "who-are-manchester-uniteds-top-five-january-transfer-window-targets",
-      "key": true
+      "key": false
     },
     {
       "text": "Doku earns Manchester City win at Newcastle after another Donnarumma howler",
@@ -250613,16 +250662,14 @@
       "at": "2026-12-26T21:30:00Z",
       "story": "veteran-rides-through-ms-to-raise-awareness-and-inspire-others",
       "key": false
-    },
-    {
-      "text": "Poland and Finland report new Russian military airspace violations",
-      "at": "2026-12-26T21:25:48Z",
-      "story": "poland-and-finland-report-new-russian-military-airspace-violations",
-      "key": false
     }
   ],
   "liveQueued": [],
   "ticker": [
+    {
+      "text": "Three people die in ICE custody in December, marking grim record",
+      "story": "three-people-die-in-ice-custody-in-december-marking-grim-record"
+    },
     {
       "text": "Who are Manchester United’s top five January transfer window targets?",
       "story": "who-are-manchester-uniteds-top-five-january-transfer-window-targets"
@@ -250638,10 +250685,6 @@
     {
       "text": "Israel says it targeted Hezbollah military chief in first strike near Beirut since June",
       "story": "israel-says-it-targeted-hezbollah-military-chief-in-first-strike-near-beirut"
-    },
-    {
-      "text": "Hezbollah's top military commander targeted in air strike, Israel says",
-      "story": "hezbollah-s-top-military-commander-targeted-in-air-strike-israel-says"
     }
   ]
 }
