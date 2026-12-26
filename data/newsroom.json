@@ -13,6 +13,46 @@
   },
   "stories": [
     {
+      "id": "seven-killed-in-heavy-snowfall-in-indian-kashmir",
+      "section": "world",
+      "topics": [],
+      "major": true,
+      "title": "Seven killed in heavy snowfall in Indian Kashmir",
+      "dek": "An avalanche in the Gurez area of Indian Kashmir buried at least three people, and a falling boulder struck a vehicle on a highway, killing four tourists.",
+      "author": "usnews7-newsroom",
+      "author_name": "USNews7 Newsroom",
+      "mode": "R",
+      "published": "2026-12-26T14:36:36Z",
+      "readMins": 1,
+      "summary": [
+        "An avalanche in the Gurez area of Indian Kashmir buried at least three people, and a falling boulder struck a vehicle on a highway, killing four tourists.",
+        "Snow clearance work is under way to reopen the highway and help people get moving again.",
+        "December is a busy tourist month in Kashmir, drawing many travellers for New Year celebrations."
+      ],
+      "body": [
+        "An avalanche in the Gurez area of Indian Kashmir buried at least three people, and a falling boulder struck a vehicle on a highway, killing four tourists. The combined toll is seven. Heavy snowfall has disrupted road and air travel across the region.",
+        "Snow clearance work is under way to reopen the highway and help people get moving again. Local officials said roughly seven or eight houses were damaged in the avalanche. The weather has also kept flights grounded: Srinagar airport said on X that all airlines had confirmed suspension of flight operations on Saturday.",
+        {
+          "type": "h",
+          "text": "Why it matters"
+        },
+        "December is a busy tourist month in Kashmir, drawing many travellers for New Year celebrations. The heavy snow and the deaths that followed have put a spotlight on how fragile travel and daily life can be when the weather turns severe. The region has seen its heaviest rain and snowfall in December compared with recent decades, and the Indian weather office has forecast more heavy snowfall until December 28.",
+        {
+          "type": "h",
+          "text": "What happens next"
+        },
+        "The immediate focus is on restoring road connectivity and supporting residents in the affected areas, with snow clearance operations continuing. The weather office expects heavy snowfall to persist until December 28, which could keep travel conditions difficult. No further details on recovery timelines or additional safety measures were given in the report."
+      ],
+      "image": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-seven-killed-2063b649ef24d12d.jpg",
+      "imageThumb": "https://raw.githubusercontent.com/lawmint2018-commits/autonomous-news-engine/main/storage/images/rewrite-feed-seven-killed-2063b649ef24d12d-thumb.jpg",
+      "imageWidth": 1200,
+      "imageHeight": 800,
+      "thumbWidth": 400,
+      "imageAlt": "Seven killed in heavy snowfall in Indian Kashmir",
+      "imageCredit": null,
+      "live": false
+    },
+    {
       "id": "police-investigate-nine-new-allegations-against-rapist-and-murderer-simon-levy",
       "section": "world",
       "topics": [],
@@ -1067,7 +1107,7 @@
       "section": "world",
       "topics": [],
       "major": true,
-      "title": "Thousands protest in Bangladesh as ousted PM Hasina plans Monday return",
+      "title": "Ousted PM Sheikh Hasina vows to return to Bangladesh amid deadly protests",
       "dek": "Thousands of supporters of Bangladesh’s ousted prime minister, Sheikh Hasina, have taken to the streets ahead of her expected return from exile in India on Monday.",
       "author": "usnews7-newsroom",
       "author_name": "USNews7 Newsroom",
@@ -1098,7 +1138,7 @@
       "imageWidth": 1280,
       "imageHeight": 960,
       "thumbWidth": 400,
-      "imageAlt": "Thousands protest in Bangladesh as ousted PM Hasina plans Monday return",
+      "imageAlt": "Ousted PM Sheikh Hasina vows to return to Bangladesh amid deadly protests",
       "imageCredit": null,
       "live": false
     },
@@ -248484,10 +248524,16 @@
   ],
   "live": [
     {
+      "text": "Seven killed in heavy snowfall in Indian Kashmir",
+      "at": "2026-12-26T14:36:36Z",
+      "story": "seven-killed-in-heavy-snowfall-in-indian-kashmir",
+      "key": true
+    },
+    {
       "text": "Police investigate nine new allegations against rapist and murderer Simon Levy",
       "at": "2026-12-26T13:48:39Z",
       "story": "police-investigate-nine-new-allegations-against-rapist-and-murderer-simon-levy",
-      "key": true
+      "key": false
     },
     {
       "text": "Boxing Day sales off to steady start, early data suggests",
@@ -248518,16 +248564,14 @@
       "at": "2026-12-26T13:00:23Z",
       "story": "into-the-unknown-cologne-closure-to-end-100-years-of-ford-making-cars-in-germany",
       "key": false
-    },
-    {
-      "text": "Pakistan bans Al Jazeera from operating in country in move that ‘undermines press freedom’",
-      "at": "2026-12-26T12:58:01Z",
-      "story": "pakistan-shuts-al-jazeeras-islamabad-bureau-after-taking-issue-with-separatist",
-      "key": false
     }
   ],
   "liveQueued": [],
   "ticker": [
+    {
+      "text": "Seven killed in heavy snowfall in Indian Kashmir",
+      "story": "seven-killed-in-heavy-snowfall-in-indian-kashmir"
+    },
     {
       "text": "Police investigate nine new allegations against rapist and murderer Simon Levy",
       "story": "police-investigate-nine-new-allegations-against-rapist-and-murderer-simon-levy"
@@ -248543,10 +248587,6 @@
     {
       "text": "Israeli attacks on Gaza kill at least four Palestinians, wound girl",
       "story": "israeli-attacks-on-gaza-kill-at-least-four-palestinians-wound-girl"
-    },
-    {
-      "text": "What to expect as Serbia heads to key presidential election?",
-      "story": "what-to-expect-as-serbia-heads-to-key-presidential-election"
     }
   ]
 }
