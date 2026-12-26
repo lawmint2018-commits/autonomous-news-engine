@@ -1,26 +1,26 @@
 {
   "discovered": 1,
   "dry_run": false,
-  "duration_s": 162.074,
+  "duration_s": 245.625,
   "errors": {},
   "extracted": 0,
-  "finished_at": "2026-12-26T02:11:35+00:00",
+  "finished_at": "2026-12-26T02:23:12+00:00",
   "health": {
-    "checked_at": "2026-12-26T02:11:35Z",
+    "checked_at": "2026-12-26T02:23:12Z",
     "checks": {
       "database": {
         "integrity": "ok",
         "ok": true,
-        "size_bytes": 89014272,
+        "size_bytes": 89030656,
         "tables": 19
       },
       "disk": {
-        "free_mb": 88187.48,
+        "free_mb": 84682.71,
         "ok": true
       },
       "images": {
         "count": 879,
-        "dir_size_mb": 861.475,
+        "dir_size_mb": 861.691,
         "ok": true
       },
       "publishing": {
@@ -29,7 +29,7 @@
         "published_total": 5507
       },
       "queue": {
-        "failed": 394,
+        "failed": 395,
         "ok": true,
         "pending": 0,
         "processing": 0,
@@ -37,7 +37,7 @@
       },
       "scheduler": {
         "age_min": 0.01,
-        "last_cycle_at": "2026-12-26T02:11:35Z",
+        "last_cycle_at": "2026-12-26T02:23:12Z",
         "ok": true
       },
       "sources": {
@@ -53,20 +53,20 @@
   },
   "health_path": "data/health.json",
   "image_rescued": 0,
-  "jobs_failed": 0,
+  "jobs_failed": 1,
   "migrations_applied": [],
-  "newest_story_latency_s": 792.5,
-  "published": 1,
+  "newest_story_latency_s": 1489.3,
+  "published": 0,
   "refused": 1,
   "retired": 0,
   "retired_extracted": 0,
   "retired_old": 0,
   "rewritten": 0,
-  "rewritten_fresh": 2,
-  "sources_checked": 8,
-  "sources_failed": 0,
-  "sources_ok": 8,
-  "started_at": "2026-12-26T02:08:53+00:00",
+  "rewritten_fresh": 3,
+  "sources_checked": 33,
+  "sources_failed": 2,
+  "sources_ok": 31,
+  "started_at": "2026-12-26T02:19:06+00:00",
   "steps": {
     "image_rescue": {
       "attempted": 2,
@@ -79,24 +79,24 @@
       "status": "ok"
     },
     "jobs": {
-      "claimed": 0,
+      "claimed": 1,
       "completed": 0,
-      "failed": 0,
+      "failed": 1,
       "recovered": 0,
       "status": "ok"
     },
     "monitor": {
       "discovered": 1,
-      "jobs_enqueued": 0,
-      "sources_checked": 8,
-      "sources_failed": 0,
-      "sources_ok": 8,
+      "jobs_enqueued": 1,
+      "sources_checked": 33,
+      "sources_failed": 2,
+      "sources_ok": 31,
       "status": "ok"
     },
     "publish": {
       "failed": 0,
-      "held_for_rewrite": 98,
-      "published": 1,
+      "held_for_rewrite": 96,
+      "published": 0,
       "refused": 1,
       "skipped_no_image": 51,
       "status": "ok"
@@ -117,27 +117,25 @@
       "attempted": 3,
       "by_kind": {
         "commons": 0,
-        "feed": 2,
+        "feed": 3,
         "openverse": 0
       },
       "by_source": {
         "The Guardian US": 3
       },
-      "done": 2,
-      "duration_s": 86.82,
-      "errors": [
-        "11089: ovh-mistral: ovh-mistral HTTP 429: {'message': 'API rate limit exceeded', 'request_id': 'ec2d7e3b9ded5309c75e1d55c24d050d'} | ovh-qwen: ovh-qwen HTTP 429: {'message': 'API rate limit exceeded', 'request_id': '5d267a2e07022455f4983a084185982d'} | ovh-llama: ovh-llama HTTP 429: {'message': 'API rate limit exceeded', 'request_id': '118b2e24b8d345249594f4250bab0f19'} | kilo-glm: kilo-glm HTTP 404: {'error': 'The requested model is currently unavailable. Please choose a different model.', 'error_type"
-      ],
-      "failed": 1,
+      "done": 3,
+      "duration_s": 128.64,
+      "errors": [],
+      "failed": 0,
       "image_pending": 0,
       "job_durations_s": [
-        7.26,
-        75.34,
-        86.38
+        11.35,
+        103.47,
+        128.22
       ],
-      "max_job_s": 86.38,
+      "max_job_s": 128.22,
       "pace_cap": 3,
-      "pace_capped": 2120,
+      "pace_capped": 2118,
       "status": "ok"
     },
     "sitegen": {
@@ -157,16 +155,16 @@
   },
   "storage": {
     "db_path": "data/ane.db",
-    "db_size_bytes": 89014272,
-    "db_size_mb": 84.891,
-    "disk_free_bytes": 92471291904,
-    "disk_free_mb": 88187.5,
+    "db_size_bytes": 89030656,
+    "db_size_mb": 84.906,
+    "disk_free_bytes": 88796274688,
+    "disk_free_mb": 84682.73,
     "disk_free_warn_mb": 500,
     "disk_total_bytes": 154993672192,
-    "images_count": 12766,
+    "images_count": 12772,
     "images_dir": "/home/runner/work/autonomous-news-engine/autonomous-news-engine/storage/images",
-    "images_size_bytes": 903322342,
-    "images_size_mb": 861.475,
+    "images_size_bytes": 903548406,
+    "images_size_mb": 861.691,
     "ok": true
   },
   "temp_cleaned": {
